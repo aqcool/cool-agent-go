@@ -13,7 +13,6 @@ permissions:
   contents: read
   pull-requests: read # Use with `only-new-issues` option.
 env:
-  GOPRIVATE: github.com/aqcool/cool-agent-go
   ROOT_GO_VERSION: "1.21"
   EXAMPLES_GO_VERSION: "1.24.6"
   E2E_GO_VERSION: "1.25.0"
@@ -505,10 +504,6 @@ jobs:
           cache: false
       - name: Validate go.mod version strings
         shell: bash
-        env:
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}.insteadOf
-          GIT_CONFIG_VALUE_0: https://github.com/aqcool/cool-agent-go
         run: bash .github/scripts/check-go-mod-version.sh
   benchmark-smoke:
     name: benchmark smoke

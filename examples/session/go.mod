@@ -19,14 +19,14 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/session/clickhouse v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/mongodb v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/mysql v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/pgvector v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/postgres v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/redis v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/sqlite v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/session/clickhouse v1.13.1
+	github.com/aqcool/cool-agent-go/session/mongodb v1.13.1
+	github.com/aqcool/cool-agent-go/session/mysql v1.13.1
+	github.com/aqcool/cool-agent-go/session/pgvector v1.13.1
+	github.com/aqcool/cool-agent-go/session/postgres v1.13.1
+	github.com/aqcool/cool-agent-go/session/redis v1.13.1
+	github.com/aqcool/cool-agent-go/session/sqlite v1.13.1
 	github.com/google/uuid v1.6.0
 	github.com/mattn/go-sqlite3 v1.14.32
 )
@@ -36,11 +36,11 @@ require (
 	github.com/ClickHouse/ch-go v0.65.1 // indirect
 	github.com/ClickHouse/clickhouse-go/v2 v2.34.0 // indirect
 	github.com/andybalholm/brotli v1.2.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/clickhouse v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/mongodb v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/mysql v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/redis v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/mongodb v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

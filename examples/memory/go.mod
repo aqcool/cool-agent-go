@@ -16,14 +16,14 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/memory/mysql v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/mysqlvec v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/pgvector v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/postgres v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/redis v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/sqlite v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/memory/mysql v1.13.1
+	github.com/aqcool/cool-agent-go/memory/mysqlvec v1.13.1
+	github.com/aqcool/cool-agent-go/memory/pgvector v1.13.1
+	github.com/aqcool/cool-agent-go/memory/postgres v1.13.1
+	github.com/aqcool/cool-agent-go/memory/redis v1.13.1
+	github.com/aqcool/cool-agent-go/memory/sqlite v1.13.1
+	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.13.1
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/mattn/go-sqlite3 v1.14.32
 	github.com/ncruces/go-sqlite3 v0.32.0
@@ -31,9 +31,9 @@ require (
 
 require (
 	filippo.io/edwards25519 v1.1.1 // indirect
-	github.com/aqcool/cool-agent-go/storage/mysql v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/redis v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/bufbuild/protocompile v0.14.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

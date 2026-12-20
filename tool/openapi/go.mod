@@ -5,7 +5,7 @@ go 1.23
 require github.com/getkin/kin-openapi v0.133.0
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
+	github.com/aqcool/cool-agent-go v1.13.1
 	github.com/go-openapi/jsonpointer v0.21.0 // indirect
 	github.com/go-openapi/swag v0.23.0 // indirect
 	github.com/josharian/intern v1.0.0 // indirect

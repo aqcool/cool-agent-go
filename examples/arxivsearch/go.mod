@@ -9,12 +9,12 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1-0.20261220191313-584074cc3c08
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1
 )
 
 require (
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

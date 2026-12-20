@@ -277,11 +277,8 @@ AG-UI client while the agent plans, calls tools, and updates the interface.
 
 ### Import the Go module
 
-To use this private repository from another Go module, first configure Git for read access. Use `@main` because tags created before the migration declare the upstream module path.
-
 ```bash
-export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/aqcool/cool-agent-go"
-go get github.com/aqcool/cool-agent-go@main
+go get github.com/aqcool/cool-agent-go@v1.13.1
 ```
 
 ### Run the Example

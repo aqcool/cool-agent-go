@@ -11,10 +11,10 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1-0.20261220191313-584074cc3c08
-	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/tool/wikipedia v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.13.1
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.13.1
 	github.com/google/uuid v1.6.0
 	github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728
 	github.com/xuri/excelize/v2 v2.9.0
@@ -23,7 +23,7 @@ require (
 require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

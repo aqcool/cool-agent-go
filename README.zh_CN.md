@@ -264,11 +264,8 @@ _ = result.OverallStatus
 
 ### 作为 Go 模块引入
 
-在其他 Go 项目中使用本仓库前，请确保 Git 已获得该私有仓库的读取权限。迁移前的标签使用上游模块路径，请指定 `@main` 获取新路径的版本。
-
 ```bash
-export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/aqcool/cool-agent-go"
-go get github.com/aqcool/cool-agent-go@main
+go get github.com/aqcool/cool-agent-go@v1.13.1
 ```
 
 ### 运行示例

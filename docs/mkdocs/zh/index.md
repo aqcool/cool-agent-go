@@ -5,7 +5,7 @@
 Cool Agent Go 基于 [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 独立维护。你可以在 Go 服务中使用它来编排 Agent、调用工具、管理会话和检索知识库。
 
 ```bash
-go get github.com/aqcool/cool-agent-go@main
+go get github.com/aqcool/cool-agent-go@v1.13.1
 ```
 
 ## 2、架构设计

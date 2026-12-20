@@ -5,10 +5,10 @@ go 1.25.0
 require (
 	github.com/ag-ui-protocol/ag-ui/sdks/community/go v0.0.0-20260514093510-e9e910b230b9
 	github.com/alicebob/miniredis/v2 v2.35.0
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/server/agui v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/mongodb v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/redis v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/server/agui v1.13.1
+	github.com/aqcool/cool-agent-go/session/mongodb v1.13.1
+	github.com/aqcool/cool-agent-go/session/redis v1.13.1
 	github.com/openai/openai-go v1.12.0
 	github.com/r3labs/sse/v2 v2.10.0
 	github.com/stretchr/testify v1.11.1
@@ -21,8 +21,8 @@ require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.17.0 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/mongodb v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
-	github.com/aqcool/cool-agent-go/storage/redis v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
+	github.com/aqcool/cool-agent-go/storage/mongodb v1.13.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v1.13.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/coder/websocket v1.8.15 // indirect
@@ -56,9 +56,9 @@ require (
 )
 
 require (
-	github.com/aqcool/cool-agent-go/model/gemini v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/model/openai/sdkv3 v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/session/sqlite v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/model/gemini v1.13.1
+	github.com/aqcool/cool-agent-go/model/openai/sdkv3 v1.13.1
+	github.com/aqcool/cool-agent-go/session/sqlite v1.13.1
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/creack/pty v1.1.24 // indirect

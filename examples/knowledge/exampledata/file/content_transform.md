@@ -28,7 +28,7 @@ xxxxx					xxxxx					xxxxx
 First,     install the     framework:
 
 ```bash
-go get github.com/aqcool/cool-agent-go@main
+go get github.com/aqcool/cool-agent-go@v1.13.1
 ```
 
 Then,					create your     first agent:

@@ -11,10 +11,10 @@ replace (
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
-	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
-	github.com/aqcool/cool-agent-go/model/anthropic v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/model/gemini v1.13.1-0.20261220191307-37694fec5ade
-	github.com/aqcool/cool-agent-go/model/ollama v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go/model/anthropic v1.13.1
+	github.com/aqcool/cool-agent-go/model/gemini v1.13.1
+	github.com/aqcool/cool-agent-go/model/ollama v1.13.1
 	github.com/ollama/ollama v0.17.1
 	github.com/openai/openai-go v1.12.0
 	github.com/stretchr/testify v1.11.1
