@@ -646,7 +646,7 @@ sessionService, err := redis.NewService(
 
 ```go
 import (
-    "github.com/aqcool/cool-agent-go/storage"
+    storage "github.com/aqcool/cool-agent-go/storage/redis"
     "github.com/aqcool/cool-agent-go/session/redis"
 )
 

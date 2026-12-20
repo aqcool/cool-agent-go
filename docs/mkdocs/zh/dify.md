@@ -71,7 +71,7 @@ import (
 
 	"github.com/cloudernative/dify-sdk-go"
 	"github.com/aqcool/cool-agent-go/agent"
-	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	difyagent "github.com/aqcool/cool-agent-go/agent/dify"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/runner"
 	"github.com/aqcool/cool-agent-go/session/inmemory"
@@ -141,7 +141,7 @@ import (
 
 	"github.com/cloudernative/dify-sdk-go"
 	"github.com/aqcool/cool-agent-go/agent"
-	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	difyagent "github.com/aqcool/cool-agent-go/agent/dify"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/runner"
 	"github.com/aqcool/cool-agent-go/session/inmemory"

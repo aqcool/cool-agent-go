@@ -642,7 +642,7 @@ If multiple components need to use the same Redis instance, you can register and
 
 ```go
 import (
-    "github.com/aqcool/cool-agent-go/storage"
+    storage "github.com/aqcool/cool-agent-go/storage/redis"
     "github.com/aqcool/cool-agent-go/session/redis"
 )
 
