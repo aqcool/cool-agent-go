@@ -9,8 +9,8 @@ replace (
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/aqcool/cool-agent-go v1.13.0
-	github.com/aqcool/cool-agent-go/storage/postgres v0.0.0-20251030021201-13c22db836ca
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
+	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1-0.20261220191301-1a2ab1a8c165
 	github.com/jackc/pgx/v5 v5.7.2
 	github.com/pgvector/pgvector-go v0.2.3
 	github.com/stretchr/testify v1.11.1

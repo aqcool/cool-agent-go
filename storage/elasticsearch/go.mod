@@ -5,7 +5,7 @@ go 1.23
 replace github.com/aqcool/cool-agent-go => ../../
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
 	github.com/elastic/go-elasticsearch/v7 v7.17.10
 	github.com/elastic/go-elasticsearch/v8 v8.19.0
 	github.com/elastic/go-elasticsearch/v9 v9.1.0

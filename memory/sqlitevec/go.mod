@@ -7,7 +7,7 @@ toolchain go1.24.11
 replace github.com/aqcool/cool-agent-go => ../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/mattn/go-sqlite3 v1.14.32
 	github.com/stretchr/testify v1.11.1

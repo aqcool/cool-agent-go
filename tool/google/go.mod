@@ -5,7 +5,7 @@ go 1.24.0
 replace github.com/aqcool/cool-agent-go => ../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
 	google.golang.org/api v0.256.0
 )
 

@@ -5,7 +5,7 @@ go 1.24
 replace github.com/aqcool/cool-agent-go => ../../
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
 	github.com/aws/aws-sdk-go-v2 v1.41.7
 	github.com/aws/aws-sdk-go-v2/config v1.32.17
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.50.4
