@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://trpc-group.github.io/trpc-agent-go/zh/blog/summary/">
+        <link rel="canonical" href="https://aqcool.github.io/cool-agent-go/zh/blog/summary/">
       
       
         <link rel="prev" href="../memory/">
@@ -22,7 +22,7 @@
     
     
       
-        <title>长任务 Agent 上下文管理的设计与评测 - tRPC-Agent-Go</title>
+        <title>长任务 Agent 上下文管理的设计与评测 - Cool Agent Go</title>
       
     
     
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trpc-agent-go-summary-agent" class="md-skip">
+        <a href="#cool-agent-go-summary-agent" class="md-skip">
           跳转至
         </a>
       
@@ -100,7 +100,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="页眉">
-    <a href="../../" title="tRPC-Agent-Go" class="md-header__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-header__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
@@ -113,7 +113,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            tRPC-Agent-Go
+            Cool Agent Go
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -232,13 +232,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+        <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
       </div>
@@ -409,22 +409,22 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../" title="tRPC-Agent-Go" class="md-nav__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-nav__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
     </a>
-    tRPC-Agent-Go
+    Cool Agent Go
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+      <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
     </div>
@@ -3182,7 +3182,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
+    Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
     
   </span>
   
@@ -3310,13 +3310,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#trpc-agent-go-summary" class="md-nav__link">
+  <a href="#cool-agent-go-summary" class="md-nav__link">
     <span class="md-ellipsis">
-      三、tRPC-Agent-Go Summary 的设计主线
+      三、Cool Agent Go Summary 的设计主线
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="三、tRPC-Agent-Go Summary 的设计主线">
+    <nav class="md-nav" aria-label="三、Cool Agent Go Summary 的设计主线">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3717,7 +3717,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+    Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
     
   </span>
   
@@ -3740,7 +3740,7 @@
   
   
   <span class="md-ellipsis">
-    看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍
+    看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍
     
   </span>
   
@@ -3763,7 +3763,7 @@
   
   
   <span class="md-ellipsis">
-    降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践
+    降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践
     
   </span>
   
@@ -3786,7 +3786,7 @@
   
   
   <span class="md-ellipsis">
-    从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+    从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
     
   </span>
   
@@ -3970,7 +3970,7 @@
   
   
   <span class="md-ellipsis">
-    把工作放到合适边界：tRPC-Agent-Go Multi-Agent 设计与选型
+    把工作放到合适边界：Cool Agent Go Multi-Agent 设计与选型
     
   </span>
   
@@ -4075,13 +4075,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#trpc-agent-go-summary" class="md-nav__link">
+  <a href="#cool-agent-go-summary" class="md-nav__link">
     <span class="md-ellipsis">
-      三、tRPC-Agent-Go Summary 的设计主线
+      三、Cool Agent Go Summary 的设计主线
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="三、tRPC-Agent-Go Summary 的设计主线">
+    <nav class="md-nav" aria-label="三、Cool Agent Go Summary 的设计主线">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -4477,7 +4477,7 @@
 
 
   
-    <a href="https://github.com/trpc-group/trpc-agent-go/edit/main/docs/mkdocs/zh/blog/summary.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/aqcool/cool-agent-go/edit/main/docs/mkdocs/zh/blog/summary.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -4486,17 +4486,17 @@
     
       
     
-    <a href="https://github.com/trpc-group/trpc-agent-go/raw/main/docs/mkdocs/zh/blog/summary.md" title="查看本页的源代码" class="md-content__button md-icon">
+    <a href="https://github.com/aqcool/cool-agent-go/raw/main/docs/mkdocs/zh/blog/summary.md" title="查看本页的源代码" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
-<h1 id="trpc-agent-go-summary-agent">tRPC-Agent-Go Summary：长任务 Agent 上下文管理的设计与评测</h1>
+<h1 id="cool-agent-go-summary-agent">Cool Agent Go Summary：长任务 Agent 上下文管理的设计与评测</h1>
 <blockquote>
-<p><a href="https://github.com/trpc-group/trpc-agent-go">tRPC-Agent-Go</a> 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。</p>
-<p>本文聚焦 tRPC-Agent-Go 的 Session Summary 能力：它不是简单地“把历史总结短一点”，而是把长任务里的状态、原始事件、最近上下文和按需检索通道分层管理，让 Agent 在成本、延迟和事实可恢复性之间取得更稳的平衡。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。</p>
+<p><a href="https://github.com/aqcool/cool-agent-go">Cool Agent Go</a> 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。</p>
+<p>本文聚焦 Cool Agent Go 的 Session Summary 能力：它不是简单地“把历史总结短一点”，而是把长任务里的状态、原始事件、最近上下文和按需检索通道分层管理，让 Agent 在成本、延迟和事实可恢复性之间取得更稳的平衡。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。</p>
 </blockquote>
 <p><img alt="Summary 漫画：从历史变长到按需查证" src="../../../assets/img/blog/summary/comic_banner.png" /></p>
 <p>知识型、办公型 Agent 的价值，往往不在于回答一个孤立问题，而在于把用户分散在不同工作场景里的材料和动作连续起来。</p>
@@ -4507,7 +4507,7 @@
 <p>如果只是让模型概括几句，summary 会简单很多。麻烦在于，它要同时处理三件事：<strong>旧历史需要压缩，原始事实不能丢，最近几轮还要能继续接上。</strong></p>
 <p>接下来会沿着这样的主线往下讲：</p>
 <p>先介绍长任务 Agent 为什么会遇到上下文压力。长窗口、滑动窗口、定期摘要和向量召回都能解决一部分问题，但单独使用都有明显边界。</p>
-<p>再分析 tRPC-Agent-Go Summary 的设计。框架让 summary 负责当前状态，events 继续保存原始事实，最近几轮保留原文，必要时再通过 retrieval 找回旧证据。</p>
+<p>再分析 Cool Agent Go Summary 的设计。框架让 summary 负责当前状态，events 继续保存原始事实，最近几轮保留原文，必要时再通过 retrieval 找回旧证据。</p>
 <p>最后再用 LongMemEval 做一次边界验证：纯 summary 可以把 prompt 压得很小，但低频事实容易丢；加上 on-demand retrieval 后，系统可以在保持轻量上下文的同时，把早期事实找回来。</p>
 <p>换成框架设计语言，就是：</p>
 <blockquote>
@@ -4596,16 +4596,16 @@
 <blockquote>
 <p>旧历史压缩，最近状态保原文，原始事实可检索；跨会话长期信息交给长期记忆系统，本文先不展开。</p>
 </blockquote>
-<p>这也是 tRPC-Agent-Go Summary 的切入点。summary 不再只是一个孤立的“总结函数”，它会和 session、events、prompt 组装、检索能力一起工作，成为长任务上下文管理的一环。</p>
+<p>这也是 Cool Agent Go Summary 的切入点。summary 不再只是一个孤立的“总结函数”，它会和 session、events、prompt 组装、检索能力一起工作，成为长任务上下文管理的一环。</p>
 <hr />
-<h2 id="trpc-agent-go-summary">三、tRPC-Agent-Go Summary 的设计主线</h2>
-<p>tRPC-Agent-Go 的 session summary 最早在 <a href="https://github.com/trpc-group/trpc-agent-go/pull/256">trpc-group/trpc-agent-go#256</a> 中引入。这个 PR 中的讨论反复确认几件关键事情：summary 要不要成为新的历史本体，原始 events 要不要保留，summary 覆盖到哪里，下一轮 prompt 应该怎么拼，异步生成会不会造成竞态。</p>
+<h2 id="cool-agent-go-summary">三、Cool Agent Go Summary 的设计主线</h2>
+<p>Cool Agent Go 的 session summary 最早在 <a href="https://github.com/trpc-group/trpc-agent-go/pull/256">trpc-group/trpc-agent-go#256</a> 中引入。这个 PR 中的讨论反复确认几件关键事情：summary 要不要成为新的历史本体，原始 events 要不要保留，summary 覆盖到哪里，下一轮 prompt 应该怎么拼，异步生成会不会造成竞态。</p>
 <p>最后形成的设计可以概括为：</p>
 <blockquote>
 <p>Summary 是当前 session 的压缩视图，events 仍然是事实来源；下一轮 prompt 使用 summary + boundary 之后的增量 events。</p>
 </blockquote>
 <p>先看一张总图。它把框架里的几条链路分开了：Summary 负责状态压缩，Context Compaction 只处理容易膨胀的 tool result，Token Tailoring 是模型层最后兜底；on-demand retrieval 则在需要时回到原始 events 找证据。</p>
-<p><img alt="tRPC-Agent-Go Summary 上下文架构" src="../../../assets/img/blog/summary/context_layers.png" /></p>
+<p><img alt="Cool Agent Go Summary 上下文架构" src="../../../assets/img/blog/summary/context_layers.png" /></p>
 <p>后面的实现细节可以按五个大块理解：</p>
 <table>
 <thead>
@@ -4775,7 +4775,7 @@
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2"></a>本地/容器执行、读写执行链路长、接近窗口才压缩 -&gt; 同步 compaction 更稳
 </span></code></pre></div></td></tr></table></div>
 <blockquote>
-<p><strong>工程取舍：</strong> tRPC-Agent-Go 没有把异步或同步写死成唯一答案。默认异步适配更广的在线服务；<code>WithSyncSummaryIntraRun(true)</code> 和手动 <code>CreateSessionSummary(...)</code> 则给长 ReAct loop、coding agent、强一致压缩点留下空间。最终要按延迟、成本、缓存命中和窗口风险来选。</p>
+<p><strong>工程取舍：</strong> Cool Agent Go 没有把异步或同步写死成唯一答案。默认异步适配更广的在线服务；<code>WithSyncSummaryIntraRun(true)</code> 和手动 <code>CreateSessionSummary(...)</code> 则给长 ReAct loop、coding agent、强一致压缩点留下空间。最终要按延迟、成本、缓存命中和窗口风险来选。</p>
 </blockquote>
 <h4 id="322-summary">3.2.2 最近几轮不能轻易进 summary</h4>
 <p>第五轮关键取舍是最近保留区。</p>
@@ -5466,7 +5466,7 @@
 <p><strong>第五，tool result compaction 和 session summary 要分清楚。</strong></p>
 <p>Tool result 入场守卫解决的是「某个工具结果太大」。Session summary 解决的是「历史累计太长」。前者通常是截断、首尾保留、摘要或存档；后者是把一段历史变成结构化状态。</p>
 <p>这也是为什么业务里常常需要两者一起做：只做工具结果压缩，长任务仍然会持续堆历史；只做 summary，不治理工具结果，summary 输入会被噪声拖垮。</p>
-<p>如果业务自己有长期记忆或持久化系统，可以在 summary 前后通过 hook 做额外写入或上报。但这属于业务自己的长期信息治理，不等同于 tRPC-Agent-Go Summary，也不要求接入框架 memory。本篇先只讲 session summary，长期记忆后面可以单独展开。</p>
+<p>如果业务自己有长期记忆或持久化系统，可以在 summary 前后通过 hook 做额外写入或上报。但这属于业务自己的长期信息治理，不等同于 Cool Agent Go Summary，也不要求接入框架 memory。本篇先只讲 session summary，长期记忆后面可以单独展开。</p>
 <p>把这组约束放回框架里，大致就是：</p>
 <blockquote>
 <p>Summary 之前要先控制工具结果，summary 之后要保留增量原文，summary 本身要写成可以恢复任务状态的结构化文本。</p>
@@ -5648,7 +5648,7 @@
 <h3 id="71-events">7.1 原始 events 必须保留</h3>
 <p>紧凑 summary Exact Match 只有 <code>0.0143</code>。这说明 summary 很省，但不能承担所有事实记忆。</p>
 <p>如果框架把 summary 当成新的历史本体，原始 events 被删掉，那么后续就没有 <code>session_search</code> 和 <code>session_load</code>，也没有办法查回隐藏事实。</p>
-<p>所以 tRPC-Agent-Go 的设计是：summary 单独存，events 继续持久化。Summary 进 prompt，events 做事实底座。</p>
+<p>所以 Cool Agent Go 的设计是：summary 单独存，events 继续持久化。Summary 进 prompt，events 做事实底座。</p>
 <h3 id="72">7.2 最近保留区必须保原文</h3>
 <p>业务接续依赖刚发生的工具结果和用户反馈。</p>
 <p>如果 summary 后的增量 events 被截断，或者刚返回的 tool result 被马上压成一句模糊摘要，模型就容易重新探索、重复调用工具，或者漏掉用户刚刚修改的要求。</p>
@@ -6010,7 +6010,7 @@
 </blockquote>
 <hr />
 <h2 id="_4">九、写在最后：几个实现边界</h2>
-<p>回头看 tRPC-Agent-Go Summary，它要解决的不只是「把历史变短」。更重要的是守住几条边界。</p>
+<p>回头看 Cool Agent Go Summary，它要解决的不只是「把历史变短」。更重要的是守住几条边界。</p>
 <p>第一条边界：summary 不能烧掉原文。</p>
 <p>摘要写得再好，也不可能稳定保留所有名字、日期、编号和一次性偏好。原始 events 必须留下来。没有 events，就没有后面的审计、debug，也没有 on-demand retrieval。</p>
 <p>第二条边界：旧历史可以压，最近现场要留。</p>
@@ -6020,14 +6020,14 @@
 <p>第四条边界：summary 和长期记忆不要混用。</p>
 <p>Summary 是当前 session 的工作笔记；长期记忆是跨 session 的长期沉淀。前者帮助 Agent 继续当前任务，后者帮助 Agent 在新会话里记住稳定事实。两者可以通过 hook 协作，但不要互相替代。</p>
 <p>做到这里，summary 就从一个省 token 的配置项，变成了长任务上下文管理的一部分。</p>
-<p>tRPC-Agent-Go Summary 做的事情，就是把长对话拆成几类不同的信息通道：summary 保存可继续工作的状态，最近保留区保存刚发生的交互细节，events 保存原始事实，on-demand retrieval 在需要时找回隐藏历史；跨会话长期信息，则交给长期记忆系统处理。</p>
+<p>Cool Agent Go Summary 做的事情，就是把长对话拆成几类不同的信息通道：summary 保存可继续工作的状态，最近保留区保存刚发生的交互细节，events 保存原始事实，on-demand retrieval 在需要时找回隐藏历史；跨会话长期信息，则交给长期记忆系统处理。</p>
 <p>这套分层看起来比「把所有历史都塞给模型」复杂，但它带来的好处也很直接：summary prompt 可以单独调，最近保留区可以单独调，工具结果入场策略可以单独调，on-demand retrieval 和长期记忆也可以按业务需要再叠上去。</p>
 <p>评测也给了一个直接的提醒：在 100K tokens 级别历史里，完整塞进去不等于模型就能稳定找到证据；纯 summary 又太容易丢低频事实。更稳的方向，是把状态压缩、原文保留、按需检索拆开实现。</p>
 <p>最后，把这套设计压成一条工程判断：</p>
 <blockquote>
 <p>Summary 负责当前状态，events 负责原始事实，retrieval 负责按需查证；长期记忆负责跨会话沉淀。</p>
 </blockquote>
-<p>这也是 tRPC-Agent-Go 做 session summary 的出发点：减少输入 token 只是结果之一，更重要的是让长任务里的状态、事实和证据有各自的位置。</p>
+<p>这也是 Cool Agent Go 做 session summary 的出发点：减少输入 token 只是结果之一，更重要的是让长任务里的状态、事实和证据有各自的位置。</p>
 <h2 id="_5">参考资料</h2>
 <ul>
 <li>LongMemEval: <a href="https://arxiv.org/abs/2410.10813">Benchmarking Chat Assistants on Long-Term Interactive Memory</a></li>
@@ -6039,14 +6039,14 @@
 <li>Instruction Hierarchy: <a href="https://arxiv.org/abs/2404.13208">Training LLMs to Prioritize Privileged Instructions</a></li>
 <li>Claude Code prompt caching: <a href="https://claude.com/blog/lessons-from-building-claude-code-prompt-caching-is-everything">Lessons from building Claude Code: Prompt caching is everything</a></li>
 <li>DeepSeek API: <a href="https://api-docs.deepseek.com/quick_start/pricing">Models &amp; Pricing</a></li>
-<li>tRPC-Agent-Go 仓库：<a href="https://github.com/trpc-group/trpc-agent-go">github.com/trpc-group/trpc-agent-go</a></li>
-<li>tRPC-Agent-Go PR: <a href="https://github.com/trpc-group/trpc-agent-go/pull/1932">session: add cache-safe summary forking</a></li>
+<li>Cool Agent Go 仓库：<a href="https://github.com/aqcool/cool-agent-go">github.com/aqcool/cool-agent-go</a></li>
+<li>Cool Agent Go PR: <a href="https://github.com/trpc-group/trpc-agent-go/pull/1932">session: add cache-safe summary forking</a></li>
 <li>Summary Benchmark：<a href="https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/summary">trpc-agent-go-benchmark/summary</a></li>
 <li>Summary 使用文档：<a href="../../session/summary/">会话摘要（Summary）</a></li>
-<li>Summary 示例：<a href="https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary">examples/summary</a></li>
+<li>Summary 示例：<a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/summary">examples/summary</a></li>
 </ul>
 <h2 id="_6">使用与交流</h2>
-<p>欢迎使用 tRPC-Agent-Go 框架。如需详细的使用文档和示例，请访问 <a href="https://trpc-group.github.io/trpc-agent-go/">tRPC-Agent-Go 文档</a> 和 <a href="https://github.com/trpc-group/trpc-agent-go">GitHub 仓库</a>。Summary 的触发阈值、prompt 结构、检索配置这些细节，都很适合结合真实场景持续打磨。</p>
+<p>欢迎使用 Cool Agent Go 框架。如需详细的使用文档和示例，请访问 <a href="../../">Cool Agent Go 文档</a> 和 <a href="https://github.com/aqcool/cool-agent-go">GitHub 仓库</a>。Summary 的触发阈值、prompt 结构、检索配置这些细节，都很适合结合真实场景持续打磨。</p>
 
 
 
@@ -6069,7 +6069,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年8月10日 11:26:44 UTC">2026-08-10 11:26:44</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月20日 19:13:01 UTC">2026-12-20 19:13:01</span>
   </span>
 
     
@@ -6134,7 +6134,7 @@
                 
                 
               
-              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/trpc-group/trpc-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
+              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/aqcool/cool-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
             </div>
           
         </div>
@@ -6160,7 +6160,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../memory/" class="md-footer__link md-footer__link--prev" aria-label="上一页: tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入">
+          <a href="../memory/" class="md-footer__link md-footer__link--prev" aria-label="上一页: Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -6170,20 +6170,20 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
+                Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
               </div>
             </div>
           </a>
         
         
           
-          <a href="../evolution/" class="md-footer__link md-footer__link--next" aria-label="下一页: tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测">
+          <a href="../evolution/" class="md-footer__link md-footer__link--next" aria-label="下一页: Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+                Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
               </div>
             </div>
             <div class="md-footer__button md-icon">

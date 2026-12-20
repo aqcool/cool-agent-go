@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-  <title id="title">tRPC-Agent-Go Built-in Memory Configuration Choices</title>
+  <title id="title">Cool Agent Go Built-in Memory Configuration Choices</title>
   <desc id="desc">The diagram centers on memory.Service. The left side shows application code, Agentic, and Auto Memory write paths; the right side shows recent reads, relevant search, tools, and preload; the bottom shows keyword and vector backends. Policy, Assistant Episode, and background-job settings apply only to Auto Memory.</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">

@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://trpc-group.github.io/trpc-agent-go/zh/blog/codeexecutor/">
+        <link rel="canonical" href="https://aqcool.github.io/cool-agent-go/zh/blog/codeexecutor/">
       
       
         <link rel="prev" href="../promptcache/">
@@ -22,7 +22,7 @@
     
     
       
-        <title>从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境 - tRPC-Agent-Go</title>
+        <title>从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境 - Cool Agent Go</title>
       
     
     
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trpc-agent-go-code-executor-agent" class="md-skip">
+        <a href="#cool-agent-go-code-executor-agent" class="md-skip">
           跳转至
         </a>
       
@@ -100,7 +100,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="页眉">
-    <a href="../../" title="tRPC-Agent-Go" class="md-header__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-header__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
@@ -113,13 +113,13 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            tRPC-Agent-Go
+            Cool Agent Go
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+              从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
             
           </span>
         </div>
@@ -232,13 +232,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+        <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
       </div>
@@ -409,22 +409,22 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../" title="tRPC-Agent-Go" class="md-nav__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-nav__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
     </a>
-    tRPC-Agent-Go
+    Cool Agent Go
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+      <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
     </div>
@@ -3182,7 +3182,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
+    Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
     
   </span>
   
@@ -3228,7 +3228,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+    Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
     
   </span>
   
@@ -3251,7 +3251,7 @@
   
   
   <span class="md-ellipsis">
-    看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍
+    看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍
     
   </span>
   
@@ -3274,7 +3274,7 @@
   
   
   <span class="md-ellipsis">
-    降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践
+    降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践
     
   </span>
   
@@ -3306,7 +3306,7 @@
   
   
   <span class="md-ellipsis">
-    从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+    从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
     
   </span>
   
@@ -3319,7 +3319,7 @@
   
   
   <span class="md-ellipsis">
-    从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+    从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
     
   </span>
   
@@ -3772,7 +3772,7 @@
   
   
   <span class="md-ellipsis">
-    把工作放到合适边界：tRPC-Agent-Go Multi-Agent 设计与选型
+    把工作放到合适边界：Cool Agent Go Multi-Agent 设计与选型
     
   </span>
   
@@ -4081,7 +4081,7 @@
 
 
   
-    <a href="https://github.com/trpc-group/trpc-agent-go/edit/main/docs/mkdocs/zh/blog/codeexecutor.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/aqcool/cool-agent-go/edit/main/docs/mkdocs/zh/blog/codeexecutor.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -4090,21 +4090,21 @@
     
       
     
-    <a href="https://github.com/trpc-group/trpc-agent-go/raw/main/docs/mkdocs/zh/blog/codeexecutor.md" title="查看本页的源代码" class="md-content__button md-icon">
+    <a href="https://github.com/aqcool/cool-agent-go/raw/main/docs/mkdocs/zh/blog/codeexecutor.md" title="查看本页的源代码" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
-<h1 id="trpc-agent-go-code-executor-agent">从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境</h1>
+<h1 id="cool-agent-go-code-executor-agent">从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境</h1>
 <blockquote>
-<p>本文聚焦 tRPC-Agent-Go 的 Code Executor：它不是简单地把模型输出的代码块跑一下，而是把 Agent 的文件、命令、workspace、执行后端和安全边界组织成一条可描述、可替换、可治理的执行链路。</p>
+<p>本文聚焦 Cool Agent Go 的 Code Executor：它不是简单地把模型输出的代码块跑一下，而是把 Agent 的文件、命令、workspace、执行后端和安全边界组织成一条可描述、可替换、可治理的执行链路。</p>
 </blockquote>
 <p>大模型应用从 Chat 走向 Agent 后，模型生成的内容开始进入工具调用、文件处理和代码执行链路。此时，框架面对的不再只是 prompt 和 response 的组织问题，还要管理执行环境、文件流转、后端差异和安全边界。</p>
 <p>这就是 Code Executor 要解决的问题。</p>
 <p>对一个生产级 Agent 框架来说，代码执行至少涉及三件事：执行上下文如何组织，文件和产物如何流转；执行后端如何抽象，才能同时接入本地、容器、Jupyter、远程沙箱和本地 OS 级沙箱；安全边界如何落地，才能约束命令可访问的目录、环境变量和网络。</p>
-<p>tRPC-Agent-Go 的 Code Executor 设计，正是围绕这条执行链路展开的。本文会沿着这条链路展开：先从 Agent 代码执行的风险说起，再看 Code Executor、Workspace、Engine，以及 local、container、jupyter、e2b、sandbox 五类执行后端的设计取舍，最后落到后端选型建议和参考资料。</p>
+<p>Cool Agent Go 的 Code Executor 设计，正是围绕这条执行链路展开的。本文会沿着这条链路展开：先从 Agent 代码执行的风险说起，再看 Code Executor、Workspace、Engine，以及 local、container、jupyter、e2b、sandbox 五类执行后端的设计取舍，最后落到后端选型建议和参考资料。</p>
 <h2 id="_1">一、从文本生成到代码执行</h2>
 <p>先看 Agent 为什么需要执行代码。</p>
 <p>很多任务不能只依赖模型直接推理完成。用户可能让 Agent 分析一个 CSV，生成一张图，跑一个单元测试，检查一个仓库里的 API 调用关系，批量处理一组文档，或者把中间结果保存成 Markdown、JSON、PDF、图片等制品。这些任务的答案不是从模型参数中直接生成的，而是依赖运行时计算、文件系统和外部工具。</p>
@@ -4133,7 +4133,7 @@
 </span></code></pre></div></td></tr></table></div>
 <p>这条链路里，真正重要的是“可控”。能执行只是第一步；知道在哪里执行、能访问和修改什么、产物去哪、后端能力如何声明，才是框架设计的核心。</p>
 <h2 id="code-executor">二、Code Executor 的核心：从代码块到执行链路</h2>
-<p>tRPC-Agent-Go 的 <code>codeexecutor.CodeExecutor</code> 对外看起来很简单：</p>
+<p>Cool Agent Go 的 <code>codeexecutor.CodeExecutor</code> 对外看起来很简单：</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span>
 <span class="normal"><a href="#__codelineno-2-2">2</a></span>
 <span class="normal"><a href="#__codelineno-2-3">3</a></span>
@@ -4173,14 +4173,14 @@
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="w">    </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">WithEnableCodeExecutionResponseProcessor</span><span class="p">(</span><span class="kc">false</span><span class="p">),</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
-<p>这样做会保留 Code Executor 作为工具和 workspace 的运行时能力，同时关闭最终回复扫描。这也是理解 tRPC-Agent-Go Code Executor 的关键：它承担的是执行链路的运行时能力，不只是代码块处理。</p>
+<p>这样做会保留 Code Executor 作为工具和 workspace 的运行时能力，同时关闭最终回复扫描。这也是理解 Cool Agent Go Code Executor 的关键：它承担的是执行链路的运行时能力，不只是代码块处理。</p>
 <p>为了支撑这些路径，框架必须先把“执行”放进一个稳定上下文里，再用统一接口接入不同后端。这就是 Workspace 与 Engine 要解决的问题。</p>
 <h2 id="workspace-engine">三、Workspace 与 Engine：执行上下文和后端抽象</h2>
 <h3 id="workspace">Workspace：把执行从“命令”变成“上下文”</h3>
 <p>如果只运行一条命令，似乎传入 <code>cmd</code>、<code>args</code>、<code>env</code>、<code>cwd</code> 就够了。但 Agent 的执行通常不是孤立命令，而是围绕一组文件持续展开。</p>
 <p>比如用户上传了一个 <code>report.pdf</code>，Agent 需要先把它放进执行环境；接着运行 Python 抽取内容；再把中间 JSON 放到工作目录；最后生成 <code>summary.md</code> 和 <code>chart.png</code>。下一轮用户又问“把刚才那张图换成柱状图”，Agent 最好能继续基于上一次的文件状态工作。</p>
 <p>这时，Workspace 就不再是一个临时目录，而是 Agent 执行过程中的状态容器和文件边界。</p>
-<p>tRPC-Agent-Go 的 workspace 约定了几个关键目录：<code>work/inputs/</code> 放执行前准备好的输入文件，例如用户上传文件或 artifact 引用物化后的文件；<code>work/</code> 是主要工作目录，用来保存中间文件、脚本和分析过程数据；<code>out/</code> 放最终结果，方便后续读取或保存为产物；<code>runs/</code> 则用于保存日志、辅助文件和单次运行的过程数据。</p>
+<p>Cool Agent Go 的 workspace 约定了几个关键目录：<code>work/inputs/</code> 放执行前准备好的输入文件，例如用户上传文件或 artifact 引用物化后的文件；<code>work/</code> 是主要工作目录，用来保存中间文件、脚本和分析过程数据；<code>out/</code> 放最终结果，方便后续读取或保存为产物；<code>runs/</code> 则用于保存日志、辅助文件和单次运行的过程数据。</p>
 <p>这个目录约定有两个价值。</p>
 <p>第一，它让模型和工具有稳定协作语言。模型不需要知道文件 staging 的底层过程，只要知道“用户输入通常在 <code>work/inputs/</code>，中间处理放在 <code>work/</code>，最终结果写到 <code>out/</code>”。稳定路径降低了 prompt 和工具实现之间的耦合。</p>
 <p>第二，它让框架能把文件输入输出纳入生命周期管理。外部文件可以通过消息里的 file data、file path 或 <code>artifact://...</code> 引用进入 workspace；执行结束后，框架可以按 pattern collect 输出文件，也可以把重要产物保存到 artifact service。</p>
@@ -4193,7 +4193,7 @@
 </ul>
 <h3 id="engine">Engine：统一后端，而不是统一安全等级</h3>
 <p>有了 Workspace，还需要回答另一个问题：这个 workspace 到底由谁管理，文件怎么进去，程序由谁运行？这三件事在一次任务里经常同时出现，但它们的变化原因不同。把生命周期、文件系统和程序运行拆开，才能让不同后端复用同一套上层工具链。</p>
-<p>tRPC-Agent-Go 把这部分拆成了三层接口：</p>
+<p>Cool Agent Go 把这部分拆成了三层接口：</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-5-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-5-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-5-3"> 3</a></span>
@@ -4334,7 +4334,7 @@
 <p>Code Executor 是执行体系；sandbox 是其中一种更强调安全边界的后端。没有 sandbox，Code Executor 仍然可以通过 local、container、jupyter、e2b 运行；有了 sandbox，Code Executor 才能在本地 OS 级边界上回答“模型生成的命令到底能访问和修改哪些资源”。</p>
 <p>理解 sandbox，可以先看四个运行时问题，再和主流 Agent 沙箱做一个对照。</p>
 <h3 id="1">1. 文件系统：哪些可读，哪些可写，哪些禁止访问</h3>
-<p>tRPC-Agent-Go sandbox 的权限模型围绕 <code>PermissionProfile</code> 展开。它把文件系统策略和网络策略放在同一个 profile 里，避免调用方组合出自相矛盾的策略。</p>
+<p>Cool Agent Go sandbox 的权限模型围绕 <code>PermissionProfile</code> 展开。它把文件系统策略和网络策略放在同一个 profile 里，避免调用方组合出自相矛盾的策略。</p>
 <p><code>ReadOnlyProfile</code> 表示宿主根文件系统只读、网络受限，适合只需要读取环境、尽量不写文件的任务。<code>WorkspaceWriteProfile</code> 是默认 managed profile：根文件系统只读，workspace 及其工作目录可写，网络受限，适合大多数本地 sandbox 执行。<code>DangerFullAccessProfile</code> 会显式禁用 sandbox 并开启网络，只适合完全可信、确实需要完整宿主权限的特殊任务。<code>ExternalSandboxProfile</code> 则表示隔离由外部系统提供，例如外部容器、远程平台或上层系统。</p>
 <p><code>WorkspaceWriteProfile</code> 的含义非常贴近 Agent 执行：外部世界默认只读，真正允许写入的是 session workspace、<code>work</code>、<code>out</code>、<code>runs</code>、<code>skills</code>、<code>home</code>、<code>tmp</code> 等执行所需目录。</p>
 <p>在这个基础上，调用方可以通过 <code>WithReadPaths</code>、<code>WithWritePaths</code> 增加显式路径授权，也可以通过 <code>WithNoAccessPaths</code>、<code>WithNoAccessGlobs</code> 屏蔽敏感路径。这里的策略不是 prompt 约束，而是运行时挂载（mount）和路径规则约束。</p>
@@ -4364,7 +4364,7 @@
 <p>但这不等于默认不继承宿主变量。源码里的 <code>ShellEnvironmentPolicy</code> 空值会归一化为 <code>ShellEnvironmentPolicyInheritAll</code>，也就是默认会从宿主环境构造变量集，只是通过 <code>--clearenv</code> 和 <code>--setenv</code> 显式注入到沙箱进程中。生产环境如果要降低密钥泄露风险，应显式配置更严格的策略，例如选择 <code>ShellEnvironmentPolicyInheritCore</code> 或 <code>ShellEnvironmentPolicyInheritNone</code>，开启 <code>ApplyDefaultExcludes</code>，使用 <code>IncludeOnly</code> 做最终 allow-list，或者只通过最小化的 <code>Set</code> 注入必要变量。</p>
 <p>这和 <code>workspace_exec</code> 的 <code>CleanEnv</code> 能力形成呼应。命令策略如果依赖干净环境，就必须确认后端真正支持，而不是只在参数里写了 <code>CleanEnv: true</code>。</p>
 <h3 id="4-os">4. 进程与系统能力：用 OS 原语约束子进程</h3>
-<p>在 Linux 上，tRPC-Agent-Go sandbox 使用 bubblewrap 构造执行环境。典型参数包括：</p>
+<p>在 Linux 上，Cool Agent Go sandbox 使用 bubblewrap 构造执行环境。典型参数包括：</p>
 <div class="language-text highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-10-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-10-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-10-3"> 3</a></span>
@@ -4400,7 +4400,7 @@
 <h3 id="sandbox_1">取舍一：不直接绑定某一个 sandbox</h3>
 <p>如果只看安全，似乎框架应该默认强制所有执行都走 sandbox。但 Agent 框架服务的场景并不单一。</p>
 <p>本地开发需要快速反馈，<code>local</code> 很方便；生产服务可能已有容器平台，<code>container</code> 更自然；数据分析需要 kernel 状态，<code>jupyter</code> 更合适；云端执行可以交给 <code>e2b</code>；本地高约束场景才适合 <code>sandbox</code>。</p>
-<p>如果框架直接绑定某一个 sandbox，就会牺牲部署灵活性。tRPC-Agent-Go 选择的是更底层的抽象：把 workspace、文件系统和程序运行抽象出来，让不同后端接入同一套上层工具链。</p>
+<p>如果框架直接绑定某一个 sandbox，就会牺牲部署灵活性。Cool Agent Go 选择的是更底层的抽象：把 workspace、文件系统和程序运行抽象出来，让不同后端接入同一套上层工具链。</p>
 <h3 id="_3">取舍二：能力必须显式声明</h3>
 <p>统一接口之后，最危险的误区是“大家实现了同一个接口，所以能力一样”。实际不是。</p>
 <p>例如 <code>RunProgramSpec.CleanEnv</code> 只有在后端真正能以干净环境启动程序时才有意义。框架用 <code>Capabilities.SupportsCleanEnv</code> 显式声明这一点。<code>workspace_exec</code> 启用命令 allow/deny policy 时，如果发现后端没有声明支持，就应该 fail closed。</p>
@@ -4480,18 +4480,18 @@
 <p>回到开头的问题：Code Executor 到底是什么？</p>
 <p>它不是“让模型跑一段代码”的小功能。那只是最表层的能力。</p>
 <p>在 Agent 框架里，Code Executor 的本质是把模型执行副作用系统化。Workspace 管理文件和状态，Engine 抽象不同执行后端，Capabilities 暴露能力差异，<code>workspace_exec</code> 和 <code>workspaceio</code> 把执行能力接入模型工具调用与业务回调。</p>
-<p>所以，tRPC-Agent-Go 的 Code Executor 可以用一句话概括：</p>
+<p>所以，Cool Agent Go 的 Code Executor 可以用一句话概括：</p>
 <blockquote>
 <p>它把 Agent 从文本生成推进到可控执行，同时把执行产生的副作用纳入一套边界可描述、后端可替换、策略可管控的运行时体系。</p>
 </blockquote>
 <p>Sandbox 是 Code Executor 安全边界的重要落点，但它并不等同于 Code Executor 本身。Code Executor 的价值，是让 sandbox、container 或远程提供方都能成为同一套执行体系中的可替换后端。</p>
 <h2 id="_7">八、参考资料</h2>
 <ul>
-<li><a href="https://github.com/trpc-group/trpc-agent-go">tRPC-Agent-Go GitHub 仓库</a></li>
-<li><a href="https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/codeexecutor.md">tRPC-Agent-Go CodeExecutor 中文文档</a></li>
-<li><a href="https://github.com/trpc-group/trpc-agent-go/tree/main/codeexecutor">tRPC-Agent-Go codeexecutor 源码目录</a></li>
-<li><a href="https://github.com/trpc-group/trpc-agent-go/tree/main/tool/workspaceexec">tRPC-Agent-Go workspace_exec 工具源码目录</a></li>
-<li><a href="https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/sandbox/docs/README.md">tRPC-Agent-Go sandbox 后端文档</a></li>
+<li><a href="https://github.com/aqcool/cool-agent-go">Cool Agent Go GitHub 仓库</a></li>
+<li><a href="https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/codeexecutor.md">Cool Agent Go CodeExecutor 中文文档</a></li>
+<li><a href="https://github.com/aqcool/cool-agent-go/tree/main/codeexecutor">Cool Agent Go codeexecutor 源码目录</a></li>
+<li><a href="https://github.com/aqcool/cool-agent-go/tree/main/tool/workspaceexec">Cool Agent Go workspace_exec 工具源码目录</a></li>
+<li><a href="https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/sandbox/docs/README.md">Cool Agent Go sandbox 后端文档</a></li>
 <li><a href="https://code.claude.com/docs/en/sandboxing">Claude Code: Configure the sandboxed Bash tool</a></li>
 <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic Engineering: Making Claude Code more secure and autonomous with sandboxing</a></li>
 <li><a href="https://developers.openai.com/codex/concepts/sandboxing">OpenAI Developers: Codex sandboxing concepts</a></li>
@@ -4526,7 +4526,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年7月10日 03:04:33 UTC">2026-07-10 03:04:33</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月20日 19:13:01 UTC">2026-12-20 19:13:01</span>
   </span>
 
     
@@ -4591,7 +4591,7 @@
                 
                 
               
-              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/trpc-group/trpc-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
+              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/aqcool/cool-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
             </div>
           
         </div>
@@ -4617,7 +4617,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../promptcache/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践">
+          <a href="../promptcache/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -4627,7 +4627,7 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践
+                降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践
               </div>
             </div>
           </a>

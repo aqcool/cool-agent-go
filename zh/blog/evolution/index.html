@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://trpc-group.github.io/trpc-agent-go/zh/blog/evolution/">
+        <link rel="canonical" href="https://aqcool.github.io/cool-agent-go/zh/blog/evolution/">
       
       
         <link rel="prev" href="../summary/">
@@ -22,7 +22,7 @@
     
     
       
-        <title>tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测 - tRPC-Agent-Go</title>
+        <title>Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测 - Cool Agent Go</title>
       
     
     
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trpc-agent-go-evolutionagent" class="md-skip">
+        <a href="#cool-agent-go-evolutionagent" class="md-skip">
           跳转至
         </a>
       
@@ -100,7 +100,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="页眉">
-    <a href="../../" title="tRPC-Agent-Go" class="md-header__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-header__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
@@ -113,13 +113,13 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            tRPC-Agent-Go
+            Cool Agent Go
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+              Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
             
           </span>
         </div>
@@ -232,13 +232,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+        <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
       </div>
@@ -409,22 +409,22 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../" title="tRPC-Agent-Go" class="md-nav__button md-logo" aria-label="tRPC-Agent-Go" data-md-component="logo">
+    <a href="../../" title="Cool Agent Go" class="md-nav__button md-logo" aria-label="Cool Agent Go" data-md-component="logo">
       
   <img src="../../../assets/img/logo.png" alt="logo">
 
     </a>
-    tRPC-Agent-Go
+    Cool Agent Go
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/trpc-group/trpc-agent-go" title="前往仓库" class="md-source" data-md-component="source">
+      <a href="https://github.com/aqcool/cool-agent-go" title="前往仓库" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
-    trpc-group/trpc-agent-go
+    aqcool/cool-agent-go
   </div>
 </a>
     </div>
@@ -3182,7 +3182,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
+    Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
     
   </span>
   
@@ -3237,7 +3237,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+    Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
     
   </span>
   
@@ -3250,7 +3250,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+    Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
     
   </span>
   
@@ -3506,7 +3506,7 @@
   
   
   <span class="md-ellipsis">
-    看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍
+    看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍
     
   </span>
   
@@ -3529,7 +3529,7 @@
   
   
   <span class="md-ellipsis">
-    降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践
+    降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践
     
   </span>
   
@@ -3552,7 +3552,7 @@
   
   
   <span class="md-ellipsis">
-    从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+    从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
     
   </span>
   
@@ -3736,7 +3736,7 @@
   
   
   <span class="md-ellipsis">
-    把工作放到合适边界：tRPC-Agent-Go Multi-Agent 设计与选型
+    把工作放到合适边界：Cool Agent Go Multi-Agent 设计与选型
     
   </span>
   
@@ -4009,7 +4009,7 @@
 
 
   
-    <a href="https://github.com/trpc-group/trpc-agent-go/edit/main/docs/mkdocs/zh/blog/evolution.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/aqcool/cool-agent-go/edit/main/docs/mkdocs/zh/blog/evolution.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -4018,26 +4018,26 @@
     
       
     
-    <a href="https://github.com/trpc-group/trpc-agent-go/raw/main/docs/mkdocs/zh/blog/evolution.md" title="查看本页的源代码" class="md-content__button md-icon">
+    <a href="https://github.com/aqcool/cool-agent-go/raw/main/docs/mkdocs/zh/blog/evolution.md" title="查看本页的源代码" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
-<h1 id="trpc-agent-go-evolutionagent">tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测</h1>
-<p>当 Agent 从“把这一次做完”走向“下一次做得更好”，系统还需要保存做事的方法：工具怎样组合、失败怎样恢复、结果怎样验收。Evolution 把执行过程整理成 Skill，再通过评测、审批、发布和回滚，让后续任务可以复用这些方法。本文从 Hermes Agent 的程序性记忆出发，介绍 tRPC-Agent-Go 在线学习与离线优化的原理、接入方式，以及 SkillCraft Benchmark 如何判断一个候选应该被接受还是拒绝。</p>
+<h1 id="cool-agent-go-evolutionagent">Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测</h1>
+<p>当 Agent 从“把这一次做完”走向“下一次做得更好”，系统还需要保存做事的方法：工具怎样组合、失败怎样恢复、结果怎样验收。Evolution 把执行过程整理成 Skill，再通过评测、审批、发布和回滚，让后续任务可以复用这些方法。本文从 Hermes Agent 的程序性记忆出发，介绍 Cool Agent Go 在线学习与离线优化的原理、接入方式，以及 SkillCraft Benchmark 如何判断一个候选应该被接受还是拒绝。</p>
 <blockquote>
-<p><a href="https://github.com/trpc-group/trpc-agent-go">tRPC-Agent-Go</a> 是面向 Go 语言的开源 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。欢迎在 GitHub 上 Star、试用并参与共建。</p>
-<p>版本要求：本文使用的 Evolution API 需要 tRPC-Agent-Go <strong>v1.11.0 及以上版本</strong>。</p>
+<p><a href="https://github.com/aqcool/cool-agent-go">Cool Agent Go</a> 是面向 Go 语言的开源 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。欢迎在 GitHub 上 Star、试用并参与共建。</p>
+<p>版本要求：本文使用的 Evolution API 需要 Cool Agent Go <strong>v1.11.0 及以上版本</strong>。</p>
 </blockquote>
 <p><img alt="Evolution 漫画：从一次执行到下一次复用" src="../../../assets/img/blog/evolution/comic_banner.png" /></p>
 <p>设想一个多城市天气报告任务。Agent 第一次接到它时，往往要先找城市经纬度，再调用天气接口，处理时区和空字段，遇到超时还要重试，最后检查每个城市是否都有结果。整个过程可能绕了几次路，但 Agent 最终交付了正确报告。</p>
 <p>问题出在第二次。用户只是换了几个城市，Agent 却可能再次查询接口说明，再次试错参数，再次犯已经修复过的错误。模型没有“失忆”，因为上一次对话也许仍然保存在 Session 里；系统缺少的是把对话和工具调用记录整理成“以后遇到这类任务应该怎么做”的操作方法。</p>
 <p>这正是 Agent 自进化要解决的问题：从一次执行中找出稳定、可复用的部分，整理成后续任务能够主动加载的 Skill。否则，Session 一旦结束，这次试错得到的方法就很难再被利用。这里被创建和修改的始终是 Skill，线上模型的权重不会随任务执行而改变。</p>
-<p>tRPC-Agent-Go Evolution 为此提供了两种方式。在线学习在真实任务结束后异步检查本次执行，找出用户纠错、错误恢复和多步工具调用中值得保存的方法；离线优化使用一组可重复执行的样本，反复改写并比较一份既定 Skill，最后再用预留样本独立评测。两种方式产生的候选都可以进入后续的自动检查、人工审批、发布和回滚流程。</p>
+<p>Cool Agent Go Evolution 为此提供了两种方式。在线学习在真实任务结束后异步检查本次执行，找出用户纠错、错误恢复和多步工具调用中值得保存的方法；离线优化使用一组可重复执行的样本，反复改写并比较一份既定 Skill，最后再用预留样本独立评测。两种方式产生的候选都可以进入后续的自动检查、人工审批、发布和回滚流程。</p>
 <p>配套的 <a href="https://github.com/trpc-group/trpc-agent-go-benchmark">trpc-agent-go-benchmark</a> 分三步检查效果：产生了 Skill，后续任务是否真的更好？在开发数据上得分更高的候选，在未见样本上是否仍然有效？通过独立评测以后，放回完整 Evolution 运行流程，收益是否依然存在？</p>
-<p>全文先用 Hermes Agent 解释程序性记忆，再依次介绍 tRPC-Agent-Go 的在线学习、离线优化、接入方式和 SkillCraft Benchmark。核心结论是：</p>
+<p>全文先用 Hermes Agent 解释程序性记忆，再依次介绍 Cool Agent Go 的在线学习、离线优化、接入方式和 SkillCraft Benchmark。核心结论是：</p>
 <blockquote>
 <p>Agent 自进化把执行过程中学到的方法写成 Skill，再根据检查和评测结果决定是否供后续任务使用。</p>
 </blockquote>
@@ -4071,10 +4071,10 @@
 </tr>
 </tbody>
 </table>
-<p>这里的 Session Search 指 Hermes 查询历史会话和工具调用记录的能力；本文后面讨论 tRPC-Agent-Go 时，重点放在 Memory 与 Skill 的区别。</p>
+<p>这里的 Session Search 指 Hermes 查询历史会话和工具调用记录的能力；本文后面讨论 Cool Agent Go 时，重点放在 Memory 与 Skill 的区别。</p>
 <p>假如 Agent 把那次天气任务原样写进 Memory，未来找回来的只是一段故事：当时查了北京、上海和深圳，用了哪些参数，遇到了哪次超时。Skill 要做的事情更难一些。它要去掉城市名、临时路径和偶然数字，只留下可以迁移到其他任务的结构：先完成地理编码，再按统一时区取数；个别城市失败时局部重试，不要整批重跑；生成报告前检查城市集合是否完整。</p>
 <p>这种“知道怎样做”的记忆，在认知科学里常被称为 procedural memory，也就是程序性记忆。系统应该优先保证保存下来的方法准确、可复用，而不是不断增加原始对话记录。</p>
-<p>Hermes 的 Skill 还采用 progressive disclosure，也就是“渐进式披露”。模型一开始只看到 Skill 的索引和简介；判断某条 Skill 与当前任务有关后，再用 <code>skill_view(name)</code> 加载完整正文；正文如果引用了额外材料，再继续读取具体 reference。这样既不会把整个 Skill 库塞进每轮 prompt，也不会因为节省上下文而让 Agent 完全看不到已有经验。tRPC-Agent-Go 的 <code>skill_load</code> 采用的也是同一类思路：先让 Agent 知道有哪些能力，需要时再读正文。</p>
+<p>Hermes 的 Skill 还采用 progressive disclosure，也就是“渐进式披露”。模型一开始只看到 Skill 的索引和简介；判断某条 Skill 与当前任务有关后，再用 <code>skill_view(name)</code> 加载完整正文；正文如果引用了额外材料，再继续读取具体 reference。这样既不会把整个 Skill 库塞进每轮 prompt，也不会因为节省上下文而让 Agent 完全看不到已有经验。Cool Agent Go 的 <code>skill_load</code> 采用的也是同一类思路：先让 Agent 知道有哪些能力，需要时再读正文。</p>
 <p>有了可读的 Skill，还要回答谁来写。Hermes 允许前台 Agent 在复杂任务完成后直接调用 <code>skill_manage</code>，保存刚刚走通的流程；如果实际加载的 Skill 过时或缺少关键步骤，也可以当场修改。这种方式能够利用完整的任务上下文，但写 Skill 会消耗当前任务的 token 和时间，而且前台 Agent 未必每次都会主动执行。</p>
 <p>因此 Hermes 又提供了后台复盘。主任务已经回复用户、并且满足复盘条件后，系统会复制一份会话快照，交给一个隔离的后台 Agent。这个 Agent 能回看任务，却只能读写记忆和 Skill，不能重新调用天气接口、代码执行器等业务工具。即使它复盘失败，用户已经拿到的结果也不受影响。源码把这个后台角色称为 Reviewer。这里的设计要求很明确：<strong>后台复盘可以慢一些，也可以单独失败，但不能延长当前请求的返回时间，更不能把已经成功的任务改判为失败。</strong></p>
 <p>Reviewer 会先检查本次已经加载的 Skill 是否需要修改；只有任务中出现了一类新的通用流程时，才创建新 Skill。随着 Skill 数量增加，Curator 负责统计哪些 Skill 经常被查看、使用和修改，合并内容重叠的条目，把长期不用的内容标记为待清理或归档，保护禁止自动整理的重要条目，并在修改前保留备份。自动整理出错时，可以用备份恢复。</p>
@@ -4086,12 +4086,12 @@
     E --&gt; C
     C --&gt; F["Curator 去重、归档、回滚"]</code></pre>
 <p>Hermes 的做法可以概括为：Agent 完成任务后，把可复用的方法整理成程序性记忆。不过，Hermes 更偏个人或单机运行环境；把同样的做法放进服务端框架，还要处理更多问题。多个应用和用户是否共享 Skill？自动 Reviewer 能不能覆盖人工维护的 Skill？失败任务产生的候选是否允许发布？两个 Reviewer 同时创建近义 Skill 怎么办？谁负责批准、记录和回滚？</p>
-<p>tRPC-Agent-Go 在设计 Evolution 时，也重新思考过“程序性记忆应该存在哪里”。早期方案还没有独立的 Evolution Service；沿着经典记忆分类，这条链路曾尝试在语义记忆和情景记忆之外，把任务方法作为第三类 Memory 保存。概念上很顺：既然“用户偏好什么”和“过去发生过什么”可以成为数据库里的一条记忆，那么“这类任务应该怎样做”似乎也可以。</p>
-<p>接入应用以后，Memory 记录与 Skill 文档的差异显现出来。Memory 适合保存可以独立查询的数据库记录，方法却往往是一份有顺序、有适用条件、有结果检查和失败处理的完整说明；把它拆成若干记录，容易丢掉步骤之间的关系，整段保存又会变成一条过长的事实。Skill 更适合保存这种方法：它是一份可读、可编辑、可按需加载，也能引用补充材料的文档。因此，tRPC-Agent-Go 改为用 Skill 保存程序性记忆。Evolution Service 负责从执行记录生成 Skill，并完成评测、发布和回滚。</p>
-<p>tRPC-Agent-Go Evolution 明确定义了 Skill 的生成、检查、审批、发布和回滚流程，不再只靠 prompt 要求 Agent 自觉执行。</p>
+<p>Cool Agent Go 在设计 Evolution 时，也重新思考过“程序性记忆应该存在哪里”。早期方案还没有独立的 Evolution Service；沿着经典记忆分类，这条链路曾尝试在语义记忆和情景记忆之外，把任务方法作为第三类 Memory 保存。概念上很顺：既然“用户偏好什么”和“过去发生过什么”可以成为数据库里的一条记忆，那么“这类任务应该怎样做”似乎也可以。</p>
+<p>接入应用以后，Memory 记录与 Skill 文档的差异显现出来。Memory 适合保存可以独立查询的数据库记录，方法却往往是一份有顺序、有适用条件、有结果检查和失败处理的完整说明；把它拆成若干记录，容易丢掉步骤之间的关系，整段保存又会变成一条过长的事实。Skill 更适合保存这种方法：它是一份可读、可编辑、可按需加载，也能引用补充材料的文档。因此，Cool Agent Go 改为用 Skill 保存程序性记忆。Evolution Service 负责从执行记录生成 Skill，并完成评测、发布和回滚。</p>
+<p>Cool Agent Go Evolution 明确定义了 Skill 的生成、检查、审批、发布和回滚流程，不再只靠 prompt 要求 Agent 自觉执行。</p>
 <hr />
 <h2 id="evolution-skill">二、Evolution 创建和修改的是 Skill</h2>
-<p>“自进化”这个词容易引起误解，所以先说明范围。<strong>tRPC-Agent-Go Evolution 管理模型之外的 Skill，不修改模型权重。</strong> Session 继续保存当前任务的上下文，Memory 继续保存跨会话事实，Summary 继续压缩长对话；Evolution 负责创建、优化、发布和回滚 Skill。</p>
+<p>“自进化”这个词容易引起误解，所以先说明范围。<strong>Cool Agent Go Evolution 管理模型之外的 Skill，不修改模型权重。</strong> Session 继续保存当前任务的上下文，Memory 继续保存跨会话事实，Summary 继续压缩长对话；Evolution 负责创建、优化、发布和回滚 Skill。</p>
 <table>
 <thead>
 <tr>
@@ -4202,7 +4202,7 @@
 <p>平均分有一个明显的盲点：候选可能在多数普通任务上略有提升，却在少数不能出错的任务上明显退步。为此，业务可以把某条 Holdout 用例标记为 <code>Critical</code>。它不是第四组数据，也不是 Optimizer 自动计算出的风险等级，只表示“这条用例不允许退步”。例如，天气报告中“缺少任意一个城市都算失败”的用例就可以这样标记。即使候选的平均分达到要求，只要某条 <code>Critical</code> 用例的得分低于初始 Skill，框架也不会允许提交这个候选。</p>
 <p>Holdout 之所以能检验未见任务，是因为它此前没有参与任何修改。如果团队看过结果后继续针对这组任务调整 Skill，这些任务就已经进入开发过程；下一轮可以把它们移入 Validation，同时准备一组新的 Holdout。</p>
 <h3 id="gepa-skill">GEPA 如何一步步改进 Skill</h3>
-<p>tRPC-Agent-Go 的内置离线优化借鉴了 <a href="https://arxiv.org/abs/2507.19457">GEPA（Genetic-Pareto）</a> 的思路。可以把它理解成反复进行的小步试改：从已有版本中选一份作为本轮起点，只改其中一处，再用任务得分判断这次修改是否值得保留。实验开始时，系统先把初始 Skill 放进候选池；这里的候选池，就是目前保留下来、后续仍可能继续修改的版本集合。</p>
+<p>Cool Agent Go 的内置离线优化借鉴了 <a href="https://arxiv.org/abs/2507.19457">GEPA（Genetic-Pareto）</a> 的思路。可以把它理解成反复进行的小步试改：从已有版本中选一份作为本轮起点，只改其中一处，再用任务得分判断这次修改是否值得保留。实验开始时，系统先把初始 Skill 放进候选池；这里的候选池，就是目前保留下来、后续仍可能继续修改的版本集合。</p>
 <pre class="mermaid"><code>flowchart TB
     P["从候选池选一份 Skill&lt;br/&gt;作为本轮起点"] --&gt; F["抽取一小批 Feedback 任务&lt;br/&gt;运行起点版本并收集输出、分数和反馈"]
     F --&gt; R["反思模型只修改 Skill 的一个字段&lt;br/&gt;得到一个修改版本"]
@@ -4272,11 +4272,11 @@
 <span class="normal"><a href="#__codelineno-0-41">41</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="w">    </span><span class="s">"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="w">    </span><span class="s">"trpc.group/trpc-go/trpc-agent-go/evolution"</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">    </span><span class="s">"trpc.group/trpc-go/trpc-agent-go/model/openai"</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">    </span><span class="s">"trpc.group/trpc-go/trpc-agent-go/runner"</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="w">    </span><span class="s">"trpc.group/trpc-go/trpc-agent-go/skill"</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/agent/llmagent"</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/evolution"</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/model/openai"</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/runner"</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/skill"</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="p">)</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -4712,7 +4712,7 @@
 <p>停止学习和版本回滚需要定期演练。团队应验证后台学习能够停止、发布能够暂停、待审批版本能够拒绝、上一版本能够恢复，并确认 Repository 刷新后 Agent 已经读到恢复版本。演练还能发现权限配置错误、操作步骤遗漏或告警没有通知到负责人。</p>
 <hr />
 <h2 id="_13">八、写在最后：让后续任务复用经过验证的方法</h2>
-<p>Hermes Agent 和 tRPC-Agent-Go 都尝试在任务结束后保存可复用的方法。Hermes 展示了个人 Agent 怎样积累程序性记忆；tRPC-Agent-Go 进一步处理服务端需要面对的问题，包括用户和应用隔离、候选评测、人工审批、版本发布和回滚。</p>
+<p>Hermes Agent 和 Cool Agent Go 都尝试在任务结束后保存可复用的方法。Hermes 展示了个人 Agent 怎样积累程序性记忆；Cool Agent Go 进一步处理服务端需要面对的问题，包括用户和应用隔离、候选评测、人工审批、版本发布和回滚。</p>
 <p>在线学习和离线优化解决不同问题，可以单独使用，也可以组合。在线学习从真实任务中发现个性化需求、少见错误和用户纠正，但单次执行不足以证明一种方法普遍有效；离线优化可以在相同任务和评分规则下反复比较版本，但无法完整复制生产中的任务顺序和运行时波动。接入方可以通过版本、Gate 和审批流程检查候选，并控制它何时可以供 Agent 使用。</p>
 <p>SkillCraft 的两轮实验给出了同一个提醒：写出一份看起来更好的 Skill，只是改进的开始。它还要在用于选优的 Validation、此前未见的 Holdout 和包含 Reviewer 与共享 Skill 状态的完整流程中，经受逐步接近真实运行的检验。食谱候选通过了这些检验，经济快照候选则在最后一步暴露出成本回退；保留旧版本，正是评测和发布流程存在的意义。</p>
 <blockquote>
@@ -4724,12 +4724,12 @@
 <li>Hermes Agent：<a href="https://github.com/NousResearch/hermes-agent">github.com/NousResearch/hermes-agent</a></li>
 <li>Hermes Skills：<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">Skills — procedural memory</a></li>
 <li>Hermes Skill Curator：<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/curator">Skill Curator</a></li>
-<li>tRPC-Agent-Go：<a href="https://github.com/trpc-group/trpc-agent-go">github.com/trpc-group/trpc-agent-go</a></li>
-<li>Evolution 源码：<a href="https://github.com/trpc-group/trpc-agent-go/tree/main/evolution">trpc-agent-go/evolution</a></li>
-<li>Offline Optimizer 源码：<a href="https://github.com/trpc-group/trpc-agent-go/tree/main/evolution/optimization">trpc-agent-go/evolution/optimization</a></li>
+<li>Cool Agent Go：<a href="https://github.com/aqcool/cool-agent-go">github.com/aqcool/cool-agent-go</a></li>
+<li>Evolution 源码：<a href="https://github.com/aqcool/cool-agent-go/tree/main/evolution">cool-agent-go/evolution</a></li>
+<li>Offline Optimizer 源码：<a href="https://github.com/aqcool/cool-agent-go/tree/main/evolution/optimization">cool-agent-go/evolution/optimization</a></li>
 <li>GEPA 论文：<a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</a></li>
-<li>Evolution 示例：<a href="https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evolution">trpc-agent-go/examples/evolution</a></li>
-<li>Evolution 使用文档：<a href="https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/evolution.md">Evolution（Agent 自学习）</a></li>
+<li>Evolution 示例：<a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/evolution">cool-agent-go/examples/evolution</a></li>
+<li>Evolution 使用文档：<a href="https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/evolution.md">Evolution（Agent 自学习）</a></li>
 <li>Benchmark 仓库：<a href="https://github.com/trpc-group/trpc-agent-go-benchmark">github.com/trpc-group/trpc-agent-go-benchmark</a></li>
 <li>在线 SkillCraft 报告：<a href="https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/REPORT.zh_CN.md">基于 SkillCraft 基准的 Agent 自进化评估</a></li>
 <li>离线优化报告：<a href="https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/gepa_reflective_optimization/REPORT.zh_CN.md">基于 SkillCraft 的反思式技能优化评估</a></li>
@@ -4756,7 +4756,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年8月18日 08:51:16 UTC">2026-08-18 08:51:16</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月20日 19:13:01 UTC">2026-12-20 19:13:01</span>
   </span>
 
     
@@ -4821,7 +4821,7 @@
                 
                 
               
-              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/trpc-group/trpc-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
+              Thanks for your feedback!<br>Please help us improve by opening an <a href="https://github.com/aqcool/cool-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
             </div>
           
         </div>
@@ -4864,13 +4864,13 @@
         
         
           
-          <a href="../observability/" class="md-footer__link md-footer__link--next" aria-label="下一页: 看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍">
+          <a href="../observability/" class="md-footer__link md-footer__link--next" aria-label="下一页: 看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍
+                看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-  <title id="title">tRPC-Agent-Go 原生 Memory 的配置选择</title>
+  <title id="title">Cool Agent Go 原生 Memory 的配置选择</title>
   <desc id="desc">图中以 memory.Service 为中心，左侧展示业务代码、Agentic 和 Auto Memory 三种写入方式，右侧展示最近读取、相关搜索、工具调用和预加载，底部展示关键词后端与向量后端。Policy、Assistant Episode 和后台任务参数只配置在 Auto Memory 路径上。</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
