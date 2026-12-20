@@ -16,12 +16,12 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.0
-	github.com/aqcool/cool-agent-go/codeexecutor/jupyter v1.1.2-0.20260108033914-7a20241f1ad5
-	github.com/aqcool/cool-agent-go/evaluation v1.1.2-0.20260108033914-7a20241f1ad5
-	github.com/aqcool/cool-agent-go/server/acp v1.12.0
-	github.com/aqcool/cool-agent-go/tool/openapi v1.1.2-0.20260108033914-7a20241f1ad5
-	github.com/aqcool/cool-agent-go/tool/wikipedia v1.1.2-0.20260108033914-7a20241f1ad5
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
+	github.com/aqcool/cool-agent-go/codeexecutor/jupyter v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/evaluation v1.13.1-0.20261220191314-77b4d5e26bb0
+	github.com/aqcool/cool-agent-go/server/acp v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/tool/openapi v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.13.1-0.20261220191307-37694fec5ade
 	github.com/coder/acp-go-sdk v0.15.0
 	github.com/getkin/kin-openapi v0.133.0
 	github.com/go-openapi/testify/v2 v2.0.2
@@ -46,10 +46,10 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
-	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
-	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
-	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
-	github.com/aqcool/cool-agent-go/model/provider v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/model/provider v1.13.1-0.20261220191313-584074cc3c08 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
