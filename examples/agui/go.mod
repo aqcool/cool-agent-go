@@ -12,10 +12,10 @@ replace (
 
 require (
 	github.com/ag-ui-protocol/ag-ui/sdks/community/go v0.0.0-20260514093510-e9e910b230b9
-	github.com/aqcool/cool-agent-go v1.13.0
-	github.com/aqcool/cool-agent-go/server/agui v0.0.0-20251126064502-c8c2594d2519
-	github.com/aqcool/cool-agent-go/session/postgres v0.0.0-20251126064502-c8c2594d2519
-	github.com/aqcool/cool-agent-go/session/redis v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
+	github.com/aqcool/cool-agent-go/server/agui v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/session/postgres v1.13.1-0.20261220191307-37694fec5ade
+	github.com/aqcool/cool-agent-go/session/redis v1.13.1-0.20261220191307-37694fec5ade
 	github.com/google/uuid v1.6.0
 	github.com/sirupsen/logrus v1.9.3
 	go.opentelemetry.io/otel v1.40.0
@@ -23,8 +23,8 @@ require (
 )
 
 require (
-	github.com/aqcool/cool-agent-go/storage/postgres v0.8.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/redis v0.0.3 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v1.13.1-0.20261220191301-1a2ab1a8c165 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
