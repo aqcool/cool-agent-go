@@ -18,10 +18,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/qdrant/go-client/qdrant"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // qdrantNamespace is a randomly generated UUID namespace for deterministic UUID v5 generation

@@ -13,8 +13,8 @@ import (
 	"reflect"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // promotedColumns lists the columns that are stored directly in the vec0 table

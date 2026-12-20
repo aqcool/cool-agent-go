@@ -11,8 +11,8 @@ package usage
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestAdd(t *testing.T) {

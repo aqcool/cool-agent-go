@@ -22,7 +22,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 const processHelperEnv = "TRPC_SANDBOX_PROCESS_HELPER"

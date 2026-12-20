@@ -23,10 +23,10 @@ import (
 	commonpb "go.opentelemetry.io/proto/otlp/common/v1"
 	tracepb "go.opentelemetry.io/proto/otlp/trace/v1"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/model"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func TestTransform(t *testing.T) {

@@ -19,13 +19,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/model"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/client"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/protocol"
 	protocolserver "trpc.group/trpc-go/trpc-a2a-go/v2/server"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 type responseConverterFunc struct {

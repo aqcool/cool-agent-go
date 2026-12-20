@@ -19,10 +19,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/extension"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/extension"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // --- Engine Tests ---

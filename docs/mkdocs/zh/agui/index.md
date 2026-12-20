@@ -2,7 +2,7 @@
 
 AG-UI（Agent-User Interaction）由 [AG-UI Protocol](https://github.com/ag-ui-protocol/ag-ui) 开源项目维护，是一套开放、轻量、基于事件的 Agent 与用户交互协议。它用于标准化 AI Agent 与面向用户应用之间的连接，约定 Agent 后端接收符合协议的输入，并在执行过程中发出符合标准事件类型的运行事件。
 
-`tRPC-Agent-Go` 提供 AG-UI 服务端集成，用于在已有 Agent 之上提供符合 AG-UI 协议的对话服务。前端以 AG-UI 请求发起对话，服务端执行 Agent，并以 AG-UI 事件流持续返回运行过程中的事件。
+`Cool Agent Go` 提供 AG-UI 服务端集成，用于在已有 Agent 之上提供符合 AG-UI 协议的对话服务。前端以 AG-UI 请求发起对话，服务端执行 Agent，并以 AG-UI 事件流持续返回运行过程中的事件。
 
 ## 快速上手
 
@@ -12,8 +12,8 @@ AG-UI（Agent-User Interaction）由 [AG-UI Protocol](https://github.com/ag-ui-p
 import (
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 // 创建 Agent
@@ -34,20 +34,20 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 
 `agui.WithPath` 用于设置实时对话路由，默认路由为 `/`。
 
-完整代码示例参见 [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default)。
+完整代码示例参见 [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default)。
 
 Runner 全面的使用方法参见 [runner](../runner.md)。
 
 前端侧可以使用支持 AG-UI 协议的客户端框架接入该服务，例如 [CopilotKit](https://github.com/CopilotKit/CopilotKit) 或 [TDesign Chat](https://tdesign.tencent.com/react-chat/overview)。仓库内提供两个可运行的 Web UI 示例：
 
-- [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)：基于 Vite + React + TDesign 的客户端，演示自定义事件、Graph interrupt 审批、消息快照加载以及报告侧边栏等能力。
-- [examples/agui/client/copilotkit](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/copilotkit)：基于 CopilotKit 搭建的 Next.js 客户端。
+- [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)：基于 Vite + React + TDesign 的客户端，演示自定义事件、Graph interrupt 审批、消息快照加载以及报告侧边栏等能力。
+- [examples/agui/client/copilotkit](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/copilotkit)：基于 CopilotKit 搭建的 Next.js 客户端。
 
 ![agui](../../assets/img/agui/agui.png)
 
 ## 核心概念
 
-AG-UI 集成让前端可以按 AG-UI 协议调用 `tRPC-Agent-Go` 中已有的 Agent。服务端接收 AG-UI 请求后，会将其转换为 `runner.Runner` 可执行的输入；`runner.Runner` 执行过程中产生的框架内部事件，再被转换为 AG-UI 事件返回给前端。
+AG-UI 集成让前端可以按 AG-UI 协议调用 `Cool Agent Go` 中已有的 Agent。服务端接收 AG-UI 请求后，会将其转换为 `runner.Runner` 可执行的输入；`runner.Runner` 执行过程中产生的框架内部事件，再被转换为 AG-UI 事件返回给前端。
 
 一次实时对话请求的主链路如下：
 
@@ -87,7 +87,7 @@ sequenceDiagram
 创建方法如下：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/runner"
+import "github.com/aqcool/cool-agent-go/runner"
 
 func New(runner runner.Runner, opt ...Option) (*Server, error)
 ```
@@ -123,7 +123,7 @@ AG-UI Runner 连接 AG-UI 请求和 `runner.Runner`。前端提交的是 AG-UI �
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 type Runner interface {
@@ -131,20 +131,20 @@ type Runner interface {
 }
 ```
 
-在这个过程中，AG-UI Runner 会从请求中解析会话、消息、状态和透传参数，并将它们整理为 `runner.Runner` 所需的输入和运行选项。这样，前端可以继续使用 AG-UI 协议，后端也可以继续沿用 `tRPC-Agent-Go` 的 Runner。
+在这个过程中，AG-UI Runner 会从请求中解析会话、消息、状态和透传参数，并将它们整理为 `runner.Runner` 所需的输入和运行选项。这样，前端可以继续使用 AG-UI 协议，后端也可以继续沿用 `Cool Agent Go` 的 Runner。
 
 运行开始后，AG-UI Runner 还会接收 `runner.Runner` 产生的框架内部事件，并交给 Translator 转换为 AG-UI 事件，再返回给 Service。
 
 ### Translator
 
-`Translator` 负责把 `tRPC-Agent-Go` 内部事件转换为 AG-UI 事件。AG-UI Runner 从 `runner.Runner` 接收到内部事件后，会逐条交给 Translator 处理；Translator 返回的 AG-UI 事件随后由 Service 推送给前端。
+`Translator` 负责把 `Cool Agent Go` 内部事件转换为 AG-UI 事件。AG-UI Runner 从 `runner.Runner` 接收到内部事件后，会逐条交给 Translator 处理；Translator 返回的 AG-UI 事件随后由 Service 推送给前端。
 
 接口定义如下：
 
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    agentevent "trpc.group/trpc-go/trpc-agent-go/event"
+    agentevent "github.com/aqcool/cool-agent-go/event"
 )
 
 type Translator interface {
@@ -170,7 +170,7 @@ type PostRunFinalizingTranslator interface {
 使用示例如下：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -203,4 +203,4 @@ server, err := agui.New(
 
 自定义 Runner 如需支持消息快照或取消，需要实现 `aguirunner.MessagesSnapshotter` 或 `aguirunner.Canceler`。`WithRunnerFactory(nil)`、factory 返回 nil Runner 或 error 都会使 `agui.New` 返回错误。
 
-完整示例参见 [examples/agui/server/runner_factory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/runner_factory)。
+完整示例参见 [examples/agui/server/runner_factory](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/runner_factory)。

@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/postgres
+module github.com/aqcool/cool-agent-go/storage/postgres
 
 go 1.21
 

@@ -18,8 +18,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	jsonschema "github.com/santhosh-tekuri/jsonschema/v6"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 // Gateway is the host-side capability boundary exposed to generated code.

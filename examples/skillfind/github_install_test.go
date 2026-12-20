@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 func TestParseGitHubLocation(t *testing.T) {

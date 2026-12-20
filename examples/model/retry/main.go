@@ -7,7 +7,7 @@
 //
 //
 
-// Package main demonstrates how to use model retry mechanism in trpc-agent-go.
+// Package main demonstrates how to use model retry mechanism in cool-agent-go.
 package main
 
 import (
@@ -17,9 +17,9 @@ import (
 	"log"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
 	openaiopt "github.com/openai/openai-go/option"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
 )
 
 func main() {

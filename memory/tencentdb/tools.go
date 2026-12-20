@@ -14,11 +14,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	memorypkg "trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	memorypkg "github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const (

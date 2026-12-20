@@ -14,7 +14,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision"
 )
 
 var questionID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)

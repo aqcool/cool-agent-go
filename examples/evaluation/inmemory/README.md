@@ -24,7 +24,7 @@ The example supports the following environment variables:
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/inmemory
+cd cool-agent-go/examples/evaluation/inmemory
 go run . \
   -model "deepseek-v4-flash" \
   -runs 1

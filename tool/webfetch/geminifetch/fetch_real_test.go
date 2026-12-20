@@ -14,8 +14,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool/webfetch/geminifetch"
 )
 
 func TestGeminiFetch_Real(t *testing.T) {

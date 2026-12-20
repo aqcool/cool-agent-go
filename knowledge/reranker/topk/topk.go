@@ -13,7 +13,7 @@ package topk
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
 )
 
 // Default value for top K results, indicating return all results.

@@ -1,18 +1,21 @@
-module trpc.group/trpc-go/trpc-agent-go/evaluation
+module github.com/aqcool/cool-agent-go/evaluation
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../model/anthropic
-	trpc.group/trpc-go/trpc-agent-go/model/gemini => ../model/gemini
-	trpc.group/trpc-go/trpc-agent-go/model/ollama => ../model/ollama
-	trpc.group/trpc-go/trpc-agent-go/model/provider => ../model/provider
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../storage/mysql
+	github.com/aqcool/cool-agent-go => ../
+	github.com/aqcool/cool-agent-go/model/anthropic => ../model/anthropic
+	github.com/aqcool/cool-agent-go/model/gemini => ../model/gemini
+	github.com/aqcool/cool-agent-go/model/ollama => ../model/ollama
+	github.com/aqcool/cool-agent-go/model/provider => ../model/provider
+	github.com/aqcool/cool-agent-go/storage/mysql => ../storage/mysql
 )
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/model/provider v1.12.0
+	github.com/aqcool/cool-agent-go/storage/mysql v0.8.0
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-multierror v1.1.1
@@ -21,9 +24,6 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2
 	github.com/stretchr/testify v1.11.1
 	golang.org/x/sync v0.19.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/model/provider v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v0.8.0
 )
 
 require (
@@ -32,6 +32,9 @@ require (
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	filippo.io/edwards25519 v1.1.1 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
@@ -79,7 +82,4 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/ollama v1.12.0 // indirect
 )

@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func printBanner(modelName string, variant string, streaming bool, prompt string) {

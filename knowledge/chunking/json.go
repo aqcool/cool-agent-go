@@ -19,9 +19,9 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	ijson "trpc.group/trpc-go/trpc-agent-go/knowledge/internal/json"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	ijson "github.com/aqcool/cool-agent-go/knowledge/internal/json"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // JSONChunking implements a chunking strategy optimized for JSON documents.

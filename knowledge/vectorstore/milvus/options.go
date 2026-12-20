@@ -17,7 +17,7 @@ import (
 	client "github.com/milvus-io/milvus/client/v2/milvusclient"
 	"google.golang.org/grpc"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 const (

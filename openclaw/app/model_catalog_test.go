@@ -22,13 +22,13 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 type catalogResponseModel struct {

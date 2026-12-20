@@ -23,12 +23,12 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/internal/skillprofile"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/internal/skillprofile"
+	"github.com/aqcool/cool-agent-go/model"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 const (

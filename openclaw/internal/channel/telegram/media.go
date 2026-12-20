@@ -19,10 +19,10 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 const (

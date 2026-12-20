@@ -14,12 +14,12 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
+	unsafereview "github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent/review"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
-	unsafereview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent/review"
 )
 
 type stubReviewer struct {

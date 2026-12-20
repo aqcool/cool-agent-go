@@ -17,9 +17,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 type decideFunc func(context.Context, decision.Request) (*decision.Response, error)

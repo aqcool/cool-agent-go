@@ -9,12 +9,12 @@
 package graph
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	iflow "trpc.group/trpc-go/trpc-agent-go/internal/flow"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	"trpc.group/trpc-go/trpc-agent-go/internal/surfacepatch"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	iflow "github.com/aqcool/cool-agent-go/internal/flow"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/internal/surfacepatch"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func graphInvocationFromState(state State) *agent.Invocation {

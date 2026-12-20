@@ -1,6 +1,6 @@
 # Memory（内存向量存储）
 
-> **示例代码**: [examples/knowledge/vectorstores/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/inmemory)
+> **示例代码**: [examples/knowledge/features/batch-embedding](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding)
 
 内存向量存储是最简单的实现，适用于开发测试和小规模数据场景。
 
@@ -8,8 +8,8 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 memVS := vectorinmemory.New()

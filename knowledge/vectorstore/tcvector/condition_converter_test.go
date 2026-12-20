@@ -12,7 +12,7 @@ package tcvector
 import (
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 )
 
 func Test_tcVectorConverter_convertCondition(t *testing.T) {

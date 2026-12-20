@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/outbound"
-	openclawsubagent "trpc.group/trpc-go/trpc-agent-go/openclaw/subagent"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/outbound"
+	openclawsubagent "github.com/aqcool/cool-agent-go/openclaw/subagent"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

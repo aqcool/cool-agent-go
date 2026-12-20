@@ -1,6 +1,6 @@
 # Elasticsearch
 
-> **Example Code**: [examples/knowledge/vectorstores/elasticsearch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/elasticsearch)
+> **Example Code**: [examples/knowledge/vectorstores/elasticsearch](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/elasticsearch)
 
 Elasticsearch vector store supports v7, v8, v9 versions.
 
@@ -8,8 +8,8 @@ Elasticsearch vector store supports v7, v8, v9 versions.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorelasticsearch "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorelasticsearch "github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch"
 )
 
 // Create Elasticsearch vector store supporting multiple versions (v7, v8, v9)

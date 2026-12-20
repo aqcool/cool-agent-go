@@ -13,16 +13,16 @@ import (
 	"context"
 	"runtime"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultinmemory "github.com/aqcool/cool-agent-go/evaluation/evalresult/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetinmemory "github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	metricregistry "github.com/aqcool/cool-agent-go/evaluation/metric/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/usersimulation"
+	"github.com/aqcool/cool-agent-go/runner"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	metricregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/usersimulation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 // Options holds the options for the evaluation service.

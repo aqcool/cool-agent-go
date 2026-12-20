@@ -13,8 +13,8 @@ package invocationsaggregator
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // InvocationsAggregator defines the interface for aggregating invocation results.

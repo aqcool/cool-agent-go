@@ -14,11 +14,11 @@ import (
 	"flag"
 	"net/http"
 
-	graphcheckpoint "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	graphcheckpoint "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 const appName = "agui-agenttool-interrupt-demo"

@@ -212,7 +212,7 @@ print_env_status() {
     if [[ -n "$PGVECTOR_TABLE" ]]; then
         echo -e "  Table: ${GREEN}$PGVECTOR_TABLE${NC}"
     else
-        echo -e "  Table: ${YELLOW}default (trpc-agent-go)${NC}"
+        echo -e "  Table: ${YELLOW}default (cool-agent-go)${NC}"
     fi
     
     # Elasticsearch

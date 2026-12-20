@@ -1,10 +1,10 @@
-# tRPC-Agent-Go：AI Agent 自动化评估范式与工程实践全解析
+# Cool Agent Go：AI Agent 自动化评估范式与工程实践全解析
 
-> 当 Agent 进入业务关键链路，最危险的往往不是显性的失败，而是难以察觉的行为漂移。一次正确输出无法证明下一版仍然可靠，模型与提示词的微调、工具与知识库的更新、编排逻辑的调整，都可能在不经意间改变关键决策与输出形态。评估需要把关键场景与验收标准固化为可复现的回归信号，使问题在上线之前被暴露并可被定位。本文聚焦 tRPC-Agent-Go 的评估能力，从最小可运行示例出发，介绍如何以评估集与评估指标组织评估资产并落盘结果，如何选择确定性评估与 LLM Judge 语义评估，并给出工程化接入要点，帮助将回归验证纳入本地调试与流水线回归。
+> 当 Agent 进入业务关键链路，最危险的往往不是显性的失败，而是难以察觉的行为漂移。一次正确输出无法证明下一版仍然可靠，模型与提示词的微调、工具与知识库的更新、编排逻辑的调整，都可能在不经意间改变关键决策与输出形态。评估需要把关键场景与验收标准固化为可复现的回归信号，使问题在上线之前被暴露并可被定位。本文聚焦 Cool Agent Go 的评估能力，从最小可运行示例出发，介绍如何以评估集与评估指标组织评估资产并落盘结果，如何选择确定性评估与 LLM Judge 语义评估，并给出工程化接入要点，帮助将回归验证纳入本地调试与流水线回归。
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目。
 
-tRPC-Agent-Go 框架构建了一套完整的自动化评估体系，以评估集与评估指标为核心，将多轮对话、工具调用与最终输出统一为可重复执行的评估流程，并产出结构化的评估结果以支撑回归验证。框架集成了确定性的静态评估、LLM Judge 语义评估及 rubric 细则评估等多元化指标，配合并发推理、Trace 模式、回调与上下文注入等能力，旨在为开发者提供从 Agent 开发到回归测试的全链路支撑，确保在版本迭代中能够及时预判并捕获潜在的行为漂移。
+Cool Agent Go 框架构建了一套完整的自动化评估体系，以评估集与评估指标为核心，将多轮对话、工具调用与最终输出统一为可重复执行的评估流程，并产出结构化的评估结果以支撑回归验证。框架集成了确定性的静态评估、LLM Judge 语义评估及 rubric 细则评估等多元化指标，配合并发推理、Trace 模式、回调与上下文注入等能力，旨在为开发者提供从 Agent 开发到回归测试的全链路支撑，确保在版本迭代中能够及时预判并捕获潜在的行为漂移。
 
 ![overview.png](../../assets/img/blog/evaluation/overview.png)
 
@@ -14,13 +14,13 @@ tRPC-Agent-Go 框架构建了一套完整的自动化评估体系，以评估集
 
 与确定性系统不同，Agent 系统问题通常表现为概率性偏离，复现与回放困难，定位需要跨越日志、轨迹与外部依赖，导致问题闭环成本显著上升。
 
-评估的核心目的在于将关键场景与验收标准资产化，沉淀为可持续的回归信号，而 tRPC-Agent-Go 提供开箱即用的评估能力，支持基于评估集与评估指标的资产管理与结果落盘，内置静态评估器与 LLM Judge 评估器，并提供多轮会话评估、多次重复运行、`Trace` 评估模式、回调点、上下文注入与并发推理等能力，以支撑本地调试与流水线回归的工程化接入。
+评估的核心目的在于将关键场景与验收标准资产化，沉淀为可持续的回归信号，而 Cool Agent Go 提供开箱即用的评估能力，支持基于评估集与评估指标的资产管理与结果落盘，内置静态评估器与 LLM Judge 评估器，并提供多轮会话评估、多次重复运行、`Trace` 评估模式、回调点、上下文注入与并发推理等能力，以支撑本地调试与流水线回归的工程化接入。
 
 ## 快速开始
 
-本节给出一个最小使用示例，帮助读者快速感受 tRPC-Agent-Go 评估功能的使用方法。
+本节给出一个最小使用示例，帮助读者快速感受 Cool Agent Go 评估功能的使用方法。
 
-本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local)。此外，框架还提供了基于内存的评估实现，完整示例参见 [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory)。
+本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local)。此外，框架还提供了基于内存的评估实现，完整示例参见 [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory)。
 
 ### 环境准备
 
@@ -45,12 +45,12 @@ export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newCalculatorAgent(modelName string, stream bool) agent.Agent {
@@ -116,15 +116,15 @@ func calculate(_ context.Context, args calculatorArgs) (calculatorResult, error)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 const (
@@ -388,8 +388,8 @@ EvalSet 是评估用例的集合，每个用例用 EvalCase 表达，用例内�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSet 表示评估集，用于组织一组评估用例
@@ -478,7 +478,7 @@ type Manager interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 evalSetManager := myevalset.New()
@@ -505,8 +505,8 @@ Local 实现通过 `BaseDir` 指定根目录，通过 `Locator` 统一管理文�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/local"
 )
 
 type customLocator struct{}
@@ -556,10 +556,10 @@ EvalMetric 的结构定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 // EvalMetric 表示单条评估指标
@@ -653,7 +653,7 @@ TextCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖默认对�
 
 ```go
 import (
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 textCriterion := ctext.New(
@@ -708,7 +708,7 @@ JSONCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖默认对�
 
 ```go
 import (
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
 )
 
 jsonCriterion := cjson.New(
@@ -738,9 +738,9 @@ ToolTrajectoryCriterion 用于对比工具轨迹，按轮处理 Invocation，并
 
 ```go
  import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // ToolTrajectoryCriterion 表示工具轨迹匹配准则
@@ -828,8 +828,8 @@ ToolTrajectoryCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 toolTrajectoryCriterion := ctooltrajectory.New(
@@ -875,9 +875,9 @@ FinalResponseCriterion 用于对比每轮 Invocation 的最终响应，支持按
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // FinalResponseCriterion 表示最终响应匹配准则
@@ -916,8 +916,8 @@ FinalResponseCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -944,7 +944,7 @@ LLMCriterion 用于配置 LLM Judge 类评估器，适合评估最终回答的�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // LLMCriterion 表示 LLM Judge 准则
@@ -1050,7 +1050,7 @@ type Manager interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 metricManager := mymetric.New()
@@ -1073,8 +1073,8 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type customMetricLocator struct{}
@@ -1100,10 +1100,10 @@ Evaluator 接口定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Evaluator 表示评估器接口
@@ -1199,7 +1199,7 @@ Evaluator 的输出包含整体结果与逐轮明细。整体分数通常由逐�
 ]
 ```
 
-完整示例参见 [examples/evaluation/tooltrajectory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/tooltrajectory)。
+完整示例参见 [examples/evaluation/tooltrajectory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/tooltrajectory)。
 
 #### 最终响应评估器
 
@@ -1233,11 +1233,11 @@ LLM Judge 类评估器实现 `LLMEvaluator` 接口，该接口在 `evaluator.Eva
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
 )
 
 // LLMEvaluator 定义 LLM 评估器接口
@@ -1258,9 +1258,9 @@ type LLMEvaluator interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessagesConstructor 负责构造裁判输入
@@ -1285,9 +1285,9 @@ type MessagesConstructor interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResponseScorer 负责从裁判输出提取分数
@@ -1311,8 +1311,8 @@ type ResponseScorer interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // SamplesAggregator 负责聚合同一轮的多个样本
@@ -1333,8 +1333,8 @@ type SamplesAggregator interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // InvocationsAggregator 负责聚合多轮结果
@@ -1353,9 +1353,9 @@ LLM Judge 类评估器支持通过 `Option` 注入不同算子实现，用于在
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	llmfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	llmfinalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 type minSamplesAggregator struct{}
@@ -1413,7 +1413,7 @@ LLM 最终响应评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/finalresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/finalresponse)。
+完整示例参见 [examples/evaluation/llm/finalresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/finalresponse)。
 
 ##### LLM 细则响应评估器
 
@@ -1468,7 +1468,7 @@ LLM 细则响应评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/rubricresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/rubricresponse)。
+完整示例参见 [examples/evaluation/llm/rubricresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/rubricresponse)。
 
 ##### LLM 细则知识库召回评估器
 
@@ -1515,7 +1515,7 @@ LLM 细则知识库召回评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/knowledgerecall](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/knowledgerecall)。
+完整示例参见 [examples/evaluation/llm/knowledgerecall](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/knowledgerecall)。
 
 #### 评估器注册中心
 
@@ -1531,8 +1531,8 @@ Registry 用于管理评估器注册关系，评估执行会用 `metricName` 从
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
 )
 
 reg := registry.New()
@@ -1555,10 +1555,10 @@ EvalSetResult 的结构定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // EvalSetResult 表示一次评估集运行的结果
@@ -1662,7 +1662,7 @@ type Manager interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 evalResultManager := myresult.New()
@@ -1685,8 +1685,8 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
 )
 
 type customResultLocator struct{}
@@ -1733,9 +1733,9 @@ Service 的接口定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // Service 是评估服务接口
@@ -1859,7 +1859,7 @@ AgentEvaluator 支持通过 `WithNumRuns` 对同一评估集运行多次。聚�
 ```go
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 agentEvaluator, err := evaluation.New(appName, runner, evaluation.WithNumRuns(numRuns))
@@ -1926,7 +1926,7 @@ Trace 模式用于评估既有轨迹，可以将一次真实运行采集到的 I
 
 Trace 模式更适合只依赖实际轨迹的指标，例如 `llm_rubric_response` 与 `llm_rubric_knowledge_recall`。需要对比参考工具轨迹或参考最终回答的指标建议使用默认模式，并在 EvalSet 预期侧提供对应字段。
 
-完整示例参见 [examples/evaluation/trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trace)。
+完整示例参见 [examples/evaluation/trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trace)。
 
 ### Callback 回调
 
@@ -1936,8 +1936,8 @@ Trace 模式更适合只依赖实际轨迹的指标，例如 `llm_rubric_respons
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 callbacks := service.NewCallbacks()
@@ -1977,7 +1977,7 @@ agentEvaluator, err := evaluation.New(
 
 如果只需要注册单个回调点，也可以使用对应回调点的注册方法，例如 `callbacks.RegisterBeforeInferenceSet(name, fn)`。
 
-完整示例参见 [examples/evaluation/callbacks](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/callbacks)。
+完整示例参见 [examples/evaluation/callbacks](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/callbacks)。
 
 回调点说明如下表所示。
 
@@ -2012,7 +2012,7 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 agentEvaluator, err := evaluation.New(
@@ -2043,7 +2043,7 @@ agentEvaluator, err := evaluation.New(
       "contextMessages": [
         {
           "role": "system",
-          "content": "You are trpc-agent-go bot."
+          "content": "You are cool-agent-go bot."
         }
       ],
       "conversation": [
@@ -2064,7 +2064,7 @@ agentEvaluator, err := evaluation.New(
 }
 ```
 
-完整示例参见 [examples/evaluation/contextmessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/contextmessage)。
+完整示例参见 [examples/evaluation/contextmessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/contextmessage)。
 
 ### pass@k 与 pass^k
 
@@ -2090,7 +2090,7 @@ $$
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 result, err := agentEvaluator.Evaluate(ctx, evalSetId)
@@ -2107,18 +2107,18 @@ pass@k 与 pass^k 的计算依赖运行之间的独立性与同分布假设，�
 
 Agent 演进最怕两件事。改动看起来很小，但行为悄悄漂移。问题只有在用户侧暴露，定位成本成倍上涨。评估的意义就是把这些风险提前拦下来。
 
-tRPC-Agent-Go 在 [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner) 里把关键路径写成评估集与评估指标，并在发版前的流水线中执行。Runner quickstart 的这组用例覆盖计算器、时间工具、复利计算等常见场景，目标很明确，守住工具选择与输出形态的底线。一旦行为跑偏，流水线会在最早阶段给出失败信号，可以直接回到对应的用例与轨迹定位问题。
+Cool Agent Go 在 [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner) 里把关键路径写成评估集与评估指标，并在发版前的流水线中执行。Runner quickstart 的这组用例覆盖计算器、时间工具、复利计算等常见场景，目标很明确，守住工具选择与输出形态的底线。一旦行为跑偏，流水线会在最早阶段给出失败信号，可以直接回到对应的用例与轨迹定位问题。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-    localevalresult "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-    localevalset "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    localmetric "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+    "github.com/aqcool/cool-agent-go/evaluation"
+    "github.com/aqcool/cool-agent-go/evaluation/evalresult"
+    localevalresult "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+    "github.com/aqcool/cool-agent-go/evaluation/evalset"
+    localevalset "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    localmetric "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+    "github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 func TestTool(t *testing.T) {
@@ -2179,13 +2179,13 @@ func TestTool(t *testing.T) {
 
 ## 总结
 
-本文介绍了 tRPC-Agent-Go 的评估能力，给出了从最小示例到工程化接入的使用路径。评估以 `EvalSet` 与 `Metric` 为核心，将多轮对话、工具调用与最终输出统一为可重复执行的评估流程，并产出结构化 `EvalResult` 以支撑回归验证与问题定位。
+本文介绍了 Cool Agent Go 的评估能力，给出了从最小示例到工程化接入的使用路径。评估以 `EvalSet` 与 `Metric` 为核心，将多轮对话、工具调用与最终输出统一为可重复执行的评估流程，并产出结构化 `EvalResult` 以支撑回归验证与问题定位。
 
 框架既支持工具轨迹与最终响应等确定性对比，也支持基于 LLM Judge 的语义评估以及 rubric 细则评估，并通过 `NumRuns`、`Trace` 评估模式、回调、上下文注入与用例级并发推理等能力降低波动、提升可观测与运行效率，同时保留 Manager、Registry 与 Compare 等扩展点以接入自有存储与指标体系。将关键路径沉淀为评估资产并纳入本地调试与流水线回归，可在版本迭代中持续发现行为漂移并提前完成风险收敛。
 
 ## 参考资料
 
-- [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)
 
 **外部参考**：
 
@@ -2196,6 +2196,6 @@ func TestTool(t *testing.T) {
 
 ## 使用与交流
 
-欢迎大家使用 tRPC-Agent-Go 框架！如需详细的使用文档和示例，请访问 [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)。
+欢迎大家使用 Cool Agent Go 框架！如需详细的使用文档和示例，请访问 [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)。
 
 欢迎通过 GitHub Issues 讨论框架使用经验、分享最佳实践、提出改进建议。让我们一起推动 Go 语言在 AI Agent 领域的发展！

@@ -1,6 +1,6 @@
 # PGVector (PostgreSQL + pgvector)
 
-> **Example Code**: [examples/knowledge/vectorstores/postgres](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/postgres)
+> **Example Code**: [examples/knowledge/vectorstores/postgres](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/postgres)
 
 PGVector is a vector store implementation based on PostgreSQL + pgvector extension, supporting hybrid retrieval (vector similarity + text relevance).
 
@@ -8,8 +8,8 @@ PGVector is a vector store implementation based on PostgreSQL + pgvector extensi
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorpgvector "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorpgvector "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
 )
 
 // PostgreSQL + pgvector
@@ -62,7 +62,7 @@ pgVS, err := vectorpgvector.New(
 Reuse a PostgreSQL instance already registered in `storage/postgres`, suitable for scenarios where multiple components share the same database connection.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+import "github.com/aqcool/cool-agent-go/storage/postgres"
 
 // Step 1: Register instance
 postgres.RegisterPostgresInstance("my-postgres",

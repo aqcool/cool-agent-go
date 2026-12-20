@@ -16,16 +16,16 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const (

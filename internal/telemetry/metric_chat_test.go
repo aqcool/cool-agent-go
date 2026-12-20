@@ -14,16 +14,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/telemetry/metric/histogram"
+	"github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/metric/histogram"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
 )
 
 type telemetryTestModel struct{}

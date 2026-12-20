@@ -164,6 +164,6 @@ The example includes comprehensive error handling for:
 
 ## Dependencies
 
-- `trpc-agent-go`: Core framework
+- `cool-agent-go`: Core framework
 - `openai`: Model provider
 - Standard library: `context`, `flag`, `fmt`, `log`, `strings`

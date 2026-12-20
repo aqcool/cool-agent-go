@@ -12,12 +12,12 @@ import (
 	"context"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	"trpc.group/trpc-go/trpc-agent-go/prompt"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/structure"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/prompt"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Export exports the static structure of the LLM agent.

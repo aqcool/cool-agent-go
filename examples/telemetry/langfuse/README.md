@@ -1,6 +1,6 @@
 # Langfuse Collector
 
-trpc-agent-go uses OpenTelemetry to collect traces and supports exporting trace data to Langfuse.
+cool-agent-go uses OpenTelemetry to collect traces and supports exporting trace data to Langfuse.
 
 ## Deployment Langfuse
 
@@ -25,7 +25,7 @@ import (
 	"context"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse"
 )
 
 func main() {

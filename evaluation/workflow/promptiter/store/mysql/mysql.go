@@ -16,11 +16,11 @@ import (
 	"fmt"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 )
 
 type mysqlStore struct {

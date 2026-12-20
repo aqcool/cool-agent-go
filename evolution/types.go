@@ -16,9 +16,9 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 // sessionStateKeyLastReviewAt stores the last reviewed timestamp in session
@@ -110,7 +110,7 @@ const (
 // reviewer decisions. It mirrors the contextual signal that an
 // in-flow reviewer (e.g. Hermes's main-conversation skill review)
 // would naturally read off the agent's natural-language self-report;
-// trpc-agent-go's reviewer is a transcript replay and cannot infer
+// cool-agent-go's reviewer is a transcript replay and cannot infer
 // pass/fail from tool calls alone, so callers with an evaluator should
 // pass this through.
 type Outcome struct {

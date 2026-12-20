@@ -18,8 +18,8 @@ import (
 	"math/big"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // CallFunc executes one raw tool-call attempt.

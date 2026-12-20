@@ -15,11 +15,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	promptstate "trpc.group/trpc-go/trpc-agent-go/internal/prompt/adapter/state"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	promptstate "github.com/aqcool/cool-agent-go/internal/prompt/adapter/state"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // InstructionRequestProcessor implements instruction processing logic.

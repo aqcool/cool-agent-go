@@ -15,8 +15,8 @@ import (
 	"net/http"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	wire "trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/decision"
+	wire "github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 // Config configures a System One decision client.

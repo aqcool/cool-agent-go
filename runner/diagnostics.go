@@ -16,12 +16,12 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	itrace "trpc.group/trpc-go/trpc-agent-go/internal/trace"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	telemetrytrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	itrace "github.com/aqcool/cool-agent-go/internal/trace"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	telemetrytrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 const (

@@ -8,10 +8,10 @@ EvalMetric 的结构定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 // EvalMetric 表示单条评估指标
@@ -240,7 +240,7 @@ type TextMatchStrategy string
 以下代码示例片段，通过 `Compare` 自定义匹配逻辑，对比前先对字符串做 TrimSpace。
 
 ```go
-import ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+import ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 
 textCriterion := ctext.New(
 	ctext.WithCompare(func(actual, expected string) (bool, error) {
@@ -337,7 +337,7 @@ JSONCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖默认对�
 以下代码示例片段，通过 `Compare` 自定义匹配逻辑，只要实际值与预期值都包含键 `common` 就视为匹配。
 
 ```go
-import cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
+import cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
 
 jsonCriterion := cjson.New(
 	cjson.WithCompare(func(actual, expected any) (bool, error) {
@@ -388,10 +388,10 @@ XMLCriterion 的 `matchStrategy` 必须显式配置，目前仅支持 `skip`。X
 
 RougeCriterion 用于基于 ROUGE 对两个字符串进行评分，并在分数满足阈值要求时判定为匹配。
 
-完整示例参见 [examples/evaluation/rouge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/rouge)。
+完整示例参见 [examples/evaluation/rouge](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/rouge)。
 
 ```go
-import crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
+import crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
 
 // RougeCriterion 表示 ROUGE 评分与阈值判定准则
 type RougeCriterion struct {
@@ -437,8 +437,8 @@ Tokenizer 用于注入自定义 tokenizer。
 
 ```go
 import (
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -514,8 +514,8 @@ finalResponseCriterion := cfinalresponse.New(
 ```go
 import (
 	"github.com/yanyiwu/gojieba"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	metricregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	metricregistry "github.com/aqcool/cool-agent-go/evaluation/metric/registry"
 )
 
 type jiebaTokenizer struct {
@@ -554,7 +554,7 @@ if err != nil {
 
 运行评估时，框架会先从 `metricManager` 读取指标配置，再根据 `tokenizerName` 或 `compareName` 到 `MetricRegistry` 中解析真实实现。
 
-完整示例参见 [examples/evaluation/jieba](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/jieba)。
+完整示例参见 [examples/evaluation/jieba](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/jieba)。
 
 ### ToolTrajectoryCriterion	
 
@@ -562,9 +562,9 @@ ToolTrajectoryCriterion 用于对比工具轨迹，按轮处理 Invocation，并
 
 ```go
  import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // ToolTrajectoryCriterion 表示工具轨迹匹配准则
@@ -652,8 +652,8 @@ ToolTrajectoryCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 toolTrajectoryCriterion := ctooltrajectory.New(
@@ -699,11 +699,11 @@ FinalResponseCriterion 用于对比每轮 Invocation 的最终响应，支持按
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	cxml "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/xml"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	cxml "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/xml"
 )
 
 // FinalResponseCriterion 表示最终响应匹配准则
@@ -791,8 +791,8 @@ FinalResponseCriterion 提供了 `Compare` 扩展点，用于在代码中覆盖�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -818,7 +818,7 @@ finalResponseCriterion := cfinalresponse.New(
 LLMCriterion 用于配置 LLM Judge 类评估器，适合评估最终回答的语义质量与合规性等难以用确定性规则覆盖的指标。它通过 `judgeModel` 选定裁判模型与采样策略，通过 `rubrics` 提供结构化评估细则，也可以通过 `template` 提供自定义 prompt、变量绑定和响应解析策略。结构定义如下。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // LLMCriterion 表示 LLM Judge 准则
 type LLMCriterion struct {
@@ -1186,7 +1186,7 @@ type Manager interface {
 如果希望从数据库、对象存储或配置平台读取 Metric，可以实现该接口并在创建 AgentEvaluator 时注入。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 metricManager := mymetric.New()
 agentEvaluator, err := evaluation.New(
@@ -1208,8 +1208,8 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type customMetricLocator struct{}
@@ -1250,8 +1250,8 @@ MetricManager 的 MySQL 实现会将指标配置持久化到 MySQL。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	metricmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	metricmysql "github.com/aqcool/cool-agent-go/evaluation/metric/mysql"
 )
 
 metricManager, err := metricmysql.New(
@@ -1277,8 +1277,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	metricmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	metricmysql "github.com/aqcool/cool-agent-go/evaluation/metric/mysql"
 )
 
 // 注册 MySQL instance

@@ -24,7 +24,7 @@ This example demonstrates how to attach the `evaluation/evalset/recorder` runner
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/evalsetrecorder
+cd cool-agent-go/examples/evaluation/evalsetrecorder
 go run . \
   -model "gpt-5.2" \
   -evalset-dir "./output" \

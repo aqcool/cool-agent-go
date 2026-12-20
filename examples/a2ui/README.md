@@ -1,6 +1,6 @@
 # A2UI Example
 
-This example demonstrates how to wire the trpc-agent-go AG-UI server with the A2UI translator and render A2UI messages in a browser in real time.
+This example demonstrates how to wire the cool-agent-go AG-UI server with the A2UI translator and render A2UI messages in a browser in real time.
 
 ## Example Structure
 

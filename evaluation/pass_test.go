@@ -16,7 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
 )
 
 func chooseBig(n, k int64) *big.Int {

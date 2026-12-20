@@ -20,17 +20,17 @@ import (
 	"syscall"
 	"time"
 
-	coreevaluation "trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
-	langfuseeval "trpc.group/trpc-go/trpc-agent-go/server/evaluation/langfuse"
-	telemetrylangfuse "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
+	coreevaluation "github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
+	sevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
+	langfuseeval "github.com/aqcool/cool-agent-go/server/evaluation/langfuse"
+	telemetrylangfuse "github.com/aqcool/cool-agent-go/telemetry/langfuse"
 )
 
 const (

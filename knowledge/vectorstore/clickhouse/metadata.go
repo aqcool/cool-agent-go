@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // Count returns the number of matching documents.

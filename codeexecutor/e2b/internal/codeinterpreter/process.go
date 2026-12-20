@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess"
+	"github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess"
 )
 
 const defaultEnvdPort = 49983

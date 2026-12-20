@@ -1,10 +1,10 @@
-# tRPC-Agent-Go A2A Integration Guide
+# Cool Agent Go A2A Integration Guide
 
 > This guide covers the legacy `server/a2a` and `agent/a2aagent` packages for A2A v0.2.x. For new integrations and migration guidance, see [A2A v1.0 Integration and Migration Guide](a2a_v1.md).
 
 ## Overview
 
-tRPC-Agent-Go provides a complete A2A (Agent-to-Agent) solution with two core components:
+Cool Agent Go provides a complete A2A (Agent-to-Agent) solution with two core components:
 
 - **A2A Server**: Exposes local Agents as A2A services for other Agents to call
 - **A2AAgent**: A client proxy for calling remote A2A services, allowing you to use remote Agents as if they were local
@@ -19,7 +19,7 @@ tRPC-Agent-Go provides a complete A2A (Agent-to-Agent) solution with two core co
 
 ### Concept Introduction
 
-A2A Server is a server-side component provided by tRPC-Agent-Go for quickly converting any local Agent into a network service that complies with the A2A protocol.
+A2A Server is a server-side component provided by Cool Agent Go for quickly converting any local Agent into a network service that complies with the A2A protocol.
 
 ### Core Features
 
@@ -30,7 +30,7 @@ A2A Server is a server-side component provided by tRPC-Agent-Go for quickly conv
 
 ### Automatic Conversion from Agent to A2A
 
-tRPC-Agent-Go implements seamless conversion from Agent to A2A service through the `server/a2a` package:
+Cool Agent Go implements seamless conversion from Agent to A2A service through the `server/a2a` package:
 
 ```go
 func New(opts ...Option) (*a2a.A2AServer, error) {}
@@ -66,9 +66,9 @@ With just a few lines of code, you can convert any Agent into an A2A service:
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 func main() {
@@ -162,7 +162,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
 	"trpc.group/trpc-go/trpc-a2a-go/client"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
 )
@@ -227,10 +227,10 @@ Note: `WithRunner` is mutually exclusive with `WithAgent`. When you provide `Wit
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessionmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/memory/inmemory"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessionmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 memoryService := inmemory.NewMemoryService()
@@ -272,8 +272,8 @@ import (
 	"sync"
 
 	a2aprotocolserver "trpc.group/trpc-go/trpc-a2a-go/server"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 card, _ := a2a.NewAgentCard(agent.Info().Name, agent.Info().Description, "localhost:8080", true)
@@ -354,7 +354,7 @@ server, _ := a2a.New(
 `WithBuildMessageHook` is a Hook on the A2AAgent (client) side that allows injecting custom data before sending messages to a remote A2A Server. It also uses a middleware pattern:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+import "github.com/aqcool/cool-agent-go/agent/a2aagent"
 
 a2aAgent, _ := a2aagent.New(
 	a2aagent.WithAgentCardURL("http://remote-agent:8888"),
@@ -459,7 +459,7 @@ import (
 	"context"
 
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 server, _ := a2aserver.New(
@@ -489,7 +489,7 @@ The idiomatic A2A approach is to give each Agent its own **base URL**, and let
 the client select the Agent by choosing the URL (not by passing an `agent_name`
 parameter).
 
-In tRPC-Agent-Go, `a2a.WithHost(...)` supports URLs with a path segment.
+In Cool Agent Go, `a2a.WithHost(...)` supports URLs with a path segment.
 When the host URL contains a path (for example `http://localhost:8888/agents/math`),
 the A2A server will automatically use that path as its **base path** for routing.
 
@@ -535,7 +535,7 @@ Full runnable example: `examples/a2amultipath`.
 
 ## A2AAgent: Calling Remote A2A Services
 
-Corresponding to A2A Server, tRPC-Agent-Go also provides `A2AAgent` for calling remote A2A services, enabling communication between Agents.
+Corresponding to A2A Server, Cool Agent Go also provides `A2AAgent` for calling remote A2A services, enabling communication between Agents.
 
 ### Concept Introduction
 
@@ -574,10 +574,10 @@ import (
 	"context"
 	"fmt"
 	
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -667,12 +667,12 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -981,7 +981,7 @@ Notes:
 - `graph.StateKeyCommand` carries `Resume` / `ResumeMap`, which the remote graph uses to continue from the interrupted node.
 - `"*"` remains a convenient catch-all option for debugging or when full state forwarding is acceptable.
 
-> Full example: [examples/graph/a2a_interrupt](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/a2a_interrupt)
+> Full example: [examples/graph/a2a_interrupt](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/a2a_interrupt)
 
 ## Protocol Interaction Specification
 
@@ -989,7 +989,7 @@ For detailed specifications on how tool calls, code execution, reasoning content
 
 **[A2A Protocol Interaction Specification](a2a-interaction.md)**
 
-This document defines the extension specification of trpc-agent-go on top of the A2A protocol, serving as the standard reference for Client and Server implementations.
+This document defines the extension specification of cool-agent-go on top of the A2A protocol, serving as the standard reference for Client and Server implementations.
 
 ## Summary: A2A Server vs A2AAgent
 

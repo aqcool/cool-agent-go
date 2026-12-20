@@ -17,16 +17,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/telemetry/metric/histogram"
+	semconvmetrics "github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 	"github.com/stretchr/testify/require"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/metric/histogram"
-	semconvmetrics "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
 )
 
 func TestWorkflowMetricRecordsSuccessWhenExecutorEventsDisabled(t *testing.T) {

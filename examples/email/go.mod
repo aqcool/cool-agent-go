@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/email
+module github.com/aqcool/cool-agent-go/examples/email
 
 go 1.24.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/tool/email => ../../tool/email
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/tool/email => ../../tool/email
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/tool/email v0.0.0-20251203120347-0b4d62cb115d
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/tool/email v0.0.0-20251203120347-0b4d62cb115d
 )
 
 require (

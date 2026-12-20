@@ -13,11 +13,11 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	coreevaluation "github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 	"go.opentelemetry.io/otel/attribute"
 	oteltrace "go.opentelemetry.io/otel/trace"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	coreevaluation "trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
 )
 
 // caseTrace associates run callbacks with their inference session. Multiple runs

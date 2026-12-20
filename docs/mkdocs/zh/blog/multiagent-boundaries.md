@@ -1,8 +1,8 @@
-# 把工作放到合适边界：tRPC-Agent-Go Multi-Agent 设计与选型
+# 把工作放到合适边界：Cool Agent Go Multi-Agent 设计与选型
 
-> Multi-Agent 的问题，通常不是“要不要多几个角色”，而是“这段工作为什么不适合继续留在当前 Agent 的运行边界里”。上下文、能力、控制权、生命周期、输出观测和运行环境不同，应该选择的 tRPC-Agent-Go 机制也不同。
+> Multi-Agent 的问题，通常不是“要不要多几个角色”，而是“这段工作为什么不适合继续留在当前 Agent 的运行边界里”。上下文、能力、控制权、生命周期、输出观测和运行环境不同，应该选择的 Cool Agent Go 机制也不同。
 >
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协作、图编排、知识库、可观测等能力。tRPC-Agent-Go 的成长离不开社区支持，欢迎 Star 项目。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协作、图编排、知识库、可观测等能力。Cool Agent Go 的成长离不开社区支持，欢迎 Star 项目。
 
 业务接入 Multi-Agent 能力时，真正卡住的往往不是概念，而是几个具体判断：
 
@@ -15,7 +15,7 @@
 
 这些问题看起来分散，本质上都在问同一件事：这段工作需要换成怎样的运行边界。
 
-本文不把 tRPC-Agent-Go 的 Multi-Agent 能力写成 API 摘要。`AgentTool`、Dynamic AgentTool、`transfer_to_agent`、Team / Swarm、Chain / Parallel / Cycle / Graph、TaskRun、A2A / Remote Agent、Explorer 不是同一种能力的不同名字；它们改变的是不同边界。
+本文不把 Cool Agent Go 的 Multi-Agent 能力写成 API 摘要。`AgentTool`、Dynamic AgentTool、`transfer_to_agent`、Team / Swarm、Chain / Parallel / Cycle / Graph、TaskRun、A2A / Remote Agent、Explorer 不是同一种能力的不同名字；它们改变的是不同边界。
 
 ## 1. 先从单 Agent 开始
 
@@ -34,7 +34,7 @@ Multi-Agent 真正变成工程问题，通常是因为单 Agent 的某条边界�
 
 ## 2. Agent 边界到底是什么
 
-在 tRPC-Agent-Go 里，Agent 更适合被看成一层运行边界，而不只是一个 prompt 对象。它决定一段工作由谁执行，本轮请求装配哪些 instruction、messages、tools、skills、runtime state、callbacks，以及事件如何写回 session 和 trace。
+在 Cool Agent Go 里，Agent 更适合被看成一层运行边界，而不只是一个 prompt 对象。它决定一段工作由谁执行，本轮请求装配哪些 instruction、messages、tools、skills、runtime state、callbacks，以及事件如何写回 session 和 trace。
 
 用模型调用的心智看，模型真正看到的是本轮 `messages` 和 `tools`。`session`、`memory`、runtime state、artifact、trace 都是框架侧事实；除非它们被投影进本轮 `messages`，或者被声明进本轮 `tools`，否则不会直接影响这次模型调用。
 
@@ -55,7 +55,7 @@ Multi-Agent 真正变成工程问题，通常是因为单 Agent 的某条边界�
 | 输出和观测 | 过程要被展示或审计，但不一定进入后续 prompt | 父 Agent 收到什么，用户看到什么，什么进入下一轮 `messages` | UI 隐藏不等于信息流可以断掉 |
 | 运行环境 | 任务必须在另一套模型、executor、服务身份或远程系统里运行 | 边界来自能力差异，还是部署、权限、团队和状态所有权 | 不要只因为 prompt 像“专家”就拆服务 |
 
-## 4. 用边界读 tRPC-Agent-Go 机制
+## 4. 用边界读 Cool Agent Go 机制
 
 下面这张表不是 API 清单，而是默认边界索引：请求发给谁，带什么上下文，结果回谁，当前轮由谁继续处理。默认边界和业务预期对不上时，再看 option 或外部配套。
 
@@ -77,7 +77,7 @@ Graph 这一行尤其容易误读。Graph 管的是外层流程、状态和路�
 
 ## 5. 先分清三种回流路径
 
-让另一个 Agent 参与时，先不要急着看 option。先问请求怎么出去、结果怎么回来、当前轮由谁继续处理。tRPC-Agent-Go 里常见路径可以先压成三类。
+让另一个 Agent 参与时，先不要急着看 option。先问请求怎么出去、结果怎么回来、当前轮由谁继续处理。Cool Agent Go 里常见路径可以先压成三类。
 
 | 路径 | 包含机制 | 默认心智 |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ UI 不展示内部过程，不代表父 Agent 不需要结果；trace 里有完�
 
 ## 参考资料
 
-- [tRPC-Agent-Go GitHub](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go GitHub](https://github.com/aqcool/cool-agent-go)
 - [Multi-Agent 文档](../multiagent.md)
 - [Team 文档](../team.md)
 - [TaskRun 文档](../taskrun.md)

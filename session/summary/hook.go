@@ -11,8 +11,8 @@ package summary
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // PreSummaryHookContext carries all inputs for pre-summary hooks. Events and

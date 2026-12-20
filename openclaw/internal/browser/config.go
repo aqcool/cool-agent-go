@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	mcptool "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	mcptool "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 const (

@@ -14,12 +14,12 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSetResult represents the evaluation result for an entire eval set.

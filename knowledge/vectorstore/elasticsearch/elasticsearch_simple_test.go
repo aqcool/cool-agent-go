@@ -20,9 +20,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	storage "github.com/aqcool/cool-agent-go/storage/elasticsearch"
 )
 
 // TestNew tests the New function using SetClientBuilder for dependency injection

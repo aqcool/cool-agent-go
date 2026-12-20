@@ -9,12 +9,12 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	localexec "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	localexec "github.com/aqcool/cool-agent-go/codeexecutor/local"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 func newSkillAgent(modelName string, stream bool, repo skill.Repository) agent.Agent {

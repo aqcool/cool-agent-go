@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 const legacyDefaultModelAlias = "default"

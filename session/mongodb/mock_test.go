@@ -18,7 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // mockOp records a single Client method invocation for after-the-fact

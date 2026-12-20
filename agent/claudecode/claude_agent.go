@@ -16,16 +16,16 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
-// claudeCodeAgent invokes a locally installed Claude Code CLI and maps its transcript into trpc-agent-go events.
+// claudeCodeAgent invokes a locally installed Claude Code CLI and maps its transcript into cool-agent-go events.
 type claudeCodeAgent struct {
 	name           string
 	description    string

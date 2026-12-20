@@ -1,6 +1,6 @@
 # WebFetch Tools
 
-This directory contains web fetching implementations for the trpc-agent-go framework.
+This directory contains web fetching implementations for the cool-agent-go framework.
 
 ## Implementations
 

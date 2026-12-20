@@ -15,8 +15,8 @@ import (
 	"path"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	rootskill "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	rootskill "github.com/aqcool/cool-agent-go/skill"
 )
 
 const (

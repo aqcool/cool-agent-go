@@ -13,12 +13,12 @@ import (
 	"fmt"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryfork"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryfork"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 var (

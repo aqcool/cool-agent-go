@@ -22,7 +22,7 @@ wire protocol；其中 `RuntimeState map[string]any` 这类字段只适合直接
 
 ## 和 agenttool.NewTool、transfer_to_agent 的区别
 
-tRPC-Agent-Go 里有三种常见的 agent 委托方式。它们都能让另一个 agent
+Cool Agent Go 里有三种常见的 agent 委托方式。它们都能让另一个 agent
 参与工作，但语义不一样。
 
 | 方式 | 适合场景 | 是否立即返回结果 | 是否有可管理的 run id |

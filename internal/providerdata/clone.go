@@ -12,8 +12,8 @@ package providerdata
 import (
 	"bytes"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonmap"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/jsonmap"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // CloneMessage isolates a native history record and its mutable projections.

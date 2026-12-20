@@ -6,7 +6,7 @@ For common Agent integration, extraction modes, and tool configuration, see
 **Use case**: Production, ACID guarantees, complex queries
 
 ```go
-import memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
+import memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
 
 dsn := "user:password@tcp(localhost:3306)/dbname?parseTime=true"
 mysqlService, err := memorymysql.NewService(

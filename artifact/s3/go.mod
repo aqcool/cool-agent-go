@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/artifact/s3
+module github.com/aqcool/cool-agent-go/artifact/s3
 
 go 1.22.2
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/storage/s3 => ../../storage/s3
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/storage/s3 => ../../storage/s3
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/s3 v1.8.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/s3 v1.8.0
 )
 
 require (

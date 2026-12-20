@@ -36,11 +36,11 @@ import (
 	"os"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/infinity"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker/infinity"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 )
 
 var (

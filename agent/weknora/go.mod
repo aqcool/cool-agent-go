@@ -1,13 +1,13 @@
-module trpc.group/trpc-go/trpc-agent-go/agent/weknora
+module github.com/aqcool/cool-agent-go/agent/weknora
 
 go 1.24.4
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
 	github.com/Tencent/WeKnora/client v0.0.0-20260324035655-62e6ae960f46
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/google/uuid v1.6.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

@@ -12,8 +12,8 @@ package email
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestNewToolSet_Default(t *testing.T) {

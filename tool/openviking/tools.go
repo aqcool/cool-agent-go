@@ -14,9 +14,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/tool/openviking/internal/client"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool/openviking/internal/client"
 )
 
 // ToolName identifies an OpenViking tool. Use the exported Tool* constants

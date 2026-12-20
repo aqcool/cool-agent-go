@@ -17,9 +17,9 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
 	"trpc.group/trpc-go/trpc-a2a-go/client"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
 )
 
 const (

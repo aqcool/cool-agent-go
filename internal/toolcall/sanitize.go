@@ -19,11 +19,11 @@ import (
 	"regexp"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata"
-	"trpc.group/trpc-go/trpc-agent-go/internal/util/message"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/internal/providerdata"
+	"github.com/aqcool/cool-agent-go/internal/util/message"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

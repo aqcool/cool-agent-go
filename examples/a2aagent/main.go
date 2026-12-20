@@ -21,23 +21,23 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/memory/inmemory"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	"trpc.group/trpc-go/trpc-a2a-go/client"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
 	"trpc.group/trpc-go/trpc-a2a-go/taskmanager"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 var (
@@ -98,7 +98,7 @@ func startChat(localAgent agent.Agent, a2aAgent *a2aagent.A2AAgent) {
 	remoteRunner := runner.NewRunner(appName, a2aAgent, runner.WithSessionService(remoteSessionService))
 	localRunner := runner.NewRunner(appName, localAgent, runner.WithSessionService(localSessionService))
 
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer remoteRunner.Close()
 	defer localRunner.Close()
 
@@ -597,7 +597,7 @@ func handleToolCalls(
 
 	choice := event.Response.Choices[0]
 
-	// trpc-agent-go only puts tool calls in Message.ToolCalls, never in Delta.ToolCalls
+	// cool-agent-go only puts tool calls in Message.ToolCalls, never in Delta.ToolCalls
 	// even in streaming mode, tool calls are aggregated and sent in final response
 	if len(choice.Message.ToolCalls) > 0 {
 		*toolCallsDetected = true
@@ -626,7 +626,7 @@ func handleToolResponses(event *event.Event) bool {
 	hasToolResponse := false
 	for _, choice := range event.Response.Choices {
 		// Tool responses are always in Message (never in Delta), even in streaming mode
-		// This follows trpc-agent-go convention
+		// This follows cool-agent-go convention
 		if choice.Message.Role == model.RoleTool && choice.Message.ToolID != "" {
 			fmt.Printf("✅ CallableTool response (ID: %s): %s\n",
 				choice.Message.ToolID,

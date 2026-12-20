@@ -16,6 +16,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
 	"github.com/stretchr/testify/require"
 	legacyclient "trpc.group/trpc-go/trpc-a2a-go/client"
 	legacyprotocol "trpc.group/trpc-go/trpc-a2a-go/protocol"
@@ -26,10 +30,6 @@ import (
 	v1server "trpc.group/trpc-go/trpc-a2a-go/v2/server"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/taskmanager"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/taskmanager/memory"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
 )
 
 func TestA2ARetainingTaskManagerE2E(t *testing.T) {

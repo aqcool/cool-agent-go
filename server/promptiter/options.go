@@ -11,8 +11,8 @@ package promptiter
 import (
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	promptitermanager "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	promptitermanager "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 const (

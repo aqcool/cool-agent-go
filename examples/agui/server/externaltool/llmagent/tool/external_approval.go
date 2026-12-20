@@ -13,8 +13,8 @@ import (
 	"context"
 	"fmt"
 
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	agenttool "github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // ExternalApprovalName is the caller-executed approval tool name.

@@ -24,8 +24,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	process "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	process "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
 )
 
 func TestWorkspaceProcessIdentity(t *testing.T) {

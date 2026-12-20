@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
+	agenttrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
-	agenttrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestEvalSetJSONRoundTrip(t *testing.T) {

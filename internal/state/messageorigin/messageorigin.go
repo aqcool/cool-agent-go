@@ -11,8 +11,8 @@
 package messageorigin
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/messageoriginkey"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/internal/state/messageoriginkey"
 )
 
 type origin uint8

@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"reflect"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 // IsSupportedType reports whether the surface type is supported by PromptIter.

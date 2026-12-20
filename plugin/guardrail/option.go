@@ -9,9 +9,9 @@
 package guardrail
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/promptinjection"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/approval"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/promptinjection"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent"
 )
 
 const defaultPluginName = "guardrail"

@@ -21,9 +21,9 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/tool"
 	"golang.org/x/sync/singleflight"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 	mcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 

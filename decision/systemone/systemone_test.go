@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision/systemone"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/decision/systemone"
 )
 
 func TestDecideRejectsDuplicateScoreCriteriaBeforeSending(t *testing.T) {

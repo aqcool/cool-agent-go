@@ -24,17 +24,17 @@ import (
 	"github.com/stretchr/testify/require"
 	oteltrace "go.opentelemetry.io/otel/trace"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	ichannel "trpc.group/trpc-go/trpc-agent-go/graph/internal/channel"
-	"trpc.group/trpc-go/trpc-agent-go/internal/agenttoolgraph"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/messageprojection"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolcall"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/event"
+	ichannel "github.com/aqcool/cool-agent-go/graph/internal/channel"
+	"github.com/aqcool/cool-agent-go/internal/agenttoolgraph"
+	"github.com/aqcool/cool-agent-go/internal/state/messageprojection"
+	"github.com/aqcool/cool-agent-go/internal/toolcall"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func TestNewBuilder(t *testing.T) {

@@ -11,10 +11,10 @@ package promptinjection
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/currentinput"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
-	promptreview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/promptinjection/review"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/internal/currentinput"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
+	promptreview "github.com/aqcool/cool-agent-go/plugin/guardrail/promptinjection/review"
 )
 
 func (p *Plugin) buildReviewRequest(ctx context.Context, messages []model.Message) *promptreview.Request {

@@ -14,17 +14,17 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	approvallog "github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
+	approvalreview "github.com/aqcool/cool-agent-go/plugin/guardrail/approval/review"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	approvallog "trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	approvalreview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval/review"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 type stubReviewer struct {

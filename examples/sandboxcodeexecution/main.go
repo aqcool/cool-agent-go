@@ -22,12 +22,12 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/sandbox"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor/sandbox"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 var errSkip = errors.New("skip")

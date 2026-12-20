@@ -12,7 +12,7 @@ package age
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 const (

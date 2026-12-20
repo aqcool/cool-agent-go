@@ -13,10 +13,10 @@ import (
 	"context"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	sessionrecall "trpc.group/trpc-go/trpc-agent-go/internal/session/tool/recall"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	sessionrecall "github.com/aqcool/cool-agent-go/internal/session/tool/recall"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const onDemandSessionSearchAndLoadOverview = "Progressive disclosure for session history is available.\n" +

@@ -213,7 +213,7 @@ loaded 状态的技能才会被物化；即使另一个技能仍在加载，历�
  （正文来自读文件工具的 tool result）：
   https://github.com/openai/codex/blob/383b45279efda1ef611a4aa286621815fe656b8a/codex-rs/core/src/project_doc.rs
 
-在 trpc-agent-go 中：
+在 cool-agent-go 中：
 - 旧模式：把已加载的 skill 正文/文档追加到 **system message**
   （简单、兼容旧语义，但可能缩短可缓存的前缀）。
 - 新模式（可选）：保持 system 更稳定，把已加载内容物化到 `skill_load` /
@@ -231,7 +231,7 @@ skills/
     ...
 ```
 
-仓库与解析： [skill/repository.go](https://github.com/trpc-group/trpc-agent-go/blob/main/skill/repository.go)
+仓库与解析： [skill/repository.go](https://github.com/aqcool/cool-agent-go/blob/main/skill/repository.go)
 
 ## 快速开始
 
@@ -259,9 +259,9 @@ export SKILLS_ROOT=/path/to/skills
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 repo, _ := skill.NewFSRepository("./skills")
@@ -333,7 +333,7 @@ agent := llmagent.New(
 要点：
 - 请求处理器注入概览与按需内容：
   [internal/flow/processor/skills.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/skills.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/skills.go)
 - `WithSkills` 会自动注册内置 skill 工具（`skill_load`、
   `skill_select_docs`、`skill_list_docs`），无需手动添加。它们都属于
   “知识注入”类工具，不直接执行脚本。
@@ -375,18 +375,18 @@ agent := llmagent.New(
     `WithAllowedSkillTools(...)`。
   - 如果你关闭它，请在自己的指令里明确当前白名单下哪些 skill 工具
     可用。
-  - 加载器： [tool/skill/load.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)
+  - 加载器： [tool/skill/load.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)
 
 ### 3) 运行示例
 
 GAIA 基准示例（技能 + 文件工具 + `workspace_exec`）：
-[examples/skill/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skill/README.md)
+[examples/skill/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skill/README.md)
 
 该示例包含数据集下载脚本，以及 `whisper`（音频）/`ocr`（图片）等
 技能的 Python 依赖准备说明。
 
 真实技能发现/安装示例（真实模型 + 真实公网/GitHub）：
-[examples/skillfind/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillfind/README.md)
+[examples/skillfind/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillfind/README.md)
 
 这个示例从内置的 `skill-find` skill 出发，先到公网搜索候选
 skills，再把 GitHub 上的公开 skill 安装到用户私有目录中，调用
@@ -394,10 +394,10 @@ skills，再把 GitHub 上的公开 skill 安装到用户私有目录中，调�
 新 skill。
 
 SkillLoadMode 演示（无需 API key）：
-[examples/skillloadmode/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillloadmode/README.md)
+[examples/skillloadmode/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillloadmode/README.md)
 
 子代理 skill 隔离演示（AgentTool + Skills）：
-[examples/skillisolation/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillisolation/README.md)
+[examples/skillisolation/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillisolation/README.md)
 
 快速开始（下载数据集 JSON 到 `examples/skill/data/`）：
 
@@ -456,7 +456,7 @@ https://github.com/anthropics/skills
 
 ### `skill_load`
 
-声明： [tool/skill/load.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)
+声明： [tool/skill/load.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)
 
 输入：
 - `skill`（必填）：技能名
@@ -507,10 +507,10 @@ import (
     "sort"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func loadedSkillNames(inv *agent.Invocation) []string {
@@ -622,11 +622,11 @@ import (
     "sort"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 const (
@@ -854,11 +854,11 @@ agent := llmagent.New(
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 ctx := context.Background()
@@ -948,7 +948,7 @@ agent := llmagent.New(
 
 ### `skill_select_docs`
 
-声明： [tool/skill/select_docs.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/select_docs.go)
+声明： [tool/skill/select_docs.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/select_docs.go)
 
 输入：
 - `skill`（必填）
@@ -974,7 +974,7 @@ agent := llmagent.New(
 
 ### `skill_list_docs`
 
-声明： [tool/skill/list_docs.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/list_docs.go)
+声明： [tool/skill/list_docs.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/list_docs.go)
 
 输入：
 - `skill`（必填）
@@ -1006,14 +1006,14 @@ agent := llmagent.New(
 
 ## 执行器
 
-接口： [codeexecutor/codeexecutor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/codeexecutor.go)
+接口： [codeexecutor/codeexecutor.go](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/codeexecutor.go)
 
 实现：
 - 本地： [codeexecutor/local/workspace_runtime.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)
 - 容器（Docker）：
   [codeexecutor/container/workspace_runtime.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)
 
 容器模式说明：
 - 运行目录挂载为可写；`$SKILLS_ROOT`（若存在）只读挂载
@@ -1031,7 +1031,7 @@ agent := llmagent.New(
 事件：工具响应以 `tool.response` 形式产出，可携带状态增量（见
 `skill_load`）。合并多工具结果与并行执行逻辑参见：
 [internal/flow/processor/functioncall.go]
-(https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/functioncall.go)
+(https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/functioncall.go)
 
 追踪（常见 span 名）：
 - `workspace.create`、`workspace.stage.*`、`workspace.run`
@@ -1058,7 +1058,7 @@ agent := llmagent.New(
 `RunProgramSpec.Env`。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+import "github.com/aqcool/cool-agent-go/codeexecutor"
 
 wrapped := codeexecutor.NewEnvInjectingCodeExecutor(exec,
     func(ctx context.Context) map[string]string {
@@ -1144,16 +1144,16 @@ surface，例如使用 `llmagent.WithWorkspaceExecSurfaceEnabled(false)`。
 
 `WithToolSets(...)` 注册的 ToolSet 会随 Agent 一起进入模型请求。工具激活提供另一种接入方式，先把 ToolSet 注册为候选集合，再由 `skill_load` 的结果决定是否进入后续模型请求。
 
-完整示例见 [examples/skilltoolactivation/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skilltoolactivation/README.md)。
+完整示例见 [examples/skilltoolactivation/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skilltoolactivation/README.md)。
 
 下面示例将 `example_file` 注册为候选 ToolSet，并声明加载 `example-skill` 后激活该 ToolSet。模型成功调用 `skill_load` 后，后续模型请求会包含 `example_file` 展开的工具。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/file"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/file"
 )
 
 repo, _ := skill.NewFSRepository("./skills")
@@ -1334,8 +1334,8 @@ agent := llmagent.New(
     https://github.com/openai/codex/blob/383b45279efda1ef611a4aa286621815fe656b8a/codex-rs/core/src/project_doc.rs
 - 本仓库：
   - GAIA 基准示例： [examples/skill/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skill/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skill/README.md)
   - 真实技能发现/安装示例： [examples/skillfind/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillfind/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skillfind/README.md)
   - 子代理 skill 隔离示例： [examples/skillisolation/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillisolation/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skillisolation/README.md)

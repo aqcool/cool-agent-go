@@ -15,8 +15,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/sandbox"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor/sandbox"
 )
 
 const sessionWorkspaceIDSanitizationMarker = "SESSION_WORKSPACE_ID_SANITIZATION_OK"

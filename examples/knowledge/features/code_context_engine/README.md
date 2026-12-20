@@ -2,10 +2,10 @@
 
 Ask a repository question and let an agent answer it with AST-aware code search instead of grepping blindly. This example showcases the framework's [`code_search`](../../../../knowledge/tool/codesearchtool.go) tool — semantic vector search plus metadata / literal filtering over a [repo source](../../sources) — in two shapes:
 
-- **`mcp/`** — wraps `code_search` as an MCP server, so any MCP client (Cursor, Augment, or another trpc-agent-go runner) can consume the exact same AST-backed code search pipeline.
+- **`mcp/`** — wraps `code_search` as an MCP server, so any MCP client (Cursor, Augment, or another cool-agent-go runner) can consume the exact same AST-backed code search pipeline.
 - **`comparison/`** — A/B-tests a local agent (using our `code_search` via the MCP server) against an Augment agent (using Augment's hosted `augment_code_search`) on the same repository questions, and writes a side-by-side Markdown report.
 
-The indexed repository is `trpc-agent-go` itself (`.go` + `.md`, skipping generated and `_test.go` files).
+The indexed repository is `cool-agent-go` itself (`.go` + `.md`, skipping generated and `_test.go` files).
 
 ## What it shows
 
@@ -99,7 +99,7 @@ For each case, a Markdown report is written under `-output-dir`, containing the 
 
 ## Reuse the MCP server elsewhere
 
-Because `mcp/server.go` exposes `code_search` over standard MCP, you can point any MCP client at `http://localhost:3001/mcp` and get the same AST-backed code search — the comparison's local agent is just one such client. This is the recommended way to plug trpc-agent-go's code search into an external IDE assistant or a different runner.
+Because `mcp/server.go` exposes `code_search` over standard MCP, you can point any MCP client at `http://localhost:3001/mcp` and get the same AST-backed code search — the comparison's local agent is just one such client. This is the recommended way to plug cool-agent-go's code search into an external IDE assistant or a different runner.
 
 ## Related
 

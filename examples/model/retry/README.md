@@ -1,6 +1,6 @@
 # Model Retry Example
 
-This example demonstrates how to use the model retry mechanism in trpc-agent-go framework.
+This example demonstrates how to use the model retry mechanism in cool-agent-go framework.
 
 ## Prerequisites
 
@@ -110,8 +110,8 @@ The example demonstrates the retry configuration:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
     openaiopt "github.com/openai/openai-go/option"
 )
 

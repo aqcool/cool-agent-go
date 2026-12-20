@@ -1,6 +1,6 @@
 # Extractor 内容提取
 
-> **完整示例**: [examples/knowledge/features/extractor](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/extractor)
+> **完整示例**: [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
 
 Extractor 用于在进入 Reader 和 Chunking 之前，先把复杂原始内容转换成更适合后续处理的中间格式。
 
@@ -51,7 +51,7 @@ URL -> 下载响应体 -> Extractor -> markdown -> Markdown Reader -> MarkdownCh
 
 当前仓库内置的内容提取器实现是 `Docling`：
 
-- 包路径：`trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling`
+- 包路径：`github.com/aqcool/cool-agent-go/knowledge/extractor/docling`
 - 默认支持：`.pdf`、`.html`、`.docx`、`.pptx`、图片、`.csv` 等格式
 - 默认输出：`markdown`
 
@@ -83,11 +83,11 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    "github.com/aqcool/cool-agent-go/knowledge/extractor/docling"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 
     // 注册 markdown reader，用于处理 extractor 输出的 markdown 内容。
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 )
 
 func main() {
@@ -117,7 +117,7 @@ func main() {
 }
 ```
 
-更完整的示例可参考 [examples/knowledge/features/extractor](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/extractor)。
+更完整的示例可参考 [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)。
 
 ## 什么时候用 Extractor
 

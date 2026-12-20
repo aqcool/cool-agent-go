@@ -14,11 +14,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval/review"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/approval/review"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Plugin is the approval plugin implementation.

@@ -23,12 +23,12 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mongodb"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
+	storage "github.com/aqcool/cool-agent-go/storage/mongodb"
 )
 
 // stubSummarizer is the smallest viable session.summary.SessionSummarizer

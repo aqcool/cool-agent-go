@@ -16,9 +16,9 @@ import (
 	"github.com/stretchr/testify/require"
 	oteltrace "go.opentelemetry.io/otel/trace"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/partsuserinput"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/internal/state/partsuserinput"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestMatchesPartsUserInputOrigin(t *testing.T) {

@@ -1,6 +1,6 @@
 # Parallel Execution Graph Example
 
-This example demonstrates parallel execution in graph workflows using the `trpc-agent-go` library. It shows how to create graphs with multiple edges from the same node and execute nodes in parallel.
+This example demonstrates parallel execution in graph workflows using the `cool-agent-go` library. It shows how to create graphs with multiple edges from the same node and execute nodes in parallel.
 
 ## Overview
 
@@ -61,7 +61,7 @@ preprocess → analyze → tools → route_to_parallel
 
 ```bash
 # Navigate to the parallel example directory
-cd trpc-agent-go/examples/graph/parallel
+cd cool-agent-go/examples/graph/parallel
 
 # Run with default model
 go run main.go
@@ -272,4 +272,4 @@ When modifying this example:
 
 ## License
 
-This example is part of the `trpc-agent-go` project and is licensed under the Apache License Version 2.0.
+This example is part of the `cool-agent-go` project and is licensed under the Apache License Version 2.0.

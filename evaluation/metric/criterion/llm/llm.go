@@ -14,8 +14,8 @@ import (
 	"encoding/json"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // LLMCriterion configures an LLM judge for evaluation.

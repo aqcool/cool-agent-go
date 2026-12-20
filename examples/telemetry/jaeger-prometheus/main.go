@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/examples/telemetry/agent"
-	ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/examples/telemetry/agent"
+	ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -62,7 +62,7 @@ func main() {
 	flag.Parse()
 	printGuideMessage(*modelName)
 	a := agent.NewMultiToolChatAgent("multi-tool-assistant", *modelName)
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer a.Close()
 	userMessage := []string{
 		"Calculate 123 + 456 * 789",

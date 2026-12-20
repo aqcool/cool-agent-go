@@ -23,8 +23,8 @@
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建用于摘要的 LLM 模型
@@ -50,12 +50,12 @@ summarizer := summary.NewSummarizer(
 import (
     "context"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/mysql"
-    "trpc.group/trpc-go/trpc-agent-go/session/postgres"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 内存存储（开发/测试）
@@ -107,8 +107,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 创建 Agent（配置摘要注入行为）
@@ -318,8 +318,8 @@ llmAgent := llmagent.New(
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/session/pgvector"
 )
 
 // embedder := ...（例如 OpenAI / Gemini embedder；详见嵌入器配置文档）
@@ -859,8 +859,8 @@ import (
     "fmt"
     "unicode/utf8"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Use the built-in simple token counter
@@ -1358,7 +1358,7 @@ agent := llmagent.New(
 ```
 
 完整示例见
-[examples/context_compaction](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/context_compaction)。
+[examples/context_compaction](https://github.com/aqcool/cool-agent-go/tree/main/examples/context_compaction)。
 该示例会调用真实模型，默认通过 `-debug=true` 打印每次实际发送给模型的
 request，用来检查历史大 `tool result` 是否按预期被替换为占位符。
 
@@ -1821,12 +1821,12 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 func main() {
@@ -1879,6 +1879,6 @@ func main() {
 
 ## 参考资源
 
-- [摘要示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
-- [FilterKey 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/filterkey)
-- [注入模式示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/injection)
+- [摘要示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
+- [FilterKey 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/filterkey)
+- [注入模式示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/injection)

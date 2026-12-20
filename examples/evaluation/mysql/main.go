@@ -16,12 +16,12 @@ import (
 	"fmt"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/mysql"
-	evalsetmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/mysql"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	metricmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/mysql"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultmysql "github.com/aqcool/cool-agent-go/evaluation/evalresult/mysql"
+	evalsetmysql "github.com/aqcool/cool-agent-go/evaluation/evalset/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	metricmysql "github.com/aqcool/cool-agent-go/evaluation/metric/mysql"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 var (

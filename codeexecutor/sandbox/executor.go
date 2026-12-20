@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 var _ codeexecutor.CodeExecutor = (*CodeExecutor)(nil)

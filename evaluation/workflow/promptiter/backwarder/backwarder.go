@@ -15,14 +15,14 @@ import (
 	"fmt"
 	"slices"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	idecode "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/decode"
-	irunner "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/runner"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	idecode "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/decode"
+	irunner "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/runner"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // Backwarder computes gradient attribution for one trace step.

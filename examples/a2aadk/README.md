@@ -1,6 +1,6 @@
 # A2A ↔ ADK Interop Example
 
-This example shows how the `trpc-agent-go` A2A client talks to an ADK Python A2A server.
+This example shows how the `cool-agent-go` A2A client talks to an ADK Python A2A server.
 
 Two example cases are provided:
 
@@ -36,7 +36,7 @@ examples/a2aadk/
 
 1. (Optional) Create a virtualenv:
    ```bash
-   cd trpc-agent-go/examples/a2aadk/adk
+   cd cool-agent-go/examples/a2aadk/adk
    python3 -m venv venv
    source venv/bin/activate
    ```
@@ -57,14 +57,14 @@ examples/a2aadk/
 ### Start the server
 
 ```bash
-cd trpc-agent-go/examples/a2aadk/adk
+cd cool-agent-go/examples/a2aadk/adk
 python3 adk_server.py
 ```
 
 ### Run the client
 
 ```bash
-cd trpc-agent-go
+cd cool-agent-go
 go run ./examples/a2aadk/trpc_agent --url http://localhost:8081
 ```
 
@@ -77,14 +77,14 @@ Server highlights:
 ### Start the server
 
 ```bash
-cd trpc-agent-go/examples/a2aadk/adk
+cd cool-agent-go/examples/a2aadk/adk
 python3 adk_codeexec_server.py
 ```
 
 ### Run the client
 
 ```bash
-cd trpc-agent-go
+cd cool-agent-go
 go run ./examples/a2aadk/trpc_agent_codeexec --url http://localhost:8082
 ```
 
@@ -109,6 +109,6 @@ Client behavior:
 
 1. **"OPENAI_API_KEY not set" warning**: the server cannot call OpenAI without the env var. Run `export OPENAI_API_KEY=...` before starting `adk_server.py`.
 2. **Go client cannot connect**: ensure the ADK server is listening on the `--url` you pass (default `http://localhost:8081`). Adjust either the server port or the flag.
-3. **Need to disable ADK compatibility?** This example assumes an ADK peer, so trpc-agent-go keeps the `adk_` metadata prefix enabled. If you target a non-ADK service you can call `a2a.WithADKCompatibility(false)` in your own server, but no change is required here.
+3. **Need to disable ADK compatibility?** This example assumes an ADK peer, so cool-agent-go keeps the `adk_` metadata prefix enabled. If you target a non-ADK service you can call `a2a.WithADKCompatibility(false)` in your own server, but no change is required here.
 
 After completing the steps above, the Go client and ADK server will interoperate and you can observe tool invocations plus final answers directly in the terminal. Happy debugging!

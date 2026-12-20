@@ -13,7 +13,7 @@ import (
 	"context"
 	"runtime"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/envscrub"
+	"github.com/aqcool/cool-agent-go/internal/envscrub"
 )
 
 // RunEnvProvider returns per-run environment variables derived from the

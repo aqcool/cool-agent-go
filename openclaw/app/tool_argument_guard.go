@@ -14,7 +14,7 @@ import (
 	"errors"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

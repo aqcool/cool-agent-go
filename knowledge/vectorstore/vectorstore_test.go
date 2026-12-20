@@ -12,7 +12,7 @@ package vectorstore
 import (
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 )
 
 func TestDeleteConfigDefaults(t *testing.T) {

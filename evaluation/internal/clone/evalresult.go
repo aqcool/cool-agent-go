@@ -10,9 +10,9 @@
 package clone
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	tokenusage "trpc.group/trpc-go/trpc-agent-go/evaluation/internal/usage"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	tokenusage "github.com/aqcool/cool-agent-go/evaluation/internal/usage"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
 )
 
 // CloneEvalSetResult clones an evaluation result set.

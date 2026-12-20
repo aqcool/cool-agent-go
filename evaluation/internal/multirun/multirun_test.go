@@ -12,9 +12,9 @@ package multirun
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
 )
 
 func TestSummarizeMultiRunNilEvalSetResult(t *testing.T) {

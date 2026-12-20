@@ -14,7 +14,7 @@ import (
 	"reflect"
 	"testing"
 
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
 )
 
 // Pet defines the user's fury friend.

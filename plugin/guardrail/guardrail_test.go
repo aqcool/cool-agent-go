@@ -12,15 +12,15 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/approval"
+	approvalreview "github.com/aqcool/cool-agent-go/plugin/guardrail/approval/review"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/promptinjection"
+	promptreview "github.com/aqcool/cool-agent-go/plugin/guardrail/promptinjection/review"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent"
+	unsafereview "github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent/review"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval"
-	approvalreview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval/review"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/promptinjection"
-	promptreview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/promptinjection/review"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent"
-	unsafereview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent/review"
 )
 
 type stubReviewer struct{}

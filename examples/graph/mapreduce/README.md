@@ -7,7 +7,7 @@ This example demonstrates a classic Map-Reduce (映射‑归约) workflow built 
 - Summarize selected chunks in parallel (map phase)
 - Join partial summaries into a concise final answer (reduce phase)
 
-It mirrors the “from document chunking to final synthesis” pattern seen in many systems, using the primitives already present in `trpc-agent-go` (fan‑out, diamond fan‑in barrier, custom reducers).
+It mirrors the “from document chunking to final synthesis” pattern seen in many systems, using the primitives already present in `cool-agent-go` (fan‑out, diamond fan‑in barrier, custom reducers).
 
 ## Run
 

@@ -5,7 +5,7 @@
 **适用场景**：开发、测试、快速原型
 
 ```go
-import memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
+import memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
 
 memoryService := memoryinmemory.NewMemoryService()
 ```

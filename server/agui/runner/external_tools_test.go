@@ -14,9 +14,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
 )
 
 const errBadMarshalValue = "bad marshal value"

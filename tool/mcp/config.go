@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 	mcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -47,7 +47,7 @@ const (
 
 var (
 	defaultClientInfo = mcp.Implementation{
-		Name:    "trpc-agent-go",
+		Name:    "cool-agent-go",
 		Version: "1.0.0",
 	}
 )
@@ -112,7 +112,7 @@ type ToolSetOption func(*toolSetConfig)
 //
 // Example:
 //
-//	import "trpc.group/trpc-go/trpc-agent-go/tool"
+//	import "github.com/aqcool/cool-agent-go/tool"
 //
 //	// Include only specific tools
 //	mcp.WithToolFilterFunc(tool.NewIncludeToolNamesFilter("echo", "add"))
@@ -188,7 +188,7 @@ func WithName(name string) ToolSetOption {
 //
 //	import (
 //	    tmcp "trpc.group/trpc-go/trpc-mcp-go"
-//	    toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+//	    toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 //	)
 //
 //	ts := toolmcp.NewMCPToolSet(cfg,

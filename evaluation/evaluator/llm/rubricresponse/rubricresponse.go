@@ -13,15 +13,15 @@ package rubricresponse
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type rubricResponseEvaluator struct {

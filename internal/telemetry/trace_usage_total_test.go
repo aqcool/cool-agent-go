@@ -18,8 +18,8 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/model"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 func TestChatTraceState_TotalTokensReplacement(t *testing.T) {

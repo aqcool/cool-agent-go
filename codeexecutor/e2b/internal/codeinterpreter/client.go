@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // ConnectionConfig holds the configuration needed to talk to the E2B API and

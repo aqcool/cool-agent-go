@@ -20,14 +20,14 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool/mcp"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -70,7 +70,7 @@ func (c *multiTurnChat) run() error {
 		return fmt.Errorf("setup failed: %w", err)
 	}
 
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer c.runner.Close()
 
 	// Start interactive chat.
@@ -127,7 +127,7 @@ func (c *multiTurnChat) setup(ctx context.Context) error {
 			tmcp.WithSimpleRetry(3),
 			// other mcp options.
 			// tmcp.WithHTTPHeaders(http.Header{
-			// 	"User-Agent": []string{"trpc-agent-go/1.0.0"},
+			// 	"User-Agent": []string{"cool-agent-go/1.0.0"},
 			// }),
 		),
 	)
@@ -143,7 +143,7 @@ func (c *multiTurnChat) setup(ctx context.Context) error {
 			ServerURL: "http://localhost:8080/sse", // SSE server URL.
 			Timeout:   10 * time.Second,
 			Headers: map[string]string{
-				"User-Agent": "trpc-agent-go/1.0.0",
+				"User-Agent": "cool-agent-go/1.0.0",
 			},
 		},
 		mcp.WithToolFilterFunc(tool.NewIncludeToolNamesFilter("sse_recipe", "sse_health_tip")),

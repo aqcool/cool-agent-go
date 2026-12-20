@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore/age
+module github.com/aqcool/cool-agent-go/knowledge/graphstore/age
 
 go 1.21
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../../storage/postgres
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../../storage/postgres
 )
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v1.9.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/postgres v1.9.0
 )
 
 require (

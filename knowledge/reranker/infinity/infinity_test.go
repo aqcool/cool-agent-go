@@ -16,10 +16,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker/internal/httpclient"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/internal/httpclient"
 )
 
 func TestInfinityReranker_Success(t *testing.T) {

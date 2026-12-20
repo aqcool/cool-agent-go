@@ -1,6 +1,6 @@
 # 多 Agent 系统 (Multi-Agent System)
 
-多 Agent 系统是 trpc-agent-go 框架的核心功能之一，允许您创建由多个专门化 Agent 组成的复杂系统。这些 Agent 可以以不同的方式协作，实现从简单到复杂的各种应用场景。
+多 Agent 系统是 cool-agent-go 框架的核心功能之一，允许您创建由多个专门化 Agent 组成的复杂系统。这些 Agent 可以以不同的方式协作，实现从简单到复杂的各种应用场景。
 
 ## 概述
 
@@ -38,8 +38,8 @@ SubAgent 是多 Agent 系统的核心概念，通过 `WithSubAgents` option 实�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // 创建 SubAgent
@@ -69,7 +69,7 @@ mainAgent := llmagent.New(
 
 ## 动态 SubAgent 与 Agent Factory
 
-在 trpc-agent-go 中，SubAgent 并不是一种新的运行时类型。它仍然只是普通的
+在 cool-agent-go 中，SubAgent 并不是一种新的运行时类型。它仍然只是普通的
 `agent.Agent`。所谓 SubAgent，只是描述它和父 Agent 的关系：它通过
 `WithSubAgents` 挂在某个父 Agent 下面，因此这个父 Agent 可以把任务委托给它。
 
@@ -235,9 +235,9 @@ coordinator := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // 创建 SubAgent
@@ -291,7 +291,7 @@ chainAgent := chainagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/parallelagent"
+    "github.com/aqcool/cool-agent-go/agent/parallelagent"
 )
 
 // 创建 SubAgent
@@ -357,7 +357,7 @@ Agent：市场 📊 | 技术 ⚙️ | 风险 ⚠️ | 机会 🚀
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/cycleagent"
+    "github.com/aqcool/cool-agent-go/agent/cycleagent"
 )
 
 // 创建 SubAgent
@@ -508,10 +508,10 @@ Agent 工具是构建复杂多 Agent 系统的重要基础功能，它允许您�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 创建专门的 Agent
@@ -675,10 +675,10 @@ Agent 委托通过 `transfer_to_agent` 工具实现 Agent 间的任务委托，�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 创建 SubAgent
@@ -721,8 +721,8 @@ import (
     "fmt"
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/a2aagent"
 )
 
 func refreshSubAgents(ctx context.Context, ag agent.Agent) error {
@@ -825,11 +825,11 @@ func refreshSubAgents(ctx context.Context, ag agent.Agent) error {
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 profileAgent := llmagent.New(
@@ -921,10 +921,10 @@ Agent 预设，省去每次手写名字、description、只读 prompt、继承�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent/builtin"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent/builtin"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
 )
 
 // 方式一：作为 SubAgent，模型通过 transfer_to_agent 把控制权交给 explorer
@@ -995,7 +995,7 @@ builtin.NewExplorer(
 
 ## 运行示例
 
-所有示例代码位于 [examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples)
+所有示例代码位于 [examples](https://github.com/aqcool/cool-agent-go/tree/main/examples)
 
 ### 核心协作模式示例
 
@@ -1047,10 +1047,10 @@ go run main.go -model deepseek-v4-flash
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // 创建自定义 Agent
@@ -1076,9 +1076,9 @@ chainAgent := chainagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 创建自定义工具
@@ -1099,8 +1099,8 @@ agent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // 配置生成参数

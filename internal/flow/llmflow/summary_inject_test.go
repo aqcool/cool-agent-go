@@ -18,13 +18,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryinject"
-	"trpc.group/trpc-go/trpc-agent-go/internal/summarydiag"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryinject"
+	"github.com/aqcool/cool-agent-go/internal/summarydiag"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const injectedSummaryBlock = "Session summary: SECRET-SUMMARY-CONTENT"

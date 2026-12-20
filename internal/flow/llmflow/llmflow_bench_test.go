@@ -14,14 +14,14 @@ import (
 	"fmt"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 var (

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly DEFAULT_RELEASE_REPO="trpc-group/trpc-agent-go"
+readonly DEFAULT_RELEASE_REPO="aqcool/cool-agent-go"
 readonly DEFAULT_API_BASE_URL="https://api.github.com"
 readonly DEFAULT_DOWNLOAD_BASE_URL="https://github.com"
 readonly DEFAULT_RELEASE_PREFIX="openclaw-"
@@ -40,7 +40,7 @@ Options:
   --profile <name>             Config profile:
                                stdin | stdin-sqlite | telegram
   --repo <owner/name>          GitHub repository. Default:
-                               trpc-group/trpc-agent-go
+                               aqcool/cool-agent-go
   --api-base-url <url>         GitHub API base URL. Default:
                                https://api.github.com
   --download-base-url <url>    GitHub download base URL. Default:

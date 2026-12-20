@@ -15,7 +15,7 @@ Agent 应用里，错误处理通常同时需要两类信息：
 - 子图 / sub-agent
 - 远端 A2A agent
 
-tRPC-Agent-Go 为这三条链路提供了一条统一路径。
+Cool Agent Go 为这三条链路提供了一条统一路径。
 
 ## 设计目标
 
@@ -133,7 +133,7 @@ package ordererrors
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -216,7 +216,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func newCollector() *graph.ExecutionErrorCollector {
@@ -336,7 +336,7 @@ package main
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 type quotaSoftLimitError struct {
@@ -371,7 +371,7 @@ package main
 import (
     "errors"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 var errQuotaSoftLimit = errors.New("quota soft limit")
@@ -412,7 +412,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func newCollector() *graph.ExecutionErrorCollector {
@@ -456,10 +456,10 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const codeInventorySoftTimeout = "ORDER_INVENTORY_SOFT_TIMEOUT"
@@ -586,9 +586,9 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type RunSummary struct {
@@ -716,7 +716,7 @@ sg.AddAgentNode(
 ```go
 package main
 
-import "trpc.group/trpc-go/trpc-agent-go/graph"
+import "github.com/aqcool/cool-agent-go/graph"
 
 func parentOutputMapper(
     collector *graph.ExecutionErrorCollector,
@@ -838,9 +838,9 @@ assistant message”的歧义行为。
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/a2aagent"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 func buildA2AServer(myAgent agent.Agent) error {

@@ -25,7 +25,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 func TestLinuxBwrapWorkspaceWriteIntegration(t *testing.T) {

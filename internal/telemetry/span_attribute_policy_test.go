@@ -11,7 +11,7 @@ package telemetry
 import (
 	"testing"
 
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 func TestResolve_DefaultCapture(t *testing.T) {

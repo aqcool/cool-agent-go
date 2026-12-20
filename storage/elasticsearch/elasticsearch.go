@@ -17,8 +17,8 @@ import (
 	esv8 "github.com/elastic/go-elasticsearch/v8"
 	esv9 "github.com/elastic/go-elasticsearch/v9"
 
-	ielasticsearch "trpc.group/trpc-go/trpc-agent-go/internal/storage/elasticsearch"
-	istorage "trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch/internal/elasticsearch"
+	ielasticsearch "github.com/aqcool/cool-agent-go/internal/storage/elasticsearch"
+	istorage "github.com/aqcool/cool-agent-go/storage/elasticsearch/internal/elasticsearch"
 )
 
 // defaultClientBuilder selects implementation by Version and builds a client.

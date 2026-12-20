@@ -1,6 +1,6 @@
-# From Conversation to Execution: How tRPC-Agent-Go Code Executor Builds a Controlled Runtime for Agents
+# From Conversation to Execution: How Cool Agent Go Code Executor Builds a Controlled Runtime for Agents
 
-> This article focuses on the Code Executor in tRPC-Agent-Go. It is not just a helper that runs code blocks from model output. It organizes files, commands, workspaces, execution backends, and security boundaries into an execution path that can be described, replaced, and governed.
+> This article focuses on the Code Executor in Cool Agent Go. It is not just a helper that runs code blocks from model output. It organizes files, commands, workspaces, execution backends, and security boundaries into an execution path that can be described, replaced, and governed.
 
 When LLM applications move from Chat to Agent, model output starts entering tool calls, file processing, and code execution. At that point, a framework no longer only manages prompts and responses. It also needs to manage execution environments, file movement, backend differences, and security boundaries.
 
@@ -8,7 +8,7 @@ That is the problem Code Executor solves.
 
 For a production-grade Agent framework, code execution involves at least three questions: how execution context is organized, how files and artifacts move through the system, how backends can be abstracted across local execution, containers, Jupyter, remote sandboxes, and local OS-level sandboxes, and how security boundaries constrain directories, environment variables, and network access.
 
-tRPC-Agent-Go designs Code Executor around this execution path. This article starts with the risks of Agent code execution, then explains Code Executor, Workspace, Engine, and the trade-offs among the `local`, `container`, `jupyter`, `e2b`, and `sandbox` backends. It ends with backend selection guidance and references.
+Cool Agent Go designs Code Executor around this execution path. This article starts with the risks of Agent code execution, then explains Code Executor, Workspace, Engine, and the trade-offs among the `local`, `container`, `jupyter`, `e2b`, and `sandbox` backends. It ends with backend selection guidance and references.
 
 ## 1. From Text Generation to Code Execution
 
@@ -51,7 +51,7 @@ The important word is controlled. Being able to execute code is only the first s
 
 ## 2. Code Executor: From Code Blocks to Execution Paths
 
-The outer interface of tRPC-Agent-Go Code Executor looks simple:
+The outer interface of Cool Agent Go Code Executor looks simple:
 
 ```go
 type CodeExecutor interface {
@@ -109,7 +109,7 @@ For example, a user uploads `report.pdf`. The Agent needs to place it into the e
 
 In this setting, Workspace is not just a temporary directory. It is the state container and file boundary for Agent execution.
 
-tRPC-Agent-Go defines several important workspace directories. `work/inputs/` stores input files prepared before execution, such as uploaded files or materialized `artifact://...` references. `work/` is the main working directory for intermediate files, scripts, and analysis data. `out/` stores final outputs that should be easy to read or save as artifacts. `runs/` stores logs, helper files, and per-run data.
+Cool Agent Go defines several important workspace directories. `work/inputs/` stores input files prepared before execution, such as uploaded files or materialized `artifact://...` references. `work/` is the main working directory for intermediate files, scripts, and analysis data. `out/` stores final outputs that should be easy to read or save as artifacts. `runs/` stores logs, helper files, and per-run data.
 
 This convention has two values.
 
@@ -130,7 +130,7 @@ That is the division of responsibility:
 
 After Workspace, another question appears: who manages the workspace lifecycle, how do files enter and leave it, and who runs programs? These concerns change for different reasons, so separating lifecycle, file system, and program execution lets different backends reuse the same upper-level toolchain.
 
-tRPC-Agent-Go splits this layer into three interfaces:
+Cool Agent Go splits this layer into three interfaces:
 
 ```go
 type WorkspaceManager interface {
@@ -245,7 +245,7 @@ Code Executor is the execution system. Sandbox is one backend that emphasizes se
 
 ### File System: What Is Readable, Writable, or Hidden
 
-tRPC-Agent-Go sandbox permissions revolve around `PermissionProfile`. A profile combines file-system policy and network policy so callers do not create contradictory configurations.
+Cool Agent Go sandbox permissions revolve around `PermissionProfile`. A profile combines file-system policy and network policy so callers do not create contradictory configurations.
 
 `ReadOnlyProfile` makes the host root file system read-only and restricts network access. `WorkspaceWriteProfile` is the default managed profile: root is read-only, workspace and working directories are writable, and network access is restricted. `DangerFullAccessProfile` explicitly disables sandboxing and enables network access, and should only be used for fully trusted cases that require host permissions. `ExternalSandboxProfile` indicates that isolation is provided externally, such as by a container, remote platform, or upper-layer system.
 
@@ -297,7 +297,7 @@ This mirrors the `CleanEnv` capability in `workspace_exec`. If command policy de
 
 ### Processes and OS Capabilities
 
-On Linux, tRPC-Agent-Go sandbox constructs the execution environment with bubblewrap. Typical arguments include:
+On Linux, Cool Agent Go sandbox constructs the execution environment with bubblewrap. Typical arguments include:
 
 ```text
 --die-with-parent
@@ -342,7 +342,7 @@ If we only look at security, it may seem that every execution should always use 
 
 Local development needs fast feedback, so `local` is convenient. Production services may already have container platforms, so `container` is natural. Data analysis benefits from kernel state, so `jupyter` fits. Cloud execution can use `e2b`. Local high-constraint scenarios are where `sandbox` fits best.
 
-If the framework directly bound itself to one sandbox, deployment flexibility would suffer. tRPC-Agent-Go chooses a lower-level abstraction: workspace, file system, and program execution are abstracted so different backends can plug into the same upper-level toolchain.
+If the framework directly bound itself to one sandbox, deployment flexibility would suffer. Cool Agent Go chooses a lower-level abstraction: workspace, file system, and program execution are abstracted so different backends can plug into the same upper-level toolchain.
 
 ### Trade-off 2: Capabilities Must Be Explicit
 
@@ -413,7 +413,7 @@ It is not a small feature for "letting the model run code." That is only the sur
 
 In an Agent framework, Code Executor systematizes execution side effects. Workspace manages files and state. Engine abstracts different backends. Capabilities expose differences. `workspace_exec` and `workspaceio` connect execution capability to model tool calls and application callbacks.
 
-tRPC-Agent-Go Code Executor can be summarized as:
+Cool Agent Go Code Executor can be summarized as:
 
 > It moves Agents from text generation into controlled execution, while putting execution side effects into a runtime system whose boundaries can be described, backends can be replaced, and policies can be governed.
 
@@ -421,11 +421,11 @@ Sandbox is an important place where Code Executor enforces security boundaries, 
 
 ## 8. References
 
-- [tRPC-Agent-Go GitHub repository](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go CodeExecutor documentation](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/codeexecutor.md)
-- [tRPC-Agent-Go codeexecutor source directory](https://github.com/trpc-group/trpc-agent-go/tree/main/codeexecutor)
-- [tRPC-Agent-Go workspace_exec tool source directory](https://github.com/trpc-group/trpc-agent-go/tree/main/tool/workspaceexec)
-- [tRPC-Agent-Go sandbox backend documentation](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/sandbox/docs/README.md)
+- [Cool Agent Go GitHub repository](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go CodeExecutor documentation](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/codeexecutor.md)
+- [Cool Agent Go codeexecutor source directory](https://github.com/aqcool/cool-agent-go/tree/main/codeexecutor)
+- [Cool Agent Go workspace_exec tool source directory](https://github.com/aqcool/cool-agent-go/tree/main/tool/workspaceexec)
+- [Cool Agent Go sandbox backend documentation](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/sandbox/docs/README.md)
 - [Claude Code: Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
 - [Anthropic Engineering: Making Claude Code more secure and autonomous with sandboxing](https://www.anthropic.com/engineering/claude-code-sandboxing)
 - [OpenAI Developers: Codex sandboxing concepts](https://developers.openai.com/codex/concepts/sandboxing)

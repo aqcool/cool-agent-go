@@ -29,7 +29,7 @@ import (
 	"net/http"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 )
 
 const (

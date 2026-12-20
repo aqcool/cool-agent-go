@@ -1,17 +1,17 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch
+module github.com/aqcool/cool-agent-go/tool/arxivsearch
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v0.0.0-20251126064502-c8c2594d2519
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (

@@ -17,9 +17,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	ctool "trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	ctool "github.com/aqcool/cool-agent-go/tool"
 )
 
 type stubGraphKnowledge struct {

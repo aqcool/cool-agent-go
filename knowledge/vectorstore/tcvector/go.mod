@@ -1,17 +1,17 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector
+module github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector
 
 go 1.21
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/tcvector => ../../../storage/tcvector
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/tcvector => ../../../storage/tcvector
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/tcvector v1.12.0
 	github.com/stretchr/testify v1.11.1
 	github.com/tencent/vectordatabase-sdk-go v1.8.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/tcvector v1.12.0
 )
 
 require (

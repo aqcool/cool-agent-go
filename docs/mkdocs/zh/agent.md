@@ -1,6 +1,6 @@
 # Agent 使用文档
 
-Agent 是 tRPC-Agent-Go 框架的核心执行单元，负责处理用户输入并生成相应的响应。每个 Agent 都实现了统一的接口，支持流式输出和回调机制。
+Agent 是 Cool Agent Go 框架的核心执行单元，负责处理用户输入并生成相应的响应。每个 Agent 都实现了统一的接口，支持流式输出和回调机制。
 
 框架提供了多种类型的 Agent，包括 LLMAgent、ChainAgent、ParallelAgent、CycleAgent 和 GraphAgent。本文重点介绍 LLMAgent，其他 Agent 类型以及多 Agent 系统的详细介绍请参考 [Multi-Agent](./multiagent.md)。
 
@@ -30,7 +30,7 @@ export OPENAI_API_KEY="your_api_key"
 首先需要创建一个模型实例，这里使用 OpenAI 的 GPT-4o-mini 模型：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 modelName := flag.String("model", "gpt-4o-mini", "Name of the model to use")
 flag.Parse()
@@ -43,7 +43,7 @@ modelInstance := openai.New(*modelName, openai.Options{})
 设置模型的生成参数，包括最大 token 数、温度以及是否使用流式输出等：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 maxTokens := 1000
 temperature := 0.7
@@ -67,7 +67,7 @@ genConfig := model.GenerationConfig{
 Description 用于描述 Agent 的基本功能和特性，Instruction 则定义了 Agent 在执行任务时应遵循的具体指令和行为准则。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+import "github.com/aqcool/cool-agent-go/agent/llmagent"
 
 llmAgent := llmagent.New(
     "demo-agent",                      // Agent 名称
@@ -168,7 +168,7 @@ _, _ = sessionService.CreateSession(ctx, session.Key{AppName: app, UserID: user,
 使用 Runner 来执行 Agent，这是推荐的使用方式：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/runner"
+import "github.com/aqcool/cool-agent-go/runner"
 
 // 创建 Runner
 runner := runner.NewRunner("demo-app", llmAgent)
@@ -527,7 +527,7 @@ agent := llmagent.New(
 
 - 在生产环境中，建议设置合理的限制以防止意外情况。
 - 根据任务的复杂度和预期行为设置限制值。
-- 可以在 [examples/max_limits](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/max_limits) 查看完整示例。
+- 可以在 [examples/max_limits](https://github.com/aqcool/cool-agent-go/tree/main/examples/max_limits) 查看完整示例。
 
 ### Tool 调用重试
 
@@ -559,7 +559,7 @@ agent := llmagent.New(
 
 可运行示例：
 
-- [examples/llmagent_tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/llmagent_tool_call_retry)
+- [examples/llmagent_tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/llmagent_tool_call_retry)
 
 ### 处理事件流
 
@@ -612,7 +612,7 @@ for event := range eventChan {
 `tool.response` 后可能还有后续处理，或在 GraphAgent 中还要等待图上其他节点
 完成，请改用 `event.IsRunnerCompletion()` 作为退出条件。
 
-该示例的完整代码可见 [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
+该示例的完整代码可见 [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
 
 **为什么推荐使用 Runner？**
 
@@ -634,7 +634,7 @@ for event := range eventChan {
 Invocation 是 Agent 执行流程的上下文对象，包含了单次调用所需的所有信息。**注意：这是高级用法，推荐使用 Runner 来简化操作。**
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent"
+import "github.com/aqcool/cool-agent-go/agent"
 
 // 创建 Invocation 对象（高级用法）
 invocation := agent.NewInvocation(
@@ -742,11 +742,11 @@ inv.DeleteState(key string)
 **使用示例：**
 
 > **版本要求**  
-> 结构化回调 API（推荐）需要 **trpc-agent-go >= 0.6.0**。
+> 结构化回调 API（推荐）需要 **cool-agent-go >= 0.6.0**。
 
 ```go
 // 在 BeforeAgentCallback 中存储数据
-// 注意：结构化回调 API 需要 trpc-agent-go >= 0.6.0
+// 注意：结构化回调 API 需要 cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
     args.Invocation.SetState("agent:start_time", time.Now())
@@ -837,7 +837,7 @@ type Agent interface {
 Callbacks 提供了丰富的回调机制，让你能够在 Agent 执行的关键节点注入自定义逻辑。
 
 > **版本要求**  
-> 结构化回调 API（推荐）需要 **trpc-agent-go >= 0.6.0**。
+> 结构化回调 API（推荐）需要 **cool-agent-go >= 0.6.0**。
 
 ### 回调类型
 
@@ -868,7 +868,7 @@ callbacks := tool.NewCallbacks()
 
 ```go
 // 创建 Agent 回调（使用结构化 API）
-// 注意：结构化回调 API 需要 trpc-agent-go >= 0.6.0
+// 注意：结构化回调 API 需要 cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
     log.Printf("Agent %s 开始执行", args.Invocation.AgentName)
@@ -1185,10 +1185,10 @@ Content request processor 组装最终请求消息大致遵循下面顺序：
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 1）服务启动时只构建一次模型与 Agent
@@ -1230,9 +1230,9 @@ _ = ch; _ = err
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 models := map[string]model.Model{
@@ -1280,10 +1280,10 @@ llm := llmagent.New(
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 svc := inmemory.NewSessionService()
@@ -1308,10 +1308,10 @@ _, _ = run.Run(context.Background(), user, sid, model.NewUserMessage("Hi!"))
 示例：通过前置回调注入本轮临时值（temp）
 
 > **版本要求**  
-> 结构化回调 API（推荐）需要 **trpc-agent-go >= 0.6.0**。
+> 结构化回调 API（推荐）需要 **cool-agent-go >= 0.6.0**。
 
 ```go
-// 注意：结构化回调 API 需要 trpc-agent-go >= 0.6.0
+// 注意：结构化回调 API 需要 cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
   if args.Invocation != nil && args.Invocation.Session != nil {
@@ -1324,7 +1324,7 @@ callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentA
 llm := llmagent.New(
   "temp-agent",
   llmagent.WithInstruction("{temp:sys}"),
-  llmagent.WithAgentCallbacks(callbacks), // 需要 trpc-agent-go >= 0.6.0
+  llmagent.WithAgentCallbacks(callbacks), // 需要 cool-agent-go >= 0.6.0
 )
 ```
 
@@ -1341,7 +1341,7 @@ llm := llmagent.New(
 可以通过 `agent/structure` 导出规范化快照：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+import "github.com/aqcool/cool-agent-go/agent/structure"
 
 snapshot, err := structure.Export(ctx, llmAgent)
 if err != nil {
@@ -1359,7 +1359,7 @@ fmt.Println(len(snapshot.Nodes), len(snapshot.Edges), len(snapshot.Surfaces))
 - `Edges`：节点之间静态上可能出现的连接
 - `Surfaces`：稳定可编辑的基线面，例如 `instruction`、`model`、`tool`、`skill`
 
-完整示例见 [examples/graph/structure_export](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/structure_export)。
+完整示例见 [examples/graph/structure_export](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/structure_export)。
 
 ## 按 `nodeID` 覆盖运行时 surface
 
@@ -1526,9 +1526,9 @@ _, err = r.Run(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 r := runner.NewRunner("demo-app", ag)
@@ -1561,4 +1561,4 @@ for evt := range events {
 - `Input` 和 `Output`：步骤输入输出的稳定文本快照
 - `Error`：步骤失败时记录的终态错误
 
-完整示例见 [examples/graph/execution_trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/execution_trace)。
+完整示例见 [examples/graph/execution_trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/execution_trace)。

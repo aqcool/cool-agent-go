@@ -15,10 +15,10 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 const (

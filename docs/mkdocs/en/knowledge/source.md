@@ -2,7 +2,7 @@
 
 ![Knowledge Chunking Viewer](../../assets/img/knowledge/chunk-viewer.png)
 
-> **Example Code**: [examples/knowledge/sources](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources)
+> **Example Code**: [examples/knowledge/sources](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources)
 
 The source module provides various document source types, each supporting rich configuration options.
 
@@ -10,11 +10,11 @@ The source module provides various document source types, each supporting rich c
 
 | Source Type | Description | Example |
 |-------------|-------------|---------|
-| **File Source (file)** | Single file processing | [Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/file-source) |
-| **Directory Source (dir)** | Batch directory processing | [Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/directory-source) |
-| **Repo Source (repo)** | Git repository / local repo directory | [AST Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/ast) |
-| **URL Source (url)** | Fetch content from web pages | [Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/url-source) |
-| **Auto Source (auto)** | Intelligent type detection | [Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/auto-source) |
+| **File Source (file)** | Single file processing | [Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/file-source) |
+| **Directory Source (dir)** | Batch directory processing | [Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/directory-source) |
+| **Repo Source (repo)** | Git repository / local repo directory | [AST Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/ast) |
+| **URL Source (url)** | Fetch content from web pages | [Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/url-source) |
+| **Auto Source (auto)** | Intelligent type detection | [Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/auto-source) |
 
 ## File Source
 
@@ -22,7 +22,7 @@ Single file processing, supports .txt, .md, .json, .doc, .csv, and other formats
 
 ```go
 import (
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 fileSrc := filesource.New(
@@ -40,7 +40,7 @@ Batch directory processing with recursive and filtering support:
 
 ```go
 import (
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
 )
 
 dirSrc := dirsource.New(
@@ -58,7 +58,7 @@ Fetch content from web pages and APIs:
 
 ```go
 import (
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 )
 
 urlSrc := urlsource.New(
@@ -75,7 +75,7 @@ Separate content fetching and document identification:
 
 ```go
 import (
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 )
 
 urlSrcAlias := urlsource.New(
@@ -96,7 +96,7 @@ Intelligent type detection, automatically selects processor:
 
 ```go
 import (
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
 )
 
 autoSrc := autosource.New(
@@ -116,9 +116,9 @@ The repo source targets code repository scenarios: it ingests an entire Git repo
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    reposource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
 )
 
 repoSrc := reposource.New(
@@ -137,14 +137,14 @@ repoSrc := reposource.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 // Combine multiple sources
@@ -168,7 +168,7 @@ if err := kb.Load(ctx); err != nil {
 
 ## Chunking Strategy
 
-> **Example Code**: [interactive chunking viewer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/chunking) | [fixed-chunking](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/fixed-chunking) | [recursive-chunking](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/recursive-chunking)
+> **Example Code**: [interactive chunking viewer](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/chunking) | [fixed-chunking](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/fixed-chunking) | [recursive-chunking](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/recursive-chunking)
 
 Chunking is the process of splitting long documents into smaller fragments, which is crucial for vector retrieval. The framework provides multiple built-in chunking strategies and supports custom strategies.
 
@@ -297,8 +297,8 @@ punctuation, or word boundary, with optional overlap:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge/chunking"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // Create fixed-size chunking strategy
@@ -325,8 +325,8 @@ Recursively splits by separator hierarchy, preferring natural boundaries:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge/chunking"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // Create recursive chunking strategy
@@ -402,7 +402,7 @@ sources := []source.Source{
 
 ## Content Transformer
 
-> **Example Code**: [examples/knowledge/features/transform](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/transform)
+> **Example Code**: [examples/knowledge/features/transform](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/transform)
 
 Transformer is used to preprocess and postprocess content before and after document chunking. This is particularly useful for cleaning text extracted from PDFs, web pages, and other sources, removing excess whitespace, duplicate characters, and other noise.
 
@@ -419,7 +419,7 @@ Document → Preprocess → Processed Document → Chunking → Chunks → Postp
 Removes specified characters or strings:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+import "github.com/aqcool/cool-agent-go/knowledge/transform"
 
 // Remove newlines, tabs, and carriage returns
 filter := transform.NewCharFilter("\n", "\t", "\r")
@@ -430,7 +430,7 @@ filter := transform.NewCharFilter("\n", "\t", "\r")
 Merges consecutive duplicate characters or strings into a single instance:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+import "github.com/aqcool/cool-agent-go/knowledge/transform"
 
 // Merge multiple consecutive spaces into one, merge multiple newlines into one
 dedup := transform.NewCharDedup(" ", "\n")
@@ -446,11 +446,11 @@ Transformers are passed to various document sources via the `WithTransformers` o
 
 ```go
 import (
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
+    "github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 // Create transformers
@@ -515,7 +515,7 @@ To support PDF file reading, manually import the PDF reader package in your code
 ```go
 import (
     // Import PDF reader to support .pdf file parsing
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 ```
 

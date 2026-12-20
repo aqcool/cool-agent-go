@@ -16,8 +16,8 @@ import (
 	"context"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memorysqlitevec "trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec"
+	"github.com/aqcool/cool-agent-go/memory"
+	memorysqlitevec "github.com/aqcool/cool-agent-go/memory/sqlitevec"
 )
 
 func createSQLiteVecService(

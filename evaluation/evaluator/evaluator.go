@@ -13,11 +13,11 @@ package evaluator
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Evaluator defines the interface for evaluating invocations.

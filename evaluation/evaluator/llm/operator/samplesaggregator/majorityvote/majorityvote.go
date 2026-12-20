@@ -14,10 +14,10 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type majorityVoteSamplesAggregator struct {

@@ -12,10 +12,10 @@ package elasticsearch
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 func TestBuildVectorSearchQuery(t *testing.T) {

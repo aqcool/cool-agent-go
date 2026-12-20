@@ -13,10 +13,10 @@ package openai
 import (
 	"context"
 
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
 	openai "github.com/openai/openai-go"
 	openaiopt "github.com/openai/openai-go/option"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
 )
 
 const (

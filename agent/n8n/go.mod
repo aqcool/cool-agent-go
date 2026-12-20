@@ -1,10 +1,10 @@
-module trpc.group/trpc-go/trpc-agent-go/agent/n8n
+module github.com/aqcool/cool-agent-go/agent/n8n
 
 go 1.21
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
-require trpc.group/trpc-go/trpc-agent-go v1.13.0
+require github.com/aqcool/cool-agent-go v1.13.0
 
 require (
 	github.com/google/uuid v1.6.0 // indirect

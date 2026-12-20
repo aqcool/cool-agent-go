@@ -63,7 +63,7 @@ Uses head+tail truncation: preserves the beginning and end of output, marks omit
 ## Usage
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/extension/toolpipe"
+import "github.com/aqcool/cool-agent-go/agent/extension/toolpipe"
 
 agent := llmagent.New("researcher",
     llmagent.WithTools([]tool.Tool{webFetchTool, mcpSearchTool}),

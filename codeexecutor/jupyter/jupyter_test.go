@@ -24,7 +24,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 func TestWithIP(t *testing.T) {

@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/okf"
+	"github.com/aqcool/cool-agent-go/tool/okf"
 )
 
 func newTestStore(t *testing.T) *Local {

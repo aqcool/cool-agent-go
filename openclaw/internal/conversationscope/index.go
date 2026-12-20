@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const storageUserStatePrefix = "openclaw.conversation_storage_user:"

@@ -12,10 +12,10 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/planner"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/planner"
 )
 
 func TestPlanner_New(t *testing.T) {

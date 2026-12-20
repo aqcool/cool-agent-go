@@ -13,8 +13,8 @@ import (
 	"encoding/json"
 	"testing"
 
+	criterionlength "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/length"
 	"github.com/stretchr/testify/assert"
-	criterionlength "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/length"
 )
 
 func TestTextCriterionJSONRoundTrip(t *testing.T) {

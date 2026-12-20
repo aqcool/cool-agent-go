@@ -14,9 +14,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // IsToolCallArgumentsJSONRepairEnabled reports whether tool call arguments JSON repair is enabled.

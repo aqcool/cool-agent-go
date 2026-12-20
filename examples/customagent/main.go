@@ -23,10 +23,10 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 var (
@@ -51,7 +51,7 @@ func main() {
 	// Use Runner for session + event handling.
 	r := runner.NewRunner("customagent-app", ag)
 
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer r.Close()
 
 	ctx := context.Background()

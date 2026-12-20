@@ -1,19 +1,20 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/arxivsearch
+module github.com/aqcool/cool-agent-go/examples/arxivsearch
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
-	trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch => ../../tool/arxivsearch
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
+	github.com/aqcool/cool-agent-go/tool/arxivsearch => ../../tool/arxivsearch
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch v0.8.1-0.20251222024650-ea147adf3d21
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v0.8.1-0.20251222024650-ea147adf3d21
 )
 
 require (
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v0.0.0-20251126064502-c8c2594d2519 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -61,5 +62,4 @@ require (
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf v0.0.0-20251126064502-c8c2594d2519 // indirect
 )

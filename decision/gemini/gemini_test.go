@@ -19,8 +19,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/decision/gemini"
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision/gemini"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

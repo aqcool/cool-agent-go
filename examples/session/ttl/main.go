@@ -47,8 +47,8 @@ import (
 	"strings"
 	"time"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/session"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	util "github.com/aqcool/cool-agent-go/examples/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 var (

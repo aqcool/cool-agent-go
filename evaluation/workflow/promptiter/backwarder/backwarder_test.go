@@ -16,12 +16,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type fakeRunner struct {

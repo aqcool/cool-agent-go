@@ -1,6 +1,6 @@
-# tRPC-Agent-Go A2A v1.0 接入与迁移指南
+# Cool Agent Go A2A v1.0 接入与迁移指南
 
-本文从使用者的角度介绍 A2A 协议、`trpc-a2a-go` 与 tRPC-Agent-Go 的接入架构，然后给出推荐使用的 A2A v1.0 接入方式、Task 与多节点部署边界、旧版 A2A v0.2.x 接入和迁移指南。现有 v0.2.x 接入说明请参考 [A2A 集成指南](a2a.md)。
+本文从使用者的角度介绍 A2A 协议、`trpc-a2a-go` 与 Cool Agent Go 的接入架构，然后给出推荐使用的 A2A v1.0 接入方式、Task 与多节点部署边界、旧版 A2A v0.2.x 接入和迁移指南。现有 v0.2.x 接入说明请参考 [A2A 集成指南](a2a.md)。
 
 ## A2A 协议介绍
 
@@ -49,7 +49,7 @@ A2A v1.0 支持阻塞 `SendMessage`、实时 `SendStreamingMessage`，以及发�
 
 ### 从 v0.x 到 v1.0
 
-A2A 协议已经从 v0.x 演进到 v1.0。[官方 v1.0 公告](https://a2a-protocol.org/latest/announcing-1.0/)明确说明 interaction protocol 包含破坏性变更；[官方迁移指南](https://a2a-protocol.org/latest/whats-new-v1/)以 v0.3.0 为对比基线，列出了下面这些核心变化。tRPC-Agent-Go 的旧版接入实现更早的 v0.2.x，它与 v0.3.0 同属需要迁移的 v0.x 协议线，但具体字段仍应以各自版本的协议定义为准。
+A2A 协议已经从 v0.x 演进到 v1.0。[官方 v1.0 公告](https://a2a-protocol.org/latest/announcing-1.0/)明确说明 interaction protocol 包含破坏性变更；[官方迁移指南](https://a2a-protocol.org/latest/whats-new-v1/)以 v0.3.0 为对比基线，列出了下面这些核心变化。Cool Agent Go 的旧版接入实现更早的 v0.2.x，它与 v0.3.0 同属需要迁移的 v0.x 协议线，但具体字段仍应以各自版本的协议定义为准。
 
 | 维度 | v0.3.0（官方迁移基线） | v1.0 |
 |---|---|---|
@@ -66,18 +66,18 @@ A2A 协议已经从 v0.x 演进到 v1.0。[官方 v1.0 公告](https://a2a-proto
 
 [`trpc-a2a-go`](https://github.com/trpc-group/trpc-a2a-go) 是 tRPC 的 A2A 协议 Go 实现，提供协议类型以及客户端和服务端两侧的基础能力。
 
-为了让应用渐进迁移，`trpc-a2a-go` 使用新的 `/v2` Go module 实现 A2A v1.0，原有 module 继续承载 v0.2.x；tRPC-Agent-Go 相应新增 `server/a2a/v1` 和 `agent/a2aagent/v1`，原有 `server/a2a` 和 `agent/a2aagent` 将继续维护，直到大部分用户迁移至 v1。
+为了让应用渐进迁移，`trpc-a2a-go` 使用新的 `/v2` Go module 实现 A2A v1.0，原有 module 继续承载 v0.2.x；Cool Agent Go 相应新增 `server/a2a/v1` 和 `agent/a2aagent/v1`，原有 `server/a2a` 和 `agent/a2aagent` 将继续维护，直到大部分用户迁移至 v1。
 
-对于迁移期间仍需服务的旧版客户端，`trpc-a2a-go/v2` 提供 `compat/v0` 转换层，tRPC-Agent-Go 可以在新的 v1 服务端上显式启用该兼容能力。
+对于迁移期间仍需服务的旧版客户端，`trpc-a2a-go/v2` 提供 `compat/v0` 转换层，Cool Agent Go 可以在新的 v1 服务端上显式启用该兼容能力。
 
 包和协议版本的对应关系如下：
 
-| A2A 协议 | tRPC-Agent-Go Server | tRPC-Agent-Go 远程 Agent | `trpc-a2a-go` module |
+| A2A 协议 | Cool Agent Go Server | Cool Agent Go 远程 Agent | `trpc-a2a-go` module |
 |---|---|---|---|
 | v1.0 | `server/a2a/v1` | `agent/a2aagent/v1` | `trpc-a2a-go/v2` |
 | v0.2.x | `server/a2a` | `agent/a2aagent` | `trpc-a2a-go` |
 
-tRPC-Agent-Go 的 `/v1` 后缀表示 A2A 协议 v1.0；`trpc-a2a-go/v2` 中的 `/v2` 是 Go module major version。两者属于不同仓库的版本命名，不要把 `/v2` 理解为 A2A 协议 v2。
+Cool Agent Go 的 `/v1` 后缀表示 A2A 协议 v1.0；`trpc-a2a-go/v2` 中的 `/v2` 是 Go module major version。两者属于不同仓库的版本命名，不要把 `/v2` 理解为 A2A 协议 v2。
 
 `trpc-a2a-go/v2` 的主要层次如下：
 
@@ -89,15 +89,15 @@ tRPC-Agent-Go 的 `/v1` 后缀表示 A2A 协议 v1.0；`trpc-a2a-go/v2` 中的 `
 | `taskmanager` | 请求执行策略、Task 生命周期、保留和事件分发 |
 | `compat/v0` | 在 v0.2.x wire 协议与 v1.0 核心模型之间转换 |
 
-服务端把具体工作交给 `MessageProcessor`，后者读取 `ExecContext` 并产生一条协议事件流。`TaskManager` 消费同一条事件流，决定当前调用是请求内执行还是需要保留 Task，并生成阻塞、流式、查询和订阅等协议行为；服务端本身负责 Agent Card、wire 协议、路由和中间件。tRPC-Agent-Go 接入使用的正是这些扩展边界。
+服务端把具体工作交给 `MessageProcessor`，后者读取 `ExecContext` 并产生一条协议事件流。`TaskManager` 消费同一条事件流，决定当前调用是请求内执行还是需要保留 Task，并生成阻塞、流式、查询和订阅等协议行为；服务端本身负责 Agent Card、wire 协议、路由和中间件。Cool Agent Go 接入使用的正是这些扩展边界。
 
 `trpc-a2a-go` 使用 lazy Task 机制：`MessageProcessor` 只产生 Message 时不会创建 Task；首次产生 status 或 artifact 事件时，TaskManager 才创建本次执行使用的 Task。保留型 TaskManager 会在请求结束后继续保存这个 Task，stateless TaskManager 则只在当前请求内处理它。
 
-## tRPC-Agent-Go 的 A2A 接入架构
+## Cool Agent Go 的 A2A 接入架构
 
-tRPC-Agent-Go 在 `trpc-a2a-go` 之上提供适配器，并没有重新实现另一套 A2A 传输或 Task 系统。这套接入是连接本地 Agent 与远程服务的协议边界，不是与 LLMAgent、GraphAgent 并列的第三种本地执行引擎。
+Cool Agent Go 在 `trpc-a2a-go` 之上提供适配器，并没有重新实现另一套 A2A 传输或 Task 系统。这套接入是连接本地 Agent 与远程服务的协议边界，不是与 LLMAgent、GraphAgent 并列的第三种本地执行引擎。
 
-服务端适配器把 A2A 请求转换为 Runner invocation，再把 Runner event 转换回 A2A event，因此 Runner 后面可以是 LLMAgent、GraphAgent 或任何其他 Agent。客户端 `A2AAgent` 把远程 A2A 服务封装为标准的 tRPC-Agent-Go Agent，Runner、父 Agent 或 Graph 节点可以像调用本地 Agent 一样调用它。
+服务端适配器把 A2A 请求转换为 Runner invocation，再把 Runner event 转换回 A2A event，因此 Runner 后面可以是 LLMAgent、GraphAgent 或任何其他 Agent。客户端 `A2AAgent` 把远程 A2A 服务封装为标准的 Cool Agent Go Agent，Runner、父 Agent 或 Graph 节点可以像调用本地 Agent 一样调用它。
 
 ```mermaid
 flowchart LR
@@ -131,7 +131,7 @@ flowchart LR
 这套接入提供三类能力：
 
 - **把本地 Agent 发布为 A2A 服务：** `server/a2a/v1` 发布 Agent Card，把 A2A Message、context ID、用户身份和 metadata 转换为 Runner invocation，再把 Runner 产生的文本、多模态内容、工具调用、状态和错误转换为 A2A 事件。W3C trace context 则通过 HTTP 请求头跨越协议边界传播。LLMAgent、GraphAgent 和自定义 Agent 都可以通过同一个 Runner 接入。
-- **像本地 Agent 一样调用远程服务：** `agent/a2aagent/v1` 发现远程 Agent Card 并实现统一的 `agent.Agent` 接口，把本地 invocation 转换为阻塞或流式 A2A 请求，再把远程 Message、Task、Artifact、工具调用和错误转换回 tRPC-Agent-Go 事件。
+- **像本地 Agent 一样调用远程服务：** `agent/a2aagent/v1` 发现远程 Agent Card 并实现统一的 `agent.Agent` 接口，把本地 invocation 转换为阻塞或流式 A2A 请求，再把远程 Message、Task、Artifact、工具调用和错误转换回 Cool Agent Go 事件。
 - **按需使用完整 A2A Task API：** `A2AAgent` 只封装普通 Agent invocation；需要 Task 查询、列表、取消、重新订阅或 push notification 时，直接使用 `trpc-a2a-go/v2/client`：`GetTasks` 调用 v1 `GetTask` operation，`ListTasks` 调用 `ListTasks`，`CancelTasks` 调用 `CancelTask`，`ResubscribeTask` 调用 `SubscribeToTask`。
 
 服务端适配器会接入 `trpc-a2a-go` 的中间件链，并默认从 `X-User-ID` 请求头解析 Runner user ID；这个默认行为只是身份传递，不等于业务鉴权。生产服务仍需要通过网关或底层 A2A 服务端中间件完成认证、授权和 Task 归属校验。
@@ -156,7 +156,7 @@ LLMAgent 直接持有 Model、Tool 和 SubAgent 配置；GraphAgent 持有工作
 
 从服务端接入点看，默认 stateless TaskManager 不会跨请求保留 A2A Task，因此默认只有 Runner session 这一类跨请求状态。只有配置 memory、Redis 或自定义保留型 TaskManager，开启完整 A2A Task 管理能力后，服务端才会同时存在 Runner session 和 A2A Task 两类相互独立的状态。
 
-在 tRPC-Agent-Go 调用另一套 tRPC-Agent-Go 服务的完整链路中，调用方和服务端通常各自拥有独立的 Runner session store；A2A context ID 用于关联两端调用，但不会合并这两个存储。后文会继续说明可选的 A2A Task 状态和多节点部署要求。
+在 Cool Agent Go 调用另一套 Cool Agent Go 服务的完整链路中，调用方和服务端通常各自拥有独立的 Runner session store；A2A context ID 用于关联两端调用，但不会合并这两个存储。后文会继续说明可选的 A2A Task 状态和多节点部署要求。
 
 ## A2A v1.0 接入
 
@@ -168,9 +168,9 @@ v1 服务端接收由调用方持有的 Runner 和显式 Agent Card。这样可�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
 )
 
 agentRunner := runner.NewRunner(
@@ -210,16 +210,16 @@ Runner 生命周期归调用方所有。服务端创建失败或者停止后，�
 
 ### 调用远程 A2A Agent
 
-`agent/a2aagent/v1` 会发现远程 Agent Card，并实现普通的 tRPC-Agent-Go Agent 接口：
+`agent/a2aagent/v1` 会发现远程 Agent Card，并实现普通的 Cool Agent Go Agent 接口：
 
 ```go
 import (
     "context"
 
-    a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent/v1"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent/v1"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 remoteAgent, err := a2aagent.New(
@@ -246,7 +246,7 @@ if err != nil {
     return err
 }
 for event := range events {
-    // 与本地 Agent 一样消费 tRPC-Agent-Go 事件。
+    // 与本地 Agent 一样消费 Cool Agent Go 事件。
     _ = event
 }
 ```
@@ -257,7 +257,7 @@ for event := range events {
 - 本地 user ID → `X-User-ID` 请求头；
 - 本地输入的 text 和多模态 `ContentPart` → A2A Part；
 - 远端 Runner 产生的工具调用和工具结果 → 服务端编码的结构化 data Part → A2AAgent 恢复的本地事件；
-- 远程 A2A Message、Task 和事件 → tRPC-Agent-Go event。
+- 远程 A2A Message、Task 和事件 → Cool Agent Go event。
 
 除非业务显式覆盖，否则 A2AAgent 会根据 Agent Card 自动选择流式或阻塞调用。它处理的是一次普通 Agent invocation；需要 Task 查询、取消或重新订阅时，应直接使用底层 `trpc-a2a-go/v2/client`。
 
@@ -296,7 +296,7 @@ sequenceDiagram
     participant Client
     participant Server as A2A server
     participant TM as TaskManager
-    participant Adapter as tRPC-Agent-Go processor
+    participant Adapter as Cool Agent Go processor
     participant Runner
 
     Client->>Server: SendMessage / SendStreamingMessage
@@ -323,7 +323,7 @@ v1 服务端默认使用 `taskmanager/stateless`。准确地说，**stateless �
 - 请求结束后丢弃 Task、事件日志和协议 history；
 - 拒绝需要脱离当前 HTTP 请求继续执行、需要跨请求读取 Task 状态，或者进入 `input-required`、`auth-required` 等等待后续请求继续执行的操作。
 
-底层 stateless TaskManager 允许自定义 `MessageProcessor` 直接返回 Message，但 tRPC-Agent-Go 内置适配器会从 `submitted` 开始为 Runner 调用产生 Task 生命周期，成功时以 `completed` 结束。因此，默认服务端的阻塞调用返回的是仅在本次请求内存在的终态 Task；stateless 表示不跨请求保留 Task，并不表示只返回 Message。
+底层 stateless TaskManager 允许自定义 `MessageProcessor` 直接返回 Message，但 Cool Agent Go 内置适配器会从 `submitted` 开始为 Runner 调用产生 Task 生命周期，成功时以 `completed` 结束。因此，默认服务端的阻塞调用返回的是仅在本次请求内存在的终态 Task；stateless 表示不跨请求保留 Task，并不表示只返回 Message。
 
 这个默认值适合普通的请求/响应 Agent 调用：没有 Task 清理成本、没有存储依赖，也不需要跨请求保持 Task 亲和性。`returnImmediately=true` 会被拒绝，不是因为 A2A 不能立即返回 Message，而是 stateless TaskManager 将执行绑定在当前请求，无法在 HTTP 响应结束后继续可靠执行。对话连续性仍由 Runner session service 提供。
 
@@ -356,7 +356,7 @@ memory Task 状态只存在于当前进程，重启后会丢失，并且默认�
 
 | 状态系统 | 所有者 | 用途 |
 |---|---|---|
-| Runner session | 每个 tRPC-Agent-Go 应用自己的 session service | 对话历史、应用状态和多轮 Agent 上下文 |
+| Runner session | 每个 Cool Agent Go 应用自己的 session service | 对话历史、应用状态和多轮 Agent 上下文 |
 | A2A Task | `trpc-a2a-go` TaskManager | 协议 Task 状态、Artifact、查询、取消、重新订阅和 push 配置 |
 
 保留 A2A Task 不会替代 Runner session；同样，Runner session 可以持久化也不代表原请求结束后还能调用 `GetTask`。应用需要根据对话连续性和协议 Task 操作两个维度分别选择存储。
@@ -433,7 +433,7 @@ A2AAgent 的常用配置如下：
 旧版服务端保留了直接接收 Agent 的便捷入口。调用方没有提供 Runner 和 session service 时，服务端会自动创建默认 Runner 和 in-memory session service：
 
 ```go
-import a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+import a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 
 server, err := a2aserver.New(
     a2aserver.WithHost("127.0.0.1:8888"),
@@ -484,7 +484,7 @@ server, err := a2aserver.New(
 旧版远程 Agent 使用不带 `/v1` 的包，并可以通过 URL 自动发现 Agent Card：
 
 ```go
-import a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+import a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent"
 
 remoteAgent, err := a2aagent.New(
     a2aagent.WithAgentCardURL("http://127.0.0.1:8888"),
@@ -572,7 +572,7 @@ W3C trace context 会自动通过 HTTP header 传播。生产环境仍应通过�
 
 旧版包还保留 `WithProcessorBuilder`、`WithTaskManagerBuilder`、`WithStreamingEventType`、`WithStreamingRespHandler` 和 `WithStructuredTaskErrors` 等兼容扩展点。它们用于维持既有 v0 应用行为，不代表 v1 的推荐设计；新代码应优先使用 v1 的统一 MessageProcessor、TaskManager 和 converter 扩展边界。
 
-工具调用、代码执行、reasoning 和 `state_delta` 使用的共享 metadata extension 见 [A2A 协议交互规范](https://trpc-group.github.io/trpc-agent-go/zh/a2a-interaction/)。其中的 metadata key 与交互规范版本同时适用于旧版和 v1 包；`TextPart`、`DataPart`、小写 method 和流式 envelope 示例描述的是 v0.2.x wire model，v1 则通过统一 Part、Message、Artifact 和 Task update event 承载这些共享 metadata。
+工具调用、代码执行、reasoning 和 `state_delta` 使用的共享 metadata extension 见 [A2A 协议交互规范](a2a-interaction.md)。其中的 metadata key 与交互规范版本同时适用于旧版和 v1 包；`TextPart`、`DataPart`、小写 method 和流式 envelope 示例描述的是 v0.2.x wire model，v1 则通过统一 Part、Message、Artifact 和 Task update event 承载这些共享 metadata。
 
 ### v0 Task 管理边界
 
@@ -582,7 +582,7 @@ W3C trace context 会自动通过 HTTP header 传播。生产环境仍应通过�
 
 `trpc-a2a-go` 根 module 的协议客户端仍提供 `GetTasks`、`CancelTasks`、`ResubscribeTask` 和 push notification 方法，但这些操作只有在服务端的 processor 和 TaskManager 实际保留并管理对应 Task 时才有意义；v0.2.x 不提供 `ListTasks`。需要稳定的跨请求查询、continuation、多节点存储或取消能力时，优先迁移到 v1，并配置 memory、Redis 或自定义保留型 TaskManager。
 
-v0 wire protocol 中 `message/send` 的 `blocking` 缺省值是 false，但 tRPC-Agent-Go 内置 v0 adapter 的 unary 路径仍会在当前请求中等待 Runner 完成。直接使用底层 v0 protocol client 调用其他实现时，不要依赖这个 adapter 行为；需要等待最终结果应显式设置 `blocking=true`。
+v0 wire protocol 中 `message/send` 的 `blocking` 缺省值是 false，但 Cool Agent Go 内置 v0 adapter 的 unary 路径仍会在当前请求中等待 Runner 完成。直接使用底层 v0 protocol client 调用其他实现时，不要依赖这个 adapter 行为；需要等待最终结果应显式设置 `blocking=true`。
 
 ### 旧版示例
 
@@ -619,7 +619,7 @@ v0 wire protocol 中 `message/send` 的 `blocking` 缺省值是 false，但 tRPC
 
 ### 兼容矩阵
 
-在 tRPC-Agent-Go 内置的 `server/a2a/v1` 与 `agent/a2aagent/v1` 之间，v0 兼容是单向的：v1 Server 可以通过兼容层接收 v0.2.x Client 请求，但 v1 Client 不能直接调用旧版 v0.2.x Server。
+在 Cool Agent Go 内置的 `server/a2a/v1` 与 `agent/a2aagent/v1` 之间，v0 兼容是单向的：v1 Server 可以通过兼容层接收 v0.2.x Client 请求，但 v1 Client 不能直接调用旧版 v0.2.x Server。
 
 | Client | v0.2.x Server | v1 Server | v1 Server + `WithV0Compatibility` |
 |---|---:|---:|---:|
@@ -636,8 +636,8 @@ v0 wire protocol 中 `message/send` 的 `blocking` 缺省值是 false，但 tRPC
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 server, err := a2aserver.New(
@@ -651,9 +651,9 @@ v1 Server 要求应用显式创建 Runner 和 Agent Card：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
 )
 
 agentRunner := runner.NewRunner(
@@ -697,8 +697,8 @@ Runner 的 session service、memory 和关闭时机现在都由应用管理。�
 只使用 `A2AAgent` 默认能力的 Client 通常只需要切换 import path：
 
 ```diff
-- a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-+ a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent/v1"
+- a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent"
++ a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent/v1"
 ```
 
 `WithAgentCardURL`、`WithEnableStreaming`、`WithTransferStateKey` 和 `WithUserIDHeader` 的用途保持不变。使用 `WithAgentCard`、底层 client option、自定义 converter、mapper 或 hook 时，还需要把相关类型和 import 切换到 `trpc-a2a-go/v2`，并按照下一节调整接口签名。
@@ -724,7 +724,7 @@ Runner 的 session service、memory 和关闭时机现在都由应用管理。�
 | `WithProcessorBuilder` | 没有一对一替代；包装内置 processor 使用 `WithProcessMessageHook`，完全自定义执行链路时使用 `trpc-a2a-go/v2/server.NewA2AServer(customTaskManager, ...)` |
 | `WithStreamingEventType` | 删除；v1 内置 converter 使用 artifact/status 事件，原来消费 Message 模式流的客户端需要改为消费这些事件，确需其他形态时使用自定义 `EventToA2AConverter` |
 | `WithStructuredTaskErrors` | 删除；v1 使用统一的 Task failure 和结构化错误语义，需要改写已生成的 failure 时使用 `WithResponseRewriter` 或 processor hook |
-| `WithStreamingRespHandler` | 删除；通过统一的 `A2AEventConverter` 转换远程响应，应用继续消费 tRPC-Agent-Go event |
+| `WithStreamingRespHandler` | 删除；通过统一的 `A2AEventConverter` 转换远程响应，应用继续消费 Cool Agent Go event |
 | `EventToA2AMessage` | 删除 unary 转换方法，只保留返回 `protocol.StreamEvent` 的 `ConvertStreamingToA2AMessage` |
 | `EventToA2APartMapper` | 返回值从 `[]protocol.Part` 改为 `[]*protocol.Part` |
 | `A2AEventConverter` | 输入从 v0 `MessageResult`/`StreamingMessageEvent` 改为 v1 `SendMessageResponse`/`StreamResponse` |
@@ -751,7 +751,7 @@ Runner 的 session service、memory 和关闭时机现在都由应用管理。�
 
 v1 `trpc-a2a-go` module 中的 `compat/v0` 会解析冻结的 v0.2.x wire type，转换为 v1 request，调用同一个 TaskManager，再把结果转换回 v0。
 
-tRPC-Agent-Go 通过一个显式配置开启该能力：
+Cool Agent Go 通过一个显式配置开启该能力：
 
 ```go
 server, err := a2aserver.New(
@@ -763,7 +763,7 @@ server, err := a2aserver.New(
 
 两代协议使用同一个端点、鉴权链、`MessageProcessor` 和 TaskManager。
 
-原始 `compat/v0` converter 保留 v0 默认语义：未设置 `blocking` 表示非阻塞。tRPC-Agent-Go 的兼容配置只把这个未设置值适配为阻塞，使未修改的 v0 客户端可以使用默认 request-bound TaskManager；显式 `blocking=false` 仍保持非阻塞。
+原始 `compat/v0` converter 保留 v0 默认语义：未设置 `blocking` 表示非阻塞。Cool Agent Go 的兼容配置只把这个未设置值适配为阻塞，使未修改的 v0 客户端可以使用默认 request-bound TaskManager；显式 `blocking=false` 仍保持非阻塞。
 
 | v0.2.x 客户端操作 | 默认 stateless TaskManager | 保留型 TaskManager |
 |---|---:|---:|
@@ -784,7 +784,7 @@ stateless TaskManager 会拒绝显式非阻塞请求，因为 request-bound exec
 
 兼容层的目标是让旧版请求进入新的执行链路并保持业务语义，不是逐字节复刻旧版 Server 的 wire 响应。
 
-使用当前版本的 tRPC-Agent-Go legacy `A2AAgent` 和 v1 `A2AAgent` 调用时，集成测试覆盖了 Agent Card 发现、阻塞和流式文本、user ID、context/session ID、RuntimeState、reasoning、工具调用和结果、代码执行、`state_delta`、文件和多模态内容。`A2AAgent` 会把两代协议结果转换为统一的 tRPC-Agent-Go event，因此上层 Agent 通常不需要感知底层结果类型。
+使用当前版本的 Cool Agent Go legacy `A2AAgent` 和 v1 `A2AAgent` 调用时，集成测试覆盖了 Agent Card 发现、阻塞和流式文本、user ID、context/session ID、RuntimeState、reasoning、工具调用和结果、代码执行、`state_delta`、文件和多模态内容。`A2AAgent` 会把两代协议结果转换为统一的 Cool Agent Go event，因此上层 Agent 通常不需要感知底层结果类型。
 
 迁移时仍需处理下列可观察差异：
 
@@ -795,7 +795,7 @@ stateless TaskManager 会拒绝显式非阻塞请求，因为 request-bound exec
 - v0 push notification 配置中的多个 authentication scheme 转换为 v1 时只能保留第一个。
 - Message ID、Task ID、时间戳、枚举值和原始 JSON 结构不属于跨协议逐字段相等的保证。
 
-兼容层面向 tRPC-Agent-Go 使用的 v0.2.x wire，自动化直接协议测试使用仓库当前选定的 `trpc-a2a-go` v0.2.x 依赖。历史 tRPC-Agent-Go 版本中的 legacy `A2AAgent`、其他 v0.2.x 版本、自定义 converter/hook、网关鉴权、真实 push 投递、continuation、Redis 重启和跨节点执行等场景，应使用应用自身的依赖版本和部署拓扑做端到端回归。
+兼容层面向 Cool Agent Go 使用的 v0.2.x wire，自动化直接协议测试使用仓库当前选定的 `trpc-a2a-go` v0.2.x 依赖。历史 Cool Agent Go 版本中的 legacy `A2AAgent`、其他 v0.2.x 版本、自定义 converter/hook、网关鉴权、真实 push 投递、continuation、Redis 重启和跨节点执行等场景，应使用应用自身的依赖版本和部署拓扑做端到端回归。
 
 ## 协议使用指南
 

@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestNewEvent(t *testing.T) {

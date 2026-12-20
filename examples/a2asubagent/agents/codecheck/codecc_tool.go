@@ -14,7 +14,7 @@ import (
 	"errors"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 type readSpecArgs struct {

@@ -17,11 +17,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 func TestOpenClawToolResultMessages_AttachesMediaFiles(t *testing.T) {

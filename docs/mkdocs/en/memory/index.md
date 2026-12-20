@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Memory module is the memory management system in the tRPC-Agent-Go
+The Memory module is the memory management system in the Cool Agent Go
 framework, providing Agents with persistent memory and context management
 capabilities. By integrating memory services, session management, and memory
 tools, the Memory system helps Agents remember user information, maintain
@@ -129,12 +129,12 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -208,13 +208,13 @@ import (
     "log"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory/extractor"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -464,8 +464,8 @@ same selected update policy and reconciliation path as other memory operations.
 
 ## Core Concepts
 
-The [memory module](https://github.com/trpc-group/trpc-agent-go/tree/main/memory)
-is the core of tRPC-Agent-Go's memory management. It provides complete memory
+The [memory module](https://github.com/aqcool/cool-agent-go/tree/main/memory)
+is the core of Cool Agent Go's memory management. It provides complete memory
 storage and retrieval capabilities with a modular design that supports
 multiple storage backends and memory tools.
 
@@ -726,11 +726,11 @@ adminService := memoryinmemory.NewMemoryService(
 
 ## References
 
-- [Memory Module Source](https://github.com/trpc-group/trpc-agent-go/tree/main/memory)
-- [Agentic Mode Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory)
-- [Auto Mode Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/auto)
-- [mem0 Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/mem0)
-- [TencentDB Agent Memory Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/tencentdb)
+- [Memory Module Source](https://github.com/aqcool/cool-agent-go/tree/main/memory)
+- [Agentic Mode Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory)
+- [Auto Mode Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/auto)
+- [mem0 Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/mem0)
+- [TencentDB Agent Memory Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/tencentdb)
 - [TencentDB Agent Memory SDK](https://github.com/TencentCloud/TencentDB-Agent-Memory)
-- [Ecosystem Guide](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/ecosystem.md)
-- [API Documentation](https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go/memory)
+- [Ecosystem Guide](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/ecosystem.md)
+- [API Documentation](https://pkg.go.dev/github.com/aqcool/cool-agent-go/memory)

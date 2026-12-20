@@ -12,7 +12,7 @@ package agent
 import (
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 // ErrSkillLoadingUnsupported indicates that the selected agent does not

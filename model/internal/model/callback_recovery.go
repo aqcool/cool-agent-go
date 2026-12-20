@@ -12,7 +12,7 @@ import (
 	"context"
 	"runtime/debug"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // RecoverCallbackPanic converts provider callback panics into logged errors so

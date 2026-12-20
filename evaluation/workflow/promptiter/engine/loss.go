@@ -15,11 +15,11 @@ import (
 	"sort"
 	"strings"
 
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	iloss "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/loss"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	iloss "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/loss"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
 )
 
 type lossHintMetricKey struct {

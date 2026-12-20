@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
+	mcptool "github.com/aqcool/cool-agent-go/tool/mcp"
 	"github.com/stretchr/testify/require"
-	mcptool "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
 )
 
 func TestResolveConfig_RequiresProfiles(t *testing.T) {

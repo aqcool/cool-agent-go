@@ -16,7 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 func newDedupTestCtx(invocationID string) context.Context {

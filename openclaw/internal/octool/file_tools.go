@@ -21,15 +21,15 @@ import (
 	"strconv"
 	"strings"
 
+	docreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	docxreader "github.com/aqcool/cool-agent-go/knowledge/document/reader/docx"
+	"github.com/aqcool/cool-agent-go/tool"
 	legacyxls "github.com/extrame/xls"
 	pdfpkg "github.com/ledongthuc/pdf"
 	"github.com/xuri/excelize/v2"
-	docreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	docxreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/docx"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 const (

@@ -12,14 +12,14 @@ package template
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	tmessagesconstructor "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/template"
-	operatorregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	tmessagesconstructor "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/template"
+	operatorregistry "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvaluatorName is the registered evaluator name for template-based LLM judging.

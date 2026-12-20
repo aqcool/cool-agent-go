@@ -15,12 +15,12 @@ import (
 	"fmt"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/anthropic"
-	"trpc.group/trpc-go/trpc-agent-go/model/gemini"
-	"trpc.group/trpc-go/trpc-agent-go/model/hunyuan"
-	"trpc.group/trpc-go/trpc-agent-go/model/ollama"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/anthropic"
+	"github.com/aqcool/cool-agent-go/model/gemini"
+	"github.com/aqcool/cool-agent-go/model/hunyuan"
+	"github.com/aqcool/cool-agent-go/model/ollama"
+	"github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func init() {

@@ -8,10 +8,10 @@ Service interface is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Service is the evaluation service interface.
@@ -118,10 +118,10 @@ The `EvalCaseResultAggregator` interface is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type EvalCaseResultAggregator interface {
@@ -144,13 +144,13 @@ type EvalCaseResultAggregationResult struct {
 }
 ```
 
-The following example computes a weighted score from `EvalMetric.Extension.weight`. See [examples/evaluation/caseaggregation](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/caseaggregation) for the complete example.
+The following example computes a weighted score from `EvalMetric.Extension.weight`. See [examples/evaluation/caseaggregation](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/caseaggregation) for the complete example.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type weightedAggregator struct {
@@ -209,8 +209,8 @@ Create a callback registry with `service.NewCallbacks()`, register callback comp
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 callbacks := service.NewCallbacks()
@@ -250,7 +250,7 @@ agentEvaluator, err := evaluation.New(
 
 If you only need a single callback point, you can use the specific registration method, such as `callbacks.RegisterBeforeInferenceSet(name, fn)`.
 
-See [examples/evaluation/callbacks](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/callbacks) for the full example.
+See [examples/evaluation/callbacks](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/callbacks) for the full example.
 
 Callback points are described in the following table.
 
@@ -292,7 +292,7 @@ When an evaluation set has many cases, inference is often the dominant cost. The
 Enable parallel inference when creating AgentEvaluator and set the maximum parallelism. If not set, the default is `runtime.GOMAXPROCS(0)`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,
@@ -313,7 +313,7 @@ When evaluators are slow, such as LLM judges, the evaluation phase can become th
 Enable parallel evaluation when creating AgentEvaluator and set the maximum parallelism. If not set, the default is `runtime.GOMAXPROCS(0)`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,

@@ -89,4 +89,4 @@ In the debug output, inspect `role=tool` messages:
   `-skip-recent-events`.
 
 The example lives under the public examples tree:
-[examples/context_compaction](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/context_compaction).
+[examples/context_compaction](https://github.com/aqcool/cool-agent-go/tree/main/examples/context_compaction).

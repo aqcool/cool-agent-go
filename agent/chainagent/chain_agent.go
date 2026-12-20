@@ -14,16 +14,16 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	iagent "trpc.group/trpc-go/trpc-agent-go/internal/agent"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	itrace "trpc.group/trpc-go/trpc-agent-go/internal/trace"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	iagent "github.com/aqcool/cool-agent-go/internal/agent"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	itrace "github.com/aqcool/cool-agent-go/internal/trace"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // ChainAgent is an agent that runs its sub-agents in sequence.

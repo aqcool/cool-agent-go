@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/file"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/file"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func releaseDocsToolSet(root string) (tool.ToolSet, error) {

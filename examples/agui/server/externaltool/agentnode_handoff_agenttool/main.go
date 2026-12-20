@@ -16,13 +16,13 @@ import (
 	"os"
 	"strings"
 
-	handoffagent "trpc.group/trpc-go/trpc-agent-go/examples/agui/server/externaltool/agentnode_handoff_agenttool/agent"
-	graphcheckpoint "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	handoffagent "github.com/aqcool/cool-agent-go/examples/agui/server/externaltool/agentnode_handoff_agenttool/agent"
+	graphcheckpoint "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 const (

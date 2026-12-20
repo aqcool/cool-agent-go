@@ -13,11 +13,11 @@ import (
 	"context"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/memoryfile"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/persona"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/memoryfile"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/persona"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 const personaContextHeader = "Active preset persona for this chat:"

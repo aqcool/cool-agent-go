@@ -1,14 +1,14 @@
-module trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter
+module github.com/aqcool/cool-agent-go/codeexecutor/jupyter
 
 go 1.21
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

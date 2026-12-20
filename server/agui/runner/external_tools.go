@@ -13,9 +13,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	agenttool "github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

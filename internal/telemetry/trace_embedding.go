@@ -10,10 +10,10 @@
 package telemetry
 
 import (
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
 )
 
 // EmbeddingAttributes represents the attributes of an embedding call.

@@ -17,8 +17,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	rootskill "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	rootskill "github.com/aqcool/cool-agent-go/skill"
 )
 
 // newFSSkillRepo writes a minimal SKILL.md under <tmp>/<name> and

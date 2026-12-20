@@ -9,7 +9,7 @@
 
 package tool
 
-import agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
+import agenttool "github.com/aqcool/cool-agent-go/tool"
 
 // NewTools returns the full tool set used by the LLMAgent external-tool
 // example.

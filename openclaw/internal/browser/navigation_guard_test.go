@@ -130,7 +130,7 @@ func TestNavigationPolicy_DoesNotBlockSourcePagesAsSearchResults(
 	t.Parallel()
 
 	cases := []string{
-		"https://github.com/trpc-group/trpc-agent-go",
+		"https://github.com/aqcool/cool-agent-go",
 		"https://www.google.com/",
 		"https://www.google.com/search/about",
 		"https://webcache.googleusercontent.com/search/about",

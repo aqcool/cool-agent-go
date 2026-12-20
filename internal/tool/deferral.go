@@ -12,7 +12,7 @@ package tool
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Deferral is an explicit decision about which tools a provider may

@@ -18,12 +18,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	docreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	docreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 func TestRepoGraphNamespace(t *testing.T) {

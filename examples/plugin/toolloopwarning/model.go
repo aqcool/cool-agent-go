@@ -15,12 +15,12 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (
-	firstArguments  = `{"query":"trpc-agent-go","limit":3}`
-	secondArguments = `{ "limit": 3, "query": "trpc-agent-go" }`
+	firstArguments  = `{"query":"cool-agent-go","limit":3}`
+	secondArguments = `{ "limit": 3, "query": "cool-agent-go" }`
 	finalAnswer     = "The repeated tool loop was detected, so I stopped calling the tool."
 )
 

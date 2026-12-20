@@ -12,11 +12,11 @@ package agui
 import (
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service/sse"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/runner"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/service"
+	"github.com/aqcool/cool-agent-go/server/agui/service/sse"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 var (
@@ -224,7 +224,7 @@ func WithReasoningContentEnabled(enabled bool) Option {
 
 // WithEventSourceMetadataEnabled controls whether AG-UI events include source
 // metadata in rawEvent. Translated events include metadata from the original
-// trpc-agent-go event, and message snapshots include request forwardedProps
+// cool-agent-go event, and message snapshots include request forwardedProps
 // under rawEvent.runs when the request provides it.
 func WithEventSourceMetadataEnabled(enabled bool) Option {
 	return func(o *options) {

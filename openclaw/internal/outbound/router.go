@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
 )
 
 // DeliveryTarget identifies a channel-specific outbound destination.

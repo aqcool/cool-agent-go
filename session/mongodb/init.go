@@ -17,7 +17,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
 )
 
 // ensureIndexes creates the indexes required by the session backend.

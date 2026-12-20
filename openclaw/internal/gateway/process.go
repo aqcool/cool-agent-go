@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
 )
 
 type preparedMessageRun struct {

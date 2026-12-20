@@ -20,11 +20,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memorytool "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/memory"
+	memorytool "github.com/aqcool/cool-agent-go/memory/tool"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func newSvcWithServer(t *testing.T, handler http.Handler, svcOpts ...ServiceOpt) (*Service, *httptest.Server) {

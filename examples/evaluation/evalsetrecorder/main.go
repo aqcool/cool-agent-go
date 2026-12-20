@@ -16,11 +16,11 @@ import (
 	"log"
 	"path/filepath"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/recorder"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/recorder"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 var (

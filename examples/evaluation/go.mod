@@ -1,28 +1,28 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/evaluation
+module github.com/aqcool/cool-agent-go/examples/evaluation
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/evaluation => ../../evaluation
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../../model/anthropic
-	trpc.group/trpc-go/trpc-agent-go/model/gemini => ../../model/gemini
-	trpc.group/trpc-go/trpc-agent-go/model/ollama => ../../model/ollama
-	trpc.group/trpc-go/trpc-agent-go/model/provider => ../../model/provider
-	trpc.group/trpc-go/trpc-agent-go/runner/bestofn => ../../runner/bestofn
-	trpc.group/trpc-go/trpc-agent-go/server/evaluation => ../../server/evaluation
-	trpc.group/trpc-go/trpc-agent-go/server/promptiter => ../../server/promptiter
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../../storage/mysql
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/evaluation => ../../evaluation
+	github.com/aqcool/cool-agent-go/model/anthropic => ../../model/anthropic
+	github.com/aqcool/cool-agent-go/model/gemini => ../../model/gemini
+	github.com/aqcool/cool-agent-go/model/ollama => ../../model/ollama
+	github.com/aqcool/cool-agent-go/model/provider => ../../model/provider
+	github.com/aqcool/cool-agent-go/runner/bestofn => ../../runner/bestofn
+	github.com/aqcool/cool-agent-go/server/evaluation => ../../server/evaluation
+	github.com/aqcool/cool-agent-go/server/promptiter => ../../server/promptiter
+	github.com/aqcool/cool-agent-go/storage/mysql => ../../storage/mysql
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/evaluation v1.12.0
+	github.com/aqcool/cool-agent-go/runner/bestofn v0.0.0
+	github.com/aqcool/cool-agent-go/server/evaluation v1.6.0
+	github.com/aqcool/cool-agent-go/server/promptiter v0.8.0
 	github.com/stretchr/testify v1.11.1
 	github.com/yanyiwu/gojieba v1.4.7
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/evaluation v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/runner/bestofn v0.0.0
-	trpc.group/trpc-go/trpc-agent-go/server/evaluation v1.6.0
-	trpc.group/trpc-go/trpc-agent-go/server/promptiter v0.8.0
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
 )
 
@@ -32,6 +32,11 @@ require (
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	filippo.io/edwards25519 v1.1.1 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/provider v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v0.8.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/bufbuild/protocompile v0.14.1 // indirect
@@ -99,9 +104,4 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/ollama v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/provider v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v0.8.0 // indirect
 )

@@ -8,7 +8,7 @@ package tencent.trpc.example.v1;
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
-option go_package = "git.woa.com/trpc-go/trpc-agent-go/example/api";
+option go_package = "github.com/aqcool/cool-agent-go/example/api";
 
 // ServiceStatus represents the current status of a service
 enum ServiceStatus {

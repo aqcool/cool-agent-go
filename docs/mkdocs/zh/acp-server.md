@@ -87,8 +87,8 @@ import (
     "os"
     "os/signal"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    acpserver "trpc.group/trpc-go/trpc-agent-go/server/acp"
+    "github.com/aqcool/cool-agent-go/runner"
+    acpserver "github.com/aqcool/cool-agent-go/server/acp"
 )
 
 ag := newAgent()
@@ -117,9 +117,9 @@ if err := server.Serve(ctx, os.Stdin, os.Stdout); err != nil &&
 
 完整可运行示例参见：
 
-- [基础 ACP 服务端](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver)
-- [会话级 stdio MCP](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver/mcp)
-- [ACP 客户端文件工具](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver/clientfiles)
+- [基础 ACP 服务端](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver)
+- [会话级 stdio MCP](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver/mcp)
+- [ACP 客户端文件工具](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver/clientfiles)
 
 ## 核心概念
 
@@ -130,7 +130,7 @@ if err := server.Serve(ctx, os.Stdin, os.Stdout); err != nil &&
 | Option | 默认值 | 说明 |
 | --- | --- | --- |
 | `WithUserID` | `acp` | 当前 ACP 服务端各会话共享的 Runner 用户 ID。 |
-| `WithImplementation` | `trpc-agent-go`、`dev` | ACP 初始化时返回的 Agent 名称和版本。 |
+| `WithImplementation` | `cool-agent-go`、`dev` | ACP 初始化时返回的 Agent 名称和版本。 |
 | `WithRunOptions` | 无 | 应用于每个 prompt 的静态 Runner 选项。 |
 | `WithRunOptionsFunc` | 无 | 根据当前 ACP 会话生成 Runner 选项的函数。 |
 | `WithReasoningContentEnabled` | `false` | 将模型推理内容作为 ACP thought update 发送。 |

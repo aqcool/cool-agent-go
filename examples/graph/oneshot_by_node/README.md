@@ -19,7 +19,7 @@ accidentally overwrite (or later clear) another branch’s one-shot input.
 ## How to run
 
 ```bash
-cd trpc-agent-go/examples/graph/oneshot_by_node
+cd cool-agent-go/examples/graph/oneshot_by_node
 go run . -model deepseek-v4-flash
 ```
 

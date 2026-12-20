@@ -8,7 +8,7 @@
 
 package a2a
 
-import ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
+import ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
 
 // EncodeStateDeltaMetadata converts Event.StateDelta into A2A metadata.
 func EncodeStateDeltaMetadata(stateDelta map[string][]byte) map[string]any {

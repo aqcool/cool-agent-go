@@ -14,10 +14,10 @@ import (
 	"testing"
 
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	"github.com/aqcool/cool-agent-go/internal/fileref"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/internal/fileref"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestUserMessageFromInputContentsErrors(t *testing.T) {

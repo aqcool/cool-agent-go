@@ -16,7 +16,7 @@ import (
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 )
 
 // mockClient is a mock implementation of storage.Client for testing.

@@ -29,18 +29,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	legacychat "github.com/aqcool/cool-agent-go/model/openai"
+	responses "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/sqlite"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/openai/openai-go/v3/option"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	legacychat "trpc.group/trpc-go/trpc-agent-go/model/openai"
-	responses "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/sqlite"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 const (

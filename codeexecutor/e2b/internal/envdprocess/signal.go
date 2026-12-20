@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	process "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	process "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
 )
 
 // endEventExitCode normalizes the pinned envd Handler.Wait representation.

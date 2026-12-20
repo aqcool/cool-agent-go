@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Long-context stand-in: each message is several kilobytes so a miss walks

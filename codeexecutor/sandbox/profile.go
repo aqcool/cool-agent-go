@@ -15,7 +15,7 @@ import "context"
 type enforcement string
 
 const (
-	// enforcementManaged means trpc-agent-go must enforce an OS sandbox.
+	// enforcementManaged means cool-agent-go must enforce an OS sandbox.
 	enforcementManaged enforcement = "managed"
 	// enforcementDisabled means no sandbox is requested.
 	enforcementDisabled enforcement = "disabled"

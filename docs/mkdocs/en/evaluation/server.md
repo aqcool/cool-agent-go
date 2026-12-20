@@ -1,21 +1,21 @@
 # Online Evaluation Service
 
-When evaluation must be invoked remotely by web pages, test platforms, or other backend services, you can place an HTTP API layer on top of `AgentEvaluator`. The framework provides this service wrapper in `server/evaluation`, exposing evaluation set queries, evaluation execution, and evaluation result queries as HTTP endpoints. See [examples/evaluation/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/server) for the complete example, and [server/evaluation/openapi.yaml](https://github.com/trpc-group/trpc-agent-go/tree/main/server/evaluation/openapi.yaml) for the API description.
+When evaluation must be invoked remotely by web pages, test platforms, or other backend services, you can place an HTTP API layer on top of `AgentEvaluator`. The framework provides this service wrapper in `server/evaluation`, exposing evaluation set queries, evaluation execution, and evaluation result queries as HTTP endpoints. See [examples/evaluation/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/server) for the complete example, and [server/evaluation/openapi.yaml](https://github.com/aqcool/cool-agent-go/tree/main/server/evaluation/openapi.yaml) for the API description.
 
 The core integration snippet is shown below:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
+	sevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
@@ -65,7 +65,7 @@ On success, `POST /evaluation/runs` returns the result of `AgentEvaluator.Evalua
 
 `server/evaluation/langfuse` provides an integration layer for Langfuse Remote Experiments. It receives remote evaluation requests that Langfuse starts for a dataset, runs local Agent inference and evaluation, and writes the results back to Langfuse.
 
-From a usage perspective, this flow is best understood as a collaboration between two systems. Langfuse manages datasets, triggers experiments, and displays results. tRPC-Agent-Go turns dataset items into evaluation cases, executes local inference and evaluation, and writes traces, case-level scores, and run-level aggregates back to Langfuse.
+From a usage perspective, this flow is best understood as a collaboration between two systems. Langfuse manages datasets, triggers experiments, and displays results. Cool Agent Go turns dataset items into evaluation cases, executes local inference and evaluation, and writes traces, case-level scores, and run-level aggregates back to Langfuse.
 
 To wire this integration, first prepare a complete local evaluation runtime. In practice, that usually includes the following components:
 
@@ -83,26 +83,26 @@ This integration keeps the native framework evaluation model. The mapping is:
 - `dataset.ID` is used directly as `evalSetID`.
 - By default, one dataset corresponds to one metric set.
 
-In other words, Langfuse mainly provides dataset organization and the trigger entrypoint, while the evaluation semantics remain owned by tRPC-Agent-Go. `CaseBuilder` decides how a dataset item maps to an `EvalCase`, and `MetricManager` decides how metrics are organized and loaded. With the default local implementation, metrics are typically organized by `dataset.ID`. If your system needs multiple datasets to reuse the same metrics, you can adjust the mapping with a custom manager or locator.
+In other words, Langfuse mainly provides dataset organization and the trigger entrypoint, while the evaluation semantics remain owned by Cool Agent Go. `CaseBuilder` decides how a dataset item maps to an `EvalCase`, and `MetricManager` decides how metrics are organized and loaded. With the default local implementation, metrics are typically organized by `dataset.ID`. If your system needs multiple datasets to reuse the same metrics, you can adjust the mapping with a custom manager or locator.
 
 ### Code
 
-For a complete example, see [examples/evaluation/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/langfuse).
+For a complete example, see [examples/evaluation/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/langfuse).
 
 The following snippet uses local managers and shows how to register `langfuse.Handler` on top of `server/evaluation`.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
-	langfuseeval "trpc.group/trpc-go/trpc-agent-go/server/evaluation/langfuse"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
+	sevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
+	langfuseeval "github.com/aqcool/cool-agent-go/server/evaluation/langfuse"
 )
 
 agentRunner := runner.NewRunner(appNameValue, newRemoteEvalAgent(*modelName, *streaming))
@@ -195,7 +195,7 @@ must support the concurrency enabled on the evaluator.
 
 ### Data Format
 
-Langfuse allows users to define the structure of dataset items on the platform side, so `input`, `expectedOutput`, and `metadata` do not need to follow a fixed schema. On the tRPC-Agent-Go side, evaluation still needs to run against an explicit `EvalCase`. `CaseBuilder` is the layer that bridges those two models.
+Langfuse allows users to define the structure of dataset items on the platform side, so `input`, `expectedOutput`, and `metadata` do not need to follow a fixed schema. On the Cool Agent Go side, evaluation still needs to run against an explicit `EvalCase`. `CaseBuilder` is the layer that bridges those two models.
 
 In practice, `CaseBuilder` extracts the user question, expected answer, and expected tool trajectory from the raw dataset item, then maps them into an `EvalCase` that the local evaluation runtime can consume directly. This keeps dataset authoring flexible in Langfuse while making the boundary between platform data and evaluation semantics explicit in code.
 
@@ -308,8 +308,8 @@ If several datasets should reuse the same metric configuration, you can customiz
 import (
 	"path/filepath"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type sharedMetricLocator struct{}
@@ -344,7 +344,7 @@ If you use the official example, you also need model settings for both the targe
 - `OPENAI_API_KEY`: API key used by both the target Agent and the Judge Runner.
 
 ```bash
-cd trpc-agent-go/examples/evaluation/langfuse
+cd cool-agent-go/examples/evaluation/langfuse
 export LANGFUSE_HOST="127.0.0.1:3000"
 export LANGFUSE_INSECURE="true"
 export LANGFUSE_PUBLIC_KEY="pk-lf-xxx"

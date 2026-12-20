@@ -1,3 +1,3 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/chroma
+module github.com/aqcool/cool-agent-go/storage/chroma
 
 go 1.21

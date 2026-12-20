@@ -12,9 +12,9 @@ package category
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metricllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metricllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Scores validates and returns configured category scores.

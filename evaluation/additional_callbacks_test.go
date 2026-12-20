@@ -13,13 +13,13 @@ import (
 	"errors"
 	"testing"
 
+	evalresultinmemory "github.com/aqcool/cool-agent-go/evaluation/evalresult/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetinmemory "github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/service/local"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	evalresultinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service/local"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // TestAdditionalCallbacksLifecycle exercises the public options through both

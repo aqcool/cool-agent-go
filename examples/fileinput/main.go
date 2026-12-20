@@ -18,12 +18,12 @@ import (
 	"log"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	openaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 var (
@@ -127,7 +127,7 @@ func (p *fileProcessor) run() error {
 		return fmt.Errorf("setup failed: %w", err)
 	}
 
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer p.runner.Close()
 
 	// Process the file inputs.

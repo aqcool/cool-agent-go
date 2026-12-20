@@ -1,6 +1,6 @@
 # Artifacts
 
-Artifacts（制品）是 trpc-agent-go 中的命名、版本化二进制数据对象，可以与用户会话关联或跨会话持久化存储。制品系统由两个主要组件组成：
+Artifacts（制品）是 cool-agent-go 中的命名、版本化二进制数据对象，可以与用户会话关联或跨会话持久化存储。制品系统由两个主要组件组成：
 
 1. **Artifacts（制品）**：数据对象本身 - 包含二进制内容、元数据和版本信息
 2. **Artifact Service（制品服务）**：处理保存、检索和组织制品的存储管理服务
@@ -76,7 +76,7 @@ Artifact Service 提供不同的存储实现来管理制品：
 适用于开发和测试：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
+import "github.com/aqcool/cool-agent-go/artifact/inmemory"
 
 service := inmemory.NewService()
 ```
@@ -86,7 +86,7 @@ service := inmemory.NewService()
 用于腾讯云生产部署：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/cos"
+import "github.com/aqcool/cool-agent-go/artifact/cos"
 
 // 设置环境变量
 // export COS_SECRETID="your-secret-id"
@@ -100,7 +100,7 @@ service := cos.NewService("https://bucket.cos.region.myqcloud.com")
 S3 后端支持 AWS S3 和 S3 兼容服务（MinIO、DigitalOcean Spaces、Cloudflare R2 等）。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
+import "github.com/aqcool/cool-agent-go/artifact/s3"
 ```
 
 #### 使用方法
@@ -111,7 +111,7 @@ import (
     "log"
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
+    "github.com/aqcool/cool-agent-go/artifact/s3"
 )
 
 ctx := context.Background()
@@ -131,7 +131,7 @@ service, err := s3.NewService(ctx, os.Getenv("S3_BUCKET"),
 )
 
 // 启用调试日志
-import "trpc.group/trpc-go/trpc-agent-go/log"
+import "github.com/aqcool/cool-agent-go/log"
 
 service, err := s3.NewService(ctx, os.Getenv("S3_BUCKET"),
     s3.WithLogger(log.Default),
@@ -174,8 +174,8 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
-    s3storage "trpc.group/trpc-go/trpc-agent-go/storage/s3"
+    "github.com/aqcool/cool-agent-go/artifact/s3"
+    s3storage "github.com/aqcool/cool-agent-go/storage/s3"
 )
 
 ctx := context.Background()
@@ -208,8 +208,8 @@ artifactService, _ := s3.NewService(ctx, "my-bucket", s3.WithClient(client))
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 创建制品服务

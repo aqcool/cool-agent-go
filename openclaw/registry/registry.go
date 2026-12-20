@@ -35,16 +35,16 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memextractor "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/memory"
+	memextractor "github.com/aqcool/cool-agent-go/memory/extractor"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/summary"
+	"github.com/aqcool/cool-agent-go/tool"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
 )
 
 const (

@@ -20,7 +20,7 @@ import (
 	strings "strings"
 
 	connect "connectrpc.com/connect"
-	process "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	process "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
 )
 
 // This is a compile-time assertion to ensure that this generated file and the connect package are

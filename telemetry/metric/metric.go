@@ -7,7 +7,7 @@
 //
 //
 
-// Package metric provides metrics collection functionality for the trpc-agent-go framework.
+// Package metric provides metrics collection functionality for the cool-agent-go framework.
 // It integrates with OpenTelemetry to provide comprehensive metrics capabilities.
 package metric
 
@@ -24,10 +24,10 @@ import (
 	"go.opentelemetry.io/otel/sdk/resource"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/metric/histogram"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
+	"github.com/aqcool/cool-agent-go/telemetry/metric/histogram"
+	"github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
 )
 
 // InitMeterProvider initializes the meter provider and default meters.
@@ -330,7 +330,7 @@ func initWorkflowMetrics(mp metric.MeterProvider) error {
 //
 // The service.name resource attribute uses the OpenTelemetry SDK default unless
 // explicitly configured. Other service resource attributes are omitted by
-// default. Framework meters use the trpc-agent-go version or revision found in
+// default. Framework meters use the cool-agent-go version or revision found in
 // Go build information as their instrumentation scope version.
 // OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_METRICS_ENDPOINT (default: "https://localhost:4317")
 // https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc

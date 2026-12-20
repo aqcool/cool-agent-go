@@ -12,9 +12,9 @@ import (
 	"context"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/graph"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 const progressEvent = "graph.node.progress"

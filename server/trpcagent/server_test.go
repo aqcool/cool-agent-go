@@ -18,18 +18,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/internal/surfacepatch"
+	"github.com/aqcool/cool-agent-go/internal/tracecapture"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/internal/surfacepatch"
-	"trpc.group/trpc-go/trpc-agent-go/internal/tracecapture"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 type fakeStructureAgent struct {

@@ -17,9 +17,9 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	"trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/artifact/inmemory"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 func TestStageInputsArtifactDefaultNameAndPin(t *testing.T) {

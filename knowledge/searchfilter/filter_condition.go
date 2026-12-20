@@ -7,7 +7,7 @@
 //
 //
 
-// Package searchfilter provides search and filter functionality for trpc-agent-go.
+// Package searchfilter provides search and filter functionality for cool-agent-go.
 package searchfilter
 
 import (

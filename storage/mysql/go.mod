@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/mysql
+module github.com/aqcool/cool-agent-go/storage/mysql
 
 go 1.21.0
 

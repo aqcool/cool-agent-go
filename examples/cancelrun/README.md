@@ -4,7 +4,7 @@ This example answers a very common beginner question:
 
 > “My agent is running — how do I stop it safely?”
 
-In `trpc-agent-go`, **the correct way to stop a running agent is to cancel the
+In `cool-agent-go`, **the correct way to stop a running agent is to cancel the
 `context.Context` that you passed into `Runner.Run`**.
 
 If you only stop reading the event channel (for example, you `break` your

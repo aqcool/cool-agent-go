@@ -19,8 +19,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/prompt"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+	"github.com/aqcool/cool-agent-go/prompt"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 func newTestServer(t *testing.T, handler http.HandlerFunc) (*httptest.Server, *Client) {

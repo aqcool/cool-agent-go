@@ -16,7 +16,7 @@ import (
 	"context"
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory"
 )
 
 const sqliteVecCompareUnavailableMessage = "" +

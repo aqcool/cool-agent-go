@@ -10,8 +10,8 @@
 package plugin
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // WithPlugins registers plugins for one runner.Run call.

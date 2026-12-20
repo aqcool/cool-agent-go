@@ -1,6 +1,6 @@
 # React AG-UI Server
 
-This example demonstrates how to expose an AG-UI SSE endpoint powered by the `tRPC-Agent-Go` runner and the React planner.
+This example demonstrates how to expose an AG-UI SSE endpoint powered by the `Cool Agent Go` runner and the React planner.
 
 The server showcases how React planner tags are streamed as custom AG-UI events. These structured tags describe various reasoning steps, tool calls, and final outputs. Common tags include `/*THOUGHT*/`, `/*ACTION*/`, `/*ACTION_INPUT*/`, and `/*FINAL_ANSWER*/`. For detailed information, refer to the [React planner documentation](../../../../docs/mkdocs/en/planner.md).
 

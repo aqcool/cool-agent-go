@@ -14,9 +14,9 @@ import (
 	"flag"
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 const (

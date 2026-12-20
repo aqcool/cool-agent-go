@@ -13,7 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // stateKey builds the session.State key used to persist the checklist

@@ -22,8 +22,8 @@ Example:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -39,9 +39,9 @@ To change the default route, configure `agui.WithMessagesSnapshotPath(path)`. To
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 userIDResolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -82,7 +82,7 @@ curl -N -X POST http://localhost:8080/history \
   }'
 ```
 
-For the complete example, see [examples/agui/messagessnapshot](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/messagessnapshot).
+For the complete example, see [examples/agui/messagessnapshot](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/messagessnapshot).
 
 ## Session Storage and Event Aggregation
 
@@ -105,10 +105,10 @@ Related configuration:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/aggregator"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -189,7 +189,7 @@ If your business stores attachments, form context, or other request-side informa
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(
@@ -259,8 +259,8 @@ Example:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -276,7 +276,7 @@ server, err := agui.New(
 )
 ```
 
-For the complete example, see [examples/agui/server/follow](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/follow). For the frontend, see [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat).
+For the complete example, see [examples/agui/server/follow](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/follow). For the frontend, see [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat).
 
 ## Best-Effort History Loading
 
@@ -286,7 +286,7 @@ If production history data may contain a small number of incomplete events becau
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(

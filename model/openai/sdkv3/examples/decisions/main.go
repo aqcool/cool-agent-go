@@ -16,9 +16,9 @@ import (
 	"os"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/decision/systemone"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/decisions"
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision/systemone"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/decisions"
 )
 
 func main() {

@@ -28,11 +28,11 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -57,9 +57,9 @@ func main() {
 
 更完整的示例可以参考：
 
-- [examples/codeexecution/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/main.go)（本地 backend）
-- [examples/codeexecution/container/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/container/README.md)（Docker container backend）
-- [examples/codeexecution/jupyter/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/jupyter/README.md)（Jupyter kernel backend）
+- [examples/codeexecution/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/main.go)（本地 backend）
+- [examples/codeexecution/container/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/container/README.md)（Docker container backend）
+- [examples/codeexecution/jupyter/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/jupyter/README.md)（Jupyter kernel backend）
 - [工具代码编排](codeact.md)（生成代码通过 `call_tool` 编排受限工具）
 
 ### `WithCodeExecutor` 与围栏代码自动执行
@@ -345,13 +345,13 @@ import (
     "os"
     "path/filepath"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/artifact"
-    "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/artifact"
+    "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -467,9 +467,9 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
 )
 
 func newAnalystAgent() (*llmagent.LLMAgent, error) {
@@ -542,8 +542,8 @@ ctx，**任何**带 ctx 的钩子点都能直接拿到——`BeforeAgent` /
 >
 > ```go
 > import (
->     "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
->     wsio "trpc.group/trpc-go/trpc-agent-go/codeexecutor/workspaceio"
+>     "github.com/aqcool/cool-agent-go/codeexecutor"
+>     wsio "github.com/aqcool/cool-agent-go/codeexecutor/workspaceio"
 > )
 > ```
 
@@ -564,9 +564,9 @@ ctx，**任何**带 ctx 的钩子点都能直接拿到——`BeforeAgent` /
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/workspaceio"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/workspaceio"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 agentCB := agent.NewCallbacks()
@@ -781,7 +781,7 @@ args.Invocation.Session.AppendStateValue("last_report", ref.Ref)
 - 从 `AfterAgent` / `AfterTool` 返回非 `nil` 会**终止当前 invocation**。
   flush 想做 best-effort 的话自己 log 后吞掉。
 
-完整可运行示例：[examples/workspace_io](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/workspace_io)。
+完整可运行示例：[examples/workspace_io](https://github.com/aqcool/cool-agent-go/tree/main/examples/workspace_io)。
 
 ## 限制 `workspace_exec` 的 Session 内联输出
 
@@ -790,7 +790,7 @@ args.Invocation.Session.AppendStateValue("last_report", ref.Ref)
 内联字节上限：
 
 ```go
-import workspaceexec "trpc.group/trpc-go/trpc-agent-go/tool/workspaceexec"
+import workspaceexec "github.com/aqcool/cool-agent-go/tool/workspaceexec"
 
 agent := llmagent.New(
     "my-agent",
@@ -1105,8 +1105,8 @@ deny 里。
 ## 参考
 
 - 示例：
-  - [examples/codeexecution/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/main.go)（本地 backend）
-  - [examples/codeexecution/container/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/container/README.md)（Docker container backend）
-  - [examples/codeexecution/jupyter/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/jupyter/README.md)（Jupyter kernel backend）
+  - [examples/codeexecution/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/main.go)（本地 backend）
+  - [examples/codeexecution/container/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/container/README.md)（Docker container backend）
+  - [examples/codeexecution/jupyter/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/jupyter/README.md)（Jupyter kernel backend）
 - 相关文档：
   - [Artifact 文档](artifact.md)

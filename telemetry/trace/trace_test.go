@@ -21,8 +21,8 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
 )
 
 func TestInstrumentationTracerIdentity(t *testing.T) {

@@ -11,8 +11,8 @@ package summary
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // SummaryDispatchPolicy controls which branch summaries are allowed to run and

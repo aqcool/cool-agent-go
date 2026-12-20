@@ -68,7 +68,7 @@ MySQL 存储适用于生产环境和需要复杂查询的应用，MySQL 是广�
 ## 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 // 默认配置（最简）
 sessionService, err := mysql.NewService(
@@ -108,8 +108,8 @@ sessionService, err := mysql.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-    sessionmysql "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/storage/mysql"
+    sessionmysql "github.com/aqcool/cool-agent-go/session/mysql"
 )
 
 // 注册 MySQL 实例
@@ -352,7 +352,7 @@ CREATE TABLE IF NOT EXISTS `{{PREFIX}}user_states` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-完整的表定义请参考 [session/mysql/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql)
+完整的表定义请参考 [session/mysql/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql)
 
 ## 版本升级
 

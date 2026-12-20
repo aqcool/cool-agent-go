@@ -17,11 +17,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/internal/providerdata"
+	"github.com/aqcool/cool-agent-go/internal/providerdata/responseshistory"
+	"github.com/aqcool/cool-agent-go/internal/state/statecopy"
+	"github.com/aqcool/cool-agent-go/model"
 	"google.golang.org/genai"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata/responseshistory"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/statecopy"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // SupportsProviderHistory reports whether completed history from protocol can

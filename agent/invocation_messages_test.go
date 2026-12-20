@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestWithMessagesOption_SetsRunOptions(t *testing.T) {

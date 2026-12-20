@@ -12,8 +12,8 @@ package workspaceprep
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 // Kind is a short, stable label describing what a Requirement

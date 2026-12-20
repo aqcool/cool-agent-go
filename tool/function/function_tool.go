@@ -16,13 +16,13 @@ import (
 	"fmt"
 	"reflect"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonrepair"
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonutils"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/resultformat"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/internal/jsonrepair"
+	"github.com/aqcool/cool-agent-go/internal/jsonutils"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/resultformat"
 )
 
 // FunctionTool implements the CallableTool interface for executing functions with arguments.

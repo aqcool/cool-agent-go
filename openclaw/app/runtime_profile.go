@@ -16,10 +16,10 @@ import (
 	"reflect"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/cron"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/cron"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 const unsupportedRuntimeProfileAgentFmt = "runtime_profiles.profiles.%s." +

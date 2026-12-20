@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
 )
 
 type normalizedStep struct {

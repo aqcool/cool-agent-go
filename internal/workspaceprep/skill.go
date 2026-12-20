@@ -17,9 +17,9 @@ import (
 	"path"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/internal/skillstage"
-	rootskill "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/internal/skillstage"
+	rootskill "github.com/aqcool/cool-agent-go/skill"
 )
 
 // SkillSpec describes a skill working copy that must exist under

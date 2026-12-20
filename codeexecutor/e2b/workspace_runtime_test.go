@@ -28,9 +28,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	ci "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/codeinterpreter"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec/processconnect"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	ci "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/codeinterpreter"
+	"github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec/processconnect"
 )
 
 // executeResponder is a hook for customizing the /execute NDJSON response.

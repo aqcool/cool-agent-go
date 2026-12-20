@@ -12,8 +12,8 @@ package app
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestDefaultedDirectToolSurfaceNames(t *testing.T) {

@@ -18,13 +18,13 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/multimodal"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/reduce"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/multimodal"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/reduce"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/source"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // MessagesSnapshotter provides a MessagesSnapshot event stream by replaying persisted AG-UI track events.

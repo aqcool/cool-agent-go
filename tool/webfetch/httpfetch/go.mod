@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch
+module github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch
 
 go 1.23.0
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../../
+replace github.com/aqcool/cool-agent-go => ../../../
 
 require (
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.4.0
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/dslipak/pdf v0.0.2
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/stretchr/testify v1.11.1
 	golang.org/x/net v0.43.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

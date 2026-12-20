@@ -18,7 +18,7 @@ import (
     "time"
 
     _ "github.com/mattn/go-sqlite3"
-    sessionsqlite "trpc.group/trpc-go/trpc-agent-go/session/sqlite"
+    sessionsqlite "github.com/aqcool/cool-agent-go/session/sqlite"
 )
 
 db, err := sql.Open("sqlite3", "file:sessions.db?_busy_timeout=5000")

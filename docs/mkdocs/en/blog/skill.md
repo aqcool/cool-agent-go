@@ -1,17 +1,17 @@
-# tRPC-Agent-Go Skills: A Go-Native Implementation of the Anthropic Agent Skills Specification
+# Cool Agent Go Skills: A Go-Native Implementation of the Anthropic Agent Skills Specification
 
-> tRPC-Agent-Go added first-class support for Anthropic-style Agent Skills at the framework level. This article walks from practical usage to design and implementation so that you can enable and extend this capability confidently in real business scenarios.
+> Cool Agent Go added first-class support for Anthropic-style Agent Skills at the framework level. This article walks from practical usage to design and implementation so that you can enable and extend this capability confidently in real business scenarios.
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-agent collaboration, graph orchestration, knowledge bases, observability, and more. tRPC-Agent-Go grows with community support. Stars are welcome.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-agent collaboration, graph orchestration, knowledge bases, observability, and more. Cool Agent Go grows with community support. Stars are welcome.
 
 In many agent projects based on large language models, the real challenge is not only making the model smarter. It is also how to turn task knowledge into reusable skills, feed that knowledge to the model on demand, and execute it safely in a controlled environment. Anthropic's Agent Skills proposal provides a clear path: package reusable tasks as skill directories, describe goals and procedures in `SKILL.md`, add supporting documents and scripts, let the system load that information only when needed during the conversation, and complete the actual work in a workspace.
 
-tRPC-Agent-Go aligns with this design at the framework layer. On one side, it provides context capabilities such as skill repository access, summaries, and body injection. On the other side, it combines Skills with the Workspace abstraction so that scripts owned by a skill can run safely in an isolated workspace. In this way, "task knowledge + documents + optional scripts" becomes one unified and controllable agent capability layer.
+Cool Agent Go aligns with this design at the framework layer. On one side, it provides context capabilities such as skill repository access, summaries, and body injection. On the other side, it combines Skills with the Workspace abstraction so that scripts owned by a skill can run safely in an isolated workspace. In this way, "task knowledge + documents + optional scripts" becomes one unified and controllable agent capability layer.
 
 This article explains:
 
 - The overall idea and common use cases of Agent Skills.
-- How tRPC-Agent-Go loads Skill context on demand.
+- How Cool Agent Go loads Skill context on demand.
 - The capability boundaries when Skills are combined with an execution environment.
 - How application developers can quickly enable and extend this capability.
 
@@ -30,7 +30,7 @@ This approach has two obvious problems:
 
 Anthropic proposed a unified solution in [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills): package reusable tasks as Skill directories, use `SKILL.md` to describe the goal and workflow, use documents and scripts to add details, and let the system manage skill discovery, loading, and execution. The open-source repository [`anthropics/skills`](https://github.com/anthropics/skills) provides many example Skills, such as PDF processing and presentation generation.
 
-When designing its Skill capability, tRPC-Agent-Go fully aligned with this semantic model. The format and meaning of `SKILL.md` are consistent with Anthropic's official design, and the skill directory structure is compatible with the example repository above. You can point tRPC-Agent-Go directly at a Claude Skills repository without rewriting `SKILL.md`.
+When designing its Skill capability, Cool Agent Go fully aligned with this semantic model. The format and meaning of `SKILL.md` are consistent with Anthropic's official design, and the skill directory structure is compatible with the example repository above. You can point Cool Agent Go directly at a Claude Skills repository without rewriting `SKILL.md`.
 
 ### The Three-Layer Model
 
@@ -86,13 +86,13 @@ This three-layer model is the key to understanding Agent Skills. The agent pulls
 
 ## Quick Start
 
-This section starts from practical usage and provides a minimal runnable example so that you can quickly experience Agent Skills in tRPC-Agent-Go.
+This section starts from practical usage and provides a minimal runnable example so that you can quickly experience Agent Skills in Cool Agent Go.
 
 ### Environment Setup
 
 - Go 1.21+
 - A key for an OpenAI-compatible model service
-- A Skills directory. You can use the example directory [`examples/skillrun/skills`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun/skills) directly.
+- A Skills directory. You can use the example directory [`examples/skillrun/skills`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun/skills) directly.
 
 Common environment variables:
 
@@ -103,18 +103,18 @@ export SKILLS_ROOT=/path/to/your/skills   # Optional. Defaults to ./skills.
 
 ### Getting Started Example
 
-The following code is a simplified skill conversation example based on [`examples/skillrun/main.go`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun/main.go).
+The following code is a simplified skill conversation example based on [`examples/skillrun/main.go`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun/main.go).
 
 ```go
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -214,7 +214,7 @@ The next sections describe these modules in order.
 
 ### Directory Structure
 
-In tRPC-Agent-Go, a Skill directory usually looks like this:
+In Cool Agent Go, a Skill directory usually looks like this:
 
 ```text
 my-skill/
@@ -231,7 +231,7 @@ The specification stays consistent with Anthropic's Agent Skills specification. 
 
 In code, `skill/repository.go` turns these rules into concrete implementation. The constant `skillFile = "SKILL.md"` defines the skill entry file name. The `EnvSkillsRoot` environment variable specifies the skill repository root. `FSRepository` recursively scans the skill root and finds subdirectories that contain `SKILL.md`.
 
-The related code is available in [`skill/repository.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/skill/repository.go).
+The related code is available in [`skill/repository.go`](https://github.com/aqcool/cool-agent-go/blob/main/skill/repository.go).
 
 ### Loading Flow
 
@@ -272,7 +272,7 @@ llm := llmagent.New(
 )
 ```
 
-The framework automatically attaches the `SkillsRequestProcessor` request preprocessing chain from [`internal/flow/processor/skills.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/skills.go).
+The framework automatically attaches the `SkillsRequestProcessor` request preprocessing chain from [`internal/flow/processor/skills.go`](https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/skills.go).
 
 Before every request is sent to the model, it does two things:
 
@@ -313,9 +313,9 @@ There are two key points:
 
 These tools are implemented in:
 
-- [`tool/skill/load.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)
-- [`tool/skill/select_docs.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/select_docs.go)
-- [`tool/skill/list_docs.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/list_docs.go)
+- [`tool/skill/load.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)
+- [`tool/skill/select_docs.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/select_docs.go)
+- [`tool/skill/list_docs.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/list_docs.go)
 
 They share one important property: they do not manipulate the prompt directly. They only read and write temporary keys in `Session.State`. This keeps the decision of which Skill and documents to use separate from how those contents are injected into the system message. The former is handled by tools, and the latter is handled uniformly by the request processor.
 
@@ -323,7 +323,7 @@ They share one important property: they do not manipulate the prompt directly. T
 
 ### Tool Registration
 
-When you create an `LLMAgent` with `llmagent.WithSkills(repo)`, [`agent/llmagent/llm_agent.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/llmagent/llm_agent.go) automatically registers four skill-related tools:
+When you create an `LLMAgent` with `llmagent.WithSkills(repo)`, [`agent/llmagent/llm_agent.go`](https://github.com/aqcool/cool-agent-go/blob/main/agent/llmagent/llm_agent.go) automatically registers four skill-related tools:
 
 - `skill_load`
 - `skill_select_docs`
@@ -348,7 +348,7 @@ If `WithCodeExecutor(exec)` is also configured, the framework passes that execut
 
 ### Tool Responsibilities
 
-Based on [`docs/mkdocs/en/skill.md`](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/skill.md) and the `tool/skill/*.go` source code, each tool has the following responsibility:
+Based on [`docs/mkdocs/en/skill.md`](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/skill.md) and the `tool/skill/*.go` source code, each tool has the following responsibility:
 
 - `skill_load`: inputs are required `skill`, optional `docs`, and `include_all_docs`. It writes `temp:skill:loaded:<name>` and `temp:skill:docs:<name>` to mark that this conversation needs the body of the skill and selected documents.
 - `skill_select_docs`: inputs are `skill`, `docs`, `include_all_docs`, and `mode`. It updates `temp:skill:docs:<name>` and supports append, replace, or clear operations.
@@ -359,7 +359,7 @@ The first three tools solve the problem of letting the model know which Skill an
 
 ## Execution Environment
 
-To provide a Claude-like Skills experience, there is one key principle: a Skill should depend only on a clean execution interface and should not care whether the backend is the host machine or a container. tRPC-Agent-Go centralizes this abstraction in [`codeexecutor/workspace.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/workspace.go) and [`codeexecutor/metadata.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/metadata.go).
+To provide a Claude-like Skills experience, there is one key principle: a Skill should depend only on a clean execution interface and should not care whether the backend is the host machine or a container. Cool Agent Go centralizes this abstraction in [`codeexecutor/workspace.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/workspace.go) and [`codeexecutor/metadata.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/metadata.go).
 
 A simplified structure diagram helps illustrate the execution abstraction:
 
@@ -392,13 +392,13 @@ At runtime, the framework injects environment variables such as `WORKSPACE_DIR`,
 
 ### Local Execution
 
-The local executor's Workspace implementation is in [`codeexecutor/local/workspace_runtime.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/local/workspace_runtime.go). It creates a working directory for each execution ID, initializes standard subdirectories and metadata, copies or links the requested skill directory or input directory into the Workspace, runs commands inside the Workspace through `exec.CommandContext`, injects the environment variables described above, and collects output files according to glob patterns. If size or count limits are exceeded, it sets the `LimitsHit` flag.
+The local executor's Workspace implementation is in [`codeexecutor/local/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/local/workspace_runtime.go). It creates a working directory for each execution ID, initializes standard subdirectories and metadata, copies or links the requested skill directory or input directory into the Workspace, runs commands inside the Workspace through `exec.CommandContext`, injects the environment variables described above, and collects output files according to glob patterns. If size or count limits are exceeded, it sets the `LimitsHit` flag.
 
 The local Runtime enables `AutoInputs` by default, allowing specified host directories to be mapped under `work/inputs` so that Skills can access external files conveniently.
 
 ### Container Execution
 
-The container executor's Workspace implementation is in [`codeexecutor/container/workspace_runtime.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/container/workspace_runtime.go). Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to `/opt/trpc-agent/skills`, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.
+The container executor's Workspace implementation is in [`codeexecutor/container/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go). Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to `/opt/trpc-agent/skills`, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.
 
 For `skill_run`, these differences are transparent. As long as it receives an object implementing the `Engine` interface, it can schedule both local and container execution environments uniformly.
 
@@ -406,13 +406,13 @@ For `skill_run`, these differences are transparent. As long as it receives an ob
 
 ### Entry Parsing
 
-The core implementation of `skill_run` is in [`tool/skill/run.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/run.go). The tool first parses JSON arguments, validates that `skill` and `command` are not empty, and then resolves the skill root directory through the skill repository.
+The core implementation of `skill_run` is in [`tool/skill/run.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/run.go). The tool first parses JSON arguments, validates that `skill` and `command` are not empty, and then resolves the skill root directory through the skill repository.
 
 When selecting an Engine, `skill_run` first tries to get one from the externally injected `CodeExecutor`, if that executor implements `EngineProvider`. Otherwise, it falls back to a default Engine based on the local Runtime. This keeps the default easy to use while allowing applications to replace the execution backend when needed.
 
 ### Skill Mounting
 
-`RunTool` maintains a `WorkspaceRegistry`, implemented in [`codeexecutor/registry.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/registry.go), to reuse Workspaces by session ID. This means multiple `skill_run` calls in the same conversation can share one Workspace, preserving intermediate outputs under `work` and `out` so that skills can be chained.
+`RunTool` maintains a `WorkspaceRegistry`, implemented in [`codeexecutor/registry.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/registry.go), to reuse Workspaces by session ID. This means multiple `skill_run` calls in the same conversation can share one Workspace, preserving intermediate outputs under `work` and `out` so that skills can be chained.
 
 The rough flow for mounting a Skill directory is: use `repo.Path` to find the skill root, call `codeexecutor.DirDigest` to compute the directory digest, read the Workspace's `metadata.json` to check whether a skill with the same digest has already been mounted, skip copying if it has, otherwise mount the skill directory to `skills/<name>` in the Workspace, create symlinks from the skill root to `out`, `work`, and `work/inputs`, and finally make the skill directory tree read-only except for symlinks.
 
@@ -456,11 +456,11 @@ sequenceDiagram
 
 ## Interaction Example
 
-The repository provides a complete interactive skill conversation example at [`examples/skillrun`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun). It shows how to chat with a Skills-enabled Agent from the command line.
+The repository provides a complete interactive skill conversation example at [`examples/skillrun`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun). It shows how to chat with a Skills-enabled Agent from the command line.
 
-It uses the OpenAI-compatible model client [`model/openai/openai.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/openai.go), loads the skill repository through `skill.NewFSRepository` with the default `./skills` or the `SKILLS_ROOT` environment variable, selects a local or container executor through command-line arguments, creates an `LLMAgent` with Skills and an instructional system prompt, consumes model output through `Runner` streaming, and prints tool calls and tool responses, including `artifact_files` returned by `skill_run`.
+It uses the OpenAI-compatible model client [`model/openai/openai.go`](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/openai.go), loads the skill repository through `skill.NewFSRepository` with the default `./skills` or the `SKILLS_ROOT` environment variable, selects a local or container executor through command-line arguments, creates an `LLMAgent` with Skills and an instructional system prompt, consumes model output through `Runner` streaming, and prints tool calls and tool responses, including `artifact_files` returned by `skill_run`.
 
-If you want to try Anthropic's official example Skills, clone [`anthropics/skills`](https://github.com/anthropics/skills) locally, point `SKILLS_ROOT` to that directory, and run the example under `examples/skillrun`. You can then use those Skills directly in tRPC-Agent-Go.
+If you want to try Anthropic's official example Skills, clone [`anthropics/skills`](https://github.com/anthropics/skills) locally, point `SKILLS_ROOT` to that directory, and run the example under `examples/skillrun`. You can then use those Skills directly in Cool Agent Go.
 
 Note that the semantics of a Skill come entirely from `SKILL.md` and the documents themselves. The framework only provides the foundation for on-demand injection and safe execution. When authoring a Skill, you only need to describe the task and steps clearly in natural language, and organize `scripts` and `out` directories so commands can be reproduced.
 
@@ -476,7 +476,7 @@ Because `skill_run` works entirely through the `Engine` abstraction, once a new 
 
 ## Capability Comparison
 
-In addition to Skills, tRPC-Agent-Go also includes an automatic code block execution path. It processes code blocks in model responses and runs them automatically. The corresponding logic is in [`internal/flow/processor/codeexecution.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/codeexecution.go).
+In addition to Skills, Cool Agent Go also includes an automatic code block execution path. It processes code blocks in model responses and runs them automatically. The corresponding logic is in [`internal/flow/processor/codeexecution.go`](https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/codeexecution.go).
 
 The difference and positioning are roughly as follows:
 
@@ -487,7 +487,7 @@ Implementation-wise, both reuse the Workspace abstraction from `codeexecutor`. T
 
 ## Summary
 
-The Agent Skills capability in tRPC-Agent-Go can be summarized along several main lines:
+The Agent Skills capability in Cool Agent Go can be summarized along several main lines:
 
 - Information organization: `SKILL.md`, documents, and scripts form a three-layer information model. The overview is always present, bodies and documents are injected on demand, and scripts run only in the workspace.
 - Request injection: `SkillsRequestProcessor` automatically merges the overview, loaded skill bodies, and selected documents into the system message based on session state.
@@ -497,17 +497,17 @@ The Agent Skills capability in tRPC-Agent-Go can be summarized along several mai
 
 For users, the workflow is simple: prepare a compliant Skills directory, configure `WithSkills` and an appropriate `CodeExecutor` on `LLMAgent`, then interact with the Agent as in a normal chat. Express your needs naturally or mention the skill you want to use, and the model will choose and call the relevant tools at the right time.
 
-All remaining work, including discovery, injection, execution, collection, and persistence, is handled uniformly by tRPC-Agent-Go at the framework layer.
+All remaining work, including discovery, injection, execution, collection, and persistence, is handled uniformly by Cool Agent Go at the framework layer.
 
 We welcome everyone to try Agent Skills in real business scenarios, turn high-frequency tasks into reusable skill packages, and gradually build your own skill library. For more examples and best practices, refer to the following documents and repositories.
 
 **Code Repository**:
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 
 **Skills Documentation**:
 
-- Skills feature description and usage examples: [`docs/mkdocs/en/skill.md`](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/skill.md)
-- Interactive example project: [`examples/skillrun`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun)
+- Skills feature description and usage examples: [`docs/mkdocs/en/skill.md`](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/skill.md)
+- Interactive example project: [`examples/skillrun`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun)
 
 Feel free to use GitHub Issues to discuss framework usage, share practical cases, and propose improvements.

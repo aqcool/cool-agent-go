@@ -14,10 +14,10 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
 )
 
 // TestCleanText tests the cleanText function with various inputs

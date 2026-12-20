@@ -29,15 +29,15 @@ import (
 	acpsdk "github.com/coder/acp-go-sdk"
 	"github.com/google/uuid"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
-	defaultImplementationName    = "trpc-agent-go"
+	defaultImplementationName    = "cool-agent-go"
 	defaultImplementationVersion = "dev"
 	defaultUserID                = "acp"
 	// trpc-mcp-go allows five seconds for graceful stdio shutdown before it

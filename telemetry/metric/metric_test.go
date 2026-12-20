@@ -22,9 +22,9 @@ import (
 	"go.opentelemetry.io/otel/sdk/resource"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
+	"github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
 )
 
 func TestBuildResourceUsesDefaultServiceName(t *testing.T) {

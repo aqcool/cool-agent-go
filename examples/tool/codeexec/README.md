@@ -125,7 +125,7 @@ When you run the demo, you'll see a list of example questions. Here are some thi
 
 ## Difference from `WithCodeExecutor`
 
-trpc-agent-go provides two ways to execute code:
+cool-agent-go provides two ways to execute code:
 
 ### Method 1: `WithCodeExecutor` - Automatic Execution
 
@@ -181,8 +181,8 @@ agent := llmagent.New("agent",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/tool/codeexec"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/tool/codeexec"
 )
 
 // Default configuration

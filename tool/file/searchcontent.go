@@ -21,10 +21,10 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/fileref"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolcache"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/internal/fileref"
+	"github.com/aqcool/cool-agent-go/internal/toolcache"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // searchContentRequest represents the input for the search content operation.

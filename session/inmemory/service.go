@@ -18,13 +18,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/session/hook"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/internal/sessionopt"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
+	sessionwindow "github.com/aqcool/cool-agent-go/session/internal/window"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/hook"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/internal/sessionopt"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
-	sessionwindow "trpc.group/trpc-go/trpc-agent-go/session/internal/window"
 )
 
 // stateWithTTL wraps state data with expiration time.

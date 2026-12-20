@@ -9,7 +9,7 @@
 
 package llm
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 var (
 	// DefaultNumSamples sets the default judge sample count.

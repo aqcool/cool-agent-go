@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
 )
 
 const (

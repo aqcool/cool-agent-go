@@ -13,9 +13,9 @@ package gemini
 import (
 	"context"
 
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
 	"google.golang.org/genai"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
 )
 
 const (

@@ -12,8 +12,8 @@ package structure
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // ChildExporter exports a child agent snapshot within the same export session.

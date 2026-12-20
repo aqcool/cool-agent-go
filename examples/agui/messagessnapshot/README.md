@@ -12,7 +12,7 @@ The format of AG-UI MessagesSnapshotEvent can be found at [messages](https://doc
 From the repository root:
 
 ```bash
-cd trpc-agent-go/examples/agui/messagessnapshot/server
+cd cool-agent-go/examples/agui/messagessnapshot/server
 go run .
 ```
 
@@ -35,7 +35,7 @@ Output:
 Open a new terminal:
 
 ```bash
-cd trpc-agent-go/examples/agui/messagessnapshot/client
+cd cool-agent-go/examples/agui/messagessnapshot/client
 pnpm install
 pnpm dev
 ```

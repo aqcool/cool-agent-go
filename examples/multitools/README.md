@@ -62,7 +62,7 @@ export OPENAI_API_KEY="your-api-key"
 
 ### 2. Run the Example
 ```bash
-cd trpc.group/trpc-go/trpc-agent-go/examples/multi_tools
+cd github.com/aqcool/cool-agent-go/examples/multi_tools
 go run main.go
 ```
 
@@ -185,7 +185,7 @@ tools := []tool.Tool{
 
 ## Technical Architecture
 
-- **Framework**: trpc-agent-go
+- **Framework**: cool-agent-go
 - **Models**: Supports various OpenAI-compatible models
 - **Tool System**: Function calling-based tool invocation
 - **Streaming**: Supports streaming responses and real-time interaction

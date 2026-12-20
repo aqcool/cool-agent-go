@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // progressPrinter renders a multi-line progress display for knowledge loading.

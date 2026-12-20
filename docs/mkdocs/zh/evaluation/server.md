@@ -1,21 +1,21 @@
 # 在线评估服务
 
-当评估能力需要被前端页面、测试平台或其他后端服务远程调用时，可以在 `AgentEvaluator` 之上增加一层 HTTP API 接入。框架在 `server/evaluation` 中提供了这层服务封装，用于对外暴露评估集查询、评估执行与评估结果查询能力。完整示例见 [examples/evaluation/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/server)，接口描述见 [server/evaluation/openapi.yaml](https://github.com/trpc-group/trpc-agent-go/tree/main/server/evaluation/openapi.yaml)。
+当评估能力需要被前端页面、测试平台或其他后端服务远程调用时，可以在 `AgentEvaluator` 之上增加一层 HTTP API 接入。框架在 `server/evaluation` 中提供了这层服务封装，用于对外暴露评估集查询、评估执行与评估结果查询能力。完整示例见 [examples/evaluation/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/server)，接口描述见 [server/evaluation/openapi.yaml](https://github.com/aqcool/cool-agent-go/tree/main/server/evaluation/openapi.yaml)。
 
 服务接入的核心代码片段如下：
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
+	sevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
@@ -65,7 +65,7 @@ if err := http.ListenAndServe(":8080", server.Handler()); err != nil {
 
 `server/evaluation/langfuse` 提供了 Langfuse Remote Experiment 接入层，用于接收 Langfuse 针对某个数据集发起的远程评估请求，在本地执行 Agent 推理与评估，并将结果回写到 Langfuse。
 
-从使用方式上看，可以把这条链路理解为两部分协作。Langfuse 负责数据集管理、实验触发和结果展示；tRPC-Agent-Go 负责将数据项转换为评测用例、执行本地推理与评估，并将 trace、用例级分数和运行级聚合结果回写到 Langfuse。
+从使用方式上看，可以把这条链路理解为两部分协作。Langfuse 负责数据集管理、实验触发和结果展示；Cool Agent Go 负责将数据项转换为评测用例、执行本地推理与评估，并将 trace、用例级分数和运行级聚合结果回写到 Langfuse。
 
 因此，接入时需要先准备一套完整的本地评测运行时。通常包括以下几项能力。
 
@@ -83,26 +83,26 @@ if err := http.ListenAndServe(":8080", server.Handler()); err != nil {
 - `dataset.ID` 直接作为 `evalSetID`。
 - 默认情况下，一份数据集对应一套评估指标。
 
-这意味着，Langfuse 侧主要提供样本组织和运行入口，真正的评测语义仍然由 tRPC-Agent-Go 维护。数据项如何映射为 `EvalCase`，由 `CaseBuilder` 决定；评估指标如何组织和加载，则由 `MetricManager` 负责。使用默认 local 实现时，metric 通常按 `dataset.ID` 组织；如果业务需要复用同一套指标，也可以通过自定义 manager 或 locator 调整映射关系。
+这意味着，Langfuse 侧主要提供样本组织和运行入口，真正的评测语义仍然由 Cool Agent Go 维护。数据项如何映射为 `EvalCase`，由 `CaseBuilder` 决定；评估指标如何组织和加载，则由 `MetricManager` 负责。使用默认 local 实现时，metric 通常按 `dataset.ID` 组织；如果业务需要复用同一套指标，也可以通过自定义 manager 或 locator 调整映射关系。
 
 ### 代码
 
-完整接入代码可参考 [examples/evaluation/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/langfuse)。
+完整接入代码可参考 [examples/evaluation/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/langfuse)。
 
 下面的代码片段以 local managers 为例，展示如何将 `langfuse.Handler` 挂载到 `server/evaluation`。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
-	langfuseeval "trpc.group/trpc-go/trpc-agent-go/server/evaluation/langfuse"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
+	sevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
+	langfuseeval "github.com/aqcool/cool-agent-go/server/evaluation/langfuse"
 )
 
 agentRunner := runner.NewRunner(appNameValue, newRemoteEvalAgent(*modelName, *streaming))
@@ -186,7 +186,7 @@ runner、callback 和 manager 需支持 evaluator 配置所启用的并发。
 
 ### 数据格式
 
-Langfuse 允许用户在平台侧自行组织 dataset item 的内容结构，因此数据项中的 `input`、`expectedOutput`、`metadata` 并不要求遵循固定格式。对 tRPC-Agent-Go 而言，评估执行最终仍然需要落到明确的 `EvalCase` 结构上，因此需要通过 `CaseBuilder` 在两者之间建立一层转换逻辑。
+Langfuse 允许用户在平台侧自行组织 dataset item 的内容结构，因此数据项中的 `input`、`expectedOutput`、`metadata` 并不要求遵循固定格式。对 Cool Agent Go 而言，评估执行最终仍然需要落到明确的 `EvalCase` 结构上，因此需要通过 `CaseBuilder` 在两者之间建立一层转换逻辑。
 
 接入时，可在 `CaseBuilder` 中完成用户问题、预期答案和工具轨迹的提取，并将平台侧的原始数据映射为本地评测运行时可直接消费的 `EvalCase`。这样既保留了 Langfuse 数据集定义的灵活性，也将业务数据格式和评测模型之间的边界显式地固定下来。
 
@@ -299,8 +299,8 @@ data/
 import (
 	"path/filepath"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type sharedMetricLocator struct{}
@@ -335,7 +335,7 @@ Langfuse 连接信息可以通过 `WithBaseURL(...)`、`WithPublicKey(...)`、`W
 - `OPENAI_API_KEY`：被测 Agent 与 Judge Runner 使用的模型密钥。
 
 ```bash
-cd trpc-agent-go/examples/evaluation/langfuse
+cd cool-agent-go/examples/evaluation/langfuse
 export LANGFUSE_HOST="127.0.0.1:3000"
 export LANGFUSE_INSECURE="true"
 export LANGFUSE_PUBLIC_KEY="pk-lf-xxx"

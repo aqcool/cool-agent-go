@@ -18,12 +18,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	sessionpkg "trpc.group/trpc-go/trpc-agent-go/session"
-	rootskill "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	sessionpkg "github.com/aqcool/cool-agent-go/session"
+	rootskill "github.com/aqcool/cool-agent-go/skill"
 )
 
 func TestBootstrapProvider_FilesAndCommands(t *testing.T) {

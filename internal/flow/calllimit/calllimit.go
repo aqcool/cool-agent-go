@@ -11,7 +11,7 @@
 // limits.
 package calllimit
 
-import "trpc.group/trpc-go/trpc-agent-go/agent"
+import "github.com/aqcool/cool-agent-go/agent"
 
 const stateKey = "__trpc_agent_internal_call_limit_finalization__"
 

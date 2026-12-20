@@ -17,12 +17,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	iflow "trpc.group/trpc-go/trpc-agent-go/internal/flow"
-	"trpc.group/trpc-go/trpc-agent-go/internal/flow/processor"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
+	"github.com/aqcool/cool-agent-go/agent"
+	iflow "github.com/aqcool/cool-agent-go/internal/flow"
+	"github.com/aqcool/cool-agent-go/internal/flow/processor"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session/summary"
 )
 
 type fixedSummaryViewTokenCounter struct {

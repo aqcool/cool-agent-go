@@ -12,9 +12,9 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/modelcontext"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/modelcontext"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option is a function that configures a SessionSummarizer.

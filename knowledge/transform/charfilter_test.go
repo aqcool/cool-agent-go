@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
 )
 
 func TestCharFilter_Preprocess(t *testing.T) {

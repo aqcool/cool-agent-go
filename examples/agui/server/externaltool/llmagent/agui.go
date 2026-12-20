@@ -10,9 +10,9 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 func newAGUIServer(run runner.Runner, sessionService session.Service) (*agui.Server, error) {

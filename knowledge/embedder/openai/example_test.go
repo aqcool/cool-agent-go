@@ -15,7 +15,7 @@ import (
 	"log"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 )
 
 // ExampleNew demonstrates how to create a new OpenAI embedder with default settings.

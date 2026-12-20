@@ -18,10 +18,10 @@ import (
 	"fmt"
 	"maps"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonmap"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/internal/jsonmap"
+	"github.com/aqcool/cool-agent-go/internal/providerdata"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // failoverModel wraps multiple candidate models and falls back before the

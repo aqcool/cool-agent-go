@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 func (a *demoApp) printBanner() {

@@ -20,13 +20,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/sandbox"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/codeexecutor/sandbox"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
@@ -427,7 +427,7 @@ func (h *agentToolHarness) printToolTrace() {
 }
 
 func agentToolInstruction() string {
-	return `You are testing trpc-agent-go sandbox code execution.
+	return `You are testing cool-agent-go sandbox code execution.
 
 When the user asks you to run or verify something, you must call the workspace_exec tool.
 Do not solve execution tasks mentally. Use workspace_exec for filesystem, environment, and command behavior.

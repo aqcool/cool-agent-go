@@ -25,16 +25,16 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/milvus"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector"
 )
 
 // VectorStoreType defines the type of vector store.

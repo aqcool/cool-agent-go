@@ -9,9 +9,9 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
 )
 
 func llmVerifierMetric() *metric.EvalMetric {

@@ -13,8 +13,8 @@ package skill
 import (
 	"sort"
 
-	skills "trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	skills "github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // maxSkillEnumValues bounds JSON schema size for large repositories.

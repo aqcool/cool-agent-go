@@ -13,12 +13,12 @@ import (
 	"context"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/clickhouse"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 )
 
 // exampleDSN returns the ClickHouse DSN from the CLICKHOUSE_DSN environment

@@ -20,7 +20,7 @@ const remoteMCPURLPlaceholder = "__REMOTE_MCP_URL__"
 
 func prepareRenderedSkillsRoot(exampleDir string, remoteMCPURL string) (string, error) {
 	templateRoot := filepath.Join(exampleDir, "skills")
-	renderedRoot, err := os.MkdirTemp("", "trpc-agent-go-mcpbroker-skills-*")
+	renderedRoot, err := os.MkdirTemp("", "cool-agent-go-mcpbroker-skills-*")
 	if err != nil {
 		return "", fmt.Errorf("create rendered skills root: %w", err)
 	}

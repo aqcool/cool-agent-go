@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"net/http"
 
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 func runPromptIterServer(ctx context.Context, cfg serverConfig) error {

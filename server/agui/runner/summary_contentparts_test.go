@@ -17,15 +17,15 @@ import (
 	"time"
 
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	agentevent "github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	baserunner "github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/session/summary"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	agentevent "trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	baserunner "trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
 )
 
 type numberedAnswerModel struct {

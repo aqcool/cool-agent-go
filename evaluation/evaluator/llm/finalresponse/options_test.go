@@ -16,14 +16,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator/average"
-	fmessagesconstructor "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/finalresponse"
-	fresponsescorer "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator/majorityvote"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator/average"
+	fmessagesconstructor "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/finalresponse"
+	fresponsescorer "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator/majorityvote"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type optionStubMessagesConstructor struct{}

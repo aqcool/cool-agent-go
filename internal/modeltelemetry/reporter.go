@@ -16,11 +16,11 @@ import (
 
 	oteltrace "go.opentelemetry.io/otel/trace"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	itrace "trpc.group/trpc-go/trpc-agent-go/internal/trace"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	itrace "github.com/aqcool/cool-agent-go/internal/trace"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Reporter records chat trace and metrics for one direct model call.

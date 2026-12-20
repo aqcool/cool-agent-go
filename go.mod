@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go
+module github.com/aqcool/cool-agent-go
 
 go 1.21
 

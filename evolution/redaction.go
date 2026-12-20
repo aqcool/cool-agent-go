@@ -10,8 +10,8 @@
 package evolution
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/internal/redact"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/redact"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const reviewerRedactedValue = redact.Value

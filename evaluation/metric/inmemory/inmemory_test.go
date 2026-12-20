@@ -17,8 +17,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
 )
 
 func TestManagerLifecycle(t *testing.T) {

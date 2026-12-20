@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/coderuntime/localpython"
+	"github.com/aqcool/cool-agent-go/internal/coderuntime/localpython"
 )
 
 var errWorkflowGuestExitTimeout = errors.New("dynamicworkflow: guest did not exit after completion")

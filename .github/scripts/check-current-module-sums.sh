@@ -12,7 +12,7 @@ trap 'chmod -R u+w "${tmp_dir}" >/dev/null 2>&1 || true; rm -rf "${tmp_dir}"' EX
 
 tool_mod="${tmp_dir}/sumcheck.mod"
 cat >"${tool_mod}" <<'EOF'
-module example.com/trpc-agent-go-sumcheck
+module example.com/cool-agent-go-sumcheck
 
 go 1.21
 

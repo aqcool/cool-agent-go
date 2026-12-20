@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	processrpc "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	processrpc "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
 )
 
 func TestClientListAndKill(t *testing.T) {

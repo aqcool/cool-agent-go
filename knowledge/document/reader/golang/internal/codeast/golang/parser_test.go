@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
 func TestParseContentBuildsNodesAndReservesEdges(t *testing.T) {

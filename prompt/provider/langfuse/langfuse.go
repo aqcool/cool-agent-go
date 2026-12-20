@@ -22,8 +22,8 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/prompt"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+	"github.com/aqcool/cool-agent-go/prompt"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 // ClientOption configures a [Client].

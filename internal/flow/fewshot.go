@@ -8,7 +8,7 @@
 
 package flow
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // InsertFewShotMessages inserts few-shot examples after the leading system message block.
 func InsertFewShotMessages(

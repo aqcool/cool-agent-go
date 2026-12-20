@@ -17,8 +17,8 @@ import (
 
 	"github.com/qdrant/go-client/qdrant"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // qdrantFilterConverter converts UniversalFilterCondition to Qdrant Filter.

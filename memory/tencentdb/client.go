@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 const (

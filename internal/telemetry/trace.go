@@ -7,7 +7,7 @@
 //
 //
 
-// Package telemetry provides telemetry and observability functionality for the trpc-agent-go framework.
+// Package telemetry provides telemetry and observability functionality for the cool-agent-go framework.
 // It includes tracing, metrics, and monitoring capabilities for agent operations.
 package telemetry
 
@@ -22,13 +22,13 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolorder"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/toolorder"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // grpcDial is a package-level variable to allow test injection of a custom dialer.

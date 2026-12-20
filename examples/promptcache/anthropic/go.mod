@@ -1,15 +1,15 @@
-module github.com/trpc-agent-go/examples/promptcache/anthropic
+module github.com/aqcool/cool-agent-go/examples/promptcache/anthropic
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../../../model/anthropic
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/model/anthropic => ../../../model/anthropic
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.1.1
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/model/anthropic v1.1.1
 )
 
 require (

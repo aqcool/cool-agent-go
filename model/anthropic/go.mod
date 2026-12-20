@@ -1,13 +1,13 @@
-module trpc.group/trpc-go/trpc-agent-go/model/anthropic
+module github.com/aqcool/cool-agent-go/model/anthropic
 
 go 1.23.0
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

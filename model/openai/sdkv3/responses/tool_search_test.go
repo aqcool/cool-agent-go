@@ -19,14 +19,14 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/providerdata"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/deferred"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/require"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/deferred"
 )
 
 type searchTestTool struct {

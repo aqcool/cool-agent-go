@@ -24,8 +24,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/redis"
+	"github.com/aqcool/cool-agent-go/graph"
+	storage "github.com/aqcool/cool-agent-go/storage/redis"
 )
 
 func setupTestRedis(t testing.TB) (string, func()) {

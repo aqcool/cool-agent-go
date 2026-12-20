@@ -1,26 +1,28 @@
-module trpc.group/trpc-go/trpc-agent-go/test
+module github.com/aqcool/cool-agent-go/test
 
 go 1.25.0
 
 require (
 	github.com/ag-ui-protocol/ag-ui/sdks/community/go v0.0.0-20260514093510-e9e910b230b9
 	github.com/alicebob/miniredis/v2 v2.35.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/server/agui v0.0.0-20260108131845-87b14951638b
+	github.com/aqcool/cool-agent-go/session/mongodb v0.0.0
+	github.com/aqcool/cool-agent-go/session/redis v0.0.0
 	github.com/openai/openai-go v1.12.0
 	github.com/r3labs/sse/v2 v2.10.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/genai v1.36.0
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb
 	trpc.group/trpc-go/trpc-a2a-go/v2 v2.0.0-alpha.3.0.20260813112030-aed2c1f02f9c
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/server/agui v0.0.0-20260108131845-87b14951638b
-	trpc.group/trpc-go/trpc-agent-go/session/mongodb v0.0.0
-	trpc.group/trpc-go/trpc-agent-go/session/redis v0.0.0
 )
 
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.17.0 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/mongodb v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v0.0.3 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/coder/websocket v1.8.15 // indirect
@@ -51,11 +53,12 @@ require (
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.41.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.41.0 // indirect
 	golang.org/x/crypto v0.55.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/mongodb v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v0.0.3 // indirect
 )
 
 require (
+	github.com/aqcool/cool-agent-go/model/gemini v1.10.0
+	github.com/aqcool/cool-agent-go/model/openai/sdkv3 v0.0.0
+	github.com/aqcool/cool-agent-go/session/sqlite v1.10.0
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/creack/pty v1.1.24 // indirect
@@ -100,25 +103,22 @@ require (
 	google.golang.org/protobuf v1.36.11 // indirect
 	gopkg.in/cenkalti/backoff.v1 v1.1.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.10.0
-	trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3 v0.0.0
-	trpc.group/trpc-go/trpc-agent-go/session/sqlite v1.10.0
 )
 
-replace trpc.group/trpc-go/trpc-agent-go => ../
+replace github.com/aqcool/cool-agent-go => ../
 
-replace trpc.group/trpc-go/trpc-agent-go/server/agui => ../server/agui
+replace github.com/aqcool/cool-agent-go/server/agui => ../server/agui
 
-replace trpc.group/trpc-go/trpc-agent-go/session/redis => ../session/redis
+replace github.com/aqcool/cool-agent-go/session/redis => ../session/redis
 
-replace trpc.group/trpc-go/trpc-agent-go/session/mongodb => ../session/mongodb
+replace github.com/aqcool/cool-agent-go/session/mongodb => ../session/mongodb
 
-replace trpc.group/trpc-go/trpc-agent-go/storage/redis => ../storage/redis
+replace github.com/aqcool/cool-agent-go/storage/redis => ../storage/redis
 
-replace trpc.group/trpc-go/trpc-agent-go/storage/mongodb => ../storage/mongodb
+replace github.com/aqcool/cool-agent-go/storage/mongodb => ../storage/mongodb
 
-replace trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3 => ../model/openai/sdkv3
+replace github.com/aqcool/cool-agent-go/model/openai/sdkv3 => ../model/openai/sdkv3
 
-replace trpc.group/trpc-go/trpc-agent-go/session/sqlite => ../session/sqlite
+replace github.com/aqcool/cool-agent-go/session/sqlite => ../session/sqlite
 
-replace trpc.group/trpc-go/trpc-agent-go/model/gemini => ../model/gemini
+replace github.com/aqcool/cool-agent-go/model/gemini => ../model/gemini

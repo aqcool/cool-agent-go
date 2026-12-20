@@ -13,7 +13,7 @@ import (
 	"errors"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 // Output stores the structured and textual outputs collected from one runner invocation.

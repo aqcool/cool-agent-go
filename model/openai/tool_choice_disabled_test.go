@@ -18,13 +18,13 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 	openaigo "github.com/openai/openai-go"
 	openaiopt "github.com/openai/openai-go/option"
 	openaiparam "github.com/openai/openai-go/packages/param"
 	"github.com/stretchr/testify/require"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestToolsDisabledWithNone_WireContract(t *testing.T) {

@@ -16,13 +16,13 @@ import (
 	"fmt"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	"trpc.group/trpc-go/trpc-agent-go/internal/teamtrace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/internal/teamtrace"
+	"github.com/aqcool/cool-agent-go/tool"
 
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
+	agenttool "github.com/aqcool/cool-agent-go/tool/agent"
 )
 
 // Team is an agent that coordinates multiple member agents.

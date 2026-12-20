@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/session"
 	drivermysql "github.com/go-sql-driver/mysql"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestTrimConversationsIntegration(t *testing.T) {

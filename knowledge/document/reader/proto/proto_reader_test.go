@@ -20,11 +20,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	codeproto "github.com/aqcool/cool-agent-go/knowledge/document/reader/proto/internal/codeast/proto"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"google.golang.org/protobuf/types/descriptorpb"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	codeproto "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/proto/internal/codeast/proto"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
 )
 
 type failingReader struct{}

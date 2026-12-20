@@ -14,8 +14,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
 )
 
 func TestPromptCacheUsageRecord(t *testing.T) {

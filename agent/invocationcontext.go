@@ -12,7 +12,7 @@ package agent
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/tracecapture"
+	"github.com/aqcool/cool-agent-go/internal/tracecapture"
 )
 
 // InvocationContext carries the invocation information.

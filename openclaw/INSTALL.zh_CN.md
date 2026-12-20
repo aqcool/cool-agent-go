@@ -5,7 +5,7 @@
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -47,13 +47,13 @@ openclaw
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --profile stdin-sqlite
 ```
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --profile telegram
 ```
 
@@ -61,7 +61,7 @@ curl -fsSL \
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --version v0.0.1
 ```
 
@@ -85,7 +85,7 @@ profile，可以加 `--force-config`。`bundled-skills` 会在每次安装和升
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- \
       --bin-dir "$HOME/bin" \
       --config-dir "$HOME/.config/openclaw" \
@@ -123,7 +123,7 @@ openclaw
 
 ## 说明
 
-- 安装脚本会从 `trpc-group/trpc-agent-go` 的 GitHub Releases 解析
+- 安装脚本会从 `aqcool/cool-agent-go` 的 GitHub Releases 解析
   OpenClaw release，并下载与你当前机器匹配的
   `openclaw-v<version>-<os>-<arch>.tar.gz` 包。
 - 如果你的 `PATH` 里还没有 `~/.local/bin`，安装脚本会直接打印出

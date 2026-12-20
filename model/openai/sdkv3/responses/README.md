@@ -2,7 +2,7 @@
 
 Use `responses.New` when an application needs the OpenAI Responses API through
 `model.Model`. This adapter is published from the standalone
-`trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3` Go module for the
+`github.com/aqcool/cool-agent-go/model/openai/sdkv3` Go module for the
 OpenAI Go SDK v3 generation. The `sdkv3` path identifies the SDK generation; the
 adapter module has its own release version. The existing `model/openai`
 package and `openai.New` remain available for Chat Completions. See
@@ -20,10 +20,10 @@ Ordinary `LLMAgent` and `Runner` use does not require reading or editing
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 llm := responses.New("gpt-5")
@@ -144,7 +144,7 @@ search loads their definitions. Use the existing tool filters and permission
 callbacks to enforce access restrictions; deferral controls schema exposure.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/deferred"
+import "github.com/aqcool/cool-agent-go/tool/deferred"
 
 llm := responses.New("gpt-5.4", responses.WithHostedToolSearch())
 agent := llmagent.New(
@@ -197,7 +197,7 @@ be used for the `billing` value registered above; `lookupInvoice` and
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type staticToolSet struct {
@@ -252,7 +252,7 @@ up to five by default. Set a lower limit to load fewer tool definitions per
 search. The following configuration loads at most three.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
+import "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
 
 search := toolsearch.NewKeyword(toolsearch.WithKeywordMaxResults(3))
 llm := responses.New("gpt-5.4", responses.WithClientToolSearch(search))
@@ -299,8 +299,8 @@ import (
     "context"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 func invoiceSearch(catalogTool tool.Tool) responses.ToolSearchHandler {
@@ -412,9 +412,9 @@ To search the current run's candidates by meaning, pass an
 
 ```go
 import (
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
 )
 
 // In a function returning an error:
@@ -652,7 +652,7 @@ import (
     "encoding/json"
 
     sdkresponses "github.com/openai/openai-go/v3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 func rewriteCalculator(_ context.Context, args *model.AfterModelArgs) (*model.AfterModelResult, error) {

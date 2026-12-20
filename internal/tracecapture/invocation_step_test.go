@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/internal/tracecapture"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/internal/tracecapture"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestInvocationStepOwnsBorrowsAndReleases(t *testing.T) {

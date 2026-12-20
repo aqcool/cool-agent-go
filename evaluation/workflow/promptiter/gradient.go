@@ -9,7 +9,7 @@
 // Package promptiter defines shared domain models used by the PromptIter workflow.
 package promptiter
 
-import astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+import astructure "github.com/aqcool/cool-agent-go/agent/structure"
 
 // SurfaceGradient carries one sample-local gradient attribution to one surface.
 type SurfaceGradient struct {

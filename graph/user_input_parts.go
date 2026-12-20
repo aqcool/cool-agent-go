@@ -10,7 +10,7 @@
 package graph
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/partsuserinput"
+	"github.com/aqcool/cool-agent-go/internal/state/partsuserinput"
 )
 
 // matchesPartsUserInputOrigin reports whether userInput is unchanged from the

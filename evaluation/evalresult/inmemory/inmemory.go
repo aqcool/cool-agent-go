@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/clone"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/clone"
 )
 
 // manager implements evalresult.Manager backed by in-memory.

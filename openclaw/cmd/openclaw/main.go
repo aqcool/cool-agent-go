@@ -15,10 +15,10 @@ import (
 	"fmt"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/stdin"
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/telegram"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/stdin"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/telegram"
 )
 
 var (

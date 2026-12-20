@@ -17,7 +17,7 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func TestStart_Internal_WithNoopProvider(t *testing.T) {

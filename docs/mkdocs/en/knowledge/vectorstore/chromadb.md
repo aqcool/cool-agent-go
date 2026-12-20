@@ -1,6 +1,6 @@
 # ChromaDB
 
-> **Example Code**: [examples/knowledge/vectorstores/chroma](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/chroma)
+> **Example Code**: [examples/knowledge/vectorstores/chroma](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/chroma)
 
 [Chroma](https://docs.trychroma.com/) is an open-source vector database. The `knowledge/vectorstore/chroma` package implements `vectorstore.VectorStore` against the Chroma v2 REST API and requires Chroma 1.5.3 or newer.
 
@@ -10,8 +10,8 @@ Keyword search and the sparse half of hybrid search rely on the `/search` API pr
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    chroma "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/chroma"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    chroma "github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma"
 )
 
 chromaVS, err := chroma.New(ctx,

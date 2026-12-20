@@ -23,8 +23,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/tool/okf"
 	"gopkg.in/yaml.v3"
-	"trpc.group/trpc-go/trpc-agent-go/tool/okf"
 )
 
 // Local is a directory-backed okf.Store.

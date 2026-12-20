@@ -21,10 +21,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/genai"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func responsesHistoryMessage(payload, text string, calls ...model.ToolCall) model.Message {

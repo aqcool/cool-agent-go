@@ -16,8 +16,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/internal/fileref"
 	ds "github.com/bmatcuk/doublestar/v4"
-	"trpc.group/trpc-go/trpc-agent-go/internal/fileref"
 )
 
 type workspaceIndex struct {

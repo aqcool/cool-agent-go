@@ -1,18 +1,18 @@
-module trpc.group/trpc-go/trpc-agent-go/memory/redis
+module github.com/aqcool/cool-agent-go/memory/redis
 
 go 1.21
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/storage/redis => ../../storage/redis
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/storage/redis => ../../storage/redis
 )
 
 require (
 	github.com/alicebob/miniredis/v2 v2.35.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/redis v0.2.0
 	github.com/redis/go-redis/v9 v9.11.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v0.2.0
 )
 
 require (

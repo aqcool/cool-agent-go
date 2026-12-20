@@ -9,7 +9,7 @@
 
 package clone
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 func cloneMessages(src []*model.Message) ([]*model.Message, error) {
 	if src == nil {

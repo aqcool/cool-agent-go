@@ -1,6 +1,6 @@
-# Seeing the Agent Runtime: Observability Design in tRPC-Agent-Go
+# Seeing the Agent Runtime: Observability Design in Cool Agent Go
 
-> This article focuses on observability in tRPC-Agent-Go. The framework does not try to build another observability platform. Instead, it maps important Agent runtime semantics to OpenTelemetry, so traces, metrics, and GenAI semantic attributes can be consumed by different backends.
+> This article focuses on observability in Cool Agent Go. The framework does not try to build another observability platform. Instead, it maps important Agent runtime semantics to OpenTelemetry, so traces, metrics, and GenAI semantic attributes can be consumed by different backends.
 
 When LLM applications move from Chat to Agent, observability changes in a fundamental way.
 
@@ -17,7 +17,7 @@ Agent observability therefore needs to answer more than "was the API slow or fai
 - Did the error happen in the model, a tool, a workflow node, or the Agent boundary?
 - If applications use different observability backends, does the Agent core need to change?
 
-tRPC-Agent-Go telemetry is designed around these questions. Its core decision is to turn Agent runtime semantics into stable OpenTelemetry data rather than to couple the framework to one monitoring product.
+Cool Agent Go telemetry is designed around these questions. Its core decision is to turn Agent runtime semantics into stable OpenTelemetry data rather than to couple the framework to one monitoring product.
 
 A typical Agent trace can be understood as:
 
@@ -50,19 +50,19 @@ Third, debugging needs semantic attribution. A failure may come from a model pro
 
 Agent telemetry must therefore make Agent runtime objects first-class observability objects.
 
-## 2. Runtime Observability Design in tRPC-Agent-Go
+## 2. Runtime Observability Design in Cool Agent Go
 
-tRPC-Agent-Go telemetry does not introduce a separate observability platform. It turns runtime boundaries that the framework already understands into stable telemetry data.
+Cool Agent Go telemetry does not introduce a separate observability platform. It turns runtime boundaries that the framework already understands into stable telemetry data.
 
-For long and dynamic call chains, the framework automatically instruments key Agent runtime boundaries. Applications do not need to manually create spans around every Agent, model, tool, or workflow call. tRPC-Agent-Go creates spans such as `invoke_agent`, `chat`, `execute_tool`, and `workflow` during the Agent lifecycle, so the dynamic path inside one entry request can be reconstructed as a readable tree.
+For long and dynamic call chains, the framework automatically instruments key Agent runtime boundaries. Applications do not need to manually create spans around every Agent, model, tool, or workflow call. Cool Agent Go creates spans such as `invoke_agent`, `chat`, `execute_tool`, and `workflow` during the Agent lifecycle, so the dynamic path inside one entry request can be reconstructed as a readable tree.
 
 For cost and quality, the framework records both traces and metrics. Traces can show model name, streaming mode, input and output messages, finish reason, tool arguments, and tool results. Metrics can aggregate token usage, time to first token, operation duration, and output token speed.
 
-For semantic attribution, the telemetry model is organized around Agent concepts rather than only HTTP or RPC concepts. tRPC-Agent-Go uses attributes such as `gen_ai.operation.name`, `gen_ai.agent.name`, `gen_ai.tool.name`, and `gen_ai.workflow.name` to describe runtime context. When reading a trace, the operator can immediately tell whether a problem happened in a model call, tool execution, workflow node, or Agent invocation.
+For semantic attribution, the telemetry model is organized around Agent concepts rather than only HTTP or RPC concepts. Cool Agent Go uses attributes such as `gen_ai.operation.name`, `gen_ai.agent.name`, `gen_ai.tool.name`, and `gen_ai.workflow.name` to describe runtime context. When reading a trace, the operator can immediately tell whether a problem happened in a model call, tool execution, workflow node, or Agent invocation.
 
 For backend flexibility, the framework is based on OpenTelemetry. Traces, metrics, resources, exporters, and collectors reuse the OTel ecosystem. The core framework generates standardized telemetry data; applications decide whether to send it to Jaeger, Prometheus, Langfuse, or another OTel-compatible backend.
 
-In short, tRPC-Agent-Go telemetry is an Agent runtime semantic layer, not an observability product.
+In short, Cool Agent Go telemetry is an Agent runtime semantic layer, not an observability product.
 
 ## 3. Core Data Model: Traces, Metrics, and Semantic Attributes
 
@@ -72,7 +72,7 @@ Traces describe what happened inside one request. Metrics aggregate many request
 
 ### Traces: Turning Runtime Execution into a Tree
 
-Several span names are central in tRPC-Agent-Go:
+Several span names are central in Cool Agent Go:
 
 | Span | Meaning | Typical question |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ Traces are useful for single-request debugging. Production governance also needs
 
 There are three important details.
 
-First, tRPC-Agent-Go cares about both total duration and streaming experience. For a streaming Agent, user experience depends not only on final completion time but also on time to first token and subsequent token stability.
+First, Cool Agent Go cares about both total duration and streaming experience. For a streaming Agent, user experience depends not only on final completion time but also on time to first token and subsequent token stability.
 
 Second, token usage is a cost signal, a performance signal, and a quality signal. A growing input token count may indicate poor context management. An unexpectedly long output may indicate prompt or tool-result drift. Cache-related tokens help evaluate whether prompt cache optimization is actually working.
 
@@ -110,7 +110,7 @@ Third, workflow metrics distinguish node duration from relative elapsed time. `g
 
 ### Semantic Attributes: One Data Model for Different Backends
 
-Span and metric names are only part of the data model. Attributes are equally important. tRPC-Agent-Go uses OpenTelemetry GenAI semantic conventions and framework extension fields to describe context:
+Span and metric names are only part of the data model. Attributes are equally important. Cool Agent Go uses OpenTelemetry GenAI semantic conventions and framework extension fields to describe context:
 
 | Attribute | Meaning |
 | --- | --- |
@@ -143,7 +143,7 @@ Third, combine the trace with aggregate metrics. If only one request is slow, th
 
 ## 5. Data Pipeline: From Runtime to Observability Backend
 
-tRPC-Agent-Go telemetry can be described in four layers:
+Cool Agent Go telemetry can be described in four layers:
 
 ```mermaid
 flowchart LR
@@ -153,11 +153,11 @@ flowchart LR
     Exporter --> Backend["Backend: Langfuse / Jaeger / Prometheus / OTel-compatible systems"]
 ```
 
-From an application point of view, integration usually starts by initializing a tracer provider and a meter provider. Tracing can be configured with endpoint, protocol, service name, resource attributes, headers, and related options. Metrics can be initialized through the tRPC-Agent-Go metric provider helpers. If no provider is initialized, OpenTelemetry's noop behavior avoids export overhead.
+From an application point of view, integration usually starts by initializing a tracer provider and a meter provider. Tracing can be configured with endpoint, protocol, service name, resource attributes, headers, and related options. Metrics can be initialized through the Cool Agent Go metric provider helpers. If no provider is initialized, OpenTelemetry's noop behavior avoids export overhead.
 
 From the framework point of view, the Agent runtime automatically creates spans, records attributes, and reports metrics at lifecycle boundaries. It creates `invoke_agent` when an Agent invocation starts, `chat` for model requests, `execute_tool` for tool execution, and `workflow` for Graph or Workflow nodes. These are natural boundaries known by the framework, so application code does not need to duplicate the instrumentation.
 
-From the platform point of view, the destination is not decided by the Agent core. Data can go through OTLP HTTP/gRPC to an OpenTelemetry Collector and fan out to several backends. It can also be exported directly through a backend-specific exporter or plugin. This layering keeps the tRPC-Agent-Go core stable while allowing observability deployment to evolve.
+From the platform point of view, the destination is not decided by the Agent core. Data can go through OTLP HTTP/gRPC to an OpenTelemetry Collector and fan out to several backends. It can also be exported directly through a backend-specific exporter or plugin. This layering keeps the Cool Agent Go core stable while allowing observability deployment to evolve.
 
 ## 6. Engineering Practices for Stable Agent Telemetry
 
@@ -179,9 +179,9 @@ The practical rule is: do not rely only on increasing backend attribute limits. 
 
 ## 7. Tradeoffs and Evolution
 
-Looking at other Agent systems helps explain the tRPC-Agent-Go choice. This is not a ranking. It is a comparison of who records runtime facts and who consumes the data.
+Looking at other Agent systems helps explain the Cool Agent Go choice. This is not a ranking. It is a comparison of who records runtime facts and who consumes the data.
 
-| Type | Examples | Observability focus | Reference point for tRPC-Agent-Go |
+| Type | Examples | Observability focus | Reference point for Cool Agent Go |
 | --- | --- | --- | --- |
 | Platform-closed Agent framework | LangChain / LangGraph | LangSmith provides trace, debug, evaluation, monitoring, and feedback loop | Strong platform experience, but framework semantics and platform are more tightly coupled |
 | Standard-semantics Agent framework | Google ADK | Built-in logs, metrics, traces, and OpenTelemetry GenAI semantics | Shows that Agent span standardization is becoming important |
@@ -189,7 +189,7 @@ Looking at other Agent systems helps explain the tRPC-Agent-Go choice. This is n
 | Go ecosystem component framework | CloudWeGo / Eino | Callback, Handler, and RunInfo expose component and Graph lifecycle | Flexible callbacks need a shared semantic model from users or platform adapters |
 | Code Agent product | OpenAI Codex / Claude Code | Tool approval, command execution, organization cost, audit, and human-Agent collaboration events | Product event streams are different from business Agent service runtime telemetry |
 
-tRPC-Agent-Go is closer to "standard semantics plus server-side framework instrumentation." It does not try to provide a monitoring UI, and it does not only expose callbacks. Instead, it records stable spans, metrics, and attributes directly in the Agent runtime.
+Cool Agent Go is closer to "standard semantics plus server-side framework instrumentation." It does not try to provide a monitoring UI, and it does not only expose callbacks. Instead, it records stable spans, metrics, and attributes directly in the Agent runtime.
 
 This keeps the framework lightweight and backend-agnostic, but it also means applications must define sensitive-data governance for production. Prompts, responses, tool arguments, tool results, and user identifiers may contain sensitive information. Whether to report them, how to redact them, and how to control attribute size and metric cardinality should be explicit deployment decisions.
 
@@ -207,16 +207,16 @@ Agent observability is not just about adding more logs or wrapping a model reque
 
 The important part is to make the Agent runtime visible: how one request enters an Agent, calls a model, triggers tools, moves through Graph or Workflow nodes, consumes tokens, waits for the first token, fails, and finally gets consumed by different observability backends.
 
-tRPC-Agent-Go first records these runtime semantics and then connects them to different backends through OpenTelemetry. It does not put an observability platform into the framework core, and it does not leave the entire Agent execution process for applications to instrument manually.
+Cool Agent Go first records these runtime semantics and then connects them to different backends through OpenTelemetry. It does not put an observability platform into the framework core, and it does not leave the entire Agent execution process for applications to instrument manually.
 
 That is the meaning of seeing the Agent runtime: not a prettier trace page, but Agent services that are explainable, debuggable, measurable, and governable in production.
 
 ## References
 
-- [tRPC-Agent-Go GitHub](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go documentation site](https://trpc-group.github.io/trpc-agent-go/)
-- [tRPC-Agent-Go Observability documentation](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/observability.md)
-- [tRPC-Agent-Go Langfuse example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry/langfuse)
+- [Cool Agent Go GitHub](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go documentation site](../index.md)
+- [Cool Agent Go Observability documentation](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/observability.md)
+- [Cool Agent Go Langfuse example](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry/langfuse)
 - [OpenTelemetry Documentation](https://opentelemetry.io/docs/)
 - [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [LangSmith Observability](https://docs.langchain.com/langsmith/observability)

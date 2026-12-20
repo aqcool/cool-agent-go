@@ -8,10 +8,10 @@ The EvalMetric structure is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 // EvalMetric represents one evaluation metric.
@@ -238,7 +238,7 @@ If you only want to validate actual text length without comparing it with expect
 The following snippet uses `Compare` to trim spaces before comparison.
 
 ```go
-import ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+import ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 
 textCriterion := ctext.New(
 	ctext.WithCompare(func(actual, expected string) (bool, error) {
@@ -335,7 +335,7 @@ JSONCriterion provides a `Compare` extension to override default comparison logi
 The following snippet defines custom matching logic: if both actual and expected contain key `common`, it matches.
 
 ```go
-import cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
+import cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
 
 jsonCriterion := cjson.New(
 	cjson.WithCompare(func(actual, expected any) (bool, error) {
@@ -386,10 +386,10 @@ Example configuration validates that actual content is a legal XML document:
 
 RougeCriterion scores two strings using ROUGE and treats the pair as a match when the scores meet the configured thresholds.
 
-See [examples/evaluation/rouge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/rouge) for a complete example.
+See [examples/evaluation/rouge](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/rouge) for a complete example.
 
 ```go
-import crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
+import crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
 
 // RougeCriterion defines ROUGE scoring and threshold checks.
 type RougeCriterion struct {
@@ -435,8 +435,8 @@ The following snippet configures FinalResponseCriterion to match by rougeLsum wi
 
 ```go
 import (
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -512,8 +512,8 @@ Then register a tokenizer named `jieba` in code and inject it through `evaluatio
 ```go
 import (
 	"github.com/yanyiwu/gojieba"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	metricregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	metricregistry "github.com/aqcool/cool-agent-go/evaluation/metric/registry"
 )
 
 type jiebaTokenizer struct {
@@ -552,7 +552,7 @@ if err != nil {
 
 During evaluation, the framework first reads metric configs from `metricManager`, and then resolves the actual implementation from `MetricRegistry` according to `tokenizerName` or `compareName`.
 
-For a complete example, see [examples/evaluation/jieba](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/jieba).
+For a complete example, see [examples/evaluation/jieba](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/jieba).
 
 ### ToolTrajectoryCriterion
 
@@ -560,9 +560,9 @@ ToolTrajectoryCriterion compares tool trajectories per turn by comparing tool ca
 
 ```go
  import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // ToolTrajectoryCriterion represents a tool trajectory matching criterion.
@@ -650,8 +650,8 @@ The following snippet uses `Compare` to treat expected tool list as a blacklist.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 toolTrajectoryCriterion := ctooltrajectory.New(
@@ -697,11 +697,11 @@ FinalResponseCriterion compares final responses per turn. It supports text compa
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	cxml "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/xml"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	cxml "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/xml"
 )
 
 // FinalResponseCriterion represents a final response matching criterion.
@@ -789,8 +789,8 @@ The following snippet uses `Compare` to treat the expected final response as a b
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -816,7 +816,7 @@ finalResponseCriterion := cfinalresponse.New(
 LLMCriterion configures LLM Judge evaluators. It is suitable for evaluating semantic quality and compliance that are hard to cover with deterministic rules. It selects the judge model and sampling strategy via `judgeModel`, uses `rubrics` to provide evaluation criteria, and can also use `template` to provide a custom prompt, variable bindings, and response scoring strategy. The structure is defined as follows.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // LLMCriterion represents the LLM Judge criterion.
 type LLMCriterion struct {
@@ -1189,7 +1189,7 @@ type Manager interface {
 If you want to read Metric from a database, object storage, or configuration platform, you can implement this interface and inject it when creating AgentEvaluator.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 metricManager := mymetric.New()
 agentEvaluator, err := evaluation.New(
@@ -1211,8 +1211,8 @@ It is concurrency-safe with read/write locking. It writes to a temporary file an
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type customMetricLocator struct{}
@@ -1253,8 +1253,8 @@ The MySQL implementation of MetricManager persists metric configuration to MySQL
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	metricmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	metricmysql "github.com/aqcool/cool-agent-go/evaluation/metric/mysql"
 )
 
 metricManager, err := metricmysql.New(
@@ -1280,8 +1280,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	metricmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	metricmysql "github.com/aqcool/cool-agent-go/evaluation/metric/mysql"
 )
 
 // Register MySQL instance.

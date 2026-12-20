@@ -11,8 +11,8 @@
 package knowledge
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 // ApplyPreprocess applies a chain of transformers' Preprocess to documents.

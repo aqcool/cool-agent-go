@@ -1,10 +1,11 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/openapi
+module github.com/aqcool/cool-agent-go/tool/openapi
 
 go 1.23
 
 require github.com/getkin/kin-openapi v0.133.0
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/go-openapi/jsonpointer v0.21.0 // indirect
 	github.com/go-openapi/swag v0.23.0 // indirect
 	github.com/josharian/intern v1.0.0 // indirect
@@ -18,5 +19,6 @@ require (
 	go.uber.org/zap v1.27.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
+
+replace github.com/aqcool/cool-agent-go => ../..

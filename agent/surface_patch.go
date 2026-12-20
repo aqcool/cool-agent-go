@@ -9,10 +9,10 @@
 package agent
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/internal/surfacepatch"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/internal/surfacepatch"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // SurfacePatch represents one node's runtime surface overrides.

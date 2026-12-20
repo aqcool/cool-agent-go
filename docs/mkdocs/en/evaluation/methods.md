@@ -83,7 +83,7 @@ Metric `toolTrajectory` snippet:
 ]
 ```
 
-See [examples/evaluation/skill](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/skill) for a runnable example.
+See [examples/evaluation/skill](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/skill) for a runnable example.
 
 ## Claude Code Evaluation
 
@@ -250,13 +250,13 @@ Metric file example below:
 ]
 ```
 
-See [examples/evaluation/claudecode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/claudecode) for a runnable example.
+See [examples/evaluation/claudecode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/claudecode) for a runnable example.
 
 ## Remote Agent Evaluation
 
 Remote Agent evaluation is useful when the evaluation platform and the candidate Agent are deployed separately. The evaluation process reads EvalSets and Metrics, calls the candidate Agent, runs judge scoring, and stores evaluation results; the remote Agent service is only responsible for real inference for each input. For the remote service side, see [tRPC-Agent API Server](../trpcagent.md). For creating the remote Runner, see [Remote tRPC-Agent Runner](../runner.md#remote-trpc-agent-runner). On the evaluation side, `runner/trpcagent` wraps the remote service as a normal `runner.Runner`.
 
-See [examples/evaluation/trpcagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trpcagent) for a complete example. It provides a Go `server/trpcagent` reference service, plus ADK and LangGraph services that implement the compatible tRPC-Agent protocol. The evaluation client uses `runner/trpcagent` to call the candidate service.
+See [examples/evaluation/trpcagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trpcagent) for a complete example. It provides a Go `server/trpcagent` reference service, plus ADK and LangGraph services that implement the compatible tRPC-Agent protocol. The evaluation client uses `runner/trpcagent` to call the candidate service.
 
 On the business side, expose the candidate Agent with `server/trpcagent`:
 
@@ -264,8 +264,8 @@ On the business side, expose the candidate Agent with `server/trpcagent`:
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	servertrpcagent "trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agentRunner := runner.NewRunner(appName, candidateAgent)
@@ -288,9 +288,9 @@ On the evaluation side, create a remote Runner and pass it to `AgentEvaluator` a
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 candidateRunner, err := trpcagentrunner.New(
@@ -339,7 +339,7 @@ This metric emphasizes stability and consistency, and complements pass@k, which 
 Example usage:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 result, err := agentEvaluator.Evaluate(ctx, evalSetId)
 n, c, err := evaluation.ParsePassNC(result)
@@ -397,7 +397,7 @@ Here, $t$ is the task input, $\tau$ is the candidate output being verified, $G$ 
 
 Pairwise comparison names the two candidates Candidate A and Candidate B. Here, A/B in Candidate A/B are candidate identifiers, not quality labels. The judge model outputs a quality label for each candidate. The evaluator then maps A through T to a continuous quality scale from 1 to 0, where A corresponds to 1, T corresponds to 0, and the intermediate letters decrease linearly in order. It then uses label logprobs to compute each candidate's expected quality score, and finally converts the two expected quality scores into a comparison score between 0 and 1. A comparison score greater than 0.5 means Candidate A has higher quality, a score less than 0.5 means Candidate B has higher quality, and a score equal to 0.5 means the two candidates are comparable.
 
-In tRPC-Agent-Go, LLM Verifier is integrated through the `llm_verifier_pairwise` evaluator. It is an LLM Judge evaluator in the Evaluation module, and its input is two final responses under the same user request. In Evaluation, the actual-side `actual.finalResponse` is used as Candidate A, and the expected-side `expected.finalResponse` is used as Candidate B.
+In Cool Agent Go, LLM Verifier is integrated through the `llm_verifier_pairwise` evaluator. It is an LLM Judge evaluator in the Evaluation module, and its input is two final responses under the same user request. In Evaluation, the actual-side `actual.finalResponse` is used as Candidate A, and the expected-side `expected.finalResponse` is used as Candidate B.
 
 The judge input for `llm_verifier_pairwise` consists of the user request, Candidate A, Candidate B, and `criterion.llmJudge.rubrics`. `rubrics` are the evaluation criteria the judge model must follow when judging quality, such as whether the answer directly satisfies the user request, whether it misses key constraints, and whether it introduces unsupported claims.
 
@@ -464,4 +464,4 @@ r := runner.NewRunner("my-app", candidateAgent, bestOfNOpt)
 defer r.Close()
 ```
 
-For a complete runnable example, see [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier).
+For a complete runnable example, see [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier).

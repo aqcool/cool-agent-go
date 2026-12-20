@@ -17,7 +17,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/deps"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/deps"
 )
 
 const (

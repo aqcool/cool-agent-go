@@ -17,12 +17,12 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 
-	occhannel "trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	tgch "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/channel/telegram"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	occhannel "github.com/aqcool/cool-agent-go/openclaw/channel"
+	tgch "github.com/aqcool/cool-agent-go/openclaw/internal/channel/telegram"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

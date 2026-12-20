@@ -13,7 +13,7 @@ import (
     "database/sql"
 
     _ "github.com/mattn/go-sqlite3"
-    memorysqlite "trpc.group/trpc-go/trpc-agent-go/memory/sqlite"
+    memorysqlite "github.com/aqcool/cool-agent-go/memory/sqlite"
 )
 
 db, err := sql.Open("sqlite3", "file:memories.db?_busy_timeout=5000")

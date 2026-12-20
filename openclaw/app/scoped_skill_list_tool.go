@@ -13,10 +13,10 @@ package app
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 type scopedSkillListTool struct {

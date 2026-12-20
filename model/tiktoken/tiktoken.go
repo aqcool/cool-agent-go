@@ -15,8 +15,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/tiktoken-go/tokenizer"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // Counter implements a tiktoken-based token counter compatible with model.TokenCounter.

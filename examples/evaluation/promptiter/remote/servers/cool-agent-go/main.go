@@ -16,10 +16,10 @@ import (
 	"net/url"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	rootrunner "trpc.group/trpc-go/trpc-agent-go/runner"
-	servertrpcagent "trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	rootrunner "github.com/aqcool/cool-agent-go/runner"
+	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 var (

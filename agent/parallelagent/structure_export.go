@@ -11,8 +11,8 @@ package parallelagent
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/agent/structure"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
 )
 
 // Export exports the static structure of the parallel agent.

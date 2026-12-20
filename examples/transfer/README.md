@@ -1,6 +1,6 @@
 # Agent Transfer Example
 
-This example demonstrates the agent transfer functionality in trpc-agent-go, showing how to create a coordinator agent that can delegate tasks to specialized sub-agents using the `transfer_to_agent` tool.
+This example demonstrates the agent transfer functionality in cool-agent-go, showing how to create a coordinator agent that can delegate tasks to specialized sub-agents using the `transfer_to_agent` tool.
 
 ## Overview
 
@@ -315,4 +315,4 @@ The time agent demonstrates this pattern with its `calculate_time_diff` tool for
 - Verify tool availability in each agent
 - Test individual agents before integration
 
-This example provides a complete foundation for building sophisticated multi-agent systems with intelligent task delegation in trpc-agent-go.
+This example provides a complete foundation for building sophisticated multi-agent systems with intelligent task delegation in cool-agent-go.

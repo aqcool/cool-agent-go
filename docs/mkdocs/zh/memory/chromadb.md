@@ -6,8 +6,8 @@
 
 ```go
 import (
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    memorychromadb "trpc.group/trpc-go/trpc-agent-go/memory/chromadb"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    memorychromadb "github.com/aqcool/cool-agent-go/memory/chromadb"
 )
 
 embedder := openaiembedder.New(
@@ -28,7 +28,7 @@ defer chromaService.Close()
 
 这是 client-server 模式的 REST 适配器，不是嵌入式 Chroma 运行时。需要单独
 启动 Chroma 服务，或让 `WithBaseURL` 指向远程部署或 Chroma Cloud。Embedding
-由配置的 tRPC-Agent-Go `embedder.Embedder` 生成；适配器不会安装或调用 Chroma
+由配置的 Cool Agent Go `embedder.Embedder` 生成；适配器不会安装或调用 Chroma
 服务端 embedding function。
 
 使用 Chroma Cloud 时可配置 `WithAPIKey`，该值通过 `X-Chroma-Token` 发送；如果

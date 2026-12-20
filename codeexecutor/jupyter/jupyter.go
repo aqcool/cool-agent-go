@@ -25,9 +25,9 @@ import (
 	"syscall"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	localexec "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	localexec "github.com/aqcool/cool-agent-go/codeexecutor/local"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // Option defines configuration options for CodeExecutor

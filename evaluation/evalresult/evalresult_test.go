@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 func TestEvalSetResultJSONRoundTrip(t *testing.T) {

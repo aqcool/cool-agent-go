@@ -12,8 +12,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
 )
 
 // TestAdditionalCallbacksOwnership protects ordering and reusable registrations.

@@ -24,7 +24,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo/internal/client"
+	"github.com/aqcool/cool-agent-go/tool/duckduckgo/internal/client"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

@@ -17,13 +17,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	frameworkchunking "trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	documentreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/csv"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/json"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/text"
+	frameworkchunking "github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	documentreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 )
 
 const (

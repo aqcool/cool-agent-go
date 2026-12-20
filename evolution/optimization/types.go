@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/evolution"
 )
 
 const maxSpecChars = 64 * 1024

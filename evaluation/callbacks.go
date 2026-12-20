@@ -12,7 +12,7 @@ package evaluation
 import (
 	"slices"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 // withAdditionalCallbacks defers merging until the service applies its options,

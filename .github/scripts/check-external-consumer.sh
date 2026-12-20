@@ -224,7 +224,7 @@ check_module_as_external_consumer() {
 	status=0
 	(
 		cd "${consumer_dir}"
-		go mod init example.com/trpc-agent-go-external-consumer
+		go mod init example.com/cool-agent-go-external-consumer
 		# Select the target module's minimum toolchain before resolving its
 		# replacement instead of letting an older runner select the latest Go.
 		go mod edit -go="${go_version}"

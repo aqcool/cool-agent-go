@@ -15,14 +15,14 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // EvaluationOptions configures evaluation concurrency behavior.

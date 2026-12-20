@@ -10,10 +10,10 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	graphcheckpoint "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/graph"
+	graphcheckpoint "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func newGraphAgent(g *graph.Graph) (*graphagent.GraphAgent, error) {

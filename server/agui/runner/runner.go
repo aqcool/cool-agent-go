@@ -7,7 +7,7 @@
 //
 //
 
-// Package runner wraps a trpc-agent-go runner and translates it to AG-UI events.
+// Package runner wraps a cool-agent-go runner and translates it to AG-UI events.
 package runner
 
 import (
@@ -20,23 +20,23 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/internal/runoutcome"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	trunner "github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/eventstream"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/multimodal"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/source"
+	aguitool "github.com/aqcool/cool-agent-go/server/agui/internal/tool"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/track"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel/trace"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/internal/runoutcome"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	trunner "trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/eventstream"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/multimodal"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/source"
-	aguitool "trpc.group/trpc-go/trpc-agent-go/server/agui/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/track"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 var (
@@ -61,7 +61,7 @@ type Runner interface {
 	Run(ctx context.Context, runAgentInput *adapter.RunAgentInput) (<-chan aguievents.Event, error)
 }
 
-// New wraps a trpc-agent-go runner with AG-UI specific translation logic.
+// New wraps a cool-agent-go runner with AG-UI specific translation logic.
 func New(r trunner.Runner, opt ...Option) Runner {
 	opts := NewOptions(opt...)
 	var tracker track.Tracker

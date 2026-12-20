@@ -1,6 +1,6 @@
 # Qdrant
 
-> **Example Code**: [examples/knowledge/vectorstores/qdrant](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/qdrant)
+> **Implementation**: [knowledge/vectorstore/qdrant](https://github.com/aqcool/cool-agent-go/tree/main/knowledge/vectorstore/qdrant)
 
 [Qdrant](https://qdrant.tech/) is a high-performance vector database with advanced filtering capabilities, supporting cloud and local deployment.
 
@@ -8,8 +8,8 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorqdrant "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/qdrant"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorqdrant "github.com/aqcool/cool-agent-go/knowledge/vectorstore/qdrant"
 )
 
 // Local Qdrant instance (default: localhost:6334)

@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/server/agui
+module github.com/aqcool/cool-agent-go/server/agui
 
 go 1.24.4
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
 require (
 	github.com/ag-ui-protocol/ag-ui/sdks/community/go v0.0.0-20260514093510-e9e910b230b9
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.11.1
 	go.opentelemetry.io/otel/trace v1.40.0
 	go.uber.org/multierr v1.10.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

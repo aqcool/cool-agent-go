@@ -233,8 +233,8 @@ The core wiring in Go looks like this:
 import (
     "os"
 
-    memorytencentdb "trpc.group/trpc-go/trpc-agent-go/memory/tencentdb"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    memorytencentdb "github.com/aqcool/cool-agent-go/memory/tencentdb"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 1. Create the TencentDB Agent Memory service.

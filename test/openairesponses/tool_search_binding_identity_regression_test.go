@@ -14,13 +14,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	responses "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/deferred"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	responses "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/deferred"
 )
 
 // A registered top-level tool and a ToolSet member can exchange execution

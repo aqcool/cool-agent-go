@@ -28,11 +28,11 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -57,9 +57,9 @@ func main() {
 
 More complete examples:
 
-- [examples/codeexecution/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/main.go) (local backend)
-- [examples/codeexecution/container/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/container/README.md) (Docker container backend)
-- [examples/codeexecution/jupyter/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/jupyter/README.md) (Jupyter kernel backend)
+- [examples/codeexecution/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/main.go) (local backend)
+- [examples/codeexecution/container/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/container/README.md) (Docker container backend)
+- [examples/codeexecution/jupyter/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/jupyter/README.md) (Jupyter kernel backend)
 - [Tool Code Orchestration](codeact.md) (generated code orchestrating allowlisted tools through `call_tool`)
 
 ### `WithCodeExecutor` vs fenced-code auto-execution
@@ -404,13 +404,13 @@ import (
     "os"
     "path/filepath"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/artifact"
-    "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/artifact"
+    "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -529,9 +529,9 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
 )
 
 func newAnalystAgent() (*llmagent.LLMAgent, error) {
@@ -609,8 +609,8 @@ below.
 >
 > ```go
 > import (
->     "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
->     wsio "trpc.group/trpc-go/trpc-agent-go/codeexecutor/workspaceio"
+>     "github.com/aqcool/cool-agent-go/codeexecutor"
+>     wsio "github.com/aqcool/cool-agent-go/codeexecutor/workspaceio"
 > )
 > ```
 
@@ -633,9 +633,9 @@ interfaces you implement; the docs do not pin their signatures.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/workspaceio"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/workspaceio"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 agentCB := agent.NewCallbacks()
@@ -871,7 +871,7 @@ your callback as needed.
   the current invocation**. Log-and-swallow if flush should be
   best-effort.
 
-End-to-end example: [examples/workspace_io](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/workspace_io).
+End-to-end example: [examples/workspace_io](https://github.com/aqcool/cool-agent-go/tree/main/examples/workspace_io).
 
 ## Limiting inline `workspace_exec` output in sessions
 
@@ -881,7 +881,7 @@ persisted as tool results in the session, configure an inline byte limit at the
 agent level:
 
 ```go
-import workspaceexec "trpc.group/trpc-go/trpc-agent-go/tool/workspaceexec"
+import workspaceexec "github.com/aqcool/cool-agent-go/tool/workspaceexec"
 
 agent := llmagent.New(
     "my-agent",
@@ -1243,8 +1243,8 @@ exposes it depends on the higher-level Agent and tool wiring.
 ## References
 
 - Examples:
-  - [examples/codeexecution/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/main.go) (local backend)
-  - [examples/codeexecution/container/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/container/README.md) (Docker container backend)
-  - [examples/codeexecution/jupyter/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/codeexecution/jupyter/README.md) (Jupyter kernel backend)
+  - [examples/codeexecution/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/main.go) (local backend)
+  - [examples/codeexecution/container/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/container/README.md) (Docker container backend)
+  - [examples/codeexecution/jupyter/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/codeexecution/jupyter/README.md) (Jupyter kernel backend)
 - Related docs:
   - [Artifact](artifact.md)

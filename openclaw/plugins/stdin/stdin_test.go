@@ -21,8 +21,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 type stubGateway struct {

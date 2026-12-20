@@ -1,14 +1,16 @@
-# tRPC-Agent-Go：让 Go 开发者轻松构建智能 AI 应用
+# Cool Agent Go：让 Go 开发者轻松构建智能 AI 应用
 
 ## 1、项目简介
 
-tRPC 团队之前开源了 A2A 开发框架 [tRPC-A2A-Go](https://github.com/trpc-group/trpc-a2a-go) 和 MCP 开发框架 [tRPC-MCP-Go](https://github.com/trpc-group/trpc-mcp-go)，尤其是 tRPC-A2A-Go，在国内外都有不少用户进行应用和贡献。 现在我们推出 [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 开发框架，实现 Go 语言 AI 生态开发框架的闭环。
+Cool Agent Go 基于 [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 独立维护。你可以在 Go 服务中使用它来编排 Agent、调用工具、管理会话和检索知识库。
 
-当前主流 Agent 框架（AutoGen、CrewAI 、Agno、ADK 等）大部分都是基于 Python，而  Go 在微服务、并发与部署方面有天然优势，Go 在腾讯内部也有大规模应用，业界基于 Go 语言的 Agent 框架较少，大部分都是编排式的 workflow 框架，缺少真正的“去中心化、可协作、能涌现”的自主多 Agent 能力。tRPC-Agent-Go 直接利用 Go 的高并发与 tRPC 生态，把 LLM 的推理、协商和自适应性带到 Go 场景，满足复杂业务对“智能+性能”的双重需求。
+```bash
+go get github.com/aqcool/cool-agent-go@main
+```
 
 ## 2、架构设计
 
-tRPC-Agent-Go 采用模块化架构设计，由多个核心组件组成，组件都可插拔，通过事件驱动机制实现组件间的解耦通信，支持callback插入自定义逻辑：
+Cool Agent Go 采用模块化架构设计，由多个核心组件组成，组件都可插拔，通过事件驱动机制实现组件间的解耦通信，支持callback插入自定义逻辑：
 
 - Agent: 核心执行单元，负责处理用户输入并生成响应
 - Runner: Agent 的执行器，负责管理执行流程，串联 Session/Memory Service 等能力
@@ -65,12 +67,12 @@ import (
 	"fmt"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -164,8 +166,8 @@ events, _ := runner.Run(ctx, userID, sessionID, message)
 
 感谢腾讯内部业务如腾讯元宝，腾讯视频，腾讯新闻，IMA、QQ 音乐等等业务的支持，业务的场景打磨是对框架最好的验证。
 
-感谢 ADK，Agno，CrewAI，AutoGen 等优秀开源框架的启发，为 tRPC-Agent-Go 开发提供灵感。
+感谢 ADK，Agno，CrewAI，AutoGen 等优秀开源框架的启发，为 Cool Agent Go 开发提供灵感。
 
 ## 6、项目地址
 
-github：[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go)
+github：[Cool Agent Go](https://github.com/aqcool/cool-agent-go)

@@ -12,8 +12,8 @@ package barrier
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 func TestEnableAndClone(t *testing.T) {

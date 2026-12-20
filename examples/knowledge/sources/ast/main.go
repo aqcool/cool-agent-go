@@ -24,15 +24,15 @@ import (
 	"strings"
 	"time"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
+	"github.com/aqcool/cool-agent-go/knowledge/source/repo"
 )
 
 var (

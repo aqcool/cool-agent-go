@@ -14,7 +14,7 @@ Agent 做成类似 OpenClaw 的“常驻助手”形态：
 ## 快速上手
 
 本仓库提供了一个 OpenClaw-like 的 demo binary，用它就可以直接跑起来 Gateway：
-[openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)。
+[openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)。
 
 先用 mock 模型跑起来（不需要任何模型密钥）：
 

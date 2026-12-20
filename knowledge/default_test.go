@@ -22,15 +22,15 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/loader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/retriever"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/loader"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/retriever"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 func TestConvertToIntIgnoresNilValues(t *testing.T) {

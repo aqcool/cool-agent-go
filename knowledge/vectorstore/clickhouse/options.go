@@ -253,7 +253,7 @@ func WithInstanceName(name string) Option { return func(o *options) { o.instance
 func WithDSN(dsn string) Option { return func(o *options) { o.dsn = dsn } }
 
 // WithExtraOptions passes extra options through to the ClickHouse client
-// builder from trpc-agent-go/storage/clickhouse. They are appended to the
+// builder from cool-agent-go/storage/clickhouse. They are appended to the
 // options resolved from WithDSN or WithInstanceName and are meant for builders
 // registered through storage.SetClientBuilder that accept their own values.
 //

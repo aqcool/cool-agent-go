@@ -20,8 +20,8 @@ import (
 	"sort"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // Client is a shared HTTP client for Cross-Encoder based rerankers.

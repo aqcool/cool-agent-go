@@ -15,7 +15,7 @@
 - 服务端需要做时间或成本控制，及时中断异常运行。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -70,7 +70,7 @@ curl -X POST http://localhost:8080/cancel \
 如果多实例部署中无法保证同一个 `SessionKey` 的实时对话请求和取消请求落到同一个实例，可以开启分布式取消：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,

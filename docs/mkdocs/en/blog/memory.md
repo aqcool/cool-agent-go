@@ -1,10 +1,10 @@
-# tRPC-Agent-Go Memory: How Agent Memory Is Formed, Retrieved, and Integrated with External Memory Platforms
+# Cool Agent Go Memory: How Agent Memory Is Formed, Retrieved, and Integrated with External Memory Platforms
 
-**Introduction:** Memory systems differ in how they store information and in the capabilities their platforms provide, so it can be difficult to determine the best fit from the outset. With tRPC-Agent-Go, an existing Agent can keep its current execution flow while using the built-in Memory service with multiple storage backends, or integrate external platforms such as TencentDB Agent Memory and Mem0.
+**Introduction:** Memory systems differ in how they store information and in the capabilities their platforms provide, so it can be difficult to determine the best fit from the outset. With Cool Agent Go, an existing Agent can keep its current execution flow while using the built-in Memory service with multiple storage backends, or integrate external platforms such as TencentDB Agent Memory and Mem0.
 
-> tRPC-Agent-Go is a framework for building autonomous multi-Agent systems in Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability, and integrates deeply with tRPC-Go to reuse its service-governance capabilities.
+> Cool Agent Go is a framework for building autonomous multi-Agent systems in Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability, and integrates deeply with tRPC-Go to reuse its service-governance capabilities.
 >
-> The repository is hosted on [GitHub](https://github.com/trpc-group/trpc-agent-go). tRPC-Agent-Go grows with the support of its community, and stars on the project are always welcome.
+> The repository is hosted on [GitHub](https://github.com/aqcool/cool-agent-go). Cool Agent Go grows with the support of its community, and stars on the project are always welcome.
 
 Memory often receives little attention when an Agent is first created for an application, because what the user just said is still available in the current context and tool results can be used directly by subsequent steps. Even without a dedicated Memory service, an Agent can usually continue from earlier content within the same Session.
 
@@ -12,33 +12,33 @@ As an Agent is used repeatedly and begins handling long-running tasks across Ses
 
 ![Memory nine-grid](../../assets/img/blog/memory/memory-nine-grid-v3-en.png)
 
-*Figure 1: Continuing the current conversation does not mean that a new Session can use the same confirmed information. An application can use tRPC-Agent-Go's built-in Memory or delegate memory processing to an external platform.*
+*Figure 1: Continuing the current conversation does not mean that a new Session can use the same confirmed information. An application can use Cool Agent Go's built-in Memory or delegate memory processing to an external platform.*
 
-On top of cross-Session persistence, tRPC-Agent-Go's built-in Memory adds Preserve History and Assistant Episode. Preserve History retains historical records when information changes and merges only non-conflicting additions into the original Entry. Assistant Episode stores results previously produced by the Agent as episodic memories together with their conversational context.
+On top of cross-Session persistence, Cool Agent Go's built-in Memory adds Preserve History and Assistant Episode. Preserve History retains historical records when information changes and merges only non-conflicting additions into the original Entry. Assistant Episode stores results previously produced by the Agent as episodic memories together with their conversational context.
 
-In tRPC-Agent-Go, configuring a Memory Service on the Runner enables built-in Memory for an existing Agent, while Options can continue to adjust automatic extraction and recall behavior. tRPC-Agent-Go also makes it straightforward to integrate external memory platforms without rewriting the application's main flow: register the platform adapter with the Runner and add a Reader, Tool, or Plugin as needed. This allows applications to integrate TencentDB Agent Memory, Mem0, and other memory platforms with minimal changes to existing Agent logic.
+In Cool Agent Go, configuring a Memory Service on the Runner enables built-in Memory for an existing Agent, while Options can continue to adjust automatic extraction and recall behavior. Cool Agent Go also makes it straightforward to integrate external memory platforms without rewriting the application's main flow: register the platform adapter with the Runner and add a Reader, Tool, or Plugin as needed. This allows applications to integrate TencentDB Agent Memory, Mem0, and other memory platforms with minimal changes to existing Agent logic.
 
-If you want to get started quickly with tRPC-Agent-Go Memory, skip directly to Chapter 3 or see the [tRPC-Agent-Go Memory examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory).
+If you want to get started quickly with Cool Agent Go Memory, skip directly to Chapter 3 or see the [Cool Agent Go Memory examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory).
 
-## 1. tRPC-Agent-Go Memory Capabilities and Design
+## 1. Cool Agent Go Memory Capabilities and Design
 
 ### 1.1 Three kinds of long-term memory
 
 When designing long-term memory for Agents, the industry often draws on classifications of human memory and divides information that should be retained over the long term into semantic, episodic, and procedural memory. [LangGraph's memory concepts](https://docs.langchain.com/oss/python/concepts/memory) use the same classification.
 
-Semantic memory stores relatively stable user information, preferences, and background. In tRPC-Agent-Go, it corresponds to a Fact. For example, if a user explicitly requires every database migration to include a rollback script, that requirement can be extracted as a Fact. When the user later starts a new migration task, the Agent can still retrieve this confirmed requirement.
+Semantic memory stores relatively stable user information, preferences, and background. In Cool Agent Go, it corresponds to a Fact. For example, if a user explicitly requires every database migration to include a rollback script, that requirement can be extracted as a Fact. When the user later starts a new migration task, the Agent can still retrieve this confirmed requirement.
 
 Episodic memory stores a specific experience. In the framework, it corresponds to an Episode. Continuing the migration-review example, if a submission was rejected because it lacked a rollback script, an Episode can record what happened, who was involved, and how the issue was eventually resolved. If the user later asks why that review failed, the Agent can answer from the recorded experience. To preserve the surrounding context, an Episode can also record the event time, participants, and location.
 
 Procedural memory stores methods that can be followed in the future. For example, an Agent can distill migration-review experience into a reusable checklist that specifies what to inspect first, how to handle a missing rollback script, and which conditions must be satisfied before submission. Because this kind of memory guides future actions, it is better represented as a reusable Skill.
 
-tRPC-Agent-Go assigns these three kinds of memory to different capabilities. The built-in `memory.Service` manages Facts and Episodes. Procedural memory is implemented with [Skill](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/skill.md) and [Evolution](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/evolution.md). A Skill records when a method applies, the steps to follow, and its constraints. When Evolution is enabled, the framework analyzes earlier executions in the background and extracts reusable Skills. After a Skill is published, an Agent can load it when a similar task appears.
+Cool Agent Go assigns these three kinds of memory to different capabilities. The built-in `memory.Service` manages Facts and Episodes. Procedural memory is implemented with [Skill](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/skill.md) and [Evolution](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/evolution.md). A Skill records when a method applies, the steps to follow, and its constraints. When Evolution is enabled, the framework analyzes earlier executions in the background and extracts reusable Skills. After a Skill is published, an Agent can load it when a similar task appears.
 
 The built-in Memory discussed below therefore refers mainly to Facts and Episodes managed by `memory.Service`.
 
 ### 1.2 Why long-term Memory is needed
 
-To understand why an Agent needs long-term Memory, first look at what a Session already provides. In tRPC-Agent-Go, an application request typically starts with `Runner.Run`. The Runner locates the current conversation using the App, User, and Session identifiers, and the Session Service stores user messages, Assistant replies, tool calls, and state changes. When a later request uses the same Session ID, the Runner restores this content, allowing the Agent to continue from the earlier conversation.
+To understand why an Agent needs long-term Memory, first look at what a Session already provides. In Cool Agent Go, an application request typically starts with `Runner.Run`. The Runner locates the current conversation using the App, User, and Session identifiers, and the Session Service stores user messages, Assistant replies, tool calls, and state changes. When a later request uses the same Session ID, the Runner restores this content, allowing the Agent to continue from the earlier conversation.
 
 The Session ID also marks the boundary of that context. When a user chooses a new Session ID, the Runner enters a different conversation. The old messages are still stored in the Session Service, but they are not automatically included in the new Session's model request. A rule remembered inside the current Session is therefore still only session context. Long-term Memory is needed when the same rule must be available in a new Session.
 
@@ -46,7 +46,7 @@ A Session preserves the full context of a conversation, including messages, tool
 
 ### 1.3 What belongs in Memory
 
-Long-term Memory extracts information that may remain useful and carries it into a new Session. A confirmed migration requirement is a good Memory Entry because a later review may need it. tRPC-Agent-Go scopes built-in Entries with `memory.UserKey{AppName, UserID}`. Session ID is not part of this key, so a new Session for the same user can still search for the earlier Entry.
+Long-term Memory extracts information that may remain useful and carries it into a new Session. A confirmed migration requirement is a good Memory Entry because a later review may need it. Cool Agent Go scopes built-in Entries with `memory.UserKey{AppName, UserID}`. Session ID is not part of this key, so a new Session for the same user can still search for the earlier Entry.
 
 Memory stores information extracted from a conversation; it does not preserve the entire conversation verbatim. If information is needed only to continue the current task, Session already stores the messages, tool events, and runtime state. Session is more complete for replaying the conversation, but it does not automatically enter a new Session.
 
@@ -293,10 +293,10 @@ The following example starts with a standard Agent configured only with a Sessio
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := sessioninmemory.NewSessionService()
@@ -337,10 +337,10 @@ If the application does not need capabilities specific to an external platform, 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 memoryService := memoryinmemory.NewMemoryService()
@@ -379,7 +379,7 @@ The next choice is where Entries are stored. Start with InMemory during developm
 | MySQLVec, pgvector | Semantic retrieval on an existing database | Embeddings from an Embedder, optionally fused with keyword results |
 | ChromaDB | A separate vector service | Retrieves relevant Entries through vector search |
 
-Vector backends require an Embedder when the Service is created. Its output dimension must match the index dimension. After changing the backend, the Agent, Runner, and `Runner.Run` wiring can stay the same. Connection parameters and a complete configuration are shown in the [Auto Memory example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/auto).
+Vector backends require an Embedder when the Service is created. Its output dimension must match the index dimension. After changing the backend, the Agent, Runner, and `Runner.Run` wiring can stay the same. Connection parameters and a complete configuration are shown in the [Auto Memory example](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/auto).
 
 After choosing the storage backend, decide who writes the Entries. Without an Extractor, the model can respond to an explicit memory instruction by calling `memory_add`. When the application has already confirmed a rule, it can instead call `AddMemory` directly and verify the write result within the current call.
 
@@ -387,8 +387,8 @@ To extract long-term information from ordinary conversation, add an Extractor wh
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/memory/extractor"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
 )
 
 memExtractor := extractor.NewExtractor(
@@ -465,12 +465,12 @@ The framework currently supports integrations with TencentDB Agent Memory, Mem0,
 
 | Memory platform | Best suited for | Common scenarios | Integration guide |
 | --- | --- | --- | --- |
-| TencentDB Agent Memory | Team development and collaboration involving multiple members or Agents | Reusing background, constraints, and handling experience from earlier tasks together with team assets | [Integration guide](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/memory/tencentdb.md) |
-| Mem0 | Personalized assistants, content creation, code review, and other applications that need cross-Session memory | Storing user facts, preferences, and project conventions; choosing Platform or OSS according to the application's data boundary | [Integration guide](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/memory/mem0.md) |
+| TencentDB Agent Memory | Team development and collaboration involving multiple members or Agents | Reusing background, constraints, and handling experience from earlier tasks together with team assets | [Integration guide](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/memory/tencentdb.md) |
+| Mem0 | Personalized assistants, content creation, code review, and other applications that need cross-Session memory | Storing user facts, preferences, and project conventions; choosing Platform or OSS according to the application's data boundary | [Integration guide](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/memory/mem0.md) |
 
 ## Summary
 
-Long-term memory has become an important general-purpose capability for Agents. With tRPC-Agent-Go's Memory service, applications can easily integrate the built-in Memory implementation or switch to an external memory platform as needed.
+Long-term memory has become an important general-purpose capability for Agents. With Cool Agent Go's Memory service, applications can easily integrate the built-in Memory implementation or switch to an external memory platform as needed.
 
 When an Agent begins handling tasks across Sessions, first distinguish which information is worth retaining as long-term memory. Session continues to preserve the current conversation, State stores values that require exact reads and writes, and Memory should hold information that will be reused repeatedly in future tasks. Most applications can begin by configuring the built-in `memory.Service` on the Runner and then tune extraction, storage backends, update policies, and related options as needed, without changing the Agent's existing invocation flow.
 
@@ -478,19 +478,19 @@ If the application also needs an external platform's own memory-processing model
 
 ## References
 
-- [tRPC-Agent-Go Memory documentation](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/memory/index.md)
+- [Cool Agent Go Memory documentation](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/memory/index.md)
 - [TencentDB Agent Memory repository](https://github.com/TencentCloud/TencentDB-Agent-Memory)
 - [Mem0 Platform and Open Source comparison](https://docs.mem0.ai/platform/platform-vs-oss)
 - [Mem0 OSS V3 migration guide](https://docs.mem0.ai/migration/oss-v2-to-v3)
 - [Mem0 Platform V3 migration guide](https://docs.mem0.ai/migration/platform-v2-to-v3)
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go Memory Benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/memory)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go Memory Benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/memory)
 - [LongMemEval Benchmark](https://arxiv.org/abs/2410.10813)
 - [LongMemEval dataset and evaluation](https://github.com/xiaowu0162/LongMemEval)
 - [LoCoMo Benchmark](https://arxiv.org/abs/2402.17753)
 - [LoCoMo dataset and evaluation](https://github.com/snap-research/locomo)
-- [tRPC-Agent-Go official documentation](https://github.com/trpc-group/trpc-agent-go/tree/main/docs/mkdocs)
+- [Cool Agent Go official documentation](https://github.com/aqcool/cool-agent-go/tree/main/docs/mkdocs)
 
 ## Usage and Discussion
 
-Welcome to tRPC-Agent-Go. For detailed usage documentation and examples, see the [official documentation](https://github.com/trpc-group/trpc-agent-go/tree/main/docs/mkdocs) and the [Memory examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory).
+Welcome to Cool Agent Go. For detailed usage documentation and examples, see the [official documentation](https://github.com/aqcool/cool-agent-go/tree/main/docs/mkdocs) and the [Memory examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory).

@@ -1,16 +1,16 @@
-# tRPC-Agent-Go Skills：Anthropic Agent Skills 规范的 Go 原生实现
+# Cool Agent Go Skills：Anthropic Agent Skills 规范的 Go 原生实现
 
-> tRPC-Agent-Go 框架第一时间支持了 Anthropic 风格的 Agent Skills。本文将从“如何使用”到“设计实现”依次展开，帮助你在实际业务中自如地启用和扩展这一能力。
+> Cool Agent Go 框架第一时间支持了 Anthropic 风格的 Agent Skills。本文将从“如何使用”到“设计实现”依次展开，帮助你在实际业务中自如地启用和扩展这一能力。
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目。
 
 在很多基于大语言模型（Large Language Model，LLM）的 Agent 项目里，真正的挑战并不只是“让模型变聪明”，而是如何把一整套任务知识沉淀成可复用的技能，用按需加载的方式喂给模型，并在受控环境中安全落地执行。Anthropic 提出的 Agent Skills 提供了一条很清晰的路径：把可复用的任务封装为技能目录，用 `SKILL.md` 描述目标与流程，用文档和脚本补充细节，由系统在对话过程中按需加载这些信息，并在工作区中完成实际操作。
 
-tRPC-Agent-Go 在框架层对齐了这套设计：一方面提供 Skill 仓库存取、概览与正文注入等上下文能力，另一方面结合 Workspace 抽象，把技能涉及的脚本放进隔离工作区中安全运行，让“任务知识 + 文档 + 可选脚本”成为一个统一、可控的 Agent 能力层。
+Cool Agent Go 在框架层对齐了这套设计：一方面提供 Skill 仓库存取、概览与正文注入等上下文能力，另一方面结合 Workspace 抽象，把技能涉及的脚本放进隔离工作区中安全运行，让“任务知识 + 文档 + 可选脚本”成为一个统一、可控的 Agent 能力层。
 
 本文会从零开始，带你理解：
 - Agent Skills 的整体思路和典型使用场景
-- tRPC-Agent-Go 中如何按需加载 Skill 的上下文
+- Cool Agent Go 中如何按需加载 Skill 的上下文
 - Skills 与执行环境结合后的能力边界
 - 作为业务方，如何快速启用并扩展这一能力
 
@@ -29,7 +29,7 @@ tRPC-Agent-Go 在框架层对齐了这套设计：一方面提供 Skill 仓库�
 
 Anthropic 在文章 [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) 中提出了一套统一的解决方案：把可复用的任务封装为 Skill 目录，用 `SKILL.md` 描述目标与流程，用文档和脚本补充细节，由系统管理技能的发现、加载和执行。开源仓库 [`anthropics/skills`](https://github.com/anthropics/skills) 中提供了大量示例 Skill，如 PDF 处理、PPT 生成等。
 
-tRPC-Agent-Go 在设计 Skill 能力时，完全对齐了这套语义：`SKILL.md` 的格式和含义与 Anthropic 官方一致，技能目录结构也与上述示例仓库兼容，你可以直接把 Claude Skills 仓库指给 tRPC-Agent-Go 使用，而不需要改写 `SKILL.md`。
+Cool Agent Go 在设计 Skill 能力时，完全对齐了这套语义：`SKILL.md` 的格式和含义与 Anthropic 官方一致，技能目录结构也与上述示例仓库兼容，你可以直接把 Claude Skills 仓库指给 Cool Agent Go 使用，而不需要改写 `SKILL.md`。
 
 ### 三层模型
 
@@ -85,13 +85,13 @@ flowchart LR
 
 ## 快速开始
 
-本节从“怎么用”出发，给出一个最小可运行示例，帮助你快速感受 tRPC-Agent-Go 的 Agent Skills 能力。
+本节从“怎么用”出发，给出一个最小可运行示例，帮助你快速感受 Cool Agent Go 的 Agent Skills 能力。
 
 ### 环境准备
 
 - Go 1.21+  
 - 一个 OpenAI 兼容模型服务的 Key  
-- 一个 Skills 目录（可以直接使用示例目录 [`examples/skillrun/skills`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun/skills)）
+- 一个 Skills 目录（可以直接使用示例目录 [`examples/skillrun/skills`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun/skills)）
 
 常用环境变量：
 
@@ -102,18 +102,18 @@ export SKILLS_ROOT=/path/to/your/skills   # 可选，默认使用 ./skills
 
 ### 入门示例
 
-下面这段代码是简化版的技能对话示例，基于 [`examples/skillrun/main.go`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun/main.go)。
+下面这段代码是简化版的技能对话示例，基于 [`examples/skillrun/main.go`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun/main.go)。
 
 ```go
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -213,7 +213,7 @@ flowchart TB
 
 ### 目录结构
 
-在 tRPC-Agent-Go 中，一个 Skill 目录通常类似下面这样：
+在 Cool Agent Go 中，一个 Skill 目录通常类似下面这样：
 
 ```text
 my-skill/
@@ -230,7 +230,7 @@ my-skill/
 
 在代码中，`skill/repository.go` 把这些规范落实到了具体实现：常量 `skillFile = "SKILL.md"` 定义了 Skill 入口文件名，`EnvSkillsRoot` 环境变量指定技能仓库根目录，`FSRepository` 会递归遍历技能根目录，寻找包含 `SKILL.md` 的子目录。
 
-相关代码可以在 [`skill/repository.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/skill/repository.go) 中查看。
+相关代码可以在 [`skill/repository.go`](https://github.com/aqcool/cool-agent-go/blob/main/skill/repository.go) 中查看。
 
 ### 加载流程
 
@@ -271,7 +271,7 @@ llm := llmagent.New(
 )
 ```
 
-框架内部会自动挂上一条请求预处理链 [`internal/flow/processor/skills.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/skills.go) 中的 `SkillsRequestProcessor`。
+框架内部会自动挂上一条请求预处理链 [`internal/flow/processor/skills.go`](https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/skills.go) 中的 `SkillsRequestProcessor`。
 
 它在每次发送给模型的请求前做两件事：
 
@@ -312,9 +312,9 @@ sequenceDiagram
 
 这三个工具的实现位于以下文件：
 
-- [`tool/skill/load.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)  
-- [`tool/skill/select_docs.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/select_docs.go)  
-- [`tool/skill/list_docs.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/list_docs.go)
+- [`tool/skill/load.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)<br>
+- [`tool/skill/select_docs.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/select_docs.go)<br>
+- [`tool/skill/list_docs.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/list_docs.go)
 
 它们的共同点是：不直接操作 Prompt，只读写 `Session.State` 中的临时键。这样可以保证“选择使用哪个 Skill 和哪些文档”与“如何把这些内容注入系统消息”是解耦的两个步骤：前者由工具负责，后者由请求处理器统一完成。
 
@@ -322,7 +322,7 @@ sequenceDiagram
 
 ### 工具注册
 
-当你在创建 `LLMAgent` 时调用 `llmagent.WithSkills(repo)`，[`agent/llmagent/llm_agent.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/llmagent/llm_agent.go) 会自动注册四个技能相关工具：
+当你在创建 `LLMAgent` 时调用 `llmagent.WithSkills(repo)`，[`agent/llmagent/llm_agent.go`](https://github.com/aqcool/cool-agent-go/blob/main/agent/llmagent/llm_agent.go) 会自动注册四个技能相关工具：
 
 - `skill_load`  
 - `skill_select_docs`  
@@ -347,7 +347,7 @@ flowchart LR
 
 ### 工具职责
 
-结合 [`docs/mkdocs/zh/skill.md`](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/skill.md) 和 `tool/skill/*.go` 源码，每个工具的职责大致如下：
+结合 [`docs/mkdocs/zh/skill.md`](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/skill.md) 和 `tool/skill/*.go` 源码，每个工具的职责大致如下：
 
 - `skill_load`：输入为 `skill`（必填）、可选的 `docs` 和 `include_all_docs`，行为是写入 `temp:skill:loaded:<name>` 与 `temp:skill:docs:<name>`，标记“本轮对话需要该技能正文和哪些文档”。  
 - `skill_select_docs`：输入为 `skill`、`docs`、`include_all_docs` 和 `mode`，行为是更新 `temp:skill:docs:<name>`，支持追加、替换或清空。  
@@ -358,7 +358,7 @@ flowchart LR
 
 ## 执行环境
 
-要实现类似 Claude 的 Skills 体验，有一个关键原则：Skill 本身只依赖一个干净的执行接口，而不关心后台到底是本机还是容器。tRPC-Agent-Go 把这一层抽象集中在 [`codeexecutor/workspace.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/workspace.go) 和 [`codeexecutor/metadata.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/metadata.go) 中。
+要实现类似 Claude 的 Skills 体验，有一个关键原则：Skill 本身只依赖一个干净的执行接口，而不关心后台到底是本机还是容器。Cool Agent Go 把这一层抽象集中在 [`codeexecutor/workspace.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/workspace.go) 和 [`codeexecutor/metadata.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/metadata.go) 中。
 
 一个简化的结构图可以帮助理解执行抽象内部的组成：
 
@@ -391,13 +391,13 @@ Workspace 的标准目录结构（由 `EnsureLayout` 保证）包括：`skills` 
 
 ### 本地执行
 
-本地执行器的 Workspace 实现在 [`codeexecutor/local/workspace_runtime.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)。它的职责包括：为每个执行 ID 创建工作目录并初始化标准子目录与元数据，将指定的技能目录或输入目录复制或链接到 Workspace，通过 `exec.CommandContext` 在 Workspace 中运行命令，注入前面提到的环境变量，并根据通配符收集输出文件，在大小或数量超过限制时设置 `LimitsHit` 标志。
+本地执行器的 Workspace 实现在 [`codeexecutor/local/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)。它的职责包括：为每个执行 ID 创建工作目录并初始化标准子目录与元数据，将指定的技能目录或输入目录复制或链接到 Workspace，通过 `exec.CommandContext` 在 Workspace 中运行命令，注入前面提到的环境变量，并根据通配符收集输出文件，在大小或数量超过限制时设置 `LimitsHit` 标志。
 
 本地 Runtime 默认启用 `AutoInputs`，可以把指定的宿主机目录映射到 `work/inputs` 下，方便 Skill 直接访问外部文件。
 
 ### 容器执行
 
-容器执行器的 Workspace 实现在 [`codeexecutor/container/workspace_runtime.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)。相比本地执行，它额外做了几件事：为每个 Workspace 在容器内创建一个独立目录，尽可能利用已有的 bind mount（例如把整个 Skills 仓库挂到 `/opt/trpc-agent/skills`）以“容器内复制”的方式快速挂载技能，通过 Docker 的 Exec 接口运行命令，带有超时与资源限制，并使用 glob 展开和 tar 流将输出文件拉回宿主机。
+容器执行器的 Workspace 实现在 [`codeexecutor/container/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)。相比本地执行，它额外做了几件事：为每个 Workspace 在容器内创建一个独立目录，尽可能利用已有的 bind mount（例如把整个 Skills 仓库挂到 `/opt/trpc-agent/skills`）以“容器内复制”的方式快速挂载技能，通过 Docker 的 Exec 接口运行命令，带有超时与资源限制，并使用 glob 展开和 tar 流将输出文件拉回宿主机。
 
 对 `skill_run` 而言，这些差异都是透明的，只要拿到一个实现了 `Engine` 接口的对象，就能统一调度本地和容器执行环境。
 
@@ -405,13 +405,13 @@ Workspace 的标准目录结构（由 `EnsureLayout` 保证）包括：`skills` 
 
 ### 入口解析
 
-`skill_run` 的核心实现位于 [`tool/skill/run.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/run.go)。工具首先解析 JSON 参数，校验 `skill` 和 `command` 是否为空，然后通过技能仓库解析技能根目录。
+`skill_run` 的核心实现位于 [`tool/skill/run.go`](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/run.go)。工具首先解析 JSON 参数，校验 `skill` 和 `command` 是否为空，然后通过技能仓库解析技能根目录。
 
 在选择 Engine 时，`skill_run` 会优先尝试从外部注入的 `CodeExecutor` 中获取 Engine（当执行器实现了 `EngineProvider` 接口时），否则退回到一个基于本地 Runtime 的默认 Engine。这样既兼顾了易用性，又允许业务侧按需替换执行后端。
 
 ### 技能挂载
 
-`RunTool` 内部维护了一个 `WorkspaceRegistry`，对应代码在 [`codeexecutor/registry.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/registry.go)，用于按会话 ID 复用 Workspace。这样同一对话中的多次 `skill_run` 调用可以共享一个 Workspace，中间产出保留在 `work` 和 `out` 下，便于技能之间串联。
+`RunTool` 内部维护了一个 `WorkspaceRegistry`，对应代码在 [`codeexecutor/registry.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/registry.go)，用于按会话 ID 复用 Workspace。这样同一对话中的多次 `skill_run` 调用可以共享一个 Workspace，中间产出保留在 `work` 和 `out` 下，便于技能之间串联。
 
 挂载 Skill 目录的大致流程是：通过 `repo.Path` 找到技能根目录，调用 `codeexecutor.DirDigest` 计算目录摘要，读取 Workspace 的 `metadata.json` 判断是否已经挂载过相同摘要的技能，如果是则跳过复制，否则将技能目录挂载到 Workspace 的 `skills/<name>`，在技能根目录下创建指向 `out`、`work`、`work/inputs` 的符号链接，最后把技能目录树（除符号链接外）设为只读。
 
@@ -455,11 +455,11 @@ sequenceDiagram
 
 ## 交互示例
 
-仓库中提供了一个完整的交互式技能对话示例工程 [`examples/skillrun`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun)。这个示例展示了如何在命令行下与具备 Skills 能力的 Agent 进行对话。
+仓库中提供了一个完整的交互式技能对话示例工程 [`examples/skillrun`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun)。这个示例展示了如何在命令行下与具备 Skills 能力的 Agent 进行对话。
 
-它做了几件事：使用 OpenAI 兼容的模型客户端 [`model/openai/openai.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/openai.go)，通过 `skill.NewFSRepository` 加载技能仓库（默认 `./skills`，也可通过 `SKILLS_ROOT` 指定），根据命令行参数选择本地或容器执行器，创建带 Skills 的 `LLMAgent` 并注入指导性系统提示词，使用 `Runner` 流式消费模型输出，同时打印工具调用和工具响应，包括 `skill_run` 返回的 `artifact_files`。
+它做了几件事：使用 OpenAI 兼容的模型客户端 [`model/openai/openai.go`](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/openai.go)，通过 `skill.NewFSRepository` 加载技能仓库（默认 `./skills`，也可通过 `SKILLS_ROOT` 指定），根据命令行参数选择本地或容器执行器，创建带 Skills 的 `LLMAgent` 并注入指导性系统提示词，使用 `Runner` 流式消费模型输出，同时打印工具调用和工具响应，包括 `skill_run` 返回的 `artifact_files`。
 
-如果你希望体验 Anthropic 官方示例 Skill，可以将仓库 [`anthropics/skills`](https://github.com/anthropics/skills) 克隆到本地，把环境变量 `SKILLS_ROOT` 指向该目录，然后在 `examples/skillrun` 下运行示例，就可以在 tRPC-Agent-Go 中直接使用这些 Skills。
+如果你希望体验 Anthropic 官方示例 Skill，可以将仓库 [`anthropics/skills`](https://github.com/anthropics/skills) 克隆到本地，把环境变量 `SKILLS_ROOT` 指向该目录，然后在 `examples/skillrun` 下运行示例，就可以在 Cool Agent Go 中直接使用这些 Skills。
 
 需要注意的是，Skill 的语义完全来自 `SKILL.md` 和文档本身，框架只是提供“按需注入 + 安全执行”的基础能力。编写 Skill 时，你只需要关注如何用自然语言清楚描述任务及步骤，以及如何组织 `scripts` 和 `out` 目录保证命令可重现。
 
@@ -475,7 +475,7 @@ sequenceDiagram
 
 ## 能力对比
 
-除了 Skills，tRPC-Agent-Go 还内置了一条“自动执行代码块”的路径，处理模型回答中的代码块并自动执行，对应的逻辑在 [`internal/flow/processor/codeexecution.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/codeexecution.go) 中。
+除了 Skills，Cool Agent Go 还内置了一条“自动执行代码块”的路径，处理模型回答中的代码块并自动执行，对应的逻辑在 [`internal/flow/processor/codeexecution.go`](https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/codeexecution.go) 中。
 
 两者的区别和定位大致如下：
 
@@ -486,7 +486,7 @@ sequenceDiagram
 
 ## 总结
 
-回顾全文，tRPC-Agent-Go 的 Agent Skills 能力可以总结为几条主线：
+回顾全文，Cool Agent Go 的 Agent Skills 能力可以总结为几条主线：
 
 - 信息组织：用 `SKILL.md` 配合文档和脚本构成三层信息模型，概览始终存在，正文与文档按需注入，脚本只在工作区执行。  
 - 请求注入：`SkillsRequestProcessor` 基于会话状态自动把概览、已加载技能正文和选定文档合并进系统消息。  
@@ -496,15 +496,15 @@ sequenceDiagram
 
 对使用者而言，你只需要：准备好符合规范的 Skills 目录，在 `LLMAgent` 上配置 `WithSkills` 与合适的 `CodeExecutor`，像普通聊天一样与 Agent 交互，自然表达你的需求或希望使用的技能，模型会在合适的时机自行选择并调用相关工具。
 
-其余的发现、注入、执行、收集与持久化工作，都由 tRPC-Agent-Go 在框架层统一完成。
+其余的发现、注入、执行、收集与持久化工作，都由 Cool Agent Go 在框架层统一完成。
 
 欢迎大家在实际业务中试用 Agent Skills 能力，把高频任务沉淀为可复用的技能包，逐步构建自己的技能库。如需更多使用示例和最佳实践，可参考以下文档与仓库。
 
 **代码仓库**：
-- [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)
 
 **Skills 相关文档**：
-- Skills 功能说明与用法示例：[`docs/mkdocs/zh/skill.md`](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/skill.md)
-- 交互式示例工程：[`examples/skillrun`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/skillrun)
+- Skills 功能说明与用法示例：[`docs/mkdocs/zh/skill.md`](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/skill.md)
+- 交互式示例工程：[`examples/skillrun`](https://github.com/aqcool/cool-agent-go/tree/main/examples/skillrun)
 
 欢迎通过 GitHub Issues 交流框架使用经验、分享实践案例、讨论改进建议。

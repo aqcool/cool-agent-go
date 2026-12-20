@@ -21,17 +21,17 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	coreevaluation "github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	evalstatus "github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/log"
+	serverevaluation "github.com/aqcool/cool-agent-go/server/evaluation"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	oteltrace "go.opentelemetry.io/otel/trace"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	coreevaluation "trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	evalstatus "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	serverevaluation "trpc.group/trpc-go/trpc-agent-go/server/evaluation"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
 )
 
 type executionOptions struct {

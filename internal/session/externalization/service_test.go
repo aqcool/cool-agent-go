@@ -15,12 +15,12 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	artifactmem "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionmem "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/artifact"
+	artifactmem "github.com/aqcool/cool-agent-go/artifact/inmemory"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionmem "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func TestAppendEventExternalizesAndGetSessionHydrates(t *testing.T) {

@@ -9,12 +9,12 @@ EvalSetResult 的结构定义如下。
 ```go
 import (
 	"time"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSetResult 表示一次评估集运行的结果
@@ -180,7 +180,7 @@ type Manager interface {
 如果希望将结果写入对象存储或数据库，可以实现该接口并在创建 AgentEvaluator 时注入。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 evalResultManager := myresult.New()
 agentEvaluator, err := evaluation.New(
@@ -202,8 +202,8 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
 )
 
 type customResultLocator struct{}
@@ -265,8 +265,8 @@ EvalResultManager 的 MySQL 实现会将评估结果持久化到 MySQL。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultmysql "github.com/aqcool/cool-agent-go/evaluation/evalresult/mysql"
 )
 
 evalResultManager, err := evalresultmysql.New(
@@ -292,8 +292,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	evalresultmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	evalresultmysql "github.com/aqcool/cool-agent-go/evaluation/evalresult/mysql"
 )
 
 // 注册 MySQL instance

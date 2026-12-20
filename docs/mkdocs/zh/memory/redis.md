@@ -5,7 +5,7 @@
 **适用场景**：生产环境、高并发、分布式部署
 
 ```go
-import memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
+import memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
 
 redisService, err := memoryredis.NewService(
     memoryredis.WithRedisClientURL("redis://localhost:6379"),

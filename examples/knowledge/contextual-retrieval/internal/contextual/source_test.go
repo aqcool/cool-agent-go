@@ -20,11 +20,11 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 type fakeSource struct {

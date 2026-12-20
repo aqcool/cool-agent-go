@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
 )
 
 type cacheTestEmbedder struct {

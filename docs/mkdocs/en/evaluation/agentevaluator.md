@@ -70,7 +70,7 @@ Because Agent execution may be nondeterministic, `evaluation.WithNumRuns` provid
 The number of result files does not increase linearly with repeated runs. One Evaluate writes a single result file corresponding to one EvalSetResult. When `NumRuns` is greater than 1, the file contains detailed results for multiple runs. Results for the same case across different runs appear in `EvalCaseResults` and are distinguished by `runId`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(appName, runner, evaluation.WithNumRuns(numRuns))
 if err != nil {
@@ -86,7 +86,7 @@ When the same evaluation set needs to be run repeatedly, total duration grows wi
 Specify the repeated run count and explicitly enable run-level parallelism when creating AgentEvaluator. There is currently no separate run-level parallelism option. Once enabled, the framework runs `numRuns` runs concurrently. If it is not enabled, runs remain serial even when `evaluation.WithNumRuns(n)` is set.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,

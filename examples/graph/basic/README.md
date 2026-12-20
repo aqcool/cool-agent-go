@@ -1,6 +1,6 @@
 # Document Processing Workflow Example
 
-This example demonstrates how to build and execute a small document-processing workflow using the trpc-agent-go graph package with GraphAgent and Runner. It showcases:
+This example demonstrates how to build and execute a small document-processing workflow using the cool-agent-go graph package with GraphAgent and Runner. It showcases:
 
 - Building graphs with `StateGraph`
 - Creating Function nodes、LLM nodes、Tools nodes

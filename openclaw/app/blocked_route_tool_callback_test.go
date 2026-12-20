@@ -18,12 +18,12 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
+	httpfetch "github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	httpfetch "trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch"
 )
 
 func TestBlockedRouteToolCallback_SkipsRepeatedRateLimitedHost(

@@ -14,7 +14,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
 )
 
 func TestParse(t *testing.T) {

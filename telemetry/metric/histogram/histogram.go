@@ -18,8 +18,8 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
+	"github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
 )
 
 // DynamicFloat64Histogram wraps a Float64Histogram with dynamic bucket configuration.

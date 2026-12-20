@@ -20,9 +20,9 @@ import (
 	"context"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // UserToolsProvider is an optional interface that agents implement to expose

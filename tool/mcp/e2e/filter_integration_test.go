@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/mcp"
 )
 
 // TestFilterPriority_Integration tests the filter logic using a real STDIO MCP server.

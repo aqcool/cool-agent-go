@@ -1,10 +1,10 @@
-# tRPC-Agent-Go：快速构建基于 AG-UI 的 Agent 服务
+# Cool Agent Go：快速构建基于 AG-UI 的 Agent 服务
 
-> 在 AI Agent 落地过程中，如何把推理过程与用户界面无缝衔接、同时保持协议层的可扩展性，是贯穿全链路的关键问题。AG-UI 协议给出了一套轻量而开放的解决方案，tRPC-Agent-Go 为其提供了完整的工程化落地实践。本文从 AG-UI 协议概览介绍入手，延伸到最小接入实践，再拆解核心模块，讲解可高度自定义的使用方式，帮助你快速为 Agent 接入 AG-UI 协议，打通 Agent 与用户的最后一公里。
+> 在 AI Agent 落地过程中，如何把推理过程与用户界面无缝衔接、同时保持协议层的可扩展性，是贯穿全链路的关键问题。AG-UI 协议给出了一套轻量而开放的解决方案，Cool Agent Go 为其提供了完整的工程化落地实践。本文从 AG-UI 协议概览介绍入手，延伸到最小接入实践，再拆解核心模块，讲解可高度自定义的使用方式，帮助你快速为 Agent 接入 AG-UI 协议，打通 Agent 与用户的最后一公里。
 
 ## 前言
 
-[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话/记忆/制品管理、多 Agent 协同、图编排、知识库与可观测的能力。[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
+[Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话/记忆/制品管理、多 Agent 协同、图编排、知识库与可观测的能力。[Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
 
 接下来，本文将从 AG-UI 协议概览介绍入手，延伸到最小接入实践，再拆解核心模块，讲解可高度自定义的使用方式，帮助你快速为 Agent 接入 AG-UI 协议，打通 Agent 与用户的最后一公里。
 
@@ -105,12 +105,12 @@ LangGraph、CrewAI、Agno、ADK 等 Agent 框架已经通过官方或社区维�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newAgent() agent.Agent {
@@ -185,9 +185,9 @@ AG-UI 服务对外提供标准 HTTP Handler，接入流程主要分为 3 步。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 agent := newAgent()
@@ -206,11 +206,11 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 }
 ```
 
-至此，我们开发了 Agent 并启动了 AG-UI 服务，完整代码可见 [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default)。
+至此，我们开发了 Agent 并启动了 AG-UI 服务，完整代码可见 [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default)。
 
 ### CopilotKit 联调
 
-使用 CopilotKit 开发前端，设置后端 AG-UI 服务地址之后，用户即可在前端与 Agent 交互，完整代码可见 [examples/agui/client/copilotkit](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/copilotkit)。
+使用 CopilotKit 开发前端，设置后端 AG-UI 服务地址之后，用户即可在前端与 Agent 交互，完整代码可见 [examples/agui/client/copilotkit](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/copilotkit)。
 
 !video[agui.mp4](152728)
 
@@ -218,7 +218,7 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 
 ### 总体设计
 
-在 tRPC-Agent-Go 中，AG‑UI 主要分为以下模块。
+在 Cool Agent Go 中，AG‑UI 主要分为以下模块。
 
 1. Adapter：定义前端请求体 `RunAgentInput` 的结构。
 2. Translator：将内部事件翻译为 AG‑UI 事件。
@@ -248,7 +248,7 @@ sequenceDiagram
 
 ### Adapter
 
-前端请求体在 [server/agui/adapter](https://github.com/trpc-group/trpc-agent-go/blob/main/server/agui/adapter/adapter.go) 中定义，核心结构如下。
+前端请求体在 [server/agui/adapter](https://github.com/aqcool/cool-agent-go/blob/main/server/agui/adapter/adapter.go) 中定义，核心结构如下。
 
 ```go
 import "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
@@ -275,7 +275,7 @@ Translator 接口提供 `Translate` 方法，将内部事件翻译为 AG-UI 事�
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    agentevent "trpc.group/trpc-go/trpc-agent-go/event"
+    agentevent "github.com/aqcool/cool-agent-go/event"
 )
 
 type Translator interface {
@@ -299,7 +299,7 @@ AG-UI Runner 包装了框架的 Runner，接收前端请求体 `RunAgentInput`�
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 type Runner interface {
@@ -329,10 +329,10 @@ AG-UI 协议未强制规定通信协议，框架使用 SSE 作为 AG-UI 的默�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/service"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/service"
 )
 
 type wsService struct {
@@ -366,12 +366,12 @@ server, err := agui.New(runner, agui.WithServiceFactory(NewWSService))
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type customTranslator struct {
@@ -416,7 +416,7 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslat
 
 !video[react2.mp4](153393)
 
-完整的代码示例可以参考 [examples/agui/server/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/react)。
+完整的代码示例可以参考 [examples/agui/server/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/react)。
 
 ### 自定义 `UserIDResolver`
 
@@ -424,10 +424,10 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslat
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -463,10 +463,10 @@ AG-UI 提供了事件翻译的回调机制，便于在事件翻译流程的前�
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 callbacks := translator.NewCallbacks().
@@ -497,10 +497,10 @@ server, err := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTransl
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 hook := func(ctx context.Context, input *adapter.RunAgentInput) (*adapter.RunAgentInput, error) {
@@ -540,17 +540,17 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithRunAgent
 
 ## 总结
 
-AG-UI 协议将用户与 Agent 的交互方式抽象成统一的事件协议，tRPC-Agent-Go 为其提供了完整的工程化落地实践，从最小化接入到定制化扩展都有清晰路径。通过本文的 AG-UI 协议概览、接入示例、核心模块拆解与使用方式介绍，你可以快速在现有工程中接入 AG-UI 协议，构建稳定、可观测且具备流式体验的 Agent 前后端链路。
+AG-UI 协议将用户与 Agent 的交互方式抽象成统一的事件协议，Cool Agent Go 为其提供了完整的工程化落地实践，从最小化接入到定制化扩展都有清晰路径。通过本文的 AG-UI 协议概览、接入示例、核心模块拆解与使用方式介绍，你可以快速在现有工程中接入 AG-UI 协议，构建稳定、可观测且具备流式体验的 Agent 前后端链路。
 
 ## 参考资料
 
-- [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)
 - [AG-UI 官方仓库](https://github.com/ag-ui-protocol/ag-ui)
 
 ## 使用与交流
 
-欢迎大家使用 tRPC-Agent-Go 框架！如需详细的使用文档和示例，请访问 [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)。
+欢迎大家使用 Cool Agent Go 框架！如需详细的使用文档和示例，请访问 [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)。
 
-[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
+[Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
 
 欢迎通过 GitHub Issues 讨论框架使用经验、分享最佳实践、提出改进建议。让我们一起推动 Go 语言在 AI Agent 领域的发展！

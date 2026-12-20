@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // ExampleNew demonstrates how to create a new hugging-face embedder with default settings.

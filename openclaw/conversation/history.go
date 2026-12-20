@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	utilmessage "trpc.group/trpc-go/trpc-agent-go/internal/util/message"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	utilmessage "github.com/aqcool/cool-agent-go/internal/util/message"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // HistoryOptions controls speaker-aware history projection.

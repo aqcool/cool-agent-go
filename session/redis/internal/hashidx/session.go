@@ -17,12 +17,12 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
 )
 
 const (

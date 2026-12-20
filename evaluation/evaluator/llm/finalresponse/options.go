@@ -10,14 +10,14 @@
 package finalresponse
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator/average"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	fmessagesconstructor "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	fresponsescorer "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator/majorityvote"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator/average"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	fmessagesconstructor "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	fresponsescorer "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator/majorityvote"
 )
 
 type options struct {

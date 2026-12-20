@@ -11,7 +11,7 @@ package toolerror
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Source identifies which part of a tool call produced a failure.

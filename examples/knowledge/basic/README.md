@@ -1,6 +1,6 @@
 # Basic Knowledge Example
 
-This is the simplest example to get started with knowledge-enhanced chat using trpc-agent-go.
+This is the simplest example to get started with knowledge-enhanced chat using cool-agent-go.
 
 ## What it demonstrates
 

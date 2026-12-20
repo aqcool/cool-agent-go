@@ -15,9 +15,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
 	"github.com/ollama/ollama/api"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
 )
 
 const (

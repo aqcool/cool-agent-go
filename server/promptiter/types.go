@@ -13,8 +13,8 @@
 package promptiter
 
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	engine "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	engine "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // RunRequest carries PromptIter run input from management endpoints.

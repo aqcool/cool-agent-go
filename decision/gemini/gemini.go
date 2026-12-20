@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision"
 )
 
 const endpoint = "https://generativelanguage.googleapis.com/v1beta/decisions"

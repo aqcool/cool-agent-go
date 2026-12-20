@@ -12,9 +12,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestTranscriptContent_CoversOptionalBranches(t *testing.T) {

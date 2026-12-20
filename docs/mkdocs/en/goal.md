@@ -17,8 +17,8 @@ This is an Agent extension, not a Runner mode:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/extension/goal"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/extension/goal"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 ag := llmagent.New(

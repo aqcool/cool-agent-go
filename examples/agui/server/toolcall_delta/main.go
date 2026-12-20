@@ -15,10 +15,10 @@ import (
 	"os"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 const appName = "agui-toolcall-delta-demo"

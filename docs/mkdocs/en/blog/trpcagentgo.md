@@ -1,7 +1,7 @@
-# tRPC-Agent-Go: A Go Agent Framework for Building Intelligent AI Applications
+# Cool Agent Go: A Go Agent Framework for Building Intelligent AI Applications
 
 > tRPC is the most widely adopted RPC development framework inside Tencent. It covers most of Tencent's microservices and serves businesses such as QQ, Tencent Video, Tencent Music, QQ Browser, Tencent News, Yuanbao, PC Manager, Mobile Manager, Tencent Cloud, and more. Among them, [tRPC-Go](https://github.com/trpc-group/trpc-go) is the most widely used, covering nearly 2 million nodes and more than 50,000 services in total.
-> Since 2023, LLMs have advanced rapidly, and Agent development frameworks have become important infrastructure for connecting AI capabilities with business applications. To help users develop Agent applications more effectively and integrate them with tRPC microservices to deliver high-performance, highly available services, tRPC-Go has continued to invest in Agent capabilities in 2025. This article provides a comprehensive look at how [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) builds intelligent AI applications.
+> Since 2023, LLMs have advanced rapidly, and Agent development frameworks have become important infrastructure for connecting AI capabilities with business applications. To help users develop Agent applications more effectively and integrate them with tRPC microservices to deliver high-performance, highly available services, tRPC-Go has continued to invest in Agent capabilities in 2025. This article provides a comprehensive look at how [Cool Agent Go](https://github.com/aqcool/cool-agent-go) builds intelligent AI applications.
 
 ## Technology Selection and Positioning
 
@@ -36,7 +36,7 @@ Orchestration-style frameworks organize LLM calls and component interactions wit
 | System complexity | Complex Agent interactions and difficult debugging | Clear processes that are easy to debug and monitor |
 | Technical implementation | Based on message passing and conversation protocols | Based on state machines and directed graph execution |
 
-### Technical Positioning of tRPC-Agent-Go
+### Technical Positioning of Cool Agent Go
 
 Industry and ecosystem status: As LLM capabilities continue to break through, Agent development frameworks are becoming an important trend in AI application development. Current mainstream autonomous multi-Agent frameworks, such as AutoGen, CrewAI, ADK, and Agno, are mainly built on the Python ecosystem and provide rich options for Python developers. However, Go occupies an important position in microservice architectures thanks to its excellent concurrency performance, memory safety, and deployment convenience. Most relatively mature Go AI development frameworks currently focus on orchestration-style architectures and are mainly suitable for structured business processes. As modern LLMs have significantly improved in complex reasoning and dynamic decision-making, autonomous multi-Agent frameworks have the following characteristics compared with orchestration-style frameworks:
 
@@ -46,16 +46,16 @@ Industry and ecosystem status: As LLM capabilities continue to break through, Ag
 
 In our business research, Tencent businesses showed strong demand for the characteristics above.
 
-Therefore, the tRPC-Agent-Go framework selection leans toward an autonomous multi-Agent collaboration model and architecture. However, the following issues still exist:
+Therefore, the Cool Agent Go framework selection leans toward an autonomous multi-Agent collaboration model and architecture. However, the following issues still exist:
 
 1.  For clear scenarios and processes, AI workflows are more appropriate and can produce more stable outputs.
 2.  Tencent already has many existing AI workflows and tRPC-based development experience internally, so compatibility with existing assets is required.
 
-For these reasons, the core architecture of tRPC-Agent-Go is based on an autonomous multi-Agent collaboration framework while also providing workflow orchestration capabilities.
+For these reasons, the core architecture of Cool Agent Go is based on an autonomous multi-Agent collaboration framework while also providing workflow orchestration capabilities.
 
-## tRPC-Agent-Go Framework Overview
+## Cool Agent Go Framework Overview
 
-The [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) framework integrates LLMs, intelligent planners, session management, observability, and a rich tool ecosystem. It supports creating autonomous and semi-autonomous Agents with reasoning, tool calling, sub-Agent collaboration, and long-term state retention capabilities, providing developers with a complete technology stack for building intelligent applications.
+The [Cool Agent Go](https://github.com/aqcool/cool-agent-go) framework integrates LLMs, intelligent planners, session management, observability, and a rich tool ecosystem. It supports creating autonomous and semi-autonomous Agents with reasoning, tool calling, sub-Agent collaboration, and long-term state retention capabilities, providing developers with a complete technology stack for building intelligent applications.
 
 ### Overall Architecture Diagram
 
@@ -148,11 +148,11 @@ The current framework supports all model platforms that provide OpenAI-compatibl
 - Tencent Cloud - DeepSeek and Hunyuan series.
 - Other cloud providers - Various models that provide OpenAI-compatible interfaces, such as DeepSeek and Qwen.
 
-For details about the Model module, see: [Model - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/model/)
+For details about the Model module, see: [Model - Cool Agent Go](../model.md)
 
 ### Agent Module - Agent Execution Engine
 
-The Agent module is the core component of tRPC-Agent-Go, providing an intelligent reasoning engine and task orchestration capabilities. This module has the following core features:
+The Agent module is the core component of Cool Agent Go, providing an intelligent reasoning engine and task orchestration capabilities. This module has the following core features:
 
 - Diverse Agent types: Supports different execution modes such as LLM, Chain, Parallel, Cycle, and Graph.
 - Tool calling and integration: Provides a rich mechanism for extending external capabilities.
@@ -315,11 +315,11 @@ events, _ := runner.Run(ctx, userID, sessionID,
     model.NewUserMessage("Process this document content."))
 ```
 
-Detailed introduction to Agent: [Agent - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/agent/)
+Detailed introduction to Agent: [Agent - Cool Agent Go](../agent.md)
 
 ### Multi-Agent System - Multi-Agent Collaboration System
 
-tRPC-Agent-Go uses the SubAgent mechanism to build multi-Agent systems and supports multiple Agents collaborating to handle complex tasks.
+Cool Agent Go uses the SubAgent mechanism to build multi-Agent systems and supports multiple Agents collaborating to handle complex tasks.
 
 ```go
 // Create domain-specific Agents.
@@ -353,7 +353,7 @@ events, err := expertPanel.Run(ctx, &agent.Invocation{
 
 ### Event Module - Event-Driven System
 
-The Event module is the core of the tRPC-Agent-Go event system. It is responsible for state transfer and real-time communication during Agent execution. Through a unified event model, it enables decoupled communication between Agents and transparent execution monitoring.
+The Event module is the core of the Cool Agent Go event system. It is responsible for state transfer and real-time communication during Agent execution. Through a unified event model, it enables decoupled communication between Agents and transparent execution monitoring.
 
 #### Core Features
 
@@ -631,7 +631,7 @@ agent := llmagent.New(
 )
 ```
 
-For details about the Planner module, see: [Planner - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/planner/)
+For details about the Planner module, see: [Planner - Cool Agent Go](../planner.md)
 
 ### Tool Module - Tool Calling Framework
 
@@ -768,7 +768,7 @@ agent := llmagent.New("mcp-assistant",
     llmagent.WithToolSets([]tool.ToolSet{mcpToolSet}))
 ```
 
-For details about the Tool module, see: [Tool - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/tool/)
+For details about the Tool module, see: [Tool - Cool Agent Go](../tool.md)
 
 ### CodeExecutor Module - Code Execution Engine
 
@@ -932,7 +932,7 @@ for event := range eventChan {
 }
 ```
 
-For details about the Runner module, see [Runner - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/runner/)
+For details about the Runner module, see [Runner - Cool Agent Go](../runner.md)
 
 ### Memory Module - Intelligent Memory System
 
@@ -1024,7 +1024,7 @@ runner := runner.NewRunner(
 // -> memory_update(id, "Zhang San lives in Shanghai", ["personal information"])
 ```
 
-For details about the Memory module, see: [Memory - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/memory/)
+For details about the Memory module, see: [Memory - Cool Agent Go](../memory/index.md)
 
 ### Session Module - Session Management System
 
@@ -1101,11 +1101,11 @@ runner := runner.NewRunner(
 eventChan, err := runner.Run(ctx, userID, sessionID, userMessage)
 ```
 
-For details about the Session module, see: [Session - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/session/)
+For details about the Session module, see: [Session - Cool Agent Go](../session.md)
 
 ### Knowledge Module - Knowledge Management System
 
-The Knowledge module is the core knowledge management component in trpc-agent-go. It implements complete RAG (retrieval-augmented generation) capabilities. This module not only provides basic knowledge storage and retrieval functions, but also supports multiple advanced features:
+The Knowledge module is the core knowledge management component in cool-agent-go. It implements complete RAG (retrieval-augmented generation) capabilities. This module not only provides basic knowledge storage and retrieval functions, but also supports multiple advanced features:
 
 - Knowledge source management
 
@@ -1182,7 +1182,7 @@ agent := llmagent.New(
 )
 ```
 
-For details about the Knowledge module, see: [Knowledge - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/knowledge/)
+For details about the Knowledge module, see: [Knowledge - Cool Agent Go](../knowledge/index.md)
 
 ### Observability Module - Observability System
 
@@ -1192,8 +1192,8 @@ The Observability module integrates the OpenTelemetry standard, automatically re
 
 ```go
 import (
-    agentmetric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    agenttrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    agentmetric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    agenttrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -1259,7 +1259,7 @@ counter.Add(ctx, 1, metric.WithAttributes(
     attribute.String("agent.name", "assistant")))
 ```
 
-For details about the Observability module, see: [Observability - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/observability/)
+For details about the Observability module, see: [Observability - Cool Agent Go](../observability.md)
 
 ### Debug Server - Debug Server
 
@@ -1284,8 +1284,6 @@ debugServer := debug.New(agents)
 http.Handle("/", debugServer.Handler())
 log.Fatal(http.ListenAndServe(":8080", nil))
 ```
-
-For details about Debug Server, see: [Debug - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/en/debugserver/)
 
 ### Callbacks Module - Callback Mechanism
 
@@ -1389,7 +1387,7 @@ The Callbacks module makes Agent behavior more controllable and transparent thro
 
 ### A2A Integration - Agent-to-Agent Communication
 
-The A2A (Agent-to-Agent) module provides Agent-to-Agent communication capabilities. It supports quickly integrating tRPC-Agent-Go Agents into the A2A protocol to implement multi-Agent collaboration and expose capabilities externally.
+The A2A (Agent-to-Agent) module provides Agent-to-Agent communication capabilities. It supports quickly integrating Cool Agent Go Agents into the A2A protocol to implement multi-Agent collaboration and expose capabilities externally.
 
 #### Quick Start
 
@@ -1421,7 +1419,7 @@ log.Println("A2A server started: localhost:8080")
 
 ## Business Practices
 
-tRPC-Agent-Go is used internally by many applications. Here are four business scenarios:
+Cool Agent Go is used internally by many applications. Here are four business scenarios:
 
 1.  Yuanbao - Deep Writing
 
@@ -1439,14 +1437,14 @@ GraphAgent is the core. Its LLM Node combines with tRAG to analyze intent, strea
 
 4\. Tencent Video Overseas - Translation Agent
 
-Based on the tRPC-Agent-Go framework, four specialized LLMAgents were quickly built, namely plot extraction, terminology extraction, terminology translation, and subtitle translation, to form a workflow. The framework's encapsulated callback mechanism keeps complex logic cohesive while providing a concise external interface, efficiently completing the transformation from original subtitles to multilingual final drafts.
+Based on the Cool Agent Go framework, four specialized LLMAgents were quickly built, namely plot extraction, terminology extraction, terminology translation, and subtitle translation, to form a workflow. The framework's encapsulated callback mechanism keeps complex logic cohesive while providing a concise external interface, efficiently completing the transformation from original subtitles to multilingual final drafts.
 
 ## Closing Thoughts
 
 Special thanks to Tencent business units, including Tencent Yuanbao, Tencent Video, Tencent News, IMA, and QQ Music, for their valuable support and production environment validation, which have driven the framework's development.
 
-Thanks to excellent open-source frameworks such as ADK, Agno, CrewAI, and AutoGen for their inspiration, allowing tRPC-Agent-Go to move quickly by standing on the shoulders of giants!
+Thanks to excellent open-source frameworks such as ADK, Agno, CrewAI, and AutoGen for their inspiration, allowing Cool Agent Go to move quickly by standing on the shoulders of giants!
 
-tRPC-Agent-Go github: [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go). Stars are welcome!
+Cool Agent Go github: [Cool Agent Go](https://github.com/aqcool/cool-agent-go). Stars are welcome!
 
 In addition, tRPC's Go AI ecosystem also provides development capabilities for A2A ([tRPC-A2A-Go](https://github.com/trpc-group/trpc-a2a-go)) and the MCP framework ([tRPC-MCP-Go](https://github.com/trpc-group/trpc-mcp-go)), and everyone is welcome to use them.

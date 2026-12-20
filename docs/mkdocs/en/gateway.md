@@ -15,7 +15,7 @@ multi-turn chats, safe defaults for external inputs, and basic run control
 ## Quick start
 
 This repo includes an OpenClaw-like demo binary that runs the gateway server:
-[openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw).
+[openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw).
 
 Run with a mock model (no external credentials needed):
 

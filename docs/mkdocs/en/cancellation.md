@@ -2,7 +2,7 @@
 
 ## Overview and Design Principles
 
-tRPC-Agent-Go uses Go's standard `context.Context` to signal that work should stop.
+Cool Agent Go uses Go's standard `context.Context` to signal that work should stop.
 Cancellation is **cooperative**: the framework, model adapters, tools, and application
 callbacks all observe the context passed to them. Calling `cancel()` signals that new
 work should not start and in-flight work should wind down; it does not forcibly kill

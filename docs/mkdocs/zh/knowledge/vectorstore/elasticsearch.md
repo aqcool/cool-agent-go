@@ -1,6 +1,6 @@
 # Elasticsearch
 
-> **示例代码**: [examples/knowledge/vectorstores/elasticsearch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/elasticsearch)
+> **示例代码**: [examples/knowledge/vectorstores/elasticsearch](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/elasticsearch)
 
 Elasticsearch 向量存储支持 v7、v8、v9 多个版本。
 
@@ -8,8 +8,8 @@ Elasticsearch 向量存储支持 v7、v8、v9 多个版本。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorelasticsearch "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorelasticsearch "github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch"
 )
 
 // 创建支持多版本 (v7, v8, v9) 的 Elasticsearch 向量存储

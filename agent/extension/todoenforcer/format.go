@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/todo"
+	"github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 // NudgeContext captures everything a NudgeFormatter needs to

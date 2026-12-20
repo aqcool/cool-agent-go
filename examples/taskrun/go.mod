@@ -1,10 +1,10 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/taskrun
+module github.com/aqcool/cool-agent-go/examples/taskrun
 
 go 1.24.1
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
-require trpc.group/trpc-go/trpc-agent-go v1.13.0
+require github.com/aqcool/cool-agent-go v1.13.0
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

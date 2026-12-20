@@ -12,7 +12,7 @@
 //
 // An A2AAgent discovers the remote endpoint from an Agent Card, selects
 // blocking or streaming message delivery, and converts A2A messages, task
-// updates, artifacts, and tool calls to trpc-agent-go events. When it is used
+// updates, artifacts, and tool calls to cool-agent-go events. When it is used
 // with a Runner, the Runner's session service remains responsible for local
 // conversation history.
 //
@@ -21,7 +21,7 @@
 // cancellation, resubscription, and push configuration.
 //
 // The /v1 import-path suffix identifies the A2A Protocol v1.0 integration; it
-// does not require a v1 module tag for trpc-agent-go. The trpc-a2a-go/v2 module
+// does not require a v1 module tag for cool-agent-go. The trpc-a2a-go/v2 module
 // version is independent of the A2A protocol version.
 package a2aagent
 
@@ -40,18 +40,18 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/trace"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	itrace "github.com/aqcool/cool-agent-go/internal/trace"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/tool"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/client"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/protocol"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/server"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	itrace "trpc.group/trpc-go/trpc-agent-go/internal/trace"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const (

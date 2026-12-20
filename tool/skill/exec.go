@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/internal/programsession"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolcache"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/internal/programsession"
+	"github.com/aqcool/cool-agent-go/internal/toolcache"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

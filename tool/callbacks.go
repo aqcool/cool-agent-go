@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"runtime/debug"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/util"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/internal/util"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 const (

@@ -1,6 +1,6 @@
-# tRPC-Agent-Go A2A v1.0 Integration and Migration Guide
+# Cool Agent Go A2A v1.0 Integration and Migration Guide
 
-This guide introduces the A2A protocol, `trpc-a2a-go`, and the tRPC-Agent-Go integration architecture from an application developer's perspective. It then covers the recommended A2A v1.0 integration, Task and multi-node deployment boundaries, the legacy A2A v0.2.x integration, and migration. For the existing v0.2.x integration guide, see [A2A Integration Guide](a2a.md).
+This guide introduces the A2A protocol, `trpc-a2a-go`, and the Cool Agent Go integration architecture from an application developer's perspective. It then covers the recommended A2A v1.0 integration, Task and multi-node deployment boundaries, the legacy A2A v0.2.x integration, and migration. For the existing v0.2.x integration guide, see [A2A Integration Guide](a2a.md).
 
 ## A2A protocol overview
 
@@ -49,7 +49,7 @@ A2A v1.0 supports blocking `SendMessage`, live `SendStreamingMessage`, and workf
 
 ### From v0.x to v1.0
 
-The A2A protocol has evolved from the v0.x line to v1.0. The [official v1.0 announcement](https://a2a-protocol.org/latest/announcing-1.0/) explicitly states that the interaction protocol includes breaking changes. The [official migration guide](https://a2a-protocol.org/latest/whats-new-v1/) uses v0.3.0 as its comparison baseline and documents the core changes below. The legacy tRPC-Agent-Go integration implements the earlier v0.2.x protocol, which belongs to the same v0.x line that requires migration, but exact fields remain specific to each protocol version.
+The A2A protocol has evolved from the v0.x line to v1.0. The [official v1.0 announcement](https://a2a-protocol.org/latest/announcing-1.0/) explicitly states that the interaction protocol includes breaking changes. The [official migration guide](https://a2a-protocol.org/latest/whats-new-v1/) uses v0.3.0 as its comparison baseline and documents the core changes below. The legacy Cool Agent Go integration implements the earlier v0.2.x protocol, which belongs to the same v0.x line that requires migration, but exact fields remain specific to each protocol version.
 
 | Area | v0.3.0 (official migration baseline) | v1.0 |
 |---|---|---|
@@ -66,18 +66,18 @@ A2A v1.0 is therefore more than a method rename: it changes the serialization mo
 
 [`trpc-a2a-go`](https://github.com/trpc-group/trpc-a2a-go) is the tRPC Go implementation of the A2A protocol. It provides protocol types and the foundations for both clients and servers.
 
-To support incremental migration, `trpc-a2a-go` implements A2A v1.0 in a new `/v2` Go module while the original module continues to carry v0.2.x. tRPC-Agent-Go correspondingly adds `server/a2a/v1` and `agent/a2aagent/v1`; the existing `server/a2a` and `agent/a2aagent` packages will remain maintained until most users have migrated to v1.
+To support incremental migration, `trpc-a2a-go` implements A2A v1.0 in a new `/v2` Go module while the original module continues to carry v0.2.x. Cool Agent Go correspondingly adds `server/a2a/v1` and `agent/a2aagent/v1`; the existing `server/a2a` and `agent/a2aagent` packages will remain maintained until most users have migrated to v1.
 
-For legacy clients that must remain operational during migration, `trpc-a2a-go/v2` provides the `compat/v0` translation layer, which tRPC-Agent-Go can explicitly enable on a new v1 server.
+For legacy clients that must remain operational during migration, `trpc-a2a-go/v2` provides the `compat/v0` translation layer, which Cool Agent Go can explicitly enable on a new v1 server.
 
 The package and protocol versions map as follows:
 
-| A2A protocol | tRPC-Agent-Go Server | tRPC-Agent-Go remote Agent | `trpc-a2a-go` module |
+| A2A protocol | Cool Agent Go Server | Cool Agent Go remote Agent | `trpc-a2a-go` module |
 |---|---|---|---|
 | v1.0 | `server/a2a/v1` | `agent/a2aagent/v1` | `trpc-a2a-go/v2` |
 | v0.2.x | `server/a2a` | `agent/a2aagent` | `trpc-a2a-go` |
 
-The tRPC-Agent-Go `/v1` suffix means A2A protocol v1.0. The `/v2` in `trpc-a2a-go/v2` is the Go module major version. These are version names from different repositories; `/v2` does not mean A2A protocol v2.
+The Cool Agent Go `/v1` suffix means A2A protocol v1.0. The `/v2` in `trpc-a2a-go/v2` is the Go module major version. These are version names from different repositories; `/v2` does not mean A2A protocol v2.
 
 The main layers of `trpc-a2a-go/v2` are:
 
@@ -89,15 +89,15 @@ The main layers of `trpc-a2a-go/v2` are:
 | `taskmanager` | Request execution policy, Task lifecycle, retention, and event fan-out |
 | `compat/v0` | Translation between the v0.2.x wire protocol and v1.0 core |
 
-The server delegates concrete work to a `MessageProcessor`, which reads an `ExecContext` and emits one protocol event stream. The `TaskManager` consumes that stream, decides whether execution is request-bound or retained, and implements blocking, streaming, lookup, and subscription behavior. The server itself owns the Agent Card, wire protocol, routing, and middleware. The tRPC-Agent-Go integration builds on these extension boundaries.
+The server delegates concrete work to a `MessageProcessor`, which reads an `ExecContext` and emits one protocol event stream. The `TaskManager` consumes that stream, decides whether execution is request-bound or retained, and implements blocking, streaming, lookup, and subscription behavior. The server itself owns the Agent Card, wire protocol, routing, and middleware. The Cool Agent Go integration builds on these extension boundaries.
 
 `trpc-a2a-go` creates Tasks lazily: a `MessageProcessor` that emits only a Message creates no Task, while the first status or artifact event causes the TaskManager to create an execution-local Task. A retaining TaskManager preserves that Task after the request; the stateless TaskManager handles it only within the current request.
 
-## tRPC-Agent-Go integration architecture
+## Cool Agent Go integration architecture
 
-tRPC-Agent-Go supplies adapters around `trpc-a2a-go`; it does not implement a second A2A transport or Task system. This integration is a protocol boundary between local Agents and remote services, not a third local execution engine alongside LLMAgent and GraphAgent.
+Cool Agent Go supplies adapters around `trpc-a2a-go`; it does not implement a second A2A transport or Task system. This integration is a protocol boundary between local Agents and remote services, not a third local execution engine alongside LLMAgent and GraphAgent.
 
-On the server side, the adapter turns an A2A request into a Runner invocation and converts Runner events back into A2A events, so the Runner can execute an LLMAgent, GraphAgent, or any other Agent. On the client side, `A2AAgent` presents a remote A2A service through the standard tRPC-Agent-Go Agent interface, allowing a Runner, parent Agent, or Graph node to invoke it like a local Agent.
+On the server side, the adapter turns an A2A request into a Runner invocation and converts Runner events back into A2A events, so the Runner can execute an LLMAgent, GraphAgent, or any other Agent. On the client side, `A2AAgent` presents a remote A2A service through the standard Cool Agent Go Agent interface, allowing a Runner, parent Agent, or Graph node to invoke it like a local Agent.
 
 ```mermaid
 flowchart LR
@@ -131,7 +131,7 @@ flowchart LR
 The integration provides three groups of capabilities:
 
 - **Publish a local Agent as an A2A service:** `server/a2a/v1` publishes the Agent Card, converts the A2A Message, context ID, user identity, and metadata into a Runner invocation, and converts Runner text, multimodal content, tool calls, status, and errors into A2A events. W3C trace context crosses the protocol boundary in HTTP headers. An LLMAgent, GraphAgent, or custom Agent can use the same Runner integration.
-- **Invoke a remote service like a local Agent:** `agent/a2aagent/v1` discovers the remote Agent Card and implements the common `agent.Agent` interface. It converts a local invocation into a blocking or streaming A2A request and converts remote Messages, Tasks, Artifacts, tool calls, and errors back into tRPC-Agent-Go events.
+- **Invoke a remote service like a local Agent:** `agent/a2aagent/v1` discovers the remote Agent Card and implements the common `agent.Agent` interface. It converts a local invocation into a blocking or streaming A2A request and converts remote Messages, Tasks, Artifacts, tool calls, and errors back into Cool Agent Go events.
 - **Use the complete A2A Task API when needed:** `A2AAgent` wraps normal Agent invocation only. Use the `trpc-a2a-go/v2/client` methods directly when the application needs Task lookup, listing, cancellation, resubscription, or push notifications: `GetTasks` invokes the v1 `GetTask` operation, `ListTasks` invokes `ListTasks`, `CancelTasks` invokes `CancelTask`, and `ResubscribeTask` invokes `SubscribeToTask`.
 
 The server adapter joins the `trpc-a2a-go` middleware chain and reads the Runner user ID from the `X-User-ID` request header by default. This is identity propagation, not business authorization. Production services must still authenticate callers, authorize operations, and verify Task ownership in a gateway or underlying A2A server middleware.
@@ -156,7 +156,7 @@ The distinction is not relative capability but whether execution is local or rem
 
 From the server integration point of view, the default stateless TaskManager does not retain A2A Tasks across requests, so Runner sessions are the only category of cross-request state by default. A retaining memory, Redis, or custom TaskManager adds a second, independent category of state for complete A2A Task management.
 
-When one tRPC-Agent-Go application calls another, the caller and server usually own separate Runner session stores. The A2A context ID correlates the two sides of an invocation but does not merge those stores. The following sections describe the optional A2A Task state and multi-node deployment requirements.
+When one Cool Agent Go application calls another, the caller and server usually own separate Runner session stores. The A2A context ID correlates the two sides of an invocation but does not merge those stores. The following sections describe the optional A2A Task state and multi-node deployment requirements.
 
 ## A2A v1.0 integration
 
@@ -168,9 +168,9 @@ The v1 server takes a caller-owned Runner and an explicit Agent Card. This makes
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
 )
 
 agentRunner := runner.NewRunner(
@@ -210,16 +210,16 @@ The caller owns the Runner lifecycle. It must close the Runner if server constru
 
 ### Call a remote A2A Agent
 
-`agent/a2aagent/v1` discovers the remote Agent Card and implements the normal tRPC-Agent-Go Agent interface:
+`agent/a2aagent/v1` discovers the remote Agent Card and implements the normal Cool Agent Go Agent interface:
 
 ```go
 import (
     "context"
 
-    a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent/v1"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent/v1"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 remoteAgent, err := a2aagent.New(
@@ -246,7 +246,7 @@ if err != nil {
     return err
 }
 for event := range events {
-    // Handle the same tRPC-Agent-Go events produced by a local Agent.
+    // Handle the same Cool Agent Go events produced by a local Agent.
     _ = event
 }
 ```
@@ -257,7 +257,7 @@ The adapter maps:
 - local user ID to the `X-User-ID` request header;
 - local text and multimodal `ContentPart` input to A2A Parts;
 - tool calls and results produced by the remote Runner to structured data Parts on the server, then back to local events in A2AAgent;
-- remote A2A Messages, Tasks, and events back to tRPC-Agent-Go events.
+- remote A2A Messages, Tasks, and events back to Cool Agent Go events.
 
 Unless explicitly overridden, A2AAgent selects streaming or blocking invocation from the Agent Card. It handles one normal Agent invocation; applications that need Task lookup, cancellation, or resubscription should use the underlying `trpc-a2a-go/v2/client` directly.
 
@@ -296,7 +296,7 @@ sequenceDiagram
     participant Client
     participant Server as A2A server
     participant TM as TaskManager
-    participant Adapter as tRPC-Agent-Go processor
+    participant Adapter as Cool Agent Go processor
     participant Runner
 
     Client->>Server: SendMessage / SendStreamingMessage
@@ -323,7 +323,7 @@ The default TaskManager:
 - discards the Task, event log, and protocol history when the request ends;
 - rejects operations that must continue beyond the current request, read Task state from a later request, or suspend in `input-required` or `auth-required` while waiting for a continuation.
 
-The underlying stateless TaskManager allows a custom `MessageProcessor` to return a direct Message, but the built-in tRPC-Agent-Go adapter starts every Runner invocation with a `submitted` Task state and ends successful invocations with `completed`. A blocking call to the default server therefore returns a terminal Task that exists only for that request. Stateless means that Tasks are not retained across requests; it does not mean that only Messages are returned.
+The underlying stateless TaskManager allows a custom `MessageProcessor` to return a direct Message, but the built-in Cool Agent Go adapter starts every Runner invocation with a `submitted` Task state and ends successful invocations with `completed`. A blocking call to the default server therefore returns a terminal Task that exists only for that request. Stateless means that Tasks are not retained across requests; it does not mean that only Messages are returned.
 
 This default is suitable for ordinary request/response Agent calls: it has no Task cleanup cost, no storage dependency, and no cross-request Task affinity. `returnImmediately=true` is rejected not because A2A cannot return an immediate Message, but because the stateless TaskManager binds execution to the current request and cannot reliably continue after the HTTP response ends. Conversation continuity still comes from the Runner session service.
 
@@ -356,7 +356,7 @@ A retaining TaskManager gives the system two independent state categories:
 
 | State system | Owner | Used for |
 |---|---|---|
-| Runner session | Each tRPC-Agent-Go application's own session service | Conversation history, application state, and multi-turn Agent context |
+| Runner session | Each Cool Agent Go application's own session service | Conversation history, application state, and multi-turn Agent context |
 | A2A Task | `trpc-a2a-go` TaskManager | Protocol Task status, Artifacts, lookup, cancel, resubscribe, and push configuration |
 
 Keeping an A2A Task does not replace the Runner session. Likewise, a durable Runner session does not make `GetTask` work after the originating request. Choose storage for conversation continuity and protocol Task operations independently.
@@ -467,7 +467,7 @@ An `A2AAgent` does not hold the remote Model, Tools, or SubAgents locally, so it
 The legacy server retains the convenience entry point that accepts an Agent directly. When the caller supplies neither a Runner nor a session service, the server creates a default Runner and in-memory session service:
 
 ```go
-import a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+import a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 
 server, err := a2aserver.New(
     a2aserver.WithHost("127.0.0.1:8888"),
@@ -518,7 +518,7 @@ server, err := a2aserver.New(
 The legacy remote Agent uses the package without `/v1` and can discover an Agent Card automatically from a URL:
 
 ```go
-import a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+import a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent"
 
 remoteAgent, err := a2aagent.New(
     a2aagent.WithAgentCardURL("http://127.0.0.1:8888"),
@@ -616,7 +616,7 @@ The streaming adapter creates a Task for the current `message/stream` request, e
 
 The protocol client in the `trpc-a2a-go` root module still provides `GetTasks`, `CancelTasks`, `ResubscribeTask`, and push notification methods, but these operations are meaningful only when the server's processor and TaskManager actually retain and manage the corresponding Task. v0.2.x does not provide `ListTasks`. For reliable cross-request queries, continuation, multi-node storage, or cancellation, prefer migrating to v1 and configuring a memory, Redis, or custom retaining TaskManager.
 
-The v0 wire protocol defaults `blocking` to false for `message/send`, but the built-in tRPC-Agent-Go v0 adapter's unary path still waits for the Runner to complete within the current request. Do not rely on this adapter-specific behavior when using the underlying v0 protocol client against another implementation; explicitly set `blocking=true` when the caller needs the final result.
+The v0 wire protocol defaults `blocking` to false for `message/send`, but the built-in Cool Agent Go v0 adapter's unary path still waits for the Runner to complete within the current request. Do not rely on this adapter-specific behavior when using the underlying v0 protocol client against another implementation; explicitly set `blocking=true` when the caller needs the final result.
 
 ### Legacy examples
 
@@ -653,7 +653,7 @@ Migrating to v1.0 requires more than changing import paths. The wire model, Serv
 
 ### Compatibility matrix
 
-For the built-in tRPC-Agent-Go `server/a2a/v1` and `agent/a2aagent/v1` packages, v0 compatibility is one-way: a v1 Server can accept v0.2.x Client requests through the compatibility layer, but a v1 Client cannot call a legacy v0.2.x Server directly.
+For the built-in Cool Agent Go `server/a2a/v1` and `agent/a2aagent/v1` packages, v0 compatibility is one-way: a v1 Server can accept v0.2.x Client requests through the compatibility layer, but a v1 Client cannot call a legacy v0.2.x Server directly.
 
 | Client | v0.2.x Server | v1 Server | v1 Server + `WithV0Compatibility` |
 |---|---:|---:|---:|
@@ -670,8 +670,8 @@ The legacy Server can accept an Agent directly and create its Runner internally:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 server, err := a2aserver.New(
@@ -685,9 +685,9 @@ A v1 Server requires the application to construct the Runner and Agent Card expl
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
 )
 
 agentRunner := runner.NewRunner(
@@ -731,8 +731,8 @@ The legacy `WithAgent` path uses the Agent Card name as the Runner app name. Whe
 Clients that only use the default `A2AAgent` behavior usually need only an import-path change:
 
 ```diff
-- a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-+ a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent/v1"
+- a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent"
++ a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent/v1"
 ```
 
 `WithAgentCardURL`, `WithEnableStreaming`, `WithTransferStateKey`, and `WithUserIDHeader` retain their purpose. Code that uses `WithAgentCard`, underlying client options, custom converters, mappers, or hooks must also migrate the related types and imports to `trpc-a2a-go/v2` and update signatures as described below.
@@ -758,7 +758,7 @@ Users of the default Server and A2AAgent behavior only need the regular configur
 | `WithProcessorBuilder` | No one-to-one replacement; wrap the built-in processor with `WithProcessMessageHook`, or use `trpc-a2a-go/v2/server.NewA2AServer(customTaskManager, ...)` for a fully custom execution path |
 | `WithStreamingEventType` | Remove it; the built-in v1 converter uses artifact/status events, so Clients that consumed Message-shaped streams must consume those events or install a custom `EventToA2AConverter` |
 | `WithStructuredTaskErrors` | Remove it; v1 uses unified Task failure and structured-error semantics, and generated failures can be rewritten through `WithResponseRewriter` or a processor hook |
-| `WithStreamingRespHandler` | Remove it; the unified `A2AEventConverter` converts remote responses and the application continues to consume tRPC-Agent-Go events |
+| `WithStreamingRespHandler` | Remove it; the unified `A2AEventConverter` converts remote responses and the application continues to consume Cool Agent Go events |
 | `EventToA2AMessage` | Remove the unary conversion method; retain only `ConvertStreamingToA2AMessage`, which returns `protocol.StreamEvent` |
 | `EventToA2APartMapper` | Change the return type from `[]protocol.Part` to `[]*protocol.Part` |
 | `A2AEventConverter` | Change inputs from v0 `MessageResult`/`StreamingMessageEvent` to v1 `SendMessageResponse`/`StreamResponse` |
@@ -785,7 +785,7 @@ A retaining TaskManager is required when a legacy Client explicitly sends `block
 
 The v1 `trpc-a2a-go` module contains `compat/v0`, which parses the frozen v0.2.x wire types, translates them into v1 requests, calls the same TaskManager, and translates the result back.
 
-tRPC-Agent-Go exposes this as an opt-in server option:
+Cool Agent Go exposes this as an opt-in server option:
 
 ```go
 server, err := a2aserver.New(
@@ -797,7 +797,7 @@ server, err := a2aserver.New(
 
 Both protocol generations use the same endpoint, authentication chain, `MessageProcessor`, and TaskManager.
 
-The raw `compat/v0` converter preserves the v0 default: an omitted `blocking` means non-blocking. The tRPC-Agent-Go compatibility option deliberately adapts only that omitted value to blocking so unchanged v0 clients can use the default request-bound TaskManager. Explicit `blocking=false` remains non-blocking.
+The raw `compat/v0` converter preserves the v0 default: an omitted `blocking` means non-blocking. The Cool Agent Go compatibility option deliberately adapts only that omitted value to blocking so unchanged v0 clients can use the default request-bound TaskManager. Explicit `blocking=false` remains non-blocking.
 
 | v0.2.x client operation | Default stateless TaskManager | Retaining TaskManager |
 |---|---:|---:|
@@ -818,7 +818,7 @@ With a retaining TaskManager, both protocol generations connected through the sa
 
 The compatibility layer preserves business semantics when legacy requests enter the new execution path; it does not reproduce every legacy Server wire response byte for byte.
 
-Integration tests with the current tRPC-Agent-Go legacy and v1 A2AAgent cover Agent Card discovery, blocking and streaming text, user and context/session IDs, RuntimeState, reasoning, tool calls and results, code execution, `state_delta`, files, and multimodal content. Both A2AAgent generations convert protocol results into common tRPC-Agent-Go events, so the parent Agent usually does not need to distinguish the underlying result type.
+Integration tests with the current Cool Agent Go legacy and v1 A2AAgent cover Agent Card discovery, blocking and streaming text, user and context/session IDs, RuntimeState, reasoning, tool calls and results, code execution, `state_delta`, files, and multimodal content. Both A2AAgent generations convert protocol results into common Cool Agent Go events, so the parent Agent usually does not need to distinguish the underlying result type.
 
 Migration still needs to account for these observable differences:
 
@@ -829,7 +829,7 @@ Migration still needs to account for these observable differences:
 - Only the first authentication scheme from a multi-scheme v0 push-notification configuration is retained in v1.
 - Message IDs, Task IDs, timestamps, enum values, and raw JSON shapes are not guaranteed to be field-for-field equal across protocol generations.
 
-The compatibility layer targets the v0.2.x wire protocol used by tRPC-Agent-Go, and the automated direct-protocol suite runs against the current `trpc-a2a-go` v0.2.x dependency selected by this repository. Historical tRPC-Agent-Go legacy A2AAgent releases, other v0.2.x versions, custom converters or hooks, gateway authentication, real push delivery, continuation, Redis restart, and cross-node execution must be tested end to end with the application's own dependency versions and deployment topology.
+The compatibility layer targets the v0.2.x wire protocol used by Cool Agent Go, and the automated direct-protocol suite runs against the current `trpc-a2a-go` v0.2.x dependency selected by this repository. Historical Cool Agent Go legacy A2AAgent releases, other v0.2.x versions, custom converters or hooks, gateway authentication, real push delivery, continuation, Redis restart, and cross-node execution must be tested end to end with the application's own dependency versions and deployment topology.
 
 ### Migration checklist
 

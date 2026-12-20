@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
 )
 
 func TestClient_CreateSummary(t *testing.T) {

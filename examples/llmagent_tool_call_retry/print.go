@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 func printBanner(modelName string, location string, failures int) {

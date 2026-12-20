@@ -1,31 +1,34 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/tailor
+module github.com/aqcool/cool-agent-go/examples/tailor
 
 go 1.24.1
 
 toolchain go1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../../model/anthropic
-	trpc.group/trpc-go/trpc-agent-go/model/gemini => ../../model/gemini
-	trpc.group/trpc-go/trpc-agent-go/model/ollama => ../../model/ollama
-	trpc.group/trpc-go/trpc-agent-go/model/provider => ../../model/provider
-	trpc.group/trpc-go/trpc-agent-go/model/tiktoken => ../../model/tiktoken
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/model/anthropic => ../../model/anthropic
+	github.com/aqcool/cool-agent-go/model/gemini => ../../model/gemini
+	github.com/aqcool/cool-agent-go/model/ollama => ../../model/ollama
+	github.com/aqcool/cool-agent-go/model/provider => ../../model/provider
+	github.com/aqcool/cool-agent-go/model/tiktoken => ../../model/tiktoken
 )
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/model/provider v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/model/tiktoken v0.0.0-20251126064502-c8c2594d2519
 	github.com/ollama/ollama v0.17.1
 	github.com/openai/openai-go v1.12.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/model/provider v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/model/tiktoken v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.17.0 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
@@ -72,7 +75,4 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/ollama v1.12.0 // indirect
 )

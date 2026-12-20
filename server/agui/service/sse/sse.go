@@ -20,11 +20,11 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	aguisse "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/encoding/sse"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/eventstream"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/eventstream"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/service"
 )
 
 // sse is a SSE service implementation.

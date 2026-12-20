@@ -16,10 +16,10 @@ import (
 	"runtime/debug"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/elastic/go-elasticsearch/v9/typedapi/types"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 // esConverter converts a filter condition to an Elasticsearch query.

@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	toolpkg "github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	toolpkg "trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const testPNG = "image/png"

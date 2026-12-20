@@ -13,8 +13,8 @@ import (
 	"context"
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type weightedCaseAggregator struct {

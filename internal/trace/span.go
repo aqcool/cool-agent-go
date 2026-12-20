@@ -15,8 +15,8 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	telemetrytrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/agent"
+	telemetrytrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 // StartSpan returns a no-op span when tracing is disabled for the invocation.

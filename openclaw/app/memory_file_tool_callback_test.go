@@ -15,13 +15,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/memoryfile"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/memoryfile"
 )
 
 const (

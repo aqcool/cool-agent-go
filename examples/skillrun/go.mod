@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/skillrun
+module github.com/aqcool/cool-agent-go/examples/skillrun
 
 go 1.23.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/container => ../../codeexecutor/container
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/codeexecutor/container => ../../codeexecutor/container
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/codeexecutor/container v0.5.0
 	github.com/google/uuid v1.6.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/container v0.5.0
 )
 
 require (

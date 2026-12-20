@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	promptcore "trpc.group/trpc-go/trpc-agent-go/internal/prompt/core"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	promptcore "github.com/aqcool/cool-agent-go/internal/prompt/core"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const (

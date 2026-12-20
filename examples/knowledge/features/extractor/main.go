@@ -35,14 +35,14 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling"
-	urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/docling"
+	urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 
 	// Register readers.
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
-	pdfreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	pdfreader "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 var (
@@ -281,7 +281,7 @@ func downloadURL(ctx context.Context, rawURL string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "trpc-agent-go/docling-example")
+	req.Header.Set("User-Agent", "cool-agent-go/docling-example")
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {

@@ -15,7 +15,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/todo"
+	"github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 // DefaultNudgeFormatter is the only piece of model-facing prompt

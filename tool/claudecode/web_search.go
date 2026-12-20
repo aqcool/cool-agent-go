@@ -22,10 +22,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	"github.com/google/uuid"
 	"golang.org/x/net/html"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 type codeSearchBackend interface {

@@ -17,10 +17,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 const emptyCompletedEvent = `{"type":"response.completed","response":{"id":"resp_terminal","status":"completed","created_at":1700000000,"output":[]}}`

@@ -9,7 +9,7 @@
 
 package tencentdb
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 type offloadResponseEnvelope[T any] struct {
 	Code      int    `json:"code"`

@@ -35,25 +35,25 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	localexec "github.com/aqcool/cool-agent-go/codeexecutor/local"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/react"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/arxivsearch"
+	"github.com/aqcool/cool-agent-go/tool/file"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch"
+	"github.com/aqcool/cool-agent-go/tool/wikipedia"
 	"github.com/google/uuid"
 	"github.com/ledongthuc/pdf"
 	"github.com/xuri/excelize/v2"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	localexec "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/react"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch"
-	"trpc.group/trpc-go/trpc-agent-go/tool/file"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch"
-	"trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
 )
 
 var (
@@ -92,7 +92,7 @@ var (
 const (
 	defaultDatasetPath = "../data/gaia_2023_level1_validation.json"
 	defaultDataDir     = "../data"
-	defaultOutputPath  = "../results/trpc-agent-go.json"
+	defaultOutputPath  = "../results/cool-agent-go.json"
 	defaultModelName   = "deepseek-v4-flash"
 
 	maxDocChars = 100000
@@ -424,7 +424,7 @@ DO NOT include explanations, units, or additional text after "FINAL ANSWER:"`
 func main() {
 	flag.Parse()
 
-	log.Printf("Starting GAIA Benchmark evaluation for trpc-agent-go")
+	log.Printf("Starting GAIA Benchmark evaluation for cool-agent-go")
 	log.Printf("Dataset: %s", *datasetPath)
 	log.Printf("Data directory: %s", *dataDir)
 	log.Printf("Max tasks: %d", *maxTasks)
@@ -1488,7 +1488,7 @@ func runBenchmark(ag agent.Agent, tasks []GAIATask) SummaryResult {
 		}
 	}
 
-	return calculateSummary("trpc-agent-go", results)
+	return calculateSummary("cool-agent-go", results)
 }
 
 const audioAttachmentHint = `This is an audio file.
@@ -1934,7 +1934,7 @@ func saveResults(summary SummaryResult, path string) error {
 
 func printSummary(summary SummaryResult) {
 	fmt.Println("\n" + strings.Repeat("=", 60))
-	fmt.Println("GAIA Benchmark Results - trpc-agent-go")
+	fmt.Println("GAIA Benchmark Results - cool-agent-go")
 	fmt.Println(strings.Repeat("=", 60))
 	fmt.Printf("Total Tasks:      %d\n", summary.TotalTasks)
 	fmt.Printf("Correct Count:    %d\n", summary.CorrectCount)

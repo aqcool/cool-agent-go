@@ -19,9 +19,9 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore"
-	"trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
+	"github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 // mockPostgresClient implements postgres.Client for testing.

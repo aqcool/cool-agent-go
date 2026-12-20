@@ -13,11 +13,11 @@ import (
 	"context"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/telemetry/metric/histogram"
+	"github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/metric/histogram"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
 )
 
 var (

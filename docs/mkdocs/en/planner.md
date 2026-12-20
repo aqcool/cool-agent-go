@@ -130,7 +130,7 @@ type Options struct {
     ReasoningEffort *string
     // ThinkingEnabled enables thinking mode for models that support it.
     // Effective for DeepSeek v4 models, and for Claude / Gemini models via
-    // the OpenAI API. When left nil, trpc-agent-go does not emit the
+    // the OpenAI API. When left nil, cool-agent-go does not emit the
     // "thinking" field at all; the provider then applies its own default
     // (DeepSeek v4's server-side default is "enabled").
     ThinkingEnabled *bool
@@ -149,9 +149,9 @@ Example:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/planner/builtin"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/planner/builtin"
 )
 
 // Create model instance.
@@ -194,10 +194,10 @@ Usage example:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/planner/react"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/planner/react"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Create model instance.
@@ -224,7 +224,7 @@ llmAgent := llmagent.New(
 )
 ```
 
-For complete code examples, please refer to [examples/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/react).
+For complete code examples, please refer to [examples/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/react).
 
 ## Custom Planner
 

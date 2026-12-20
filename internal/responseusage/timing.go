@@ -10,7 +10,7 @@
 // Package responseusage provides helpers for attaching response usage metadata.
 package responseusage
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // PartialState stores reusable usage state for partial responses.
 type PartialState struct {

@@ -24,15 +24,15 @@ import (
 	"strings"
 	"time"
 
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/toolorder"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
+	"github.com/aqcool/cool-agent-go/model/internal/modeltailoring"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/google/uuid"
 	"github.com/ollama/ollama/api"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolorder"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/internal/modeltailoring"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 // Model implements the model.Model interface for Ollama API.

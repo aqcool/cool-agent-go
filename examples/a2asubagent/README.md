@@ -1,6 +1,6 @@
 # A2A Sub-Agent System Example
 
-This is an A2A (Agent-to-Agent) protocol example based on trpc-agent-go, demonstrating how to create, deploy, and interact with multiple AI agents. The system adopts a coordinator pattern, managing multiple specialized sub-agents through a central coordinator agent.
+This is an A2A (Agent-to-Agent) protocol example based on cool-agent-go, demonstrating how to create, deploy, and interact with multiple AI agents. The system adopts a coordinator pattern, managing multiple specialized sub-agents through a central coordinator agent.
 
 ## Project Structure
 
@@ -264,6 +264,6 @@ You can configure different agent addresses by modifying the `agentURLS` variabl
 
 ## More Information
 
-- [trpc-agent-go Documentation](https://github.com/trpc-group/trpc-agent-go)
+- [cool-agent-go Documentation](https://github.com/aqcool/cool-agent-go)
 - [A2A Protocol Specification](https://a2a-spec.org/)
 - [OpenAI API Documentation](https://platform.openai.com/docs)

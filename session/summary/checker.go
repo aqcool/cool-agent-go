@@ -13,15 +13,15 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/modelcontext"
-	"trpc.group/trpc-go/trpc-agent-go/internal/summarytoken"
-	"trpc.group/trpc-go/trpc-agent-go/internal/summarytrigger"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummaryscope "trpc.group/trpc-go/trpc-agent-go/session/internal/summaryscope"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/modelcontext"
+	"github.com/aqcool/cool-agent-go/internal/summarytoken"
+	"github.com/aqcool/cool-agent-go/internal/summarytrigger"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	isummaryscope "github.com/aqcool/cool-agent-go/session/internal/summaryscope"
 )
 
 // Checker defines a function type for checking if summarization is needed.

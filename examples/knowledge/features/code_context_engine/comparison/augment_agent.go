@@ -15,13 +15,13 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	mcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/tool"
+	mcp "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 type augmentCodeAgentRunner struct {
@@ -101,7 +101,7 @@ func (r *augmentCodeAgentRunner) Close() error {
 const augmentCodeSearchAgentInstruction = `You are a repository code assistant.
 
 When calling augment_code_search, always use:
-- repo_owner: trpc-group
-- repo_name:  trpc-agent-go
+- repo_owner: aqcool
+- repo_name:  cool-agent-go
 - branch:     main
 `

@@ -19,10 +19,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	ichannel "github.com/aqcool/cool-agent-go/graph/internal/channel"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	ichannel "trpc.group/trpc-go/trpc-agent-go/graph/internal/channel"
 )
 
 const (

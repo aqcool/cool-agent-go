@@ -1,20 +1,20 @@
-# tRPC-Agent-Go: Building an Enterprise-Grade, Secure, and Controllable OpenClaw Runtime
+# Cool Agent Go: Building an Enterprise-Grade, Secure, and Controllable OpenClaw Runtime
 
 ## Introduction
 
-As Agents move from one-off Q&A into long-running scenarios, what truly determines usability is often no longer whether a single response is clever, but whether the Agent can reliably connect to message entry points, manage sessions and memory, handle images and files, execute tools, keep running, and remain operable. This article focuses on the `openclaw` implementation in tRPC-Agent-Go. The first half introduces message entry integration, installation and configuration, and actual usage results, then returns to the Runtime's assembly model, core flow, and extension boundaries.
+As Agents move from one-off Q&A into long-running scenarios, what truly determines usability is often no longer whether a single response is clever, but whether the Agent can reliably connect to message entry points, manage sessions and memory, handle images and files, execute tools, keep running, and remain operable. This article focuses on the `openclaw` implementation in Cool Agent Go. The first half introduces message entry integration, installation and configuration, and actual usage results, then returns to the Runtime's assembly model, core flow, and extension boundaries.
 
 ## Preface
 
-> tRPC-Agent-Go is an autonomous multi-Agent framework for Go, with capabilities such as tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability.  
+> Cool Agent Go is an autonomous multi-Agent framework for Go, with capabilities such as tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability.<br>
 >
 > GitHub open-source repository:
-> [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go).
+> [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go).
 >
 > `openclaw` directory:
-> [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw).
+> [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw).
 
-The `openclaw` implementation in tRPC-Agent-Go is not a one-to-one copy of the official OpenClaw engineering structure, protocol details, or runtime implementation. Instead, it is a Go implementation of the OpenClaw shape for "long-running operation, multiple entry points, continuous scheduling, and extensible tools and skills" based on the existing abstractions in tRPC-Agent-Go. Users can initiate messages from Telegram, a local terminal, or a custom Channel. `openclaw` then uses Gateway, Runner, Session, Memory, Tool, and Skill to organize a complete Agent execution flow and safely send results back to the same session.
+The `openclaw` implementation in Cool Agent Go is not a one-to-one copy of the official OpenClaw engineering structure, protocol details, or runtime implementation. Instead, it is a Go implementation of the OpenClaw shape for "long-running operation, multiple entry points, continuous scheduling, and extensible tools and skills" based on the existing abstractions in Cool Agent Go. Users can initiate messages from Telegram, a local terminal, or a custom Channel. `openclaw` then uses Gateway, Runner, Session, Memory, Tool, and Skill to organize a complete Agent execution flow and safely send results back to the same session.
 
 ## One-Click Download and Trial
 
@@ -22,7 +22,7 @@ For a first-time installation, run:
 
 ```bash
 curl -fsSL \
-  'https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh' \
+  'https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh' \
   | bash
 ```
 
@@ -37,7 +37,7 @@ If you only want to first try the built-in `mock` model in a local terminal, you
 
 ```bash
 curl -fsSL \
-  'https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh' \
+  'https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh' \
   | bash -s -- --profile stdin
 ```
 
@@ -68,7 +68,7 @@ When an Agent enters long-running scenarios, the problem shifts from the effecti
 
 The significance of [OpenClaw](https://github.com/openclaw/openclaw) lies in how it handles these five categories of problems within a single runtime boundary. For the Go ecosystem, this problem is especially meaningful from an engineering perspective: the hard part is often not writing a Bot that can reply to messages, but organizing Gateway, Session, Memory, Tool, file handling, scheduling, and the management plane into a long-running system while reusing existing framework capabilities as much as possible.
 
-The `openclaw` implementation in tRPC-Agent-Go emerged in this context. It uses `Runner` as the execution center, `Session` and `Memory` as the state foundation, and Tool, Skill, ToolSet, and executors as capability extension points. Around them, it adds Gateway, Channel, Cron, upload storage, and a management plane, pushing single-inference capability toward a long-running system.
+The `openclaw` implementation in Cool Agent Go emerged in this context. It uses `Runner` as the execution center, `Session` and `Memory` as the state foundation, and Tool, Skill, ToolSet, and executors as capability extension points. Around them, it adds Gateway, Channel, Cron, upload storage, and a management plane, pushing single-inference capability toward a long-running system.
 
 ## Quick Start
 
@@ -80,7 +80,7 @@ If your goal is to get it running as quickly as possible, do not start with `go 
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -109,7 +109,7 @@ After startup, you are already in local terminal chat mode. Send a simple messag
 If your goal is to develop or modify OpenClaw itself, run it from source. Prepare the following first:
 
 - A Go development environment.
-- The tRPC-Agent-Go repository code.
+- The Cool Agent Go repository code.
 - A message entry credential. The examples in this article use a Telegram Bot Token.
 - An accessible model service, or temporarily use `mock` mode.
 
@@ -344,7 +344,7 @@ flowchart TB
         UPLOADS[Upload Store]
     end
 
-    subgraph tRPC-Agent-Go
+    subgraph Cool Agent Go
         RUNNER[Runner]
         AGENT[LLMAgent / Claude Code Agent]
         SESSION[Session Service]
@@ -391,7 +391,7 @@ When a message enters the system from outside, it usually goes through the follo
 4. Agent calls Tool, Skill, ToolSet, or code executors as needed to generate the final reply.
 5. Gateway hands the reply result back to Channel, and Channel sends it back to the external platform.
 
-In the tRPC-Agent-Go `openclaw` implementation, its responsibility is not to redefine the Agent, but to place the Agent inside a system boundary that can run for a long time and continue to extend.
+In the Cool Agent Go `openclaw` implementation, its responsibility is not to redefine the Agent, but to place the Agent inside a system boundary that can run for a long time and continue to extend.
 
 ### Gateway
 
@@ -446,7 +446,7 @@ In multimodal scenarios, Gateway also takes on standardization responsibilities.
 
 ### Channel
 
-Channel is the most direct interface between the runtime and the outside world. In the tRPC-Agent-Go `openclaw` implementation, it acts as the platform protocol adapter, converting a platform's message protocol into requests Gateway can understand, and converting Gateway's replies back into that platform's sending format.
+Channel is the most direct interface between the runtime and the outside world. In the Cool Agent Go `openclaw` implementation, it acts as the platform protocol adapter, converting a platform's message protocol into requests Gateway can understand, and converting Gateway's replies back into that platform's sending format.
 
 OpenClaw keeps the Channel interface constraints relatively lightweight:
 
@@ -561,7 +561,7 @@ This is also why, in long-running assistant scenarios, the stability of `session
 
 ### Agent Runtime Capabilities
 
-After Gateway, `openclaw` directly reuses the existing execution system in tRPC-Agent-Go. In the current implementation, the configurable core capabilities include:
+After Gateway, `openclaw` directly reuses the existing execution system in Cool Agent Go. In the current implementation, the configurable core capabilities include:
 
 - Agent types: `llm`, `claude-code`
 - Session backend: `inmemory`, `redis`, `sqlite`, `mysql`, `postgres`, `clickhouse`
@@ -626,7 +626,7 @@ flowchart LR
     B3 --> C1 --> C2
 ```
 
-The significance of this assembly order is that the underlying dependencies, execution core, and peripheral entry points are clearly layered. Model is still provided by the `model` implementation, Session and Memory are still provided by their respective backends, and Tool, ToolSet, and Skill still use the native tRPC-Agent-Go system. `openclaw` is responsible for assembling these capabilities into a complete runtime.
+The significance of this assembly order is that the underlying dependencies, execution core, and peripheral entry points are clearly layered. Model is still provided by the `model` implementation, Session and Memory are still provided by their respective backends, and Tool, ToolSet, and Skill still use the native Cool Agent Go system. `openclaw` is responsible for assembling these capabilities into a complete runtime.
 
 ### Checking Registered Capabilities
 
@@ -657,10 +657,10 @@ The distribution entry point in the public repository is a ready-made example. I
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/stdin"
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/telegram"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/stdin"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/telegram"
 )
 ```
 
@@ -670,13 +670,13 @@ The significance of this approach is that the runtime main flow remains stable, 
 
 When adding a new message entry point, you should usually extend Channel rather than modifying Gateway or Runner. The reason is that the main execution flow after Gateway is already unified, and a new entry point mainly takes on two responsibilities: "receiving messages" and "sending messages."
 
-The Telegram plugin in the public repository is a relatively complete example. Under [`openclaw/plugins/telegram`](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram), it registers the `telegram` type into the Channel registry:
+The Telegram plugin in the public repository is a relatively complete example. Under [`openclaw/plugins/telegram`](https://github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram), it registers the `telegram` type into the Channel registry:
 
 ```go
 package telegram
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func init() {
@@ -744,21 +744,21 @@ In real deployments, the following practices are usually the most important.
 
 ## Summary
 
-The `openclaw` implementation in tRPC-Agent-Go is a long-running Runtime shape built on top of the existing Agent framework. It does not aim to fully align with the official OpenClaw engineering structure. Instead, it prioritizes reusing existing capabilities such as `Runner`, `Session`, `Memory`, `Tool`, `Skill`, `ToolSet`, and executors, then organizes them through Gateway, Channel, Cron, upload storage, and management capabilities into a system closer to a real assistant product.
+The `openclaw` implementation in Cool Agent Go is a long-running Runtime shape built on top of the existing Agent framework. It does not aim to fully align with the official OpenClaw engineering structure. Instead, it prioritizes reusing existing capabilities such as `Runner`, `Session`, `Memory`, `Tool`, `Skill`, `ToolSet`, and executors, then organizes them through Gateway, Channel, Cron, upload storage, and management capabilities into a system closer to a real assistant product.
 
 The first half of this article explains the installation, configuration, and joint debugging process of the public release, and uses Telegram and local terminal entry points to demonstrate the runtime shape. The second half returns to the Runtime itself, covering its assembly model and extension boundaries. After this flow is running, the message access, file processing, tool calling, session management, and continuous operation capabilities provided by `openclaw` can also continue to expand to Telegram, STDIN, and other Webhook entry points.
 
 ## Usage and Community
 
 - GitHub repository:
-  [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+  [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 - `openclaw` directory:
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)
 - Installation instructions:
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INSTALL.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INSTALL.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/INSTALL.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/INSTALL.md)
 - Telegram plugin:
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram](https://github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram)
 
-If you are interested in how this kind of long-running Agent Runtime can be implemented in the Go ecosystem, you are welcome to keep building together, and you are also welcome to give the GitHub repository [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go) a Star.
+If you are interested in how this kind of long-running Agent Runtime can be implemented in the Go ecosystem, you are welcome to keep building together, and you are also welcome to give the GitHub repository [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go) a Star.
 
 You are welcome to use GitHub Issues to discuss framework usage experience, share practical cases, and talk about improvement ideas.

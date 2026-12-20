@@ -1,48 +1,48 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/knowledge
+module github.com/aqcool/cool-agent-go/examples/knowledge
 
 go 1.24.6
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang => ../../knowledge/document/reader/golang
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python => ../../knowledge/document/reader/python
-	trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini => ../../knowledge/embedder/gemini
-	trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore/age => ../../knowledge/graphstore/age
-	trpc.group/trpc-go/trpc-agent-go/knowledge/ocr/tesseract => ../../knowledge/ocr/tesseract
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/chroma => ../../knowledge/vectorstore/chroma
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/clickhouse => ../../knowledge/vectorstore/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch => ../../knowledge/vectorstore/elasticsearch
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/milvus => ../../knowledge/vectorstore/milvus
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector => ../../knowledge/vectorstore/pgvector
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/sqlitevec => ../../knowledge/vectorstore/sqlitevec
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector => ../../knowledge/vectorstore/tcvector
-	trpc.group/trpc-go/trpc-agent-go/storage/chroma => ../../storage/chroma
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse => ../../storage/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch => ../../storage/elasticsearch
-	trpc.group/trpc-go/trpc-agent-go/storage/milvus => ../../storage/milvus
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../storage/postgres
-	trpc.group/trpc-go/trpc-agent-go/storage/tcvector => ../../storage/tcvector
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/golang => ../../knowledge/document/reader/golang
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/python => ../../knowledge/document/reader/python
+	github.com/aqcool/cool-agent-go/knowledge/embedder/gemini => ../../knowledge/embedder/gemini
+	github.com/aqcool/cool-agent-go/knowledge/graphstore/age => ../../knowledge/graphstore/age
+	github.com/aqcool/cool-agent-go/knowledge/ocr/tesseract => ../../knowledge/ocr/tesseract
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma => ../../knowledge/vectorstore/chroma
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse => ../../knowledge/vectorstore/clickhouse
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch => ../../knowledge/vectorstore/elasticsearch
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus => ../../knowledge/vectorstore/milvus
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector => ../../knowledge/vectorstore/pgvector
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/sqlitevec => ../../knowledge/vectorstore/sqlitevec
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector => ../../knowledge/vectorstore/tcvector
+	github.com/aqcool/cool-agent-go/storage/chroma => ../../storage/chroma
+	github.com/aqcool/cool-agent-go/storage/clickhouse => ../../storage/clickhouse
+	github.com/aqcool/cool-agent-go/storage/elasticsearch => ../../storage/elasticsearch
+	github.com/aqcool/cool-agent-go/storage/milvus => ../../storage/milvus
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../storage/postgres
+	github.com/aqcool/cool-agent-go/storage/tcvector => ../../storage/tcvector
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/golang v0.0.0-20260602121024-664ebd0ab56d
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v0.5.0
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/python v1.11.0
+	github.com/aqcool/cool-agent-go/knowledge/graphstore/age v0.0.0-20260602121024-664ebd0ab56d
+	github.com/aqcool/cool-agent-go/knowledge/ocr/tesseract v0.0.0-20251203120347-0b4d62cb115d
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma v0.0.0-20260904110919-05fc562ab374
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse v0.0.0
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v0.2.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus v0.8.1-0.20251222024650-ea147adf3d21
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v0.2.0
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/sqlitevec v1.9.0
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector v0.2.0
+	github.com/aqcool/cool-agent-go/storage/chroma v0.0.0-20260918030357-77622b3d26d9 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.9.0
 	github.com/getkin/kin-openapi v0.131.0
 	github.com/jackc/pgx/v5 v5.7.2
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang v0.0.0-20260602121024-664ebd0ab56d
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf v0.5.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python v1.11.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore/age v0.0.0-20260602121024-664ebd0ab56d
-	trpc.group/trpc-go/trpc-agent-go/knowledge/ocr/tesseract v0.0.0-20251203120347-0b4d62cb115d
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/chroma v0.0.0-20260904110919-05fc562ab374
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/clickhouse v0.0.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch v0.2.1
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/milvus v0.8.1-0.20251222024650-ea147adf3d21
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector v0.2.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/sqlitevec v1.9.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector v0.2.0
-	trpc.group/trpc-go/trpc-agent-go/storage/chroma v0.0.0-20260918030357-77622b3d26d9 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v1.9.0
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
 )
 
@@ -52,6 +52,10 @@ require (
 	github.com/ClickHouse/ch-go v0.65.1 // indirect
 	github.com/ClickHouse/clickhouse-go/v2 v2.34.0 // indirect
 	github.com/andybalholm/brotli v1.1.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5 // indirect
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v0.2.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/milvus v0.8.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/tcvector v1.12.0 // indirect
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/blang/semver/v4 v4.0.0 // indirect
@@ -216,8 +220,4 @@ require (
 	k8s.io/apimachinery v0.32.3 // indirect
 	sigs.k8s.io/yaml v1.4.0 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch v0.2.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/milvus v0.8.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/tcvector v1.12.0 // indirect
 )

@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"time"
 
-	promptiterengine "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	promptiterengine "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 func printProgress(runID string, run *promptiterengine.RunResult) {

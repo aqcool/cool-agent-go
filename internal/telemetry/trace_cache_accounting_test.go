@@ -15,8 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/attribute"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/model"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 func TestBuildResponseAttributes_PromptCacheAccounting(t *testing.T) {

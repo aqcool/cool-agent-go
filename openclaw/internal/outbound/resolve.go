@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/channel/telegram"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/channel/telegram"
 )
 
 var ErrTargetUnavailable = errors.New("outbound: unable to resolve target")

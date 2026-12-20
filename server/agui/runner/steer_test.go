@@ -15,14 +15,14 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	"github.com/aqcool/cool-agent-go/agent"
+	agentevent "github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/steerext"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	agentevent "trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/steerext"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
 )
 
 func TestRunQueuedUserMessageConsumedTrackedInMessagesSnapshot(t *testing.T) {

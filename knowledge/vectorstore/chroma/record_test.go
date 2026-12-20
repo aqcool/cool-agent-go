@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/chroma"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	storage "github.com/aqcool/cool-agent-go/storage/chroma"
 )
 
 func TestDocToRecordAndBack(t *testing.T) {

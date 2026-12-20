@@ -12,8 +12,8 @@ import (
 	"context"
 	"reflect"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 const (

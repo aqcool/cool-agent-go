@@ -14,8 +14,8 @@ package transfer
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 type transferMessageContextKey struct{}

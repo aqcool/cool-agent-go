@@ -13,8 +13,8 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestWithStreamingChannelBufSize(t *testing.T) {

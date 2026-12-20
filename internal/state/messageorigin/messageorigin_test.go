@@ -11,8 +11,8 @@ package messageorigin
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 func TestMarkAndContainsOrigins(t *testing.T) {

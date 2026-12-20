@@ -17,12 +17,12 @@ import (
 	"sort"
 	"strings"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	iloss "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/loss"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	iloss "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/loss"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
 )
 
 // BackwardOptions configures backward-stage execution behavior.

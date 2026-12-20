@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/agent/trace"
 )
 
 const skillLoadToolName = "skill_load"

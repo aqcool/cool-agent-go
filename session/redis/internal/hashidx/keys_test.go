@@ -12,8 +12,8 @@ package hashidx
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestKeyBuilder_SessionMetaKey(t *testing.T) {

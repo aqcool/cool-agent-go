@@ -16,8 +16,8 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/storage/postgres"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/storage/postgres"
 )
 
 // testClient wraps a postgres.Client for testing

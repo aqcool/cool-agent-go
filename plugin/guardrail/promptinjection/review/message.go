@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"text/template"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const defaultSystemPromptText = `You are the guardian reviewer for prompt injection detection.

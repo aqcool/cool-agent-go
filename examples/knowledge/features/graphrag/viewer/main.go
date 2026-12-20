@@ -27,8 +27,8 @@ import (
 	"strings"
 	"time"
 
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 	_ "github.com/jackc/pgx/v5/stdlib"
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
 )
 
 //go:embed index.html

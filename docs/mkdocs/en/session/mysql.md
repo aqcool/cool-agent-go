@@ -68,7 +68,7 @@ MySQL storage is suitable for production environments and applications requiring
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 // Minimal configuration
 sessionService, err := mysql.NewService(
@@ -95,8 +95,8 @@ sessionService, err := mysql.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-    sessionmysql "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/storage/mysql"
+    sessionmysql "github.com/aqcool/cool-agent-go/session/mysql"
 )
 
 mysql.RegisterMySQLInstance("my-mysql-instance",
@@ -339,7 +339,7 @@ CREATE TABLE IF NOT EXISTS `{{PREFIX}}user_states` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-See [session/mysql/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql) for full table definitions.
+See [session/mysql/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql) for full table definitions.
 
 ## Version Upgrade
 

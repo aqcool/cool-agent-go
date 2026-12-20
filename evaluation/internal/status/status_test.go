@@ -12,9 +12,9 @@ package status
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalstatus "github.com/aqcool/cool-agent-go/evaluation/status"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalstatus "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
 )
 
 func TestSummarizePrecedence(t *testing.T) {

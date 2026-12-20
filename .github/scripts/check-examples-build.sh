@@ -47,7 +47,7 @@ main() {
 	# Build each module and record failures.
 	local -a failed_modules=()
 	local module_dir module_path build_out_dir
-	build_out_dir="$(mktemp -d -t trpc-agent-go-examples-build-XXXXXX)"
+	build_out_dir="$(mktemp -d -t cool-agent-go-examples-build-XXXXXX)"
 	trap "rm -rf \"$build_out_dir\"" EXIT
 	for modfile in "${mod_files[@]}"; do
 		module_dir="$(dirname "$modfile")"

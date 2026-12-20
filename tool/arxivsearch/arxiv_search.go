@@ -19,12 +19,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch/internal/arxiv"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/arxivsearch/internal/arxiv"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 var (

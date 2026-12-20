@@ -1,6 +1,6 @@
 # Event Usage Documentation
 
-Event is the core communication mechanism between Agent and users in trpc-agent-go. It's like a message envelope that carries Agent response content, tool call results, error information, etc. Through Event, you can understand Agent's working status in real-time, handle streaming responses, implement multi-Agent collaboration, and track tool execution.
+Event is the core communication mechanism between Agent and users in cool-agent-go. It's like a message envelope that carries Agent response content, tool call results, error information, etc. Through Event, you can understand Agent's working status in real-time, handle streaming responses, implement multi-Agent collaboration, and track tool execution.
 
 ## Event Overview
 
@@ -313,7 +313,7 @@ For code execution related events, use `Event.Tag` to distinguish between code a
 - **Code Execution Event**: `Response.Object == "postprocessing.code_execution"` and `Event.ContainsTag(event.TagCodeExecution)`
 - **Execution Result Event**: `Response.Object == "postprocessing.code_execution"` and `Event.ContainsTag(event.TagCodeExecutionResult)`
 
-The related constants are defined in the `trpc.group/trpc-go/trpc-agent-go/event` package.
+The related constants are defined in the `github.com/aqcool/cool-agent-go/event` package.
 
 #### Helper: Detect Runner Completion
 
@@ -484,7 +484,7 @@ side.
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -516,8 +516,8 @@ It must be JSON-marshalable (string/map/struct, etc.).
 import (
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func handleEvents(eventChan <-chan *event.Event) {

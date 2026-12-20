@@ -9,11 +9,11 @@
 package trpcagent
 
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type session struct {

@@ -14,9 +14,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // Test that when a node returns State{messages: MessageOp}, execution still

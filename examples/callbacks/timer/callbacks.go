@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/tool"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"

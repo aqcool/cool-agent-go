@@ -1,10 +1,11 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/claudecode
+module github.com/aqcool/cool-agent-go/tool/claudecode
 
 go 1.24.1
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/bmatcuk/doublestar/v4 v4.9.1
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/google/uuid v1.6.0
@@ -12,7 +13,6 @@ require (
 	github.com/stretchr/testify v1.11.1
 	golang.org/x/net v0.38.0
 	golang.org/x/text v0.23.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

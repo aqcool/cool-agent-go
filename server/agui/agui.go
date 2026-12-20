@@ -16,10 +16,10 @@ import (
 	"net/http"
 	"net/url"
 
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/runner"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/service"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // Server provides AG-UI server.

@@ -14,8 +14,8 @@ import (
 	"testing"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
+	"github.com/aqcool/cool-agent-go/server/agui/aggregator"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
 )
 
 func TestOptionsWithAggregatorFactory(t *testing.T) {

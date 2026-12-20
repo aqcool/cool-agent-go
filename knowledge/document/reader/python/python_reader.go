@@ -23,14 +23,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	idocument "trpc.group/trpc-go/trpc-agent-go/knowledge/document/internal/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	codepython "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python/internal/codeast/python"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	itransform "trpc.group/trpc-go/trpc-agent-go/knowledge/internal/transform"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	idocument "github.com/aqcool/cool-agent-go/knowledge/document/internal/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	codepython "github.com/aqcool/cool-agent-go/knowledge/document/reader/python/internal/codeast/python"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	itransform "github.com/aqcool/cool-agent-go/knowledge/internal/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 var supportedExtensions = []string{".py"}

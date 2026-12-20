@@ -18,10 +18,10 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/google/uuid"
 	goredis "github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestLoadOrInitializeSessionStateCoordinatesServiceInstances(t *testing.T) {

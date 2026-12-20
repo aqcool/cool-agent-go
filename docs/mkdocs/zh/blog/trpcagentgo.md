@@ -1,7 +1,7 @@
-# tRPC-Agent-Go：构建智能 AI 应用的 Go 语言 Agent 框架
+# Cool Agent Go：构建智能 AI 应用的 Go 语言 Agent 框架
 
 > tRPC 是腾讯内部覆盖最广的 RPC 开发框架，覆盖了腾讯大多数微服务，服务了如 QQ，腾讯视频，腾讯音乐，QQ 浏览器，腾讯新闻，元宝，电脑、手机管家，腾讯云等业务。其中 [tRPC-Go](https://github.com/trpc-group/trpc-go) 是使用最广的，累计覆盖将近 200w+节点，5w+服务。
-> 2023 年起，LLM 发展迅速，而 Agent 开发框架成为连接 AI 能力与业务应用的重要基础设施。为了便于用户更好的开发 Agent 应用，并方便和 tRPC 微服务结合提供高性能，高可用的服务，tRPC-Go 在 25 年持续深耕 Agent 能力建设，本文将为你全面解读 [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 如何构建智能 AI 应用。
+> 2023 年起，LLM 发展迅速，而 Agent 开发框架成为连接 AI 能力与业务应用的重要基础设施。为了便于用户更好的开发 Agent 应用，并方便和 tRPC 微服务结合提供高性能，高可用的服务，tRPC-Go 在 25 年持续深耕 Agent 能力建设，本文将为你全面解读 [Cool Agent Go](https://github.com/aqcool/cool-agent-go) 如何构建智能 AI 应用。
 
 ## 技术选型和定位
 
@@ -36,7 +36,7 @@
 | 系统复杂度 | Agent 交互复杂，调试困难 | 流程清晰，易于调试和监控 |
 | 技术实现、 | 基于消息传递和对话协议 | 基于状态机和有向图执行 |
 
-### tRPC-Agent-Go 技术定位
+### Cool Agent Go 技术定位
 
 行业与生态现状：随着 LLM 能力的持续突破，Agent 开发框架正成为 AI 应用开发的重要趋势。当前主流的自主多 Agent 框架（如 AutoGen、CrewAI、ADK、Agno 等）主要基于 Python 生态构建，为 Python 开发者提供了丰富的选择。然而，Go 语言凭借其卓越的并发性能、内存安全和部署便利性，在微服务架构中占据重要地位。目前较为成熟的 Go 语言 AI 开发框架大多数专注于编排式架构，主要适用于结构化业务流程，现代 LLM 在复杂推理、动态决策方面能力显著提升，自主多 Agent 框架相比编排式框架具有以下特征：
 
@@ -46,16 +46,16 @@
 
 在我们的业务调研中，腾讯的业务对上面的特性有较强的需求。
 
-因此 tRPC-Agent-Go 框架选型偏向于自主多 Agent 协作的模式和架构。但又存在如下问题
+因此 Cool Agent Go 框架选型偏向于自主多 Agent 协作的模式和架构。但又存在如下问题
 
 1.  对于明确的场景和流程，AI 工作流更合适，能够给出更稳定的输出
 2.  腾讯内部已有大量的 AI 工作流，基于 tRPC 的开发经验，需要对存量进行兼容
 
-基于上面的原因，tRPC-Agent-Go 的核心架构是基于自主多 Agent 协作的框架，同时又提供工作流编排的能力。
+基于上面的原因，Cool Agent Go 的核心架构是基于自主多 Agent 协作的框架，同时又提供工作流编排的能力。
 
-## tRPC-Agent-Go 框架总览
+## Cool Agent Go 框架总览
 
-[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 框架集成了 LLM、智能规划器、会话管理、可观测性和丰富的工具生态系统。支持创建自主 Agent 和半自主 Agent，具备推理能力、工具调用、子 Agent 协作和长期状态保持能力，为开发者提供构建智能应用的完整技术栈。
+[Cool Agent Go](https://github.com/aqcool/cool-agent-go) 框架集成了 LLM、智能规划器、会话管理、可观测性和丰富的工具生态系统。支持创建自主 Agent 和半自主 Agent，具备推理能力、工具调用、子 Agent 协作和长期状态保持能力，为开发者提供构建智能应用的完整技术栈。
 
 ### 整体架构图
 
@@ -148,11 +148,11 @@ model := openai.New("custom-model",
 - 腾讯云 - DeepSeek，Hunyuan 系列
 - 其他云厂商 - 提供 OpenAI 兼容接口的各类模型，如 DeepSeek，Qwen 等
 
-Model 模块的详细介绍详见：[Model - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/model/)
+Model 模块的详细介绍详见：[Model - Cool Agent Go](../model.md)
 
 ### Agent 模块 - Agent 执行引擎
 
-Agent 模块是 tRPC-Agent-Go 的核心组件，提供智能推理引擎和任务编排能力。该模块具备以下核心功能：
+Agent 模块是 Cool Agent Go 的核心组件，提供智能推理引擎和任务编排能力。该模块具备以下核心功能：
 
 - 多样化 Agent 类型：支持 LLM、Chain、Parallel、Cycle、Graph 等不同执行模式
 - 工具调用与集成：提供丰富的外部能力扩展机制
@@ -315,11 +315,11 @@ events, _ := runner.Run(ctx, userID, sessionID,
     model.NewUserMessage("处理这个文档内容"))
 ```
 
-Agent 详细介绍：[Agent - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/agent/)
+Agent 详细介绍：[Agent - Cool Agent Go](../agent.md)
 
 ### Multi-Agent System - 多 Agent 协作系统
 
-tRPC-Agent-Go 采用 SubAgent 机制构建多 Agent 系统，支持多个 Agent 协作处理复杂任务。
+Cool Agent Go 采用 SubAgent 机制构建多 Agent 系统，支持多个 Agent 协作处理复杂任务。
 
 ```go
 // 创建专业领域Agent
@@ -353,7 +353,7 @@ events, err := expertPanel.Run(ctx, &agent.Invocation{
 
 ### Event 模块 - 事件驱动系统
 
-Event 模块是 tRPC-Agent-Go 的事件系统核心，负责 Agent 执行过程中的状态传递和实时通信。通过统一的事件模型，实现 Agent 间解耦通信和透明执行监控。
+Event 模块是 Cool Agent Go 的事件系统核心，负责 Agent 执行过程中的状态传递和实时通信。通过统一的事件模型，实现 Agent 间解耦通信和透明执行监控。
 
 #### 核心特性
 
@@ -631,7 +631,7 @@ agent := llmagent.New(
 )
 ```
 
-Planner 模块的详细介绍请参阅：[Planner - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/planner/)
+Planner 模块的详细介绍请参阅：[Planner - Cool Agent Go](../planner.md)
 
 ### Tool 模块 - 工具调用框架
 
@@ -768,7 +768,7 @@ agent := llmagent.New("mcp-assistant",
     llmagent.WithToolSets([]tool.ToolSet{mcpToolSet}))
 ```
 
-Tool 模块的详细介绍请参阅：[Tool - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/tool/)
+Tool 模块的详细介绍请参阅：[Tool - Cool Agent Go](../tool.md)
 
 ### CodeExecutor 模块 - 代码执行引擎
 
@@ -932,7 +932,7 @@ for event := range eventChan {
 }
 ```
 
-Runner 模块的详细介绍请参阅 [Runner - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/runner/)
+Runner 模块的详细介绍请参阅 [Runner - Cool Agent Go](../runner.md)
 
 ### Memory 模块 - 智能记忆系统
 
@@ -1024,7 +1024,7 @@ runner := runner.NewRunner(
 // → memory_update(id, "张三住在上海", ["个人信息"])
 ```
 
-Memory 模块的详细介绍请参阅：[Memory - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/memory/)
+Memory 模块的详细介绍请参阅：[Memory - Cool Agent Go](../memory/index.md)
 
 ### Session 模块 - 会话管理系统
 
@@ -1101,11 +1101,11 @@ runner := runner.NewRunner(
 eventChan, err := runner.Run(ctx, userID, sessionID, userMessage)
 ```
 
-Session 模块的详细介绍请参阅：[Session - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/session/)
+Session 模块的详细介绍请参阅：[Session - Cool Agent Go](../session.md)
 
 ### Knowledge 模块 - 知识管理系统
 
-Knowledge 模块是 trpc-agent-go 中的知识管理核心组件，它实现了完整的 RAG（检索增强生成）能力。该模块不仅提供了基础的知识存储和检索功能，还支持多种高级特性：
+Knowledge 模块是 cool-agent-go 中的知识管理核心组件，它实现了完整的 RAG（检索增强生成）能力。该模块不仅提供了基础的知识存储和检索功能，还支持多种高级特性：
 
 - 知识源管理
 
@@ -1182,7 +1182,7 @@ agent := llmagent.New(
 )
 ```
 
-Knowledge 模块的详细介绍请参阅：[Knowledge - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/knowledge/)
+Knowledge 模块的详细介绍请参阅：[Knowledge - Cool Agent Go](../knowledge/index.md)
 
 ### Observability 模块 - 可观测性系统
 
@@ -1192,8 +1192,8 @@ Observability 模块集成 OpenTelemetry 标准，在 Agent 执行过程中自�
 
 ```go
 import (
-    agentmetric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    agenttrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    agentmetric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    agenttrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -1259,7 +1259,7 @@ counter.Add(ctx, 1, metric.WithAttributes(
     attribute.String("agent.name", "assistant")))
 ```
 
-Observability 模块的详细介绍请参阅：[可观测 - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/observability/)
+Observability 模块的详细介绍请参阅：[可观测 - Cool Agent Go](../observability.md)
 
 ### Debug Server - 调试服务器
 
@@ -1284,8 +1284,6 @@ debugServer := debug.New(agents)
 http.Handle("/", debugServer.Handler())
 log.Fatal(http.ListenAndServe(":8080", nil))
 ```
-
-Debug Server 的详细介绍请参阅：[调试 - tRPC-Agent-Go](https://trpc-group.github.io/trpc-agent-go/zh/debugserver/)
 
 ### Callbacks 模块 - 回调机制
 
@@ -1389,7 +1387,7 @@ Callbacks 模块通过提供灵活的回调机制，使得 Agent 的行为更可
 
 ### A2A 集成 - Agent 间通信
 
-A2A (Agent-to-Agent) 模块提供 Agent 间通信能力，支持将 tRPC-Agent-Go 的 Agent 快速集成到 A2A 协议中，实现多 Agent 协作以及对外暴露能力。
+A2A (Agent-to-Agent) 模块提供 Agent 间通信能力，支持将 Cool Agent Go 的 Agent 快速集成到 A2A 协议中，实现多 Agent 协作以及对外暴露能力。
 
 #### 快速启动
 
@@ -1421,7 +1419,7 @@ log.Println("A2A服务器已启动: localhost:8080")
 
 ## 业务实践
 
-tRPC-Agent-Go 在内部用诸多应用，在这里介绍下四个业务场景：
+Cool Agent Go 在内部用诸多应用，在这里介绍下四个业务场景：
 
 1.  元宝-深度写作
 
@@ -1439,14 +1437,14 @@ GraphAgent 是核心：其 LLM Node 结合 tRAG 分析意图，流式生成“�
 
 4\. 腾讯视频海外-翻译 Agent
 
-基于 tRPC-Agent-Go 框架 快速构建了四个专业 LLMAgent （剧情提取、术语提取、术语翻译、字幕翻译）形成工作流。框架的封装回调机制将复杂逻辑内聚，对外提供简洁接口，高效完成从原始字幕到多语言终稿的转换。
+基于 Cool Agent Go 框架 快速构建了四个专业 LLMAgent （剧情提取、术语提取、术语翻译、字幕翻译）形成工作流。框架的封装回调机制将复杂逻辑内聚，对外提供简洁接口，高效完成从原始字幕到多语言终稿的转换。
 
 ## 写在最后
 
 特别感谢腾讯各业务单元，包括腾讯元宝、腾讯视频、腾讯新闻、IMA 和 QQ 音乐的宝贵支持和生产环境验证推动框架发展。
 
-感谢优秀的开源框架如 ADK、Agno、CrewAI、AutoGen 等的启发，让 tRPC-Agent-Go 得以站在巨人的肩膀上快速前行！🙏
+感谢优秀的开源框架如 ADK、Agno、CrewAI、AutoGen 等的启发，让 Cool Agent Go 得以站在巨人的肩膀上快速前行！🙏
 
-tRPC-Agent-Go github：[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 欢迎 star！
+Cool Agent Go github：[Cool Agent Go](https://github.com/aqcool/cool-agent-go) 欢迎 star！
 
 除此之外 tRPC 的 Go AI 生态还提供了 A2A（[tRPC-A2A-Go](https://github.com/trpc-group/trpc-a2a-go)）和 MCP 框架（[tRPC-MCP-Go](https://github.com/trpc-group/trpc-mcp-go)）的开发能力也欢迎大家使用。

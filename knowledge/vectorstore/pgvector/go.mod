@@ -1,19 +1,19 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector
+module github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector
 
 go 1.21
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../../storage/postgres
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../../storage/postgres
 )
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/postgres v0.0.0-20251030021201-13c22db836ca
 	github.com/jackc/pgx/v5 v5.7.2
 	github.com/pgvector/pgvector-go v0.2.3
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v0.0.0-20251030021201-13c22db836ca
 )
 
 require (

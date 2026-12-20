@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 // WorkspaceFromContext returns the active profile workspace policy.

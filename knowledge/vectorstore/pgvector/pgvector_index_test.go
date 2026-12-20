@@ -17,9 +17,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/storage/postgres"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/storage/postgres"
 )
 
 // mockClientForIndex is a mock postgres client for index creation testing

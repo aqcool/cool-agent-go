@@ -22,8 +22,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/bmatcuk/doublestar/v4"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const (

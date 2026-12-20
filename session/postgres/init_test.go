@@ -14,10 +14,10 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/postgres"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
 )
 
 func TestCreateTables_Success(t *testing.T) {

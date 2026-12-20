@@ -32,7 +32,7 @@ import (
     "log"
     "os"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 )
 
 embedder := openaiembedder.New(
@@ -54,14 +54,14 @@ if _, err := embedder.GetEmbedding(ctx, "ping"); err != nil {
 ```go
 import (
     // Import PDF reader to support .pdf file parsing
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 ```
 
 
 ## Environment Variables for Running Examples
 
-> The following environment variables are used for running example programs in the [examples/knowledge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge) directory.
+> The following environment variables are used for running example programs in the [examples/knowledge](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge) directory.
 
 ```bash
 # OpenAI API configuration (required when using OpenAI embedder, auto-read by OpenAI SDK)

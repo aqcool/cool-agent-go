@@ -10,7 +10,7 @@ In older versions, `skill_load` wrote unscoped session state keys, so a
 sub-agent could accidentally make the coordinator inject the loaded skill
 body/docs into its own prompt.
 
-trpc-agent-go now scopes skill state keys by agent name, so a sub-agent’s
+cool-agent-go now scopes skill state keys by agent name, so a sub-agent’s
 `skill_load` does **not** automatically inflate the coordinator’s prompt.
 This demo also sets `llmagent.WithEnableCodeExecutionResponseProcessor(false)`
 on both agents so fenced code blocks in assistant text do not auto-execute

@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // TestMetadataPaginationStableDuringUpdatesIntegration exercises metadata pagination against a real PostgreSQL database.

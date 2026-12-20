@@ -15,9 +15,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/latencydiag"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/openclaw/latencydiag"
 )
 
 func TestAppendLatencyDiagnosticsGatewayOptionDisabled(t *testing.T) {

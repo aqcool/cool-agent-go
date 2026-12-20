@@ -8,11 +8,11 @@ Evaluator interface is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Evaluator represents the evaluator interface.
@@ -111,7 +111,7 @@ Example tool trajectory metric configuration:
 ]
 ```
 
-See [examples/evaluation/tooltrajectory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/tooltrajectory) for the full example.
+See [examples/evaluation/tooltrajectory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/tooltrajectory) for the full example.
 
 ## Final Response Evaluator
 
@@ -150,11 +150,11 @@ LLM Judge evaluators implement the `LLMEvaluator` interface, which extends `eval
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
 )
 
 // LLMEvaluator defines the LLM evaluator interface.
@@ -175,9 +175,9 @@ Interface definition:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessagesConstructor builds judge input.
@@ -219,9 +219,9 @@ Interface definition:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResponseScorer extracts scores from judge output.
@@ -248,8 +248,8 @@ Interface definition:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // SamplesAggregator aggregates samples for one turn.
@@ -270,8 +270,8 @@ Interface definition:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // InvocationsAggregator aggregates multi-turn results.
@@ -294,8 +294,8 @@ Example snippet:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 judgeRunner := runner.NewRunner("judge-app", newJudgeAgent())
@@ -315,9 +315,9 @@ LLM Judge evaluators support injecting different operator implementations via `O
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	llmfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	llmfinalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 type minSamplesAggregator struct{}
@@ -375,7 +375,7 @@ Example metric configuration for LLM final response:
 ]
 ```
 
-See [examples/evaluation/llm/finalresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/finalresponse) for the full example.
+See [examples/evaluation/llm/finalresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/finalresponse) for the full example.
 
 ### LLM Hallucination Evaluator
 
@@ -412,7 +412,7 @@ Example metric configuration using `judgeModel`:
 ]
 ```
 
-If you inject a judge runner with `evaluation.WithJudgeRunner(...)`, you can keep `llmJudge` as an empty object in the metric file, as shown in the full example. See [examples/evaluation/llm/hallucination](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/hallucination) for a complete runnable example. That example includes both a normal passing path and a `-force-hallucination` failing path for local validation.
+If you inject a judge runner with `evaluation.WithJudgeRunner(...)`, you can keep `llmJudge` as an empty object in the metric file, as shown in the full example. See [examples/evaluation/llm/hallucination](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/hallucination) for a complete runnable example. That example includes both a normal passing path and a `-force-hallucination` failing path for local validation.
 
 ### LLM Pairwise Comparison Evaluator
 
@@ -609,7 +609,7 @@ Example template metric configuration:
 ]
 ```
 
-See [examples/evaluation/llm/template](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/template) for the full example. It includes both `single_score` and `rubric_scores` template metrics.
+See [examples/evaluation/llm/template](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/template) for the full example. It includes both `single_score` and `rubric_scores` template metrics.
 
 If the judge prompt needs to reference the output of a trace step from agent execution, bind variables as shown below. This kind of metric depends on execution trace, so the evaluation call must pass `agent.WithExecutionTraceEnabled(true)`.
 
@@ -686,7 +686,7 @@ If the judge prompt needs to reference the output of a trace step from agent exe
 ]
 ```
 
-See [examples/evaluation/llm/templatetrace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/templatetrace) for the full trace template example. It shows how to enable execution trace and bind template variables to the input or output of a selected trace step through `source.selector.nodeID`.
+See [examples/evaluation/llm/templatetrace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/templatetrace) for the full trace template example. It shows how to enable execution trace and bind template variables to the input or output of a selected trace step through `source.selector.nodeID`.
 
 ### LLM Rubric Critic Evaluator
 
@@ -847,7 +847,7 @@ Example metric configuration for LLM rubric response:
 ]
 ```
 
-See [examples/evaluation/llm/rubricresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/rubricresponse) for the full example.
+See [examples/evaluation/llm/rubricresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/rubricresponse) for the full example.
 
 ### LLM Rubric Knowledge Recall Evaluator
 
@@ -894,7 +894,7 @@ Example metric configuration for LLM rubric knowledge recall:
 ]
 ```
 
-See [examples/evaluation/llm/knowledgerecall](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/knowledgerecall) for the full example.
+See [examples/evaluation/llm/knowledgerecall](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/knowledgerecall) for the full example.
 
 ## Evaluator Registry
 
@@ -915,8 +915,8 @@ You can register custom evaluators and inject a custom Registry when creating Ag
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
 )
 
 reg := registry.New()
@@ -962,4 +962,4 @@ agentEvaluator, err := evaluation.New(
 )
 ```
 
-For a complete runnable example, see [examples/evaluation/metricextension](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/metricextension).
+For a complete runnable example, see [examples/evaluation/metricextension](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/metricextension).

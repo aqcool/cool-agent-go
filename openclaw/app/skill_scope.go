@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 type scopedSkillRepositoryProvider struct {

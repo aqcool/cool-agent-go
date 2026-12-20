@@ -1,6 +1,6 @@
 # 过滤器功能
 
-> **示例代码**: [examples/knowledge/features/metadata-filter](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/metadata-filter) 以及 [examples/knowledge/features/agentic-filter](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/agentic-filter)
+> **示例代码**: [examples/knowledge/features/metadata-filter](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/metadata-filter) 以及 [examples/knowledge/features/agentic-filter](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/agentic-filter)
 
 Knowledge 系统提供了强大的过滤器功能，允许基于文档元数据进行精准搜索。这包括静态过滤器和智能过滤器（由 LLM 根据文档元数据信息自动生成过滤条件）两种模式。
 
@@ -10,10 +10,10 @@ Knowledge 系统提供了强大的过滤器功能，允许基于文档元数据�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 )
 
 sources := []source.Source{
@@ -93,8 +93,8 @@ Knowledge 系统支持多层过滤器，所有过滤器统一使用 FilterCondit
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 )
 
 // 创建带有固定过滤器的 Agent
@@ -117,10 +117,10 @@ llmAgent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // 手动创建 Tool 并设置过滤器
@@ -145,9 +145,9 @@ llmAgent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 创建 Runner
@@ -175,10 +175,10 @@ Tool/Agent 级过滤器和 Runner 级过滤器通过 **AND 逻辑**组合：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // Tool/Agent 级过滤器 (metadata.category = "documentation")
@@ -229,8 +229,8 @@ eventCh, err := appRunner.Run(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // 1. 提取所有元数据信息（包括字段名和所有出现过的值）
@@ -289,9 +289,9 @@ llmAgent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 
@@ -327,10 +327,10 @@ eventCh, err := appRunner.Run(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // 手动创建带有条件过滤器的 Tool
@@ -361,7 +361,7 @@ llmAgent := llmagent.New(
 ## 常用过滤器辅助函数
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+import "github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 
 // 比较操作符（注意：元数据字段需要 metadata. 前缀）
 searchfilter.Equal("metadata.topic", value)                  // metadata.topic = value

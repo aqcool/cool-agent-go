@@ -21,16 +21,16 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memextractor "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
-	storageclickhouse "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	storagepostgres "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/memory"
+	memextractor "github.com/aqcool/cool-agent-go/memory/extractor"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/summary"
+	storageclickhouse "github.com/aqcool/cool-agent-go/storage/clickhouse"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	storagepostgres "github.com/aqcool/cool-agent-go/storage/postgres"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 var postgresBuilderTestMu sync.Mutex

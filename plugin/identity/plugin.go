@@ -16,10 +16,10 @@ import (
 	"fmt"
 	"io"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
@@ -62,8 +62,8 @@ const (
 //
 //	import (
 //	    tmcp "trpc.group/trpc-go/trpc-mcp-go"
-//	    "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-//	    toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+//	    "github.com/aqcool/cool-agent-go/codeexecutor"
+//	    toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 //	)
 //
 //	provider := identity.ProviderFunc(func(ctx context.Context, uid, sid string) (*identity.Identity, error) {

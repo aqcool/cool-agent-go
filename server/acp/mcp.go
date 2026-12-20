@@ -18,10 +18,10 @@ import (
 
 	acpsdk "github.com/coder/acp-go-sdk"
 
-	internaltool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	internaltool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/tool"
+	toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 const (

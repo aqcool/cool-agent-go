@@ -16,10 +16,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonrepair"
-	"trpc.group/trpc-go/trpc-agent-go/internal/redact"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/internal/jsonrepair"
+	"github.com/aqcool/cool-agent-go/internal/redact"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (

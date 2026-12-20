@@ -1,12 +1,12 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/google
+module github.com/aqcool/cool-agent-go/tool/google
 
 go 1.24.0
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	google.golang.org/api v0.256.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

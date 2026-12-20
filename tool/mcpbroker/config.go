@@ -14,7 +14,7 @@ import (
 	"net/url"
 	"strings"
 
-	mcpcfg "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	mcpcfg "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 type transportKind string

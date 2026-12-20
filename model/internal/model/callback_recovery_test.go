@@ -12,9 +12,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 func TestRecoverCallbackPanic_NoPanic(t *testing.T) {

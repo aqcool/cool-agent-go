@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/webfetch/geminifetch
+module github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch
 
 go 1.24.0
 
 toolchain go1.24.4
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../../
+replace github.com/aqcool/cool-agent-go => ../../../
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/genai v1.36.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

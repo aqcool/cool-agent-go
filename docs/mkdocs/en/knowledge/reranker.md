@@ -1,6 +1,6 @@
 # Reranker
 
-> **Example Code**: [examples/knowledge/reranker](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/reranker)
+> **Example Code**: [examples/knowledge/reranker](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/reranker)
 
 Reranker reorders retrieved candidates to improve relevance. It can work with any vector store and is injected via `knowledge.WithReranker`.
 
@@ -10,7 +10,7 @@ Reranker reorders retrieved candidates to improve relevance. It can work with an
 The most basic reranker that returns the top K results based on retrieval scores.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/topk"
+import "github.com/aqcool/cool-agent-go/knowledge/reranker/topk"
 
 rerank := topk.New(
     topk.WithK(3), // return top 3 results (default: -1, return all)
@@ -28,7 +28,7 @@ Use Cohere's rerank service.
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/cohere"
+    "github.com/aqcool/cool-agent-go/knowledge/reranker/cohere"
 )
 
 rerank, err := cohere.New(
@@ -58,7 +58,7 @@ if err != nil {
 - **Infinity**: Open-source high-performance inference engine supporting multiple Reranker models
 - **TEI (Text Embeddings Inference)**: Official Hugging Face inference engine optimized for Embeddings and Reranking
 
-The Infinity Reranker implementation in trpc-agent-go can connect to any service compatible with the standard Rerank API, including self-hosted services using Infinity/TEI, Hugging Face Inference Endpoints, etc.
+The Infinity Reranker implementation in cool-agent-go can connect to any service compatible with the standard Rerank API, including self-hosted services using Infinity/TEI, Hugging Face Inference Endpoints, etc.
 
 **Usage**
 
@@ -66,7 +66,7 @@ The Infinity Reranker implementation in trpc-agent-go can connect to any service
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/infinity"
+    "github.com/aqcool/cool-agent-go/knowledge/reranker/infinity"
 )
 
 rerank, err := infinity.New(
@@ -89,12 +89,12 @@ if err != nil {
 | `WithAPIKey(string)` | API key for authenticated services | No |
 | `WithHTTPClient(*http.Client)` | Custom HTTP client | No |
 
-For detailed deployment methods and examples, see the [examples/knowledge/reranker/infinity/](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/reranker/infinity) directory.
+For detailed deployment methods and examples, see the [examples/knowledge/reranker/infinity/](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/reranker/infinity) directory.
 
 ## Inject into Knowledge
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 kb := knowledge.New(
     knowledge.WithReranker(rerank),

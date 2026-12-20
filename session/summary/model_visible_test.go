@@ -17,12 +17,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummarycontext "trpc.group/trpc-go/trpc-agent-go/session/internal/summarycontext"
-	isummaryscope "trpc.group/trpc-go/trpc-agent-go/session/internal/summaryscope"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	isummarycontext "github.com/aqcool/cool-agent-go/session/internal/summarycontext"
+	isummaryscope "github.com/aqcool/cool-agent-go/session/internal/summaryscope"
 )
 
 func TestTokenThresholdUsesModelVisibleRequestTokens(t *testing.T) {

@@ -1,7 +1,7 @@
-site_name: tRPC-Agent-Go
-site_url: https://trpc-group.github.io/trpc-agent-go/
-repo_url: https://github.com/trpc-group/trpc-agent-go
-repo_name: trpc-group/trpc-agent-go
+site_name: Cool Agent Go
+site_url: https://aqcool.github.io/cool-agent-go/
+repo_url: https://github.com/aqcool/cool-agent-go
+repo_name: aqcool/cool-agent-go
 edit_uri: edit/main/docs/mkdocs/
 docs_dir: mkdocs/
 
@@ -113,12 +113,12 @@ nav:
   - Ecosystem: ecosystem.md
   - Blog:
       - "A Go Agent Framework for Building Intelligent AI Applications": blog/trpcagentgo.md
-      - "tRPC-Agent-Go Memory: How Agent Memory Is Formed, Retrieved, and Connected to External Platforms": blog/memory.md
+      - "Cool Agent Go Memory: How Agent Memory Is Formed, Retrieved, and Connected to External Platforms": blog/memory.md
       - "Context Management Design and Evaluation for Long-Running Agents": blog/summary.md
-      - "tRPC-Agent-Go Evolution: Online Learning, Offline Optimization, and Evaluation for Self-Improving Agents": blog/evolution.md
-      - "Seeing the Agent Runtime: Observability Design in tRPC-Agent-Go": blog/observability.md
-      - "Reducing Agent Token Cost: Prompt Cache Engineering in tRPC-Agent-Go": blog/promptcache.md
-      - "From Conversation to Execution: How tRPC-Agent-Go Code Executor Builds a Controlled Runtime for Agents": blog/codeexecutor.md
+      - "Cool Agent Go Evolution: Online Learning, Offline Optimization, and Evaluation for Self-Improving Agents": blog/evolution.md
+      - "Seeing the Agent Runtime: Observability Design in Cool Agent Go": blog/observability.md
+      - "Reducing Agent Token Cost: Prompt Cache Engineering in Cool Agent Go": blog/promptcache.md
+      - "From Conversation to Execution: How Cool Agent Go Code Executor Builds a Controlled Runtime for Agents": blog/codeexecutor.md
       - "GraphAgent Seamlessly Combines AI Workflows and Agents": blog/graphagent.md
       - "Quickly Build AG-UI-Based Agent Services": blog/agui.md
       - "A Go-Native Implementation of the Anthropic Agent Skills Specification": blog/skill.md
@@ -126,7 +126,7 @@ nav:
       - "Improving AI Agent Quality and Stability with LLM Verifier": blog/llmverifier.md
       - "Building an Enterprise-Grade, Secure, and Controllable OpenClaw Runtime": blog/openclaw.md
       - "A Complete Guide to Automated Prompt Iteration and Engineering Practice for AI Agents": blog/promptiter.md
-      - "Putting Work in the Right Boundary: Multi-Agent Design in tRPC-Agent-Go": blog/multiagent-boundaries.md
+      - "Putting Work in the Right Boundary: Multi-Agent Design in Cool Agent Go": blog/multiagent-boundaries.md
 
 plugins:
   - search
@@ -249,12 +249,12 @@ plugins:
             - 生态: ecosystem.md
             - 博客:
                 - "构建智能 AI 应用的 Go 语言 Agent 框架": blog/trpcagentgo.md
-                - "tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入": blog/memory.md
+                - "Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入": blog/memory.md
                 - "长任务 Agent 上下文管理的设计与评测": blog/summary.md
-                - "tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测": blog/evolution.md
-                - "看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍": blog/observability.md
-                - "降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践": blog/promptcache.md
-                - "从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境": blog/codeexecutor.md
+                - "Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测": blog/evolution.md
+                - "看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍": blog/observability.md
+                - "降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践": blog/promptcache.md
+                - "从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境": blog/codeexecutor.md
                 - "GraphAgent 让 AI 工作流与 Agent 无缝融合": blog/graphagent.md
                 - "快速构建基于 AG-UI 的 Agent 服务": blog/agui.md
                 - "Anthropic Agent Skills 规范的 Go 原生实现": blog/skill.md
@@ -262,7 +262,7 @@ plugins:
                 - "AI Agent 高质量稳定性提升方法": blog/llmverifier.md
                 - "打造企业级安全可控的 OpenClaw Runtime": blog/openclaw.md
                 - "AI Agent 提示词自动迭代与工程实践全解析": blog/promptiter.md
-                - "把工作放到合适边界：tRPC-Agent-Go Multi-Agent 设计与选型": blog/multiagent-boundaries.md
+                - "把工作放到合适边界：Cool Agent Go Multi-Agent 设计与选型": blog/multiagent-boundaries.md
   - git-revision-date-localized:
       enable_creation_date: true
       type: iso_datetime
@@ -330,4 +330,4 @@ extra:
           data: 0
           note: >-
             Thanks for your feedback!<br>Please help us improve by
-            opening an <a href="https://github.com/trpc-group/trpc-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.
+            opening an <a href="https://github.com/aqcool/cool-agent-go/issues/new" target="_blank" rel="noopener">issue</a>.

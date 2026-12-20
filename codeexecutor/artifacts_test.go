@@ -16,8 +16,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	"trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
+	"github.com/aqcool/cool-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/artifact/inmemory"
 )
 
 func TestParseArtifactRef(t *testing.T) {

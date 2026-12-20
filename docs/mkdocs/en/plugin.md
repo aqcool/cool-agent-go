@@ -135,8 +135,8 @@ Register plugins once when creating the Runner:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -186,9 +186,9 @@ import (
 	"context"
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/plugin/identity"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/plugin/identity"
+	"github.com/aqcool/cool-agent-go/runner"
+	toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -630,8 +630,8 @@ A typical runner-level setup looks like this:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/debuglog"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/debuglog"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -645,8 +645,8 @@ You can also enable DebugLog for a single run:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/debuglog"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/plugin/debuglog"
 )
 
 events, err := runnerInstance.Run(
@@ -719,10 +719,10 @@ the synthetic instruction.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolloopwarning"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/plugin/toolloopwarning"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 agentInstance := llmagent.New(
@@ -740,7 +740,7 @@ defer runnerInstance.Close()
 ```
 
 For a complete, deterministic example that runs without an API key, see
-[examples/plugin/toolloopwarning](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/toolloopwarning).
+[examples/plugin/toolloopwarning](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/toolloopwarning).
 The example uses a deterministic scripted model to produce two identical tool
 rounds while exercising the normal Runner, LLMAgent, tool, plugin, and session
 paths.
@@ -756,8 +756,8 @@ A typical setup looks like this:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolcallid"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/toolcallid"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -777,7 +777,7 @@ If another plugin depends on the final `ToolCall.ID` in `AfterModel`,
 `toolcallid.New()` should be registered first.
 
 For a complete runnable example, see
-[examples/toolcallid](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/toolcallid).
+[examples/toolcallid](https://github.com/aqcool/cool-agent-go/tree/main/examples/toolcallid).
 
 ### ToolError
 
@@ -788,8 +788,8 @@ registered.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolerror"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/toolerror"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -884,7 +884,7 @@ runnerInstance := runner.NewRunner(
 defer runnerInstance.Close()
 ```
 
-Full example: [examples/plugin/messagemerger](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/messagemerger).
+Full example: [examples/plugin/messagemerger](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/messagemerger).
 
 ### ErrorMessage
 
@@ -951,7 +951,7 @@ Scope:
 
 The plugin is installed via `runner.WithPlugins(...)` and runs on every event the runner processes, so it covers errors that agents emit on their event channel (for example, the `stop_agent_error` event produced by `llmflow` for `agent.StopError`, or any raw `event.NewErrorEvent(...)`). Errors returned synchronously from `agent.Run` (before any event channel is produced) are handled directly by Runner using its built-in fallback content, so this plugin does not rewrite the persisted content on that specific path.
 
-Full example: [examples/plugin/errormessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/errormessage).
+Full example: [examples/plugin/errormessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/errormessage).
 
 ### Guardrail
 
@@ -1117,7 +1117,7 @@ paths:
 - Approval denied: `hostexec_exec_command -> cat ~/.ssh/id_rsa`
 
 See the full example at
-[examples/guardrail/approval](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/approval).
+[examples/guardrail/approval](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/approval).
 
 #### Prompt Injection
 
@@ -1180,7 +1180,7 @@ The built-in reviewer currently returns one of these categories when blocked:
 - `tool_misuse_induction`
 
 For a complete runnable example, see
-[examples/guardrail/promptinjection](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/promptinjection).
+[examples/guardrail/promptinjection](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/promptinjection).
 The example includes verified scenarios for:
 
 - A normal request that passes through
@@ -1251,7 +1251,7 @@ The built-in reviewer currently returns one of these categories when blocked:
 - `other_unsafe_intent`
 
 For a complete runnable example, see
-[examples/guardrail/unsafeintent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/unsafeintent).
+[examples/guardrail/unsafeintent](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/unsafeintent).
 The example includes verified scenarios for:
 
 - A normal request that passes through

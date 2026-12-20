@@ -14,18 +14,18 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	criterionpkg "github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	criterionpkg "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
 )
 
 func TestToolTrajectoryEvaluator_EvaluateSuccessAndFailure(t *testing.T) {

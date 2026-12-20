@@ -57,7 +57,7 @@ const (
 	JSONMatchStrategySkip JSONMatchStrategy = "skip"
 )
 
-const inlineSchemaResource = "https://trpc.group/trpc-agent-go/evaluation/metric/criterion/json/schema.json"
+const inlineSchemaResource = "https://github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json/schema.json"
 
 // New creates a new JSONCriterion with the provided options.
 func New(opt ...Option) *JSONCriterion {

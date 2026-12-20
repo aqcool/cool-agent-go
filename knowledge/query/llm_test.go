@@ -14,7 +14,7 @@ import (
 	"errors"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type stubModel struct {

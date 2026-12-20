@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
 )
 
 func printSummary(result *evaluation.EvaluationResult, outDir string) {

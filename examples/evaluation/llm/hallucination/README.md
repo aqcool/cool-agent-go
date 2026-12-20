@@ -1,6 +1,6 @@
 # Hallucination (LLM) Evaluation Example
 
-This example adds a hallucination evaluator to `trpc-agent-go`.
+This example adds a hallucination evaluator to `cool-agent-go`.
 It borrows the sentence-level grounding idea from ADK's `hallucinations_v1`, while keeping the existing LLM evaluator stack in Go.
 The evaluator first segments the final answer into claims, then checks each claim against the captured grounding context, and reports a sentence-level pass rate with the `llm_hallucinations` metric.
 

@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	"google.golang.org/genai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 // Option configures the GeminiFetch tool.

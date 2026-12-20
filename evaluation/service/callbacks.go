@@ -13,9 +13,9 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
 )
 
 // NamedCallback binds a callback function with a component name.

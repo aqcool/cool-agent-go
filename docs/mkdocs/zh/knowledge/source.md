@@ -2,7 +2,7 @@
 
 ![Knowledge Chunking Viewer](../../assets/img/knowledge/chunk-viewer.png)
 
-> **示例代码**: [examples/knowledge/sources](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources)
+> **示例代码**: [examples/knowledge/sources](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources)
 
 源模块提供了多种文档源类型，每种类型都支持丰富的配置选项。
 
@@ -10,11 +10,11 @@
 
 | 源类型 | 说明 | 示例 |
 |-------|------|------|
-| **文件源 (file)** | 单个文件处理 | [示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/file-source) |
-| **目录源 (dir)** | 批量处理目录 | [示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/directory-source) |
-| **仓库源 (repo)** | Git 仓库 / 本地仓库目录 | [AST 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/ast) |
-| **URL 源 (url)** | 从网页获取内容 | [示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/url-source) |
-| **自动源 (auto)** | 智能识别类型 | [示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/auto-source) |
+| **文件源 (file)** | 单个文件处理 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/file-source) |
+| **目录源 (dir)** | 批量处理目录 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/directory-source) |
+| **仓库源 (repo)** | Git 仓库 / 本地仓库目录 | [AST 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/ast) |
+| **URL 源 (url)** | 从网页获取内容 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/url-source) |
+| **自动源 (auto)** | 智能识别类型 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/auto-source) |
 
 ## 文件源 (File Source)
 
@@ -22,7 +22,7 @@
 
 ```go
 import (
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 fileSrc := filesource.New(
@@ -40,7 +40,7 @@ fileSrc := filesource.New(
 
 ```go
 import (
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
 )
 
 dirSrc := dirsource.New(
@@ -58,7 +58,7 @@ dirSrc := dirsource.New(
 
 ```go
 import (
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 )
 
 urlSrc := urlsource.New(
@@ -75,7 +75,7 @@ urlSrc := urlsource.New(
 
 ```go
 import (
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 )
 
 urlSrcAlias := urlsource.New(
@@ -96,7 +96,7 @@ urlSrcAlias := urlsource.New(
 
 ```go
 import (
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
 )
 
 autoSrc := autosource.New(
@@ -116,9 +116,9 @@ autoSrc := autosource.New(
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    reposource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
 )
 
 repoSrc := reposource.New(
@@ -136,14 +136,14 @@ repoSrc := reposource.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 // 组合多种源
@@ -208,7 +208,7 @@ sources := []source.Source{
 
 ## 分块策略 (Chunking Strategy)
 
-> **示例代码**: [交互式 Chunking Viewer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/chunking) | [fixed-chunking](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/fixed-chunking) | [recursive-chunking](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/recursive-chunking)
+> **示例代码**: [交互式 Chunking Viewer](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/chunking) | [fixed-chunking](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/fixed-chunking) | [recursive-chunking](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/recursive-chunking)
 
 分块（Chunking）是将长文档拆分为较小片段的过程，这对于向量检索至关重要。框架提供了多种内置分块策略，同时支持自定义分块策略。
 
@@ -324,8 +324,8 @@ fileSrc := filesource.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge/chunking"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // 创建固定大小分块策略
@@ -351,8 +351,8 @@ fileSrc := filesource.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge/chunking"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // 创建递归分块策略
@@ -390,7 +390,7 @@ Markdown 标题作用域或无关的结构化记录，因此语义完整的短�
 
 ## 内容转换器 (Transformer)
 
-> **示例代码**: [examples/knowledge/features/transform](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/transform)
+> **示例代码**: [examples/knowledge/features/transform](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/transform)
 
 Transformer 用于在文档分块（Chunking）前后对内容进行预处理和后处理。这对于清理从 PDF、网页等来源提取的文本特别有用，可以去除多余的空白字符、重复字符等噪声。
 
@@ -407,7 +407,7 @@ Transformer 用于在文档分块（Chunking）前后对内容进行预处理和
 移除指定的字符或字符串：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+import "github.com/aqcool/cool-agent-go/knowledge/transform"
 
 // 移除换行符和制表符
 filter := transform.NewCharFilter("\n", "\t", "\r")
@@ -418,7 +418,7 @@ filter := transform.NewCharFilter("\n", "\t", "\r")
 将连续重复的字符或字符串合并为单个：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+import "github.com/aqcool/cool-agent-go/knowledge/transform"
 
 // 将多个连续空格合并为单个空格，多个换行合并为单个换行
 dedup := transform.NewCharDedup(" ", "\n")
@@ -434,11 +434,11 @@ Transformer 通过 `WithTransformers` 选项传递给各类文档源：
 
 ```go
 import (
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
-    autosource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
+    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
+    "github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 // 创建转换器
@@ -494,7 +494,7 @@ src := filesource.New(
 ```go
 import (
     // 引入 PDF reader 以支持 .pdf 文件解析
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 ```
 

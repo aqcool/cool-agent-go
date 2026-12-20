@@ -1,6 +1,6 @@
 # tRPC-Agent API 服务
 
-`server/trpcagent` 用于把本地 `tRPC-Agent-Go` Agent 暴露为 tRPC-Agent HTTP API。服务端可以导出 Agent 结构，也可以把请求转交给 `runner.Runner` 执行，并以统一的运行响应返回事件、消息和执行轨迹。
+`server/trpcagent` 用于把本地 `Cool Agent Go` Agent 暴露为 tRPC-Agent HTTP API。服务端可以导出 Agent 结构，也可以把请求转交给 `runner.Runner` 执行，并以统一的运行响应返回事件、消息和执行轨迹。
 
 它适合用在需要把 Agent 服务化的场景：Agent 仍然运行在当前进程内，但外部系统可以通过 HTTP 获取结构信息并发起一次运行。
 
@@ -12,9 +12,9 @@
 import (
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agent := newAgent()
@@ -35,7 +35,7 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 }
 ```
 
-完整示例参见 [examples/trpcagent/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/trpcagent/server)。
+完整示例参见 [examples/trpcagent/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/trpcagent/server)。
 
 ## 路由
 

@@ -8,9 +8,9 @@ EvalSet is a collection of evaluation cases. Each case is an EvalCase. In defaul
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/toolmock"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/toolmock"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSet represents an evaluation set, which organizes a set of evaluation cases.
@@ -136,7 +136,7 @@ type Manager interface {
 If you want to read EvalSet from a database, object storage, or configuration platform, you can implement this interface and inject it when creating AgentEvaluator.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 evalSetManager := myevalset.New()
 agentEvaluator, err := evaluation.New(
@@ -160,8 +160,8 @@ If you want to reuse an existing directory structure, you can customize `Locator
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/local"
 )
 
 type customLocator struct{}
@@ -228,8 +228,8 @@ It stores evaluation sets and evaluation cases in two tables, and returns cases 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalsetmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalsetmysql "github.com/aqcool/cool-agent-go/evaluation/evalset/mysql"
 )
 
 evalSetManager, err := evalsetmysql.New(
@@ -255,8 +255,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	evalsetmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	evalsetmysql "github.com/aqcool/cool-agent-go/evaluation/evalset/mysql"
 )
 
 // Register MySQL instance.
@@ -395,7 +395,7 @@ In Trace mode, the inference phase does not run Runner and instead writes `actua
 
 When only actual traces are provided, it is suitable for metrics that depend only on actual traces, such as `llm_rubric_response`, `llm_rubric_knowledge_recall`, and `llm_hallucinations`. If you need metrics that compare reference tool traces or reference final responses, such as `llm_final_response`, `llm_rubric_critic`, or `llm_rubric_reference_critic`, you can additionally configure expected traces.
 
-See [examples/evaluation/trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trace) for the full example.
+See [examples/evaluation/trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trace) for the full example.
 
 ## ExpectedRunner for Dynamic Expected Outputs
 
@@ -429,8 +429,8 @@ Code example:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 actualRunner := runner.NewRunner(appName, candidateAgent)
@@ -578,7 +578,7 @@ If the tool declaration contains an `OutputSchema` whose type is `object`, the f
 
 In trace mode, the actual side does not run the tested Runner, so `toolMock.actual` does not take effect. If `expectedRunnerEnabled` is enabled, ExpectedRunner still runs and `toolMock.expected` can take effect. When a trace case configures both `actualConversation` and `conversation`, ExpectedRunner uses `actualConversation[i].userContent` as input and `conversation[i].toolMock.expected` as the expected-side tool mock configuration.
 
-See the full example at [examples/evaluation/toolmock](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/toolmock).
+See the full example at [examples/evaluation/toolmock](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/toolmock).
 
 ## UserSimulation for Dynamic User Turns
 
@@ -607,7 +607,7 @@ When wiring UserSimulation into AgentEvaluator, you will usually also use these 
 - `evaluation.WithUserSimulator(...)`: Required. Injects the UserSimulator.
 - `evaluation.WithExpectedRunner(...)`: Required when `driver=expected` or `expectedRunnerEnabled=true`.
 
-See the full example at [examples/evaluation/usersimulation](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/usersimulation). To see a combined `UserSimulation` and `ExpectedRunner` example, see [examples/evaluation/usersimulation_expectedrunner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/usersimulation_expectedrunner). That example currently demonstrates `conversationScenario.driver=expected`, where ExpectedRunner drives the full user-input transcript first and the target Runner then replays it.
+See the full example at [examples/evaluation/usersimulation](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/usersimulation). To see a combined `UserSimulation` and `ExpectedRunner` example, see [examples/evaluation/usersimulation_expectedrunner](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/usersimulation_expectedrunner). That example currently demonstrates `conversationScenario.driver=expected`, where ExpectedRunner drives the full user-input transcript first and the target Runner then replays it.
 
 Example configuration:
 
@@ -634,9 +634,9 @@ Example code:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/usersimulation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/usersimulation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 actualRunner := runner.NewRunner(appName, candidateAgent)
@@ -708,7 +708,7 @@ Context injection example:
       "contextMessages": [
         {
           "role": "system",
-          "content": "You are trpc-agent-go bot."
+          "content": "You are cool-agent-go bot."
         }
       ],
       "conversation": [
@@ -729,7 +729,7 @@ Context injection example:
 }
 ```
 
-See [examples/evaluation/contextmessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/contextmessage) for the full example.
+See [examples/evaluation/contextmessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/contextmessage) for the full example.
 
 ## Converting Live Traffic into EvalSets
 
@@ -739,10 +739,10 @@ By default, the recorder uses `sessionID` as both `EvalSetID` and `EvalCase.Eval
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/recorder"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/recorder"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 evalSetManager := evalsetlocal.New(evalset.WithBaseDir("./data"))
@@ -761,4 +761,4 @@ Options let you adjust how traffic is bucketed and written. `WithEvalSetIDResolv
 
 If you want to record live traffic as trace-mode actuals instead of default expecteds, enable `WithTraceModeEnabled(true)`. In that mode, recorder creates `EvalModeTrace` cases and appends turns to `ActualConversation` rather than `Conversation`. Because `Conversation` and `ActualConversation` have different evaluation semantics, appending to an existing EvalCase requires the mode to match.
 
-See [examples/evaluation/evalsetrecorder](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/evalsetrecorder) for the full example.
+See [examples/evaluation/evalsetrecorder](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/evalsetrecorder) for the full example.

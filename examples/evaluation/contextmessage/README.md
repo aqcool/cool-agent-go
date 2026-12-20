@@ -59,7 +59,7 @@ In `contextmessage-basic.evalset.json`, each `evalCase` can include `contextMess
 {
   "evalId": "identity_name",
   "contextMessages": [
-    { "role": "system", "content": "Your name is trpc-agent-go bot" }
+    { "role": "system", "content": "Your name is cool-agent-go bot" }
   ]
 }
 ```

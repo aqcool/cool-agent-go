@@ -16,10 +16,10 @@ import (
 	"fmt"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/okf"
-	"trpc.group/trpc-go/trpc-agent-go/tool/okf/localokf"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/okf"
+	"github.com/aqcool/cool-agent-go/tool/okf/localokf"
 )
 
 func main() {

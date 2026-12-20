@@ -16,10 +16,10 @@ import (
 	"fmt"
 	"text/template"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessageBuilder encodes one backward request into one runner message.

@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/redis
+module github.com/aqcool/cool-agent-go/storage/redis
 
 go 1.21
 

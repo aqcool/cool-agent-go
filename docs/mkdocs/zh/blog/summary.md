@@ -1,8 +1,8 @@
-# tRPC-Agent-Go Summary：长任务 Agent 上下文管理的设计与评测
+# Cool Agent Go Summary：长任务 Agent 上下文管理的设计与评测
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。
 >
-> 本文聚焦 tRPC-Agent-Go 的 Session Summary 能力：它不是简单地“把历史总结短一点”，而是把长任务里的状态、原始事件、最近上下文和按需检索通道分层管理，让 Agent 在成本、延迟和事实可恢复性之间取得更稳的平衡。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
+> 本文聚焦 Cool Agent Go 的 Session Summary 能力：它不是简单地“把历史总结短一点”，而是把长任务里的状态、原始事件、最近上下文和按需检索通道分层管理，让 Agent 在成本、延迟和事实可恢复性之间取得更稳的平衡。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目并参与社区共建。
 
 ![Summary 漫画：从历史变长到按需查证](../../assets/img/blog/summary/comic_banner.png)
 
@@ -22,7 +22,7 @@
 
 先介绍长任务 Agent 为什么会遇到上下文压力。长窗口、滑动窗口、定期摘要和向量召回都能解决一部分问题，但单独使用都有明显边界。
 
-再分析 tRPC-Agent-Go Summary 的设计。框架让 summary 负责当前状态，events 继续保存原始事实，最近几轮保留原文，必要时再通过 retrieval 找回旧证据。
+再分析 Cool Agent Go Summary 的设计。框架让 summary 负责当前状态，events 继续保存原始事实，最近几轮保留原文，必要时再通过 retrieval 找回旧证据。
 
 最后再用 LongMemEval 做一次边界验证：纯 summary 可以把 prompt 压得很小，但低频事实容易丢；加上 on-demand retrieval 后，系统可以在保持轻量上下文的同时，把早期事实找回来。
 
@@ -129,13 +129,13 @@ Agent 历史有强时序关系：用户先改了需求，工具再返回结果�
 
 > 旧历史压缩，最近状态保原文，原始事实可检索；跨会话长期信息交给长期记忆系统，本文先不展开。
 
-这也是 tRPC-Agent-Go Summary 的切入点。summary 不再只是一个孤立的“总结函数”，它会和 session、events、prompt 组装、检索能力一起工作，成为长任务上下文管理的一环。
+这也是 Cool Agent Go Summary 的切入点。summary 不再只是一个孤立的“总结函数”，它会和 session、events、prompt 组装、检索能力一起工作，成为长任务上下文管理的一环。
 
 ---
 
-## 三、tRPC-Agent-Go Summary 的设计主线
+## 三、Cool Agent Go Summary 的设计主线
 
-tRPC-Agent-Go 的 session summary 最早在 [trpc-group/trpc-agent-go#256](https://github.com/trpc-group/trpc-agent-go/pull/256) 中引入。这个 PR 中的讨论反复确认几件关键事情：summary 要不要成为新的历史本体，原始 events 要不要保留，summary 覆盖到哪里，下一轮 prompt 应该怎么拼，异步生成会不会造成竞态。
+Cool Agent Go 的 session summary 最早在 [trpc-group/trpc-agent-go#256](https://github.com/trpc-group/trpc-agent-go/pull/256) 中引入。这个 PR 中的讨论反复确认几件关键事情：summary 要不要成为新的历史本体，原始 events 要不要保留，summary 覆盖到哪里，下一轮 prompt 应该怎么拼，异步生成会不会造成竞态。
 
 最后形成的设计可以概括为：
 
@@ -143,7 +143,7 @@ tRPC-Agent-Go 的 session summary 最早在 [trpc-group/trpc-agent-go#256](https
 
 先看一张总图。它把框架里的几条链路分开了：Summary 负责状态压缩，Context Compaction 只处理容易膨胀的 tool result，Token Tailoring 是模型层最后兜底；on-demand retrieval 则在需要时回到原始 events 找证据。
 
-![tRPC-Agent-Go Summary 上下文架构](../../assets/img/blog/summary/context_layers.png)
+![Cool Agent Go Summary 上下文架构](../../assets/img/blog/summary/context_layers.png)
 
 后面的实现细节可以按五个大块理解：
 
@@ -305,7 +305,7 @@ coding agent 不一样。它的上下文里有大量稳定前缀：system prompt
 本地/容器执行、读写执行链路长、接近窗口才压缩 -> 同步 compaction 更稳
 ```
 
-> **工程取舍：** tRPC-Agent-Go 没有把异步或同步写死成唯一答案。默认异步适配更广的在线服务；`WithSyncSummaryIntraRun(true)` 和手动 `CreateSessionSummary(...)` 则给长 ReAct loop、coding agent、强一致压缩点留下空间。最终要按延迟、成本、缓存命中和窗口风险来选。
+> **工程取舍：** Cool Agent Go 没有把异步或同步写死成唯一答案。默认异步适配更广的在线服务；`WithSyncSummaryIntraRun(true)` 和手动 `CreateSessionSummary(...)` 则给长 ReAct loop、coding agent、强一致压缩点留下空间。最终要按延迟、成本、缓存命中和窗口风险来选。
 
 #### 3.2.2 最近几轮不能轻易进 summary
 
@@ -879,7 +879,7 @@ Tool result 入场守卫解决的是「某个工具结果太大」。Session sum
 
 这也是为什么业务里常常需要两者一起做：只做工具结果压缩，长任务仍然会持续堆历史；只做 summary，不治理工具结果，summary 输入会被噪声拖垮。
 
-如果业务自己有长期记忆或持久化系统，可以在 summary 前后通过 hook 做额外写入或上报。但这属于业务自己的长期信息治理，不等同于 tRPC-Agent-Go Summary，也不要求接入框架 memory。本篇先只讲 session summary，长期记忆后面可以单独展开。
+如果业务自己有长期记忆或持久化系统，可以在 summary 前后通过 hook 做额外写入或上报。但这属于业务自己的长期信息治理，不等同于 Cool Agent Go Summary，也不要求接入框架 memory。本篇先只讲 session summary，长期记忆后面可以单独展开。
 
 把这组约束放回框架里，大致就是：
 
@@ -1056,7 +1056,7 @@ LongMemEval 的价值不只是一组分数，它把长对话里的几个工程�
 
 如果框架把 summary 当成新的历史本体，原始 events 被删掉，那么后续就没有 `session_search` 和 `session_load`，也没有办法查回隐藏事实。
 
-所以 tRPC-Agent-Go 的设计是：summary 单独存，events 继续持久化。Summary 进 prompt，events 做事实底座。
+所以 Cool Agent Go 的设计是：summary 单独存，events 继续持久化。Summary 进 prompt，events 做事实底座。
 
 ### 7.2 最近保留区必须保原文
 
@@ -1301,7 +1301,7 @@ Summary 处理的是**当前 session 内的对话状态**，更像一次长任�
 
 ## 九、写在最后：几个实现边界
 
-回头看 tRPC-Agent-Go Summary，它要解决的不只是「把历史变短」。更重要的是守住几条边界。
+回头看 Cool Agent Go Summary，它要解决的不只是「把历史变短」。更重要的是守住几条边界。
 
 第一条边界：summary 不能烧掉原文。
 
@@ -1321,7 +1321,7 @@ Summary 是当前 session 的工作笔记；长期记忆是跨 session 的长期
 
 做到这里，summary 就从一个省 token 的配置项，变成了长任务上下文管理的一部分。
 
-tRPC-Agent-Go Summary 做的事情，就是把长对话拆成几类不同的信息通道：summary 保存可继续工作的状态，最近保留区保存刚发生的交互细节，events 保存原始事实，on-demand retrieval 在需要时找回隐藏历史；跨会话长期信息，则交给长期记忆系统处理。
+Cool Agent Go Summary 做的事情，就是把长对话拆成几类不同的信息通道：summary 保存可继续工作的状态，最近保留区保存刚发生的交互细节，events 保存原始事实，on-demand retrieval 在需要时找回隐藏历史；跨会话长期信息，则交给长期记忆系统处理。
 
 这套分层看起来比「把所有历史都塞给模型」复杂，但它带来的好处也很直接：summary prompt 可以单独调，最近保留区可以单独调，工具结果入场策略可以单独调，on-demand retrieval 和长期记忆也可以按业务需要再叠上去。
 
@@ -1331,7 +1331,7 @@ tRPC-Agent-Go Summary 做的事情，就是把长对话拆成几类不同的信�
 
 > Summary 负责当前状态，events 负责原始事实，retrieval 负责按需查证；长期记忆负责跨会话沉淀。
 
-这也是 tRPC-Agent-Go 做 session summary 的出发点：减少输入 token 只是结果之一，更重要的是让长任务里的状态、事实和证据有各自的位置。
+这也是 Cool Agent Go 做 session summary 的出发点：减少输入 token 只是结果之一，更重要的是让长任务里的状态、事实和证据有各自的位置。
 
 ## 参考资料
 
@@ -1344,12 +1344,12 @@ tRPC-Agent-Go Summary 做的事情，就是把长对话拆成几类不同的信�
 - Instruction Hierarchy: [Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208)
 - Claude Code prompt caching: [Lessons from building Claude Code: Prompt caching is everything](https://claude.com/blog/lessons-from-building-claude-code-prompt-caching-is-everything)
 - DeepSeek API: [Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)
-- tRPC-Agent-Go 仓库：[github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
-- tRPC-Agent-Go PR: [session: add cache-safe summary forking](https://github.com/trpc-group/trpc-agent-go/pull/1932)
+- Cool Agent Go 仓库：[github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
+- Cool Agent Go PR: [session: add cache-safe summary forking](https://github.com/trpc-group/trpc-agent-go/pull/1932)
 - Summary Benchmark：[trpc-agent-go-benchmark/summary](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/summary)
 - Summary 使用文档：[会话摘要（Summary）](../session/summary.md)
-- Summary 示例：[examples/summary](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
+- Summary 示例：[examples/summary](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
 
 ## 使用与交流
 
-欢迎使用 tRPC-Agent-Go 框架。如需详细的使用文档和示例，请访问 [tRPC-Agent-Go 文档](https://trpc-group.github.io/trpc-agent-go/) 和 [GitHub 仓库](https://github.com/trpc-group/trpc-agent-go)。Summary 的触发阈值、prompt 结构、检索配置这些细节，都很适合结合真实场景持续打磨。
+欢迎使用 Cool Agent Go 框架。如需详细的使用文档和示例，请访问 [Cool Agent Go 文档](../index.md) 和 [GitHub 仓库](https://github.com/aqcool/cool-agent-go)。Summary 的触发阈值、prompt 结构、检索配置这些细节，都很适合结合真实场景持续打磨。

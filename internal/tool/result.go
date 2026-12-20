@@ -12,8 +12,8 @@ package tool
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/statecopy"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/state/statecopy"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResultMessage converts a model.ToolResultContent value to a tool message.

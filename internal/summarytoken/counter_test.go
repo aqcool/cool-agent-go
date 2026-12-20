@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestConcurrentReplacementAndCounting(t *testing.T) {

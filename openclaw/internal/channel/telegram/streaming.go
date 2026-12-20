@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 const (

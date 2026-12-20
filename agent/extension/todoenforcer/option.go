@@ -10,8 +10,8 @@
 package todoenforcer
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/tool/todo"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 // Public defaults exposed for embedders and tests.

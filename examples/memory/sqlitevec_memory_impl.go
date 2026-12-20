@@ -14,9 +14,9 @@ package util
 import (
 	"database/sql"
 
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memorysqlitevec "trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/memory"
+	memorysqlitevec "github.com/aqcool/cool-agent-go/memory/sqlitevec"
 )
 
 func newSQLiteVecMemoryService(

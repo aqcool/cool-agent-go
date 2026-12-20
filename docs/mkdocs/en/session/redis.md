@@ -87,7 +87,7 @@ Redis 4.x and 5.x do not support ACL usernames. When authentication is enabled o
 > Session operations are executed by the Runner before and after the Agent's `Run()` call. The Agent's root span is created inside `agent.Run()`, so Session spans are not automatically attached under it. To see the full Session span chain in observability platforms like Langfuse, manually create a root span before calling `runner.Run()`:
 >
 > ```go
-> import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+> import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 >
 > // Create a root span before runner.Run(), so that session spans
 > // (create_session, get_session, append_event, etc.) become children
@@ -108,7 +108,7 @@ Redis 4.x and 5.x do not support ACL usernames. When authentication is enabled o
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // Create via URL (recommended)
 sessionService, err := redis.NewService(
@@ -139,8 +139,8 @@ If multiple components need to use the same Redis instance, register and reuse i
 
 ```go
 import (
-    redisstorage "trpc.group/trpc-go/trpc-agent-go/storage/redis"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    redisstorage "github.com/aqcool/cool-agent-go/storage/redis"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 // Register Redis instance

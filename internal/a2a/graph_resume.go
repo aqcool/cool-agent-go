@@ -11,7 +11,7 @@ package a2a
 import (
 	"encoding/json"
 
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 // DecodeStateDeltaString decodes a JSON-encoded string value from state delta.

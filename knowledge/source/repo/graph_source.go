@@ -21,10 +21,10 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // codeLanguageSpec describes one programming language for graph source parsing.

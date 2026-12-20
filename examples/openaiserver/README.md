@@ -1,6 +1,6 @@
 # OpenAI Server Example
 
-This example shows how to start the trpc-agent-go **OpenAI-compatible Server** that
+This example shows how to start the cool-agent-go **OpenAI-compatible Server** that
 implements the OpenAI Chat Completions API standard.
 
 ## Prerequisites

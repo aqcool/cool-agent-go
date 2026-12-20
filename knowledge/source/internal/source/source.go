@@ -16,16 +16,16 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/ocr"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/csv"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/json"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/proto"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/text"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/proto"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 )
 
 var (
@@ -207,7 +207,7 @@ func getGoFileType() string {
 	}
 	goReaderFallbackWarnOnce.Do(func() {
 		slog.Warn("go AST reader is not registered; falling back to text reader",
-			"import", "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang")
+			"import", "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang")
 	})
 	return "text"
 }
@@ -220,7 +220,7 @@ func getPythonFileType() string {
 	}
 	pythonReaderFallbackWarnOnce.Do(func() {
 		slog.Warn("python AST reader is not registered; falling back to text reader",
-			"import", "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python")
+			"import", "github.com/aqcool/cool-agent-go/knowledge/document/reader/python")
 	})
 	return "text"
 }

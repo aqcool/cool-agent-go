@@ -1,6 +1,6 @@
 # React Planning Agent Example
 
-This example demonstrates how to use the React planner with trpc-agent-go to create an intelligent agent that uses structured planning to approach complex queries.
+This example demonstrates how to use the React planner with cool-agent-go to create an intelligent agent that uses structured planning to approach complex queries.
 
 ## Overview
 
@@ -113,7 +113,7 @@ The example formats React planning sections with visual indicators:
   - Tool integration
   - Streaming response handling
 
-## Integration with trpc-agent-go
+## Integration with cool-agent-go
 
 The example shows how to integrate the React planner into the agent flow:
 
@@ -154,4 +154,4 @@ You can customize the React planner by:
 - Integrating additional tools
 - Adjusting the response processing logic
 
-See the [planner/react](https://github.com/trpc-group/trpc-agent-go/tree/main/planner/react) package for implementation details.
+See the [planner/react](https://github.com/aqcool/cool-agent-go/tree/main/planner/react) package for implementation details.

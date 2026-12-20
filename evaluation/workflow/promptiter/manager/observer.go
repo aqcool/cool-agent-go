@@ -14,8 +14,8 @@ import (
 	"errors"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 type observer struct {

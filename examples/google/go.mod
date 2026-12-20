@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/google
+module github.com/aqcool/cool-agent-go/examples/google
 
 go 1.24.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/tool/google => ../../tool/google
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/tool/google => ../../tool/google
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/tool/google v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/tool/google v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (

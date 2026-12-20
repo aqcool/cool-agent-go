@@ -17,9 +17,9 @@ import (
 	"fmt"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 )
 
 var _ metric.Manager = (*manager)(nil)

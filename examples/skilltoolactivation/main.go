@@ -19,7 +19,7 @@ import (
 	"runtime"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 const (

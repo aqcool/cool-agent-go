@@ -18,8 +18,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/agent"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
 )
 
 // traceMarshalCount counts JSON encodings of a node result. Trace snapshots

@@ -1,8 +1,8 @@
-# tRPC-Agent-Go Dify Integration Guide
+# Cool Agent Go Dify Integration Guide
 
 ## Overview
 
-tRPC-Agent-Go provides complete integration with the [Dify](https://dify.ai/) platform through the `DifyAgent` component. Developers can easily invoke Dify workflows and chatflows, seamlessly integrating Dify's powerful AI capabilities into tRPC-Agent-Go applications.
+Cool Agent Go provides complete integration with the [Dify](https://dify.ai/) platform through the `DifyAgent` component. Developers can easily invoke Dify workflows and chatflows, seamlessly integrating Dify's powerful AI capabilities into Cool Agent Go applications.
 
 ### What is Dify?
 
@@ -11,7 +11,7 @@ Dify is an open-source LLM application development platform that provides visual
 ### Core Capabilities
 
 - **Unified Interface**: Use Dify services like regular Agents without understanding Dify API details
-- **Protocol Conversion**: Automatically handle conversion between tRPC-Agent-Go message formats and Dify API
+- **Protocol Conversion**: Automatically handle conversion between Cool Agent Go message formats and Dify API
 - **Streaming Support**: Support both streaming and non-streaming response modes for real-time interaction
 - **State Transfer**: Support transferring session state to Dify workflows
 - **Custom Extensions**: Support custom request and response converters
@@ -20,10 +20,10 @@ Dify is an open-source LLM application development platform that provides visual
 
 ### Concept Introduction
 
-`DifyAgent` is a special Agent implementation provided by tRPC-Agent-Go that forwards requests to Dify platform workflows or chatflow services. From the user's perspective, `DifyAgent` looks like a regular Agent, but it's actually a local proxy for Dify services.
+`DifyAgent` is a special Agent implementation provided by Cool Agent Go that forwards requests to Dify platform workflows or chatflow services. From the user's perspective, `DifyAgent` looks like a regular Agent, but it's actually a local proxy for Dify services.
 
 **Simple Understanding**:
-- I have a Dify workflow/chatflow → Call it in tRPC-Agent-Go through DifyAgent
+- I have a Dify workflow/chatflow → Call it in Cool Agent Go through DifyAgent
 - Use Dify's AI capabilities like a local Agent
 
 ### Core Features
@@ -52,7 +52,7 @@ Dify is an open-source LLM application development platform that provides visual
 
 2. **Install Dependencies**:
    ```bash
-   go get trpc.group/trpc-go/trpc-agent-go
+   go get github.com/aqcool/cool-agent-go/agent/dify@main
    go get github.com/cloudernative/dify-sdk-go
    ```
 
@@ -70,11 +70,11 @@ import (
 	"time"
 
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/difyagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -140,11 +140,11 @@ import (
 	"time"
 
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/difyagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -549,5 +549,5 @@ func (c *MyConverter) ConvertToDifyRequest(...) (*dify.ChatMessageRequest, error
 
 - [Dify Official Documentation](https://docs.dify.ai/)
 - [Dify SDK Go](https://github.com/cloudernative/dify-sdk-go)
-- [tRPC-Agent-Go Documentation](https://github.com/trpc-group/trpc-agent-go/blob/main/README.md)
+- [Cool Agent Go Documentation](https://github.com/aqcool/cool-agent-go/blob/main/README.md)
 - [A2A v1.0 Integration Guide](./a2a_v1.md)

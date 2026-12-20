@@ -2,7 +2,7 @@
 
 ## Overview
 
-tRPC-Agent-Go provides a `ClaudeCode` `Agent` implementation. It executes a local Claude Code CLI, obtains an execution trace, and maps it into framework events.
+Cool Agent Go provides a `ClaudeCode` `Agent` implementation. It executes a local Claude Code CLI, obtains an execution trace, and maps it into framework events.
 
 The primary use cases include:
 
@@ -19,13 +19,13 @@ The primary use cases include:
 
 ### Basic usage
 
-See the full example at [examples/claudecode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/claudecode).
+See the full example at [examples/claudecode](https://github.com/aqcool/cool-agent-go/tree/main/examples/claudecode).
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/claudecode"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 ag, err := claudecode.New(
@@ -106,7 +106,7 @@ Recommended configuration:
 The example below omits standard-library imports such as `context` and `strings`, and shows only the agent-specific import. It joins non-partial message text only; production builders can choose whether to include tool calls and tool results.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
+import "github.com/aqcool/cool-agent-go/agent/claudecode"
 
 ag, err := claudecode.New(
   claudecode.WithMessageBuilder(func(ctx context.Context, args *claudecode.MessageBuilderArgs) (string, error) {

@@ -1,6 +1,6 @@
 # Memory Examples
 
-This directory contains examples demonstrating memory management capabilities in trpc-agent-go, showing different approaches to integrating memory with AI agents.
+This directory contains examples demonstrating memory management capabilities in cool-agent-go, showing different approaches to integrating memory with AI agents.
 
 ## Overview
 
@@ -356,7 +356,7 @@ go run main.go -memory chromadb
 
 The ChromaDB backend is a REST client-server adapter: run Chroma separately or
 connect to a remote/Cloud endpoint. Remote credentials require HTTPS. Embeddings
-come from the configured tRPC-Agent-Go embedder; after changing its model, use a
+come from the configured Cool Agent Go embedder; after changing its model, use a
 new collection or re-embed every existing record.
 
 ### Custom Models
@@ -581,7 +581,7 @@ memExtractor := extractor.NewExtractor(
 
 ## Additional Resources
 
-- [trpc-agent-go Documentation](https://github.com/trpc-group/trpc-agent-go)
+- [cool-agent-go Documentation](https://github.com/aqcool/cool-agent-go)
 - [Memory Package Documentation](../../memory)
 - [Session Examples](../session)
 - [OpenAI API Documentation](https://platform.openai.com/docs)
@@ -594,4 +594,4 @@ Contributions are welcome! Please feel free to submit issues or pull requests.
 
 Copyright (C) 2025 Tencent. All rights reserved.
 
-trpc-agent-go is licensed under Apache License Version 2.0.
+cool-agent-go is licensed under Apache License Version 2.0.

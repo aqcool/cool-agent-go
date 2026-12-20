@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestSessionSQLite_EnqueueSummaryJob_And_Fallback(t *testing.T) {

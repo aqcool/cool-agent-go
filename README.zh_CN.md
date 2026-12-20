@@ -1,38 +1,25 @@
 <div align="center">
-  <img src="docs/mkdocs/assets/img/logo-readme-blue.png" alt="tRPC logo" width="260">
-
-  <a id="trpc-agent-go"></a>
-  <h1>tRPC-Agent-Go</h1>
+  <a id="cool-agent-go"></a>
+  <h1>Cool Agent Go</h1>
 
   <p>
     <a href="README.md">English</a> | 中文
   </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/15288"><img src="https://trendshift.io/api/badge/repositories/15288" alt="GitHub Trending #3 Repository Of The Day archived by Trendshift" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/15288"><img src="https://trendshift.io/api/badge/trendshift/repositories/15288/daily?language=Go" alt="Trendshift #1 Go Repository Of The Day" width="250" height="55"></a>
-</p>
-
-<p align="center">
-  <a href="https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go"><img src="https://pkg.go.dev/badge/trpc.group/trpc-go/trpc-agent-go.svg" alt="Go Reference"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green.svg" alt="LICENSE"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/releases"><img src="https://img.shields.io/github/release/trpc-group/trpc-agent-go.svg?style=flat-square" alt="Releases"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/actions/workflows/prc.yml"><img src="https://github.com/trpc-group/trpc-agent-go/actions/workflows/prc.yml/badge.svg" alt="Tests"></a>
-  <a href="https://app.codecov.io/gh/trpc-group/trpc-agent-go/tree/main"><img src="https://codecov.io/gh/trpc-group/trpc-agent-go/branch/main/graph/badge.svg" alt="Coverage"></a>
-  <a href="https://trpc-group.github.io/trpc-agent-go/"><img src="https://img.shields.io/badge/Docs-Website-blue.svg" alt="Documentation"></a>
-</p>
-
-  <hr />
 </div>
 
-**tRPC-Agent-Go 是一个用于构建生产级 Agent 系统的 Go 框架。**
+本仓库基于 [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 独立维护。原始版权及许可信息见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+
+[中文文档](docs/mkdocs/zh/index.md) · [GitHub](https://github.com/aqcool/cool-agent-go)
+
+**Cool Agent Go 是一个用于构建生产级 Agent 系统的 Go 框架。**
 它把 LLM Agent、图工作流、工具调用、Session/Memory 状态、知识检索、
 Agent 自进化、评测与 OpenTelemetry 可观测性整合到一套 Go-native 技术栈中。
 
 如果你希望 Agent 应用天然适配 Go 服务开发、并发执行、可观测部署，并能接入
-A2A、AG-UI、MCP 等协议，tRPC-Agent-Go 可以作为底层框架。
+A2A、AG-UI、MCP 等协议，Cool Agent Go 可以作为底层框架。
 
-**为什么选择 tRPC-Agent-Go？**
+**为什么选择 Cool Agent Go？**
 
 - **Go-Native Agent Runtime**：流式 Runner、context cancel 和服务友好的 API
 - **GraphAgent**：类型安全的图工作流，支持多条件路由，功能对标 LangGraph 的 Go 实现
@@ -199,7 +186,7 @@ _ = result.OverallStatus
 
 ## 目录
 
-- [tRPC-Agent-Go](#trpc-agent-go)
+- [Cool Agent Go](#cool-agent-go)
   - [使用场景](#使用场景)
   - [核心特性](#核心特性)
     - [**多 Agent 编排**](#多-agent-编排)
@@ -243,13 +230,12 @@ _ = result.OverallStatus
   - [致谢](#致谢)
     - [**企业验证**](#企业验证)
     - [**开源灵感**](#开源灵感)
-  - [Star 历史](#star-历史)
   - [许可证](#许可证)
     - [**GitHub 仓库** • **报告问题** • **加入讨论**](#github-仓库--报告问题--加入讨论)
 
 ## 文档
 
-准备好深入了解 tRPC-Agent-Go 了吗？我们的[文档](https://trpc-group.github.io/trpc-agent-go/)涵盖从基础概念到高级技巧的一切，帮助你自信地构建强大的 AI 应用。无论你是 AI agent 新手还是有经验的开发者，都能在其中找到详细指南、实用示例和最佳实践，加速你的开发旅程。
+准备好深入了解 Cool Agent Go 了吗？我们的[文档](docs/mkdocs/zh/index.md)涵盖从基础概念到高级技巧的一切，帮助你自信地构建强大的 AI 应用。无论你是 AI agent 新手还是有经验的开发者，都能在其中找到详细指南、实用示例和最佳实践，加速你的开发旅程。
 
 ### 博客
 
@@ -267,7 +253,7 @@ _ = result.OverallStatus
 
 ![AG-UI report agent demo](docs/mkdocs/assets/gif/agui/report.gif)
 
-上面的 Demo 展示了 tRPC-Agent-Go 服务将 Agent 事件流式输出到 AG-UI
+上面的 Demo 展示了 Cool Agent Go 服务将 Agent 事件流式输出到 AG-UI
 客户端，Agent 在执行过程中完成规划、工具调用并更新界面。
 
 ### 前置条件
@@ -276,14 +262,23 @@ _ = result.OverallStatus
 - LLM 提供商 API 密钥（OpenAI、DeepSeek 等）
 - 5 分钟构建您的第一个智能 agent
 
+### 作为 Go 模块引入
+
+在其他 Go 项目中使用本仓库前，请确保 Git 已获得该私有仓库的读取权限。迁移前的标签使用上游模块路径，请指定 `@main` 获取新路径的版本。
+
+```bash
+export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/aqcool/cool-agent-go"
+go get github.com/aqcool/cool-agent-go@main
+```
+
 ### 运行示例
 
 **3 个简单步骤开始：**
 
 ```bash
 # 1. 克隆和设置
-git clone https://github.com/trpc-group/trpc-agent-go.git
-cd trpc-agent-go
+git clone https://github.com/aqcool/cool-agent-go.git
+cd cool-agent-go
 
 # 2. 配置您的 LLM
 export OPENAI_API_KEY="your-api-key-here"
@@ -313,12 +308,12 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -737,7 +732,7 @@ for ev := range events { /* ... */ }
 
 ### **贡献方式**
 
-- **报告 bug** 或通过 [Issues](https://github.com/trpc-group/trpc-agent-go/issues) 建议新功能
+- **报告 bug** 或通过 [Issues](https://github.com/aqcool/cool-agent-go/issues) 建议新功能
 - **改进文档** - 帮助他人更快学习
 - **提交 PR** - bug 修复、新功能或示例
 - **分享您的用例** - 用您的 agent 应用启发他人
@@ -746,8 +741,8 @@ for ev := range events { /* ... */ }
 
 ```bash
 # Fork 并克隆仓库
-git clone https://github.com/YOUR_USERNAME/trpc-agent-go.git
-cd trpc-agent-go
+git clone https://github.com/YOUR_USERNAME/cool-agent-go.git
+cd cool-agent-go
 
 # 运行测试确保一切正常
 go test ./...
@@ -760,19 +755,13 @@ go vet ./...
 
 ## 致谢
 
-### **企业验证**
+### **上游项目致谢**
 
 特别感谢腾讯各业务单元，包括**腾讯元宝**、**腾讯视频**、**腾讯新闻**、**IMA** 和 **QQ 音乐**的宝贵支持和生产环境验证推动框架发展
 
 ### **开源灵感**
 
 感谢优秀的开源框架如 **ADK**、**Agno**、**CrewAI**、**AutoGen** 等的启发。站在巨人的肩膀上！
-
----
-
-## Star 历史
-
-[![Star History Chart](https://raw.githubusercontent.com/trpc-group/trpc-agent-go/star-history/star-history.svg)](https://github.com/trpc-group/trpc-agent-go/tree/star-history)
 
 ---
 
@@ -786,7 +775,7 @@ go vet ./...
 
 ### **GitHub 仓库** • **报告问题** • **加入讨论**
 
-如果 tRPC-Agent-Go 对你的 Go Agent 项目有帮助，欢迎顺手 star。
+如果 Cool Agent Go 对你的 Go Agent 项目有帮助，欢迎顺手 star。
 
 _赋能开发者构建下一代智能应用_
 

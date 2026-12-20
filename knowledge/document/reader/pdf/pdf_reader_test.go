@@ -20,12 +20,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/ocr"
 	"github.com/go-pdf/fpdf"
 	pdfPkg "github.com/ledongthuc/pdf"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr"
 )
 
 // testingInterface defines the common interface between *testing.T and *testing.B

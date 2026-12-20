@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/outbound"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/outbound"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 const (

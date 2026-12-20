@@ -27,11 +27,11 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
 const (
-	defaultIntegrationRepoURL  = "https://github.com/trpc-group/trpc-agent-go"
+	defaultIntegrationRepoURL  = "https://github.com/aqcool/cool-agent-go"
 	defaultIntegrationRoutines = 300
 )
 
@@ -61,7 +61,7 @@ func TestParseTrpcAgentGoRepositoryIntegration(t *testing.T) {
 	routines := envInt("TRPC_AGENT_GO_PARSE_ROUTINES", defaultIntegrationRoutines)
 
 	tmpDir := t.TempDir()
-	repoDir := filepath.Join(tmpDir, "trpc-agent-go")
+	repoDir := filepath.Join(tmpDir, "cool-agent-go")
 
 	cloneStart := time.Now()
 	if err := cloneRepository(ctx, repoURL, branch, repoDir); err != nil {

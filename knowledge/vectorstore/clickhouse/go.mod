@@ -1,17 +1,17 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/clickhouse
+module github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse
 
 go 1.22.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse => ../../../storage/clickhouse
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/clickhouse => ../../../storage/clickhouse
 )
 
 require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.34.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5
 )
 
 require (

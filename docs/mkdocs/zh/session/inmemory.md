@@ -29,7 +29,7 @@
 ## 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 // 默认配置（开发环境）
 sessionService := inmemory.NewSessionService()
@@ -58,8 +58,8 @@ sessionService := inmemory.NewSessionService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 创建摘要器

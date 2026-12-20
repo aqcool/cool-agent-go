@@ -20,12 +20,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
 )
 
 // summaryDiagLogs captures summary records emitted through the package logger.

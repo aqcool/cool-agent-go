@@ -23,8 +23,8 @@ Create a summarizer with an LLM model and configure trigger conditions:
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 summaryModel := openai.New("gpt-4", openai.WithAPIKey("your-api-key"))
@@ -48,12 +48,12 @@ Integrate the summarizer into a session service:
 import (
     "context"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/mysql"
-    "trpc.group/trpc-go/trpc-agent-go/session/postgres"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Memory storage (dev/test)
@@ -105,8 +105,8 @@ Create an Agent and configure summary injection behavior:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 llmAgent := llmagent.New(
@@ -352,8 +352,8 @@ disclosure for session history.
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/session/pgvector"
 )
 
 sessionService, err := pgvector.NewService(
@@ -926,8 +926,8 @@ import (
     "fmt"
     "unicode/utf8"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Use the built-in simple token counter
@@ -1443,7 +1443,7 @@ agent := llmagent.New(
 ```
 
 See
-[examples/context_compaction](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/context_compaction)
+[examples/context_compaction](https://github.com/aqcool/cool-agent-go/tree/main/examples/context_compaction)
 for a full example. It calls a real model and prints the exact request sent to
 the model by default with `-debug=true`, which makes it easy to verify whether
 large historical `tool result` payloads were replaced with placeholders.
@@ -1944,12 +1944,12 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 func main() {
@@ -2002,6 +2002,6 @@ func main() {
 
 ## References
 
-- [Summary Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
-- [FilterKey Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/filterkey)
-- [Injection Mode Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/injection)
+- [Summary Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
+- [FilterKey Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/filterkey)
+- [Injection Mode Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/injection)

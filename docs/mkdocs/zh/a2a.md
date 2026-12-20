@@ -1,10 +1,10 @@
-# tRPC-Agent-Go A2A 集成指南
+# Cool Agent Go A2A 集成指南
 
 > 本文介绍面向 A2A v0.2.x 的旧版 `server/a2a` 与 `agent/a2aagent` 包。新接入和迁移说明请参考 [A2A v1.0 接入与迁移指南](a2a_v1.md)。
 
 ## 概述
 
-tRPC-Agent-Go 提供了完整的 A2A (Agent-to-Agent) 解决方案，包含两个核心组件：
+Cool Agent Go 提供了完整的 A2A (Agent-to-Agent) 解决方案，包含两个核心组件：
 
 - **A2A Server**: 将本地 Agent 暴露为 A2A 服务，供其他 Agent 调用
 - **A2A Agent**: 调用远程 A2A 服务的客户端代理，像使用本地 Agent 一样使用远程 Agent
@@ -19,7 +19,7 @@ tRPC-Agent-Go 提供了完整的 A2A (Agent-to-Agent) 解决方案，包含两�
 
 ### 概念介绍
 
-A2A Server 是 tRPC-Agent-Go 提供的服务端组件，用于将任何本地 Agent 快速转换为符合 A2A 协议的网络服务。
+A2A Server 是 Cool Agent Go 提供的服务端组件，用于将任何本地 Agent 快速转换为符合 A2A 协议的网络服务。
 
 ### 核心特性
 
@@ -30,7 +30,7 @@ A2A Server 是 tRPC-Agent-Go 提供的服务端组件，用于将任何本地 Ag
 
 ### Agent 到 A2A 的自动转换
 
-tRPC-Agent-Go 通过 `server/a2a` 包实现了从 Agent 到 A2A 服务的无缝转换：
+Cool Agent Go 通过 `server/a2a` 包实现了从 Agent 到 A2A 服务的无缝转换：
 
 ```go
 func New(opts ...Option) (*a2a.A2AServer, error) {}
@@ -66,9 +66,9 @@ func New(opts ...Option) (*a2a.A2AServer, error) {}
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 func main() {
@@ -153,7 +153,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
 	"trpc.group/trpc-go/trpc-a2a-go/client"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
 )
@@ -212,10 +212,10 @@ header 中的身份，不走匿名 Cookie 流程。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessionmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/memory/inmemory"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessionmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 memoryService := inmemory.NewMemoryService()
@@ -257,8 +257,8 @@ import (
 	"sync"
 
 	a2aprotocolserver "trpc.group/trpc-go/trpc-a2a-go/server"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 card, _ := a2a.NewAgentCard(agent.Info().Name, agent.Info().Description, "localhost:8080", true)
@@ -339,7 +339,7 @@ server, _ := a2a.New(
 `WithBuildMessageHook` 是 A2AAgent（客户端）侧的 Hook，允许在将消息发送到远程 A2A Server 之前注入自定义数据。它同样采用中间件模式：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+import "github.com/aqcool/cool-agent-go/agent/a2aagent"
 
 a2aAgent, _ := a2aagent.New(
 	a2aagent.WithAgentCardURL("http://remote-agent:8888"),
@@ -435,7 +435,7 @@ import (
 	"context"
 
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 server, _ := a2aserver.New(
@@ -464,7 +464,7 @@ server, _ := a2aserver.New(
 在 A2A 的惯用做法里，每个 Agent 都应该有自己的 **base URL**，客户端通过选择 URL
 来选择要调用的 Agent，而不是额外传一个 `agent_name` 参数做路由。
 
-在 tRPC-Agent-Go 中，`a2a.WithHost(...)` 支持带 path 的 URL。
+在 Cool Agent Go 中，`a2a.WithHost(...)` 支持带 path 的 URL。
 当 host URL 包含 path（例如 `http://localhost:8888/agents/math`）时，
 A2A server 会自动把这段 path 作为自己的 **base path** 用于路由。
 
@@ -511,7 +511,7 @@ if err := http.ListenAndServe(":8888", mux); err != nil {
 
 ## A2AAgent：调用远程 A2A 服务
 
-与 A2A Server 相对应，tRPC-Agent-Go 还提供了 `A2AAgent`，用于调用远程的 A2A 服务，实现 Agent 间的通信。
+与 A2A Server 相对应，Cool Agent Go 还提供了 `A2AAgent`，用于调用远程的 A2A 服务，实现 Agent 间的通信。
 
 ### 概念介绍
 
@@ -550,10 +550,10 @@ import (
 	"context"
 	"fmt"
 	
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -637,12 +637,12 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent/a2aagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -938,15 +938,15 @@ subAgent, _ := a2aagent.New(
 )
 ```
 
-> 完整示例：[examples/graph/a2a_interrupt](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/a2a_interrupt)
+> 完整示例：[examples/graph/a2a_interrupt](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/a2a_interrupt)
 
 ## 协议交互规范
 
 关于 A2A 协议中工具调用、代码执行、思考内容等事件的传递规范，以及 Metadata 字段定义、ADK 兼容模式、分布式追踪等详细说明，请参考独立文档：
 
-**[A2A 协议交互规范](https://trpc-group.github.io/trpc-agent-go/zh/a2a-interaction/)**
+**[A2A 协议交互规范](a2a-interaction.md)**
 
-该文档定义了 trpc-agent-go 在 A2A 协议之上的扩展规范，是 Client 和 Server 实现的标准参考。
+该文档定义了 cool-agent-go 在 A2A 协议之上的扩展规范，是 Client 和 Server 实现的标准参考。
 
 ## 总结：A2A Server vs A2AAgent
 

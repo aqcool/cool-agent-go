@@ -12,12 +12,12 @@ package bedrock
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestBuildNonStreamingResponse_MarksExclusivePromptCacheAccounting(t *testing.T) {

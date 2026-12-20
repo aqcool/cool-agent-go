@@ -13,9 +13,9 @@ package livesession
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestLiveSession_Attach_Get_Clear(t *testing.T) {

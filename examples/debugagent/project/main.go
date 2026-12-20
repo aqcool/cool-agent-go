@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/examples/debugagent/project/counter"
+	"github.com/aqcool/cool-agent-go/examples/debugagent/project/counter"
 )
 
 func main() {

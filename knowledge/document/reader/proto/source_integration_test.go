@@ -15,11 +15,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/auto"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/source/auto"
+	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
+	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/proto"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/proto"
 )
 
 func TestProtoFileWithFileSource(t *testing.T) {

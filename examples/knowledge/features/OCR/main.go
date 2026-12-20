@@ -30,22 +30,22 @@ import (
 	"strings"
 	"time"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr/tesseract"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/ocr/tesseract"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 
 	// Import PDF reader to register it.
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 // Command line flags.
 var (
 	vectorStore = flag.String("vectorstore", "inmemory", "Vector store type: inmemory|pgvector|tcvector|elasticsearch")
-	query       = flag.String("query", "What is trpc-agent-go?", "Query to search in the knowledge base")
+	query       = flag.String("query", "What is cool-agent-go?", "Query to search in the knowledge base")
 )
 
 // Default values.

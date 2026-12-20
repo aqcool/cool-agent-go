@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/gorm
+module github.com/aqcool/cool-agent-go/storage/gorm
 
 go 1.21
 

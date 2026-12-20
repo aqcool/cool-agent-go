@@ -12,17 +12,17 @@ package clone
 import (
 	"encoding/json"
 
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	criterionlength "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/length"
-	criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	criterionrouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
-	criteriontext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
-	criterionxml "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/xml"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	criterionlength "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/length"
+	criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	criterionrouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
+	criteriontext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
+	criterionxml "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/xml"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
 )
 
 // CloneEvalMetric clones a metric configuration.

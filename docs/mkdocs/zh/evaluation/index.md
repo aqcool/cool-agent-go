@@ -4,15 +4,15 @@
 
 与确定性系统不同，Agent 系统问题通常表现为概率性偏离，复现与回放困难，定位需要跨越日志、轨迹与外部依赖，导致问题闭环成本显著上升。
 
-评估的核心目的在于将关键场景与验收标准资产化，沉淀为可持续的回归信号，而 tRPC-Agent-Go 提供开箱即用的评估能力，支持基于评估集与评估指标的资产管理与结果落盘，内置静态评估器与 LLM Judge 评估器，并提供多轮会话评估、多次重复运行、`Trace` 评估模式、回调点、上下文注入与并发推理等能力，以支撑本地调试与流水线回归的工程化接入。
+评估的核心目的在于将关键场景与验收标准资产化，沉淀为可持续的回归信号，而 Cool Agent Go 提供开箱即用的评估能力，支持基于评估集与评估指标的资产管理与结果落盘，内置静态评估器与 LLM Judge 评估器，并提供多轮会话评估、多次重复运行、`Trace` 评估模式、回调点、上下文注入与并发推理等能力，以支撑本地调试与流水线回归的工程化接入。
 
 如果你希望在评估基础上进一步自动优化提示词，可以继续阅读 [PromptIter 使用文档](../promptiter.md)。PromptIter 建立在 Evaluation 之上，提供训练集与验证集分离、多轮优化、异步运行管理和 HTTP 接口等能力。
 
 ## 快速开始
 
-本节给出一个最小使用示例，帮助读者快速感受 tRPC-Agent-Go 评估功能的使用方法。
+本节给出一个最小使用示例，帮助读者快速感受 Cool Agent Go 评估功能的使用方法。
 
-本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local)。此外，框架还提供了基于内存的评估实现，完整示例参见 [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory)。
+本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local)。此外，框架还提供了基于内存的评估实现，完整示例参见 [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory)。
 
 ### 环境准备
 
@@ -29,7 +29,7 @@ export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 
 ### 基于本地文件评估示例
 
-本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local)。
+本示例基于本地文件评估，完整代码见 [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local)。
 
 #### 代码示例
 
@@ -41,12 +41,12 @@ export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newCalculatorAgent(modelName string, stream bool) agent.Agent {
@@ -115,15 +115,15 @@ func calculate(_ context.Context, args calculatorArgs) (calculatorResult, error)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 const (
@@ -358,21 +358,21 @@ go run .
 
 inmemory 在内存中维护评估集、评估指标和评估结果。
 
-完整示例参见 [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory)。
+完整示例参见 [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory)。
 
 #### 代码
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metricinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultinmemory "github.com/aqcool/cool-agent-go/evaluation/evalresult/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetinmemory "github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metricinmemory "github.com/aqcool/cool-agent-go/evaluation/metric/inmemory"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // 创建 Runner
@@ -415,8 +415,8 @@ if err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 )
 
 if _, err := evalSetManager.Create(ctx, appName, evalSetID); err != nil {
@@ -472,11 +472,11 @@ for _, evalCase := range cases {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 evalMetric := &metric.EvalMetric{
@@ -532,18 +532,18 @@ metricManager.Add(ctx, appName, evalSetID, evalMetric)
 
 Agent 演进最怕两件事。改动看起来很小，但行为悄悄漂移。问题只有在用户侧暴露，定位成本成倍上涨。评估的意义就是把这些风险提前拦下来。
 
-tRPC-Agent-Go 在 [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner) 里把关键路径写成评估集与评估指标，并在发版前的流水线中执行。Runner quickstart 的这组用例覆盖计算器、时间工具、复利计算等常见场景，目标很明确，守住工具选择与输出形态的底线。一旦行为跑偏，流水线会在最早阶段给出失败信号，可以直接回到对应的用例与轨迹定位问题。
+Cool Agent Go 在 [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner) 里把关键路径写成评估集与评估指标，并在发版前的流水线中执行。Runner quickstart 的这组用例覆盖计算器、时间工具、复利计算等常见场景，目标很明确，守住工具选择与输出形态的底线。一旦行为跑偏，流水线会在最早阶段给出失败信号，可以直接回到对应的用例与轨迹定位问题。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-    localevalresult "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-    localevalset "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    localmetric "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+    "github.com/aqcool/cool-agent-go/evaluation"
+    "github.com/aqcool/cool-agent-go/evaluation/evalresult"
+    localevalresult "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+    "github.com/aqcool/cool-agent-go/evaluation/evalset"
+    localevalset "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    localmetric "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+    "github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 func TestTool(t *testing.T) {

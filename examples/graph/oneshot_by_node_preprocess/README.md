@@ -19,7 +19,7 @@ the last assignment wins and earlier node entries are lost.
 ## How to run
 
 ```bash
-cd trpc-agent-go/examples/graph/oneshot_by_node_preprocess
+cd cool-agent-go/examples/graph/oneshot_by_node_preprocess
 go run .
 ```
 

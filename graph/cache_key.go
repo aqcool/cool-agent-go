@@ -14,7 +14,7 @@ import (
 	"reflect"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // sanitizeForCacheKey removes volatile or unsafe keys from a State map so that

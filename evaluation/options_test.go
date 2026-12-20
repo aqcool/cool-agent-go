@@ -16,15 +16,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/inmemory"
-	evalsetinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	metricinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/inmemory"
-	metricregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/usersimulation"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultinmemory "github.com/aqcool/cool-agent-go/evaluation/evalresult/inmemory"
+	evalsetinmemory "github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	metricinmemory "github.com/aqcool/cool-agent-go/evaluation/metric/inmemory"
+	metricregistry "github.com/aqcool/cool-agent-go/evaluation/metric/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/usersimulation"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type stubService struct{}

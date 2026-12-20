@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // NewToolSet constructs a Claude Code-compatible toolset.

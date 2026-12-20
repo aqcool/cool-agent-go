@@ -19,8 +19,8 @@ package livesession
 import (
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // StateKeyLiveSession is the invocation state key used by Attach.

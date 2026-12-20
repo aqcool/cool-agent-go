@@ -19,7 +19,7 @@ resolver 驱动的占位符，以及远端 Prompt 来源。当指令文本需要
 创建 `prompt.Text`，并通过 `prompt.Vars` 调用 `Render`：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/prompt"
+import "github.com/aqcool/cool-agent-go/prompt"
 
 tmpl := prompt.Text{
     Template: "You are a {{role}} assistant. Focus on {topic}.",
@@ -166,9 +166,9 @@ eventCh, err := runner.Run(
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/prompt"
-    promptlangfuse "trpc.group/trpc-go/trpc-agent-go/prompt/provider/langfuse"
-    lfconfig "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+    "github.com/aqcool/cool-agent-go/prompt"
+    promptlangfuse "github.com/aqcool/cool-agent-go/prompt/provider/langfuse"
+    lfconfig "github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 client := promptlangfuse.NewClient(lfconfig.FromEnv())

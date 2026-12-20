@@ -18,8 +18,8 @@ import (
 	"slices"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/memory"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
 )
 
 const (

@@ -14,7 +14,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/buildinfo"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/buildinfo"
 )
 
 func TestCurrentVersionUsesReleaseValue(t *testing.T) {

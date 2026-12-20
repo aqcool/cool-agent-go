@@ -29,13 +29,13 @@ import (
 	"log"
 	"strings"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 var (

@@ -1,21 +1,27 @@
-module trpc.group/trpc-go/trpc-agent-go/examples
+module github.com/aqcool/cool-agent-go/examples
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter => ../codeexecutor/jupyter
-	trpc.group/trpc-go/trpc-agent-go/evaluation => ../evaluation
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../model/anthropic
-	trpc.group/trpc-go/trpc-agent-go/model/gemini => ../model/gemini
-	trpc.group/trpc-go/trpc-agent-go/model/ollama => ../model/ollama
-	trpc.group/trpc-go/trpc-agent-go/model/provider => ../model/provider
-	trpc.group/trpc-go/trpc-agent-go/server/acp => ../server/acp
-	trpc.group/trpc-go/trpc-agent-go/tool/openapi => ../tool/openapi
-	trpc.group/trpc-go/trpc-agent-go/tool/wikipedia => ../tool/wikipedia
+	github.com/aqcool/cool-agent-go => ../
+	github.com/aqcool/cool-agent-go/codeexecutor/jupyter => ../codeexecutor/jupyter
+	github.com/aqcool/cool-agent-go/evaluation => ../evaluation
+	github.com/aqcool/cool-agent-go/model/anthropic => ../model/anthropic
+	github.com/aqcool/cool-agent-go/model/gemini => ../model/gemini
+	github.com/aqcool/cool-agent-go/model/ollama => ../model/ollama
+	github.com/aqcool/cool-agent-go/model/provider => ../model/provider
+	github.com/aqcool/cool-agent-go/server/acp => ../server/acp
+	github.com/aqcool/cool-agent-go/tool/openapi => ../tool/openapi
+	github.com/aqcool/cool-agent-go/tool/wikipedia => ../tool/wikipedia
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/codeexecutor/jupyter v1.1.2-0.20260108033914-7a20241f1ad5
+	github.com/aqcool/cool-agent-go/evaluation v1.1.2-0.20260108033914-7a20241f1ad5
+	github.com/aqcool/cool-agent-go/server/acp v1.12.0
+	github.com/aqcool/cool-agent-go/tool/openapi v1.1.2-0.20260108033914-7a20241f1ad5
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.1.2-0.20260108033914-7a20241f1ad5
 	github.com/coder/acp-go-sdk v0.15.0
 	github.com/getkin/kin-openapi v0.133.0
 	github.com/go-openapi/testify/v2 v2.0.2
@@ -29,12 +35,6 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb
 	trpc.group/trpc-go/trpc-a2a-go/v2 v2.0.0-alpha.3.0.20260813112030-aed2c1f02f9c
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter v1.1.2-0.20260108033914-7a20241f1ad5
-	trpc.group/trpc-go/trpc-agent-go/evaluation v1.1.2-0.20260108033914-7a20241f1ad5
-	trpc.group/trpc-go/trpc-agent-go/server/acp v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/tool/openapi v1.1.2-0.20260108033914-7a20241f1ad5
-	trpc.group/trpc-go/trpc-agent-go/tool/wikipedia v1.1.2-0.20260108033914-7a20241f1ad5
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
 )
 
@@ -46,6 +46,10 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/provider v1.12.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
@@ -119,8 +123,4 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20251202230838-ff82c1b0f217 // indirect
 	google.golang.org/grpc v1.79.3 // indirect
 	google.golang.org/protobuf v1.36.10 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/ollama v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/model/provider v1.12.0 // indirect
 )

@@ -1,6 +1,6 @@
 # Advanced Checkpoint Example
 
-This example demonstrates comprehensive checkpoint functionality in the trpc-agent-go graph package, showing how the checkpoint system enables workflow resumption, time-travel debugging, branching, and fault tolerance.
+This example demonstrates comprehensive checkpoint functionality in the cool-agent-go graph package, showing how the checkpoint system enables workflow resumption, time-travel debugging, branching, and fault tolerance.
 
 ## Overview
 

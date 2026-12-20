@@ -1,6 +1,6 @@
-# tRPC-Agent-Go Ecosystem Development Guide
+# Cool Agent Go Ecosystem Development Guide
 
-This document analyzes the modules in the tRPC-Agent-Go framework that need ecosystem development, explains the interfaces that need to be implemented, and provides contribution guidance.
+This document analyzes the modules in the Cool Agent Go framework that need ecosystem development, explains the interfaces that need to be implemented, and provides contribution guidance.
 
 Note: All community-built components are contributed directly to the corresponding directory under the GitHub open source repository, such as `model/somemodel`, `tool/sometool`, `agent/someagent`, etc.
 
@@ -12,9 +12,9 @@ When contributing, create a reasonably named subfolder under the corresponding c
 
 **Goal:** Encapsulate and adapt third-party Agent frameworks
 
-**Interface Definition:** [agent.Agent](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/agent.go)
+**Interface Definition:** [agent.Agent](https://github.com/aqcool/cool-agent-go/blob/main/agent/agent.go)
 
-**Existing Implementation Reference:** [LLMAgent](https://github.com/trpc-group/trpc-agent-go/tree/main/agent/llmagent)
+**Existing Implementation Reference:** [LLMAgent](https://github.com/aqcool/cool-agent-go/tree/main/agent/llmagent)
 
 **Implementation Notes:**
 
@@ -32,9 +32,9 @@ package langchain
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type LangChainAdapter struct {
@@ -105,15 +105,15 @@ func (a *LangChainAdapter) FindSubAgent(name string) agent.Agent {
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/agent/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/agent/`
 
 ### 2. Model Ecosystem
 
 **Goal:** Support more model providers
 
-**Interface Definition:** [model.Model](https://github.com/trpc-group/trpc-agent-go/blob/main/model/model.go)
+**Interface Definition:** [model.Model](https://github.com/aqcool/cool-agent-go/blob/main/model/model.go)
 
-**Existing Implementation Reference:** [OpenAI Model](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai)
+**Existing Implementation Reference:** [OpenAI Model](https://github.com/aqcool/cool-agent-go/tree/main/model/openai)
 
 **Implementation Notes:**
 
@@ -131,7 +131,7 @@ package gemini
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type GeminiModel struct {
@@ -195,7 +195,7 @@ func (g *GeminiModel) Info() model.Info {
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/model/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/model/`
 
 ### 3. Tool Ecosystem
 
@@ -203,10 +203,10 @@ func (g *GeminiModel) Info() model.Info {
 
 **Interface Definition:** 
 
-- [tool.Tool](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/tool.go) - Single tool interface
-- [tool.ToolSet](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/toolset.go) - Tool collection interface
+- [tool.Tool](https://github.com/aqcool/cool-agent-go/blob/main/tool/tool.go) - Single tool interface
+- [tool.ToolSet](https://github.com/aqcool/cool-agent-go/blob/main/tool/toolset.go) - Tool collection interface
 
-**Existing Implementation Reference:** [DuckDuckGo Tool](https://github.com/trpc-group/trpc-agent-go/tree/main/tool/duckduckgo)
+**Existing Implementation Reference:** [DuckDuckGo Tool](https://github.com/aqcool/cool-agent-go/tree/main/tool/duckduckgo)
 
 **Implementation Notes:**
 
@@ -238,7 +238,7 @@ import (
     "fmt"
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type WeatherTool struct {
@@ -317,7 +317,7 @@ package apitools
 import (
     "context"
     "sync"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type APIToolSet struct {
@@ -380,17 +380,17 @@ func (a *APIToolSet) Name() string { return "api-tools" }
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/tool/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/tool/`
 
 ### 4. Knowledge Base Ecosystem
 
 **Goal:** Integrate mature RAG components
 
-**Interface Definition:** [knowledge.Knowledge](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/knowledge.go)
+**Interface Definition:** [knowledge.Knowledge](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/knowledge.go)
 
 **Existing Implementation Reference:** 
 
-* [InMemory Knowledge](https://github.com/trpc-group/trpc-agent-go/tree/main/knowledge/inmemory)
+* [InMemory Knowledge](https://github.com/aqcool/cool-agent-go/tree/main/knowledge/vectorstore/inmemory)
 
 **Implementation Notes:**
 
@@ -408,8 +408,8 @@ package weaviate
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 type WeaviateKnowledge struct {
@@ -477,23 +477,23 @@ func (w *WeaviateKnowledge) buildQuery(req *knowledge.SearchRequest) *weaviate.Q
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/knowledge/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/knowledge/`
 
 ### 5. Session Ecosystem
 
 **Goal:** Support multiple session storage backends, manage user session state and events
 
-**Interface Definition:** [session.Service](https://github.com/trpc-group/trpc-agent-go/blob/main/session/session.go)
+**Interface Definition:** [session.Service](https://github.com/aqcool/cool-agent-go/blob/main/session/session.go)
 
 **Existing Implementation Reference:**
 
-- [InMemory Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/inmemory)
-- [Redis Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/redis)
-- [SQLite Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/sqlite)
-- [PostgreSQL Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/postgres)
-- [MySQL Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/mysql)
-- [ClickHouse Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/clickhouse)
-- [MongoDB Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/mongodb)
+- [InMemory Session](https://github.com/aqcool/cool-agent-go/tree/main/session/inmemory)
+- [Redis Session](https://github.com/aqcool/cool-agent-go/tree/main/session/redis)
+- [SQLite Session](https://github.com/aqcool/cool-agent-go/tree/main/session/sqlite)
+- [PostgreSQL Session](https://github.com/aqcool/cool-agent-go/tree/main/session/postgres)
+- [MySQL Session](https://github.com/aqcool/cool-agent-go/tree/main/session/mysql)
+- [ClickHouse Session](https://github.com/aqcool/cool-agent-go/tree/main/session/clickhouse)
+- [MongoDB Session](https://github.com/aqcool/cool-agent-go/tree/main/session/mongodb)
 
 **Implementation Notes:**
 
@@ -515,8 +515,8 @@ import (
     "encoding/json"
     "fmt"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 type PostgreSQLService struct {
@@ -615,15 +615,15 @@ func (p *PostgreSQLService) unmarshalState(data []byte) session.StateMap {
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/session/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/session/`
 
 ### 6. Memory Ecosystem
 
 **Goal:** Support multiple memory storage backends, manage user long-term memory and personalized information
 
-**Interface Definition:** [memory.Service](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/memory.go)
+**Interface Definition:** [memory.Service](https://github.com/aqcool/cool-agent-go/blob/main/memory/memory.go)
 
-**Existing Implementation Reference:** [InMemory Memory](https://github.com/trpc-group/trpc-agent-go/tree/main/memory/inmemory)
+**Existing Implementation Reference:** [InMemory Memory](https://github.com/aqcool/cool-agent-go/tree/main/memory/inmemory)
 
 **Implementation Notes:**
 
@@ -647,9 +647,9 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memorytool "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/memory"
+    memorytool "github.com/aqcool/cool-agent-go/memory/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type PostgreSQLMemoryService struct {
@@ -820,7 +820,7 @@ Implementation points:
 **Contribution Method:**
 
 - Create components under the corresponding directory (create a subdirectory with the corresponding component name)
-- Contribute directly to `https://github.com/trpc-group/trpc-agent-go/memory/`
+- Contribute directly to `https://github.com/aqcool/cool-agent-go/memory/`
 
 ### 7. Observability Ecosystem
 
@@ -828,9 +828,9 @@ Implementation points:
 
 **Core Packages and Interfaces:**
 
-- Logging: `trpc-agent-go/log` (`log.Logger` interface and `log.Default` global logger).
-- Metrics: `trpc-agent-go/telemetry/metric` (global `metric.Meter` and `metric.Start` initialization).
-- Tracing: `trpc-agent-go/telemetry/trace` (global `trace.Tracer` and `trace.Start` initialization).
+- Logging: `cool-agent-go/log` (`log.Logger` interface and `log.Default` global logger).
+- Metrics: `cool-agent-go/telemetry/metric` (global `metric.Meter` and `metric.Start` initialization).
+- Tracing: `cool-agent-go/telemetry/trace` (global `trace.Tracer` and `trace.Start` initialization).
 - tRPC Integration: `trpc/log.go`, `trpc/telemetry/galileo/`.
 
 #### Logging
@@ -848,7 +848,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/log"
+    "github.com/aqcool/cool-agent-go/log"
 )
 
 func main() {
@@ -887,7 +887,7 @@ Contribution directions:
   - `OTEL_EXPORTER_OTLP_ENDPOINT` (fallback).
 - Resource Identification: uses the OpenTelemetry SDK fallback for `service.name`;
   `service.namespace/version` are omitted unless explicitly configured.
-- Instrumentation Scope: identifies tRPC-Agent-Go metrics by meter name and the
+- Instrumentation Scope: identifies Cool Agent Go metrics by meter name and the
   emitting module version found in Go build information.
 
 Example (start metrics and report Counter):
@@ -900,8 +900,8 @@ import (
 
     "go.opentelemetry.io/otel/metric"
 
-    "trpc.group/trpc-go/trpc-agent-go/telemetry/metric" // alias ametric
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
+    "github.com/aqcool/cool-agent-go/telemetry/metric" // alias ametric
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
 )
 
 func main() {
@@ -940,7 +940,7 @@ Contribution directions:
 - Resource Identification: uses the OpenTelemetry SDK fallback for `service.name`;
   `service.namespace/version` are omitted unless explicitly configured.
 - Instrumentation Scope: uses `trpc.agent.go` and the framework version found in
-  Go build information to identify spans emitted by tRPC-Agent-Go.
+  Go build information to identify spans emitted by Cool Agent Go.
 - Propagator: enables `TraceContext` by default.
 
 Example (start tracing and create Span):
@@ -952,7 +952,7 @@ import (
     "context"
 
     "go.opentelemetry.io/otel/trace"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -1022,8 +1022,8 @@ import (
     "net/http"
 
     "github.com/gorilla/mux"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 type Server struct {
@@ -1092,9 +1092,9 @@ package myplanner
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/planner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/planner"
 )
 
 type Planner struct{}
@@ -1213,7 +1213,7 @@ memory, err := memoryService.AddMemory(ctx, userKey, "User likes coffee", []stri
 
 **Contribution Process:**
 
-1. Fork `https://github.com/trpc-group/trpc-agent-go`
+1. Fork `https://github.com/aqcool/cool-agent-go`
 2. Create components under the corresponding module root directory (such as `model/somemodel`, `tool/sometool`, `agent/someagent`)
 3. Implement corresponding interfaces
 4. Write tests and documentation
@@ -1232,7 +1232,7 @@ model/gemini/
 
 ## Summary
 
-Ecosystem development is an important direction for tRPC-Agent-Go development. By implementing standard interfaces, various third-party services and tools can be easily integrated to expand the framework's capabilities.
+Ecosystem development is an important direction for Cool Agent Go development. By implementing standard interfaces, various third-party services and tools can be easily integrated to expand the framework's capabilities.
 
 **Key Contribution Points:**
 

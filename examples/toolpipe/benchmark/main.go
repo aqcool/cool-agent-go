@@ -27,14 +27,14 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent/extension/toolpipe"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch"
 	oai "github.com/openai/openai-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent/extension/toolpipe"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch"
 )
 
 // tasks defines multiple benchmark scenarios covering different use cases.

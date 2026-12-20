@@ -389,8 +389,8 @@ toolCallbacks := tool.NewCallbacks().
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type BeforeTranslateCallback func(ctx context.Context, evt *event.Event) (*event.Event, error)
@@ -508,8 +508,8 @@ toolCallbacks := tool.NewCallbacks().
 
 完整可运行示例：
 
-- 计时与 OpenTelemetry 集成：[examples/callbacks/timer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/timer)
-- 基于 Invocation State 的鉴权与审计日志：[examples/callbacks/auth](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/auth)
+- 计时与 OpenTelemetry 集成：[examples/callbacks/timer](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/timer)
+- 基于 Invocation State 的鉴权与审计日志：[examples/callbacks/auth](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/auth)
 
 ### Mock 与可复用回调链
 
@@ -546,7 +546,7 @@ toolCallbacks := tool.NewCallbacks().
 
 ## 运行示例
 
-以上用法均可在 [`examples/callbacks/main.go`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/main.go) 中直接运行观察：
+以上用法均可在 [`examples/callbacks/main.go`](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/main.go) 中直接运行观察：
 
 ```bash
 cd examples/callbacks

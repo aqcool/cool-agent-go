@@ -18,7 +18,7 @@ import (
 	"go/types"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
 type defaultAnalyzer struct {

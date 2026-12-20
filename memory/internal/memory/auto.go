@@ -19,13 +19,13 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/memory/internal/assistantmemory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/internal/updatepolicy"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/extractor"
+	"github.com/aqcool/cool-agent-go/memory/internal/assistantmemory"
+	"github.com/aqcool/cool-agent-go/memory/internal/updatepolicy"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // Default values for auto memory configuration.

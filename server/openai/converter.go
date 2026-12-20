@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 const (
@@ -179,7 +179,7 @@ type openAIChunkChoice struct {
 	FinishReason *string       `json:"finish_reason,omitempty"`
 }
 
-// converter converts between OpenAI format and trpc-agent-go format.
+// converter converts between OpenAI format and cool-agent-go format.
 type converter struct {
 	modelName string
 }
@@ -191,7 +191,7 @@ func newConverter(modelName string) *converter {
 	}
 }
 
-// convertRequest converts an OpenAI request to trpc-agent-go messages.
+// convertRequest converts an OpenAI request to cool-agent-go messages.
 func (c *converter) convertRequest(_ context.Context, req *openAIRequest) ([]model.Message, error) {
 	if req == nil {
 		return nil, fmt.Errorf("request is nil")

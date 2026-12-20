@@ -4,7 +4,7 @@
 
 ## Overview
 
-Knowledge is the knowledge management system in the tRPC-Agent-Go framework, providing Retrieval-Augmented Generation (RAG) capabilities for Agents. By integrating vector data, embedding models, and document processing components, the Knowledge system helps Agents access and retrieve relevant knowledge information, providing more accurate and well-grounded responses.
+Knowledge is the knowledge management system in the Cool Agent Go framework, providing Retrieval-Augmented Generation (RAG) capabilities for Agents. By integrating vector data, embedding models, and document processing components, the Knowledge system helps Agents access and retrieve relevant knowledge information, providing more accurate and well-grounded responses.
 
 ### Usage Pattern
 
@@ -38,7 +38,7 @@ Ways to integrate the Knowledge system with Agents:
 
 ## Quick Start
 
-> **Complete Example**: [examples/knowledge/basic](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/basic)
+> **Complete Example**: [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)
 
 ### Requirements
 
@@ -65,22 +65,22 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/tool"
 
     // To support PDF files, manually import PDF reader (separate go.mod to avoid unnecessary dependencies)
-    // _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    // _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 func main() {
@@ -142,7 +142,7 @@ func main() {
 
 ## Core Concepts
 
-The [knowledge module](https://github.com/trpc-group/trpc-agent-go/tree/main/knowledge) is the knowledge management core of the tRPC-Agent-Go framework, providing complete RAG capabilities. The module uses a modular design, supporting various document sources, vector storage backends, and embedding models.
+The [knowledge module](https://github.com/aqcool/cool-agent-go/tree/main/knowledge) is the knowledge management core of the Cool Agent Go framework, providing complete RAG capabilities. The module uses a modular design, supporting various document sources, vector storage backends, and embedding models.
 
 ```
 knowledge/
@@ -204,7 +204,7 @@ Basic search tool supporting semantic search and static filtering:
 
 ```go
 import (
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 searchTool := knowledgetool.NewKnowledgeSearchTool(
@@ -224,8 +224,8 @@ Supports multiple configuration methods such as automatic extraction, manually s
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 // Way 1 (Recommended): Automatically extract metadata info from all sources (for intelligent filtering)
@@ -277,8 +277,8 @@ Use `llmagent.WithTools` to manually add search tools with flexible configuratio
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 llmAgent := llmagent.New(
@@ -296,7 +296,7 @@ Use `llmagent.WithKnowledge(kb)` to integrate Knowledge into the Agent, and the 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 llmAgent := llmagent.New(
@@ -311,7 +311,7 @@ llmAgent := llmagent.New(
 Knowledge supports batch document processing and concurrent loading, which can significantly improve performance when handling large amounts of documents:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 err := kb.Load(ctx,
     knowledge.WithShowProgress(true),      // Print progress log
@@ -353,14 +353,14 @@ The two options compose: `WithDocConcurrency(n)` bounds the number of concurrent
 > - Each input still receives exactly one vector, matched back to it by response index. Whether a provider returns identical vectors for a text embedded alone and in a batch is a property of that provider, not a framework guarantee.
 > - Batching reduces the number of embedding requests. It does not change the input text or the model, and it does not reduce the number of vector store writes; measure your own workload before assuming an end-to-end throughput gain.
 
-The [batch embedding example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/batch-embedding) loads the same file with and without a batch size and prints how many embedding requests each load issued.
+The [batch embedding example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding) loads the same file with and without a batch size and prints how many embedding requests each load issued.
 
 ### Load Progress Callback
 
 Use `WithLoadProgressCallback` to register a structured progress callback for driving custom UIs, metrics collection, or other observability integrations without parsing log output:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 err := kb.Load(ctx,
     knowledge.WithLoadProgressCallback(func(ctx context.Context, evt knowledge.LoadProgressEvent) {
@@ -396,11 +396,11 @@ err := kb.Load(ctx,
 
 > **Note**: When using concurrent loading (`WithSourceConcurrency > 1` or `WithDocConcurrency > 1`), the callback may be invoked from multiple goroutines concurrently. Callers must synchronize any shared state accessed inside the callback.
 
-For a complete example, see [examples/knowledge/basic](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/basic), which demonstrates a multi-line progress bar UI built on top of the progress callback.
+For a complete example, see [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic), which demonstrates a multi-line progress bar UI built on top of the progress callback.
 
 ## Evaluation and Comparison
 
-We have conducted comprehensive RAG quality evaluation of tRPC-Agent-Go, LangChain, Agno, and CrewAI using the [RAGAS](https://docs.ragas.io/) framework.
+We have conducted comprehensive RAG quality evaluation of Cool Agent Go, LangChain, Agno, and CrewAI using the [RAGAS](https://docs.ragas.io/) framework.
 
 > **Detailed Documentation**: For complete evaluation plan, parameter configuration, and result analysis, please refer to [knowledge/README.md](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/knowledge/README.md)
 
@@ -409,7 +409,7 @@ We have conducted comprehensive RAG quality evaluation of tRPC-Agent-Go, LangCha
 
 - **Dataset**: HuggingFace Documentation Dataset ([m-ric/huggingface_doc](https://huggingface.co/datasets/m-ric/huggingface_doc))
 - **Metrics**: 7 standard RAGAS metrics (Faithfulness, Answer Relevancy, Context Precision, etc.)
-- **Comparison**: tRPC-Agent-Go vs LangChain vs Agno vs CrewAI with identical configuration parameters
+- **Comparison**: Cool Agent Go vs LangChain vs Agno vs CrewAI with identical configuration parameters
 
 ### Configuration Alignment
 
@@ -427,7 +427,7 @@ To ensure fair comparison, all four systems use identical configurations:
 
 ### Corpus-Specific Contextual Retrieval Trial
 
-The [contextual retrieval example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/contextual-retrieval) uses the existing public `source.Source` and `document.Document.EmbeddingText` contracts to compare original and contextualized index text while returning the original chunk content to the Agent.
+The [contextual retrieval example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval) uses the existing public `source.Source` and `document.Document.EmbeddingText` contracts to compare original and contextualized index text while returning the original chunk content to the Agent.
 
 This is an opt-in, corpus-specific evaluation recipe, not a default Knowledge behavior or a claim of general benefit. Keep the model, embedder, chunking, vector store, retrieval settings, query set, and evaluation protocol identical between variants, and review the example's data-handling and cost notes before sending parent documents to the configured context model.
 

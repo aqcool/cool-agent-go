@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 func TestRender(t *testing.T) {

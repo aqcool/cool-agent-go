@@ -14,7 +14,7 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 // StateKeyNodeCallbacks is the key for storing node callbacks in the state.

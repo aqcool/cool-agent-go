@@ -21,7 +21,7 @@ ENDPOINT="${ENDPOINT:-http://127.0.0.1:8080/agui}"
 THREAD_ID="${THREAD_ID:-demo-thread}"
 RUN_ID_1="${RUN_ID_1:-demo-run-1}"
 RUN_ID_2="${RUN_ID_2:-demo-run-2}"
-QUESTION="${QUESTION:-Use internal_lookup, internal_profile, external_search, and external_approval for trpc-agent-go release readiness.}"
+QUESTION="${QUESTION:-Use internal_lookup, internal_profile, external_search, and external_approval for cool-agent-go release readiness.}"
 
 RUN_LOG_DIR="${RUN_LOG_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/graphagent-externaltool.XXXXXX")}"
 RUN1_LOG="${RUN1_LOG:-${RUN_LOG_DIR}/run1.log}"

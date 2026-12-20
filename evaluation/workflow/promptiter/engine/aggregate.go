@@ -16,9 +16,9 @@ import (
 	"runtime"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
 )
 
 // AggregationOptions configures aggregation-stage execution behavior.

@@ -19,13 +19,13 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/model"
+	rootrunner "github.com/aqcool/cool-agent-go/runner"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	rootrunner "trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 const (

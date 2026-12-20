@@ -1,7 +1,7 @@
 # Evolution Example
 
 Demonstrates the **Evolution** (Agent Self-Learning) feature of
-trpc-agent-go with a real LLM and live skill extraction.
+cool-agent-go with a real LLM and live skill extraction.
 
 ## What It Does
 

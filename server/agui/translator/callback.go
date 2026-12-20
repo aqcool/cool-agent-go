@@ -13,7 +13,7 @@ import (
 	"context"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 // BeforeTranslateCallback is invoked before translating an internal agent event.

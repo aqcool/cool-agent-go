@@ -17,12 +17,12 @@ import (
 	"strings"
 	"time"
 
-	mcpcfg "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	mcpcfg "github.com/aqcool/cool-agent-go/tool/mcp"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
 var defaultClientInfo = tmcp.Implementation{
-	Name:    "trpc-agent-go",
+	Name:    "cool-agent-go",
 	Version: "1.0.0",
 }
 

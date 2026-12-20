@@ -21,10 +21,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/log"
+	storage "github.com/aqcool/cool-agent-go/storage/redis"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/redis"
 )
 
 const (

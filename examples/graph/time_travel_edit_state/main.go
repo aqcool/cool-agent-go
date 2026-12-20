@@ -22,9 +22,9 @@ import (
 	"log"
 	"reflect"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	checkpointinmemory "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/graph"
+	checkpointinmemory "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
 )
 
 const (

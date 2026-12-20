@@ -72,7 +72,7 @@ package main
 import (
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
 
 	// Enable plugins (internal-only packages) via anonymous imports.
 	_ "your.company/agent-internal/openclaw_plugins/wecom"
@@ -172,9 +172,9 @@ package wecom
 import (
 	"context"
 
-	occhannel "trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	occhannel "github.com/aqcool/cool-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const typeName = "wecom"
@@ -259,8 +259,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const typeName = "internal_tools"
@@ -338,9 +338,9 @@ package internaltoolset
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const typeName = "internal_toolset"
@@ -406,7 +406,7 @@ tools:
 
 ## Session backend plugin (centralized conversation storage)
 
-Session backends implement `session.Service` (from `trpc-agent-go`).
+Session backends implement `session.Service` (from `cool-agent-go`).
 
 Register a backend factory:
 
@@ -416,9 +416,9 @@ package sessionpg
 import (
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/session"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const typeName = "postgres"
@@ -515,8 +515,8 @@ import (
 	"context"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 
 	_ "example.com/your/openclaw/plugins/channels/wecom"
 	_ "example.com/your/openclaw/plugins/model"
@@ -652,9 +652,9 @@ import (
 	"encoding/json"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func main() {
@@ -696,7 +696,7 @@ instead of that continuation surface.
 
 ## Memory backend plugin (centralized user memory storage)
 
-Memory backends implement `memory.Service` (from `trpc-agent-go`).
+Memory backends implement `memory.Service` (from `cool-agent-go`).
 
 Select it in YAML:
 
@@ -727,7 +727,7 @@ A **skill** is a folder that contains a `SKILL.md` file (plus optional
 docs/scripts).
 
 OpenClaw loads skills from the filesystem and makes them available to the
-agent through `trpc-agent-go`'s built-in skills tooling.
+agent through `cool-agent-go`'s built-in skills tooling.
 
 If your main goal is to ship "internal know-how" (runbooks, scripts,
 prompt templates) in an easy-to-contribute way, start with skills:
@@ -883,7 +883,7 @@ skills:
 
 Advanced option: `skills.root` can be a URL.
 
-The `trpc-agent-go/skill` repository supports `http://` and `https://`
+The `cool-agent-go/skill` repository supports `http://` and `https://`
 roots that point to a `.zip`, `.tar`, `.tar.gz`, or `.tgz` archive
 containing a skills directory tree.
 

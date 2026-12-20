@@ -13,9 +13,9 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 	"github.com/go-sql-driver/mysql"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
 )
 
 // BuildClient builds a MySQL client with either DSN or a registered instance name.

@@ -21,9 +21,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	process "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
-	"trpc.group/trpc-go/trpc-agent-go/tool/workspaceexec"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	process "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	"github.com/aqcool/cool-agent-go/tool/workspaceexec"
 )
 
 func TestWorkspaceSignalTermination(t *testing.T) {

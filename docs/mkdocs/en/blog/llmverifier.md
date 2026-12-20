@@ -1,10 +1,10 @@
-# tRPC-Agent-Go LLM Verifier: Improving AI Agent Quality and Stability
+# Cool Agent Go LLM Verifier: Improving AI Agent Quality and Stability
 
-> When an Agent enters an online call path, quality risk does not only come from obvious failures. It also comes from result variance caused by probabilistic LLM generation. For the same class of requests, the Agent may sometimes answer correctly, but occasionally miss key facts, deviate from the expected tool-call path, or fail to satisfy output constraints. tRPC-Agent-Go uses online Best-of-N to generate multiple candidates for the same request. LLM Verifier calls a judge model to compare candidates pairwise, computes comparison scores from the logprobs at quality-label positions, and finally returns the highest-quality candidate as the run result. On the GAIA benchmark, LLM Verifier improves accuracy by 11.32% over the baseline.
+> When an Agent enters an online call path, quality risk does not only come from obvious failures. It also comes from result variance caused by probabilistic LLM generation. For the same class of requests, the Agent may sometimes answer correctly, but occasionally miss key facts, deviate from the expected tool-call path, or fail to satisfy output constraints. Cool Agent Go uses online Best-of-N to generate multiple candidates for the same request. LLM Verifier calls a judge model to compare candidates pairwise, computes comparison scores from the logprobs at quality-label positions, and finally returns the highest-quality candidate as the run result. On the GAIA benchmark, LLM Verifier improves accuracy by 11.32% over the baseline.
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. It also integrates deeply with the tRPC-Go ecosystem so applications can reuse its service governance capabilities. tRPC-Agent-Go grows with community support. Stars are welcome.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. It also integrates deeply with the tRPC-Go ecosystem so applications can reuse its service governance capabilities. Cool Agent Go grows with community support. Stars are welcome.
 
-tRPC-Agent-Go provides LLM Verifier on top of its Evaluation capabilities, and supports online Best-of-N at the Runner layer through `runner/bestofn`. This lets evaluation results participate in online Agent quality optimization. Developers can generate multiple candidates for the same request, compare candidate quality pairwise with a judge model, select the highest-quality result by comparison score, and return it through the regular Runner call path.
+Cool Agent Go provides LLM Verifier on top of its Evaluation capabilities, and supports online Best-of-N at the Runner layer through `runner/bestofn`. This lets evaluation results participate in online Agent quality optimization. Developers can generate multiple candidates for the same request, compare candidate quality pairwise with a judge model, select the highest-quality result by comparison score, and return it through the regular Runner call path.
 
 ![overview.png](../../assets/img/blog/llmverifier/overview-en.png)
 
@@ -14,7 +14,7 @@ Because LLM generation is probabilistic, online Agent runs can show quality vari
 
 Best-of-N aims to run the same request multiple times and select the highest-quality result from the candidates. After candidates are generated, however, the system still needs a reliable automatic selection mechanism. Rule checks are useful for catching obvious failures and format errors, but they cannot tell which of two valid answers is better. A regular LLM Judge scores each candidate independently, and when long answers have similar quality, it may assign the same score bucket, making stable ranking difficult.
 
-LLM Verifier targets multi-candidate selection. It asks the judge model to compare two candidates, reads logprobs at the quality-label positions, and converts the judge preference into a comparison score. In tRPC-Agent-Go, `runner/bestofn` organizes candidate generation and result selection at the Runner layer, while Evaluation metrics perform pairwise judging and return the highest-quality candidate to the caller.
+LLM Verifier targets multi-candidate selection. It asks the judge model to compare two candidates, reads logprobs at the quality-label positions, and converts the judge preference into a comparison score. In Cool Agent Go, `runner/bestofn` organizes candidate generation and result selection at the Runner layer, while Evaluation metrics perform pairwise judging and return the highest-quality candidate to the caller.
 
 ## LLM Verifier Explained
 
@@ -64,7 +64,7 @@ In the original experiments, Terminal-Bench 2.0 used ForgeCode with Claude Opus 
 
 ## Quick Start
 
-This section uses [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier) to demonstrate the minimal LLM Verifier integration. The example lets an online Agent generate multiple candidates for the same prompt, uses a judge Agent to compare candidates pairwise, and returns only the selected highest-quality answer to the caller.
+This section uses [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier) to demonstrate the minimal LLM Verifier integration. The example lets an online Agent generate multiple candidates for the same prompt, uses a judge Agent to compare candidates pairwise, and returns only the selected highest-quality answer to the caller.
 
 ### Environment Setup
 
@@ -83,9 +83,9 @@ The candidate Agent is the business Agent being verified. It generates candidate
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 candidate := llmagent.New(
@@ -106,9 +106,9 @@ The judge Agent must enable `Logprobs`, and `TopLogprobs` should be set high eno
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 logprobs := true
@@ -134,9 +134,9 @@ judger := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-    criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    "github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+    criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
 )
 
 llmVerifierMetric := &metric.EvalMetric{
@@ -194,9 +194,9 @@ llmVerifierMetric := &metric.EvalMetric{
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 // judgeRunner runs the judge Agent.
@@ -299,9 +299,9 @@ A selection flow works as follows.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-    criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    "github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+    criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
 )
 
 llmVerifierMetric := &metric.EvalMetric{
@@ -378,8 +378,8 @@ At Candidate A's label position, the highest-probability label is `B`, with `C` 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 bestOfNOpt, err := bestofn.NewRunnerOption(
@@ -447,24 +447,24 @@ In this result set, LLM Verifier answers 6 more questions correctly than the bas
 
 ## Summary
 
-This article introduced tRPC-Agent-Go's LLM Verifier capability and provided a path from a minimal example to online Best-of-N integration. LLM Verifier centers on the judge model, evaluation rubrics, and logprobs-based scoring. It turns multiple candidate answers into comparable quality scores. `runner/bestofn` organizes candidate generation, pairwise judging, and result selection at the Runner layer, then returns the highest-quality candidate as the run result.
+This article introduced Cool Agent Go's LLM Verifier capability and provided a path from a minimal example to online Best-of-N integration. LLM Verifier centers on the judge model, evaluation rubrics, and logprobs-based scoring. It turns multiple candidate answers into comparable quality scores. `runner/bestofn` organizes candidate generation, pairwise judging, and result selection at the Runner layer, then returns the highest-quality candidate as the run result.
 
-tRPC-Agent-Go brings Evaluation results into the online Agent running path, allowing evaluation to participate in candidate selection and quality optimization. When integrating it, confirm that the judge model supports logprobs, and design rubrics according to the task objective. For workflows with high tool-call cost, strong external side effects, or runs that cannot be safely replayed, enable multi-candidate selection carefully. For key tasks, integrating LLM Verifier can improve final-answer quality stability with controllable additional inference cost.
+Cool Agent Go brings Evaluation results into the online Agent running path, allowing evaluation to participate in candidate selection and quality optimization. When integrating it, confirm that the judge model supports logprobs, and design rubrics according to the task objective. For workflows with high tool-call cost, strong external side effects, or runs that cannot be safely replayed, enable multi-candidate selection carefully. For key tasks, integrating LLM Verifier can improve final-answer quality stability with controllable additional inference cost.
 
 ## References
 
-- [tRPC-Agent-Go Runner: Online Best-of-N candidate selection](../runner.md#online-best-of-n-candidate-selection)
-- [tRPC-Agent-Go Evaluation: LLM Verifier](../evaluation/methods.md#llm-verifier)
-- [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier)
+- [Cool Agent Go Runner: Online Best-of-N candidate selection](../runner.md#online-best-of-n-candidate-selection)
+- [Cool Agent Go Evaluation: LLM Verifier](../evaluation/methods.md#llm-verifier)
+- [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier)
 - [tRPC-Agent-Go-Benchmark: GAIA](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/gaia)
 - [LLM-as-a-Verifier](https://llm-as-a-verifier.notion.site/)
 
 **Code Repository**:
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 
 ## Usage and Discussion
 
-Welcome to use tRPC-Agent-Go. For detailed documentation and examples, visit the [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go).
+Welcome to use Cool Agent Go. For detailed documentation and examples, visit the [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go).
 
 Use GitHub Issues to discuss framework usage, share best practices, and propose improvements. Let's advance Go in the AI Agent field together.

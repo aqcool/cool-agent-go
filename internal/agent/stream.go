@@ -11,8 +11,8 @@
 package agent
 
 import (
-	publicagent "trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	publicagent "github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResolveInvokeAgentStream resolves the effective stream setting for an agent invocation.

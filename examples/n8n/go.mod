@@ -1,10 +1,10 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/n8n
+module github.com/aqcool/cool-agent-go/examples/n8n
 
 go 1.21
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/agent/n8n v0.5.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/agent/n8n v0.5.0
 )
 
 require (
@@ -35,6 +35,6 @@ require (
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
 )
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
-replace trpc.group/trpc-go/trpc-agent-go/agent/n8n => ../../agent/n8n
+replace github.com/aqcool/cool-agent-go/agent/n8n => ../../agent/n8n

@@ -1,6 +1,6 @@
 # tRPC-Agent API Server
 
-`server/trpcagent` exposes a local `tRPC-Agent-Go` agent as the tRPC-Agent HTTP API. The server can export the agent structure, forward run requests to a `runner.Runner`, and return events, messages, and execution traces in a unified run response.
+`server/trpcagent` exposes a local `Cool Agent Go` agent as the tRPC-Agent HTTP API. The server can export the agent structure, forward run requests to a `runner.Runner`, and return events, messages, and execution traces in a unified run response.
 
 It is useful when you want to serve an agent from the current process while allowing external systems to fetch its structure and start runs over HTTP.
 
@@ -12,9 +12,9 @@ Create an agent and runner, then register them with `trpcagent.Server`:
 import (
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agent := newAgent()
@@ -35,7 +35,7 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 }
 ```
 
-See [examples/trpcagent/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/trpcagent/server) for a complete runnable example.
+See [examples/trpcagent/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/trpcagent/server) for a complete runnable example.
 
 ## Routes
 

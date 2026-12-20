@@ -17,10 +17,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 const (

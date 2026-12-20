@@ -17,9 +17,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/skill"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
 )
 
 type submissionPublisher struct {

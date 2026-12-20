@@ -21,13 +21,13 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/wikipedia"
 )
 
 var (
@@ -84,7 +84,7 @@ func (c *wikiChat) setup(_ context.Context) error {
 	wikiToolSet, err := wikipedia.NewToolSet(
 		wikipedia.WithLanguage(c.language),
 		wikipedia.WithMaxResults(c.maxResults),
-		wikipedia.WithUserAgent("trpc-agent-go-wiki-search"),
+		wikipedia.WithUserAgent("cool-agent-go-wiki-search"),
 	)
 	if err != nil {
 		return fmt.Errorf("create wiki tool set: %w", err)
@@ -93,7 +93,7 @@ func (c *wikiChat) setup(_ context.Context) error {
 	fmt.Printf("🔧 Tool available: Wiki Search Tool\n")
 	fmt.Printf("📍 Language: %s\n", c.language)
 	fmt.Printf("📊 Max results: %d\n", c.maxResults)
-	fmt.Printf("👤 User-Agent: trpc-agent-go-wiki-search\n\n")
+	fmt.Printf("👤 User-Agent: cool-agent-go-wiki-search\n\n")
 
 	// Create generation config
 	genConfig := model.GenerationConfig{

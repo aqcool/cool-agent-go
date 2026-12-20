@@ -8,7 +8,7 @@
 
 package profilecompiler
 
-import astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+import astructure "github.com/aqcool/cool-agent-go/agent/structure"
 
 // Profile represents a runtime-normalized set of overrides applied on top of a baseline snapshot.
 type Profile struct {

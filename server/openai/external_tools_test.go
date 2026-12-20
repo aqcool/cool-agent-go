@@ -13,9 +13,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 func TestExternalToolsFromOpenAIRequest_ValidFunction(t *testing.T) {

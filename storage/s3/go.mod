@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/s3
+module github.com/aqcool/cool-agent-go/storage/s3
 
 go 1.22.2
 

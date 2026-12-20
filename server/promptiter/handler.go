@@ -22,9 +22,9 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 func (s *Server) handleStructure(w http.ResponseWriter, r *http.Request) {

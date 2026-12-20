@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
 )
 
 func TestManager(t *testing.T) {

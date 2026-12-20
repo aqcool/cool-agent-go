@@ -23,7 +23,7 @@ It uses the **tool trajectory** evaluator (`tool_trajectory_avg_score`) to verif
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/skill
+cd cool-agent-go/examples/evaluation/skill
 go run . \
   -model "deepseek-v4-flash" \
   -skills-dir "./skills" \

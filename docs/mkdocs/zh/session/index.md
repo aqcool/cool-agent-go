@@ -2,7 +2,7 @@
 
 ## 概述
 
-tRPC-Agent-Go 框架提供了强大的会话（Session）管理功能，用于维护 Agent 与用户交互过程中的对话历史和上下文信息。通过自动持久化对话记录、智能摘要压缩和灵活的存储后端，会话管理为构建有状态的智能 Agent 提供了完整的基础设施。
+Cool Agent Go 框架提供了强大的会话（Session）管理功能，用于维护 Agent 与用户交互过程中的对话历史和上下文信息。通过自动持久化对话记录、智能摘要压缩和灵活的存储后端，会话管理为构建有状态的智能 Agent 提供了完整的基础设施。
 
 ### 定位
 
@@ -27,7 +27,7 @@ Session 用于管理当前会话的上下文，隔离维度为 `<appName, userID
 
 ### 集成到 Runner
 
-tRPC-Agent-Go 的会话管理通过 `runner.WithSessionService` 集成到 Runner 中，Runner 会自动处理会话的创建、加载、更新和持久化。
+Cool Agent Go 的会话管理通过 `runner.WithSessionService` 集成到 Runner 中，Runner 会自动处理会话的创建、加载、更新和持久化。
 
 **支持的持久化方式：** [Noop](noop.md)（无持久化）、内存（Memory）、SQLite、Redis、PostgreSQL、PGVector、MySQL、ClickHouse、MongoDB
 
@@ -45,12 +45,12 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary" // 可选：启用摘要功能时需要
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary" // 可选：启用摘要功能时需要
 )
 
 func main() {
@@ -182,8 +182,8 @@ Session 内容外存默认关闭。需要显式 wrap session service，并同时
 
 ```go
 import (
-    artifactinmemory "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/externalization"
+    artifactinmemory "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/session/externalization"
 )
 
 artifactService := artifactinmemory.NewService()
@@ -393,7 +393,7 @@ TTL 仅在**写操作**时刷新（如 CreateSession、AppendEvent、UpdateSessi
 
 ## 存储后端对比
 
-tRPC-Agent-Go 提供无持久化模式和八种会话存储后端，满足不同场景需求：
+Cool Agent Go 提供无持久化模式和八种会话存储后端，满足不同场景需求：
 
 | 存储类型 | 适用场景 | 持久化 | 分布式 | 复杂查询 |
 | --- | --- | --- | --- | --- |
@@ -562,9 +562,9 @@ sess, err := sessionService.GetSession(ctx, key,
 import (
     "context"
     "github.com/google/uuid"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 // 获取或创建会话
@@ -691,7 +691,7 @@ if err := sessionService.AppendEvent(ctx, sess, evt); err != nil {
 
 所有已追加的事件都会成为对话历史的一部分，并在后续交互中可供模型使用。
 
-**示例**：见 `examples/session/appendevent`（[代码](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/appendevent)）
+**示例**：见 `examples/session/appendevent`（[代码](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/appendevent)）
 
 ## Track 事件
 
@@ -788,7 +788,7 @@ system prompt 中。
 
 ## 参考资源
 
-- [会话示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
-- [Noop + RunWithMessages 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runwithmessages)
-- [摘要示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
-- [Hook 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook)
+- [会话示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
+- [Noop + RunWithMessages 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/runwithmessages)
+- [摘要示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
+- [Hook 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook)

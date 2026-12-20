@@ -8,7 +8,7 @@
 
 package registry
 
-import operatorregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/registry"
+import operatorregistry "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/registry"
 
 // Option configures the evaluator registry.
 type Option func(*options)

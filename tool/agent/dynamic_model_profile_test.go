@@ -16,11 +16,11 @@ import (
 	"sync/atomic"
 	"testing"
 
+	coreagent "github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	coreagent "trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestDynamicAgentModelProfileDeclarationIsOptIn(t *testing.T) {

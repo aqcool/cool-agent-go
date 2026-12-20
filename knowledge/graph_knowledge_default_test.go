@@ -19,12 +19,12 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 type stubGraphStore struct {
@@ -360,7 +360,7 @@ func TestGraphSeedEmbeddingTextUsesStructuredFieldsAndTruncatesContent(t *testin
 		Content: longContent,
 		Metadata: map[string]any{
 			codeast.TrpcAstMetaPrefix + "type":      "Variable",
-			codeast.TrpcAstMetaPrefix + "full_name": "trpc.group/trpc-go/trpc-agent-go/openclaw.adminPageHTML",
+			codeast.TrpcAstMetaPrefix + "full_name": "github.com/aqcool/cool-agent-go/openclaw.adminPageHTML",
 			codeast.TrpcAstMetaPrefix + "file_path": "openclaw/admin.go",
 			codeast.TrpcAstMetaPrefix + "signature": "const adminPageHTML = `...`",
 			codeast.TrpcAstMetaPrefix + "comment":   "admin page template",
@@ -371,7 +371,7 @@ func TestGraphSeedEmbeddingTextUsesStructuredFieldsAndTruncatesContent(t *testin
 	for _, want := range []string{
 		"type: Variable",
 		"name: adminPageHTML",
-		"full_name: trpc.group/trpc-go/trpc-agent-go/openclaw.adminPageHTML",
+		"full_name: github.com/aqcool/cool-agent-go/openclaw.adminPageHTML",
 		"file_path: openclaw/admin.go",
 		"signature: const adminPageHTML = `...`",
 		"comment: admin page template",

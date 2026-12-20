@@ -1,10 +1,10 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python
+module github.com/aqcool/cool-agent-go/knowledge/document/reader/python
 
 go 1.21
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../../..
+replace github.com/aqcool/cool-agent-go => ../../../..
 
-require trpc.group/trpc-go/trpc-agent-go v1.13.0
+require github.com/aqcool/cool-agent-go v1.13.0
 
 require (
 	github.com/yuin/goldmark v1.4.13 // indirect

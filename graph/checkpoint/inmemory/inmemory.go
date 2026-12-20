@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 // Saver provides an in-memory implementation of CheckpointSaver.

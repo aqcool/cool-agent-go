@@ -16,7 +16,7 @@ import (
 	"errors"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 // RuntimeContext carries parent graph runtime data for one AgentTool call.

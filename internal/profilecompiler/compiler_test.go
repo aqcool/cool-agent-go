@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	isurfacepatch "trpc.group/trpc-go/trpc-agent-go/internal/surfacepatch"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	isurfacepatch "github.com/aqcool/cool-agent-go/internal/surfacepatch"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func TestCompileProfilePatchesCompilesSupportedSurfaces(t *testing.T) {

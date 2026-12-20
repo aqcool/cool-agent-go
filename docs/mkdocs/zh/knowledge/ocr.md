@@ -49,7 +49,7 @@ go build -tags tesseract .
 
 ## 快速开始
 
-> **完整示例**: [examples/knowledge/features/OCR](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/OCR)
+> **完整示例**: [examples/knowledge/features/OCR](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/OCR)
 
 ### 基础用法
 
@@ -57,13 +57,13 @@ go build -tags tesseract .
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/ocr/tesseract"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/ocr/tesseract"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
     
     // 引入 PDF reader 以支持 PDF 文件解析
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 func main() {

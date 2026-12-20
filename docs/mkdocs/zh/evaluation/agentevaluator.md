@@ -71,7 +71,7 @@ AgentEvaluator 支持通过 `WithNumRuns` 对同一评估集运行多次。默�
 
 ```go
 
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(appName, runner, evaluation.WithNumRuns(numRuns))
 if err != nil {
@@ -87,7 +87,7 @@ defer agentEvaluator.Close()
 在创建 AgentEvaluator 时指定重复运行次数，并显式开启 run 级并发。当前不提供单独的 run 级并发度配置，开启后会按 `numRuns` 个 run 并发执行；如果未开启，即使设置了 `evaluation.WithNumRuns(n)`，也仍按串行方式执行。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,

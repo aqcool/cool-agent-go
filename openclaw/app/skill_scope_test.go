@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/skill"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
 )
 
 func TestScopedEvolutionCLIPath(t *testing.T) {

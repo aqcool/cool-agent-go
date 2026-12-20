@@ -1,13 +1,13 @@
-module trpc.group/trpc-go/trpc-agent-go/model/tiktoken
+module github.com/aqcool/cool-agent-go/model/tiktoken
 
 go 1.23
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/stretchr/testify v1.11.1
 	github.com/tiktoken-go/tokenizer v0.7.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

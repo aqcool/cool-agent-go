@@ -1,6 +1,6 @@
 # Extractor Content Extraction
 
-> **Full example**: [examples/knowledge/features/extractor](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/extractor)
+> **Full example**: [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
 
 Extractors are used before Reader and Chunking to convert complex raw inputs into an intermediate format that is easier to process downstream.
 
@@ -51,7 +51,7 @@ For Extractors that support direct remote source fetching, such as Docling, `URL
 
 The built-in content extractor currently provided in this repository is `Docling`:
 
-- package path: `trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling`
+- package path: `github.com/aqcool/cool-agent-go/knowledge/extractor/docling`
 - default support: `.pdf`, `.html`, `.docx`, `.pptx`, images, `.csv`, and more
 - default output: `markdown`
 
@@ -83,11 +83,11 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/extractor/docling"
-    urlsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/url"
+    "github.com/aqcool/cool-agent-go/knowledge/extractor/docling"
+    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
 
     // Register the markdown reader for extractor output.
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 )
 
 func main() {
@@ -117,7 +117,7 @@ func main() {
 }
 ```
 
-For a more complete example, see [examples/knowledge/features/extractor](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/extractor).
+For a more complete example, see [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor).
 
 ## When to use an Extractor
 

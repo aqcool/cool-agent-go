@@ -13,10 +13,10 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
 )
 
 func TestToolTrajectoryCriterionJSONRoundTrip(t *testing.T) {

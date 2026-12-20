@@ -15,7 +15,7 @@ import (
 	openaigo "github.com/openai/openai-go"
 	"github.com/openai/openai-go/packages/respjson"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // chatStreamAccumulator keeps the SDK accumulator's structural behavior while

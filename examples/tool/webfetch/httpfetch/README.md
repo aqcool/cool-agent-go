@@ -22,7 +22,7 @@ go run main.go -model gpt-4o-mini
 ## Example Session
 
 ```
-amdahliu@AMDAHLIU-MC2 trpc-agent-go % ./dpskv3.sh
+amdahliu@AMDAHLIU-MC2 cool-agent-go % ./dpskv3.sh
 🚀 HTTP Web Fetch Chat Demo
 Model: deepseek-v3-local-II
 Type 'exit' to end the conversation

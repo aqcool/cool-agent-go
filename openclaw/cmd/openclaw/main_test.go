@@ -16,7 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func TestRun_UnknownFlagReturnsUsageCode(t *testing.T) {

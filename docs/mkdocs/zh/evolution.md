@@ -2,7 +2,7 @@
 
 ## 概述
 
-Evolution 是 tRPC-Agent-Go 框架中的自进化系统，使 Agent 能够**自动从历史执行中提取可复用技能（Skill）**，并在后续任务中加载复用。整个流程作为异步后台循环运行，不阻塞主任务路径。
+Evolution 是 Cool Agent Go 框架中的自进化系统，使 Agent 能够**自动从历史执行中提取可复用技能（Skill）**，并在后续任务中加载复用。整个流程作为异步后台循环运行，不阻塞主任务路径。
 
 ### 定位
 
@@ -66,11 +66,11 @@ Evolution 用于积累和复用 Agent 的"操作经验"。默认不启用隔离�
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/evolution"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/evolution"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -631,7 +631,7 @@ if mp, ok := evoSvc.(evolution.ApprovalGateMetricsProvider); ok {
 
 ## 示例
 
-参见 [`examples/evolution/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evolution)
+参见 [`examples/evolution/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/evolution)
 获取完整可运行示例，展示：
 
 - 多轮任务中 skill 的自动提取和复用

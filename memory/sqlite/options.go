@@ -16,10 +16,10 @@ import (
 	"maps"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/extractor"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
 )
 
 const defaultDBInitTimeout = 30 * time.Second

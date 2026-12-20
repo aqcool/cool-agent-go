@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/session"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
 )
 
 // CreateSessionSummary is the internal implementation that returns the summary.

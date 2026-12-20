@@ -17,8 +17,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/hook"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/internal/session/hook"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 func TestServiceOpts_Defaults(t *testing.T) {

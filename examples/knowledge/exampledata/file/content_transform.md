@@ -1,6 +1,6 @@
-# tRPC-Agent-Go     Framework
+# Cool Agent Go     Framework
 
-tRPC-Agent-Go is     a powerful     AI agent framework.					It provides comprehensive     tools for building intelligent applications.
+Cool Agent Go is     a powerful     AI agent framework.					It provides comprehensive     tools for building intelligent applications.
 
 ## Key Features
 
@@ -28,7 +28,7 @@ xxxxx					xxxxx					xxxxx
 First,     install the     framework:
 
 ```bash
-go get     trpc.group/trpc-go/trpc-agent-go
+go get github.com/aqcool/cool-agent-go@main
 ```
 
 Then,					create your     first agent:
@@ -43,4 +43,4 @@ xxxxx     xxxxx     xxxxx					xxxxx					xxxxx
 
 ## Conclusion
 
-tRPC-Agent-Go     makes it     easy to					build AI-powered     applications     with Go.					xxxxx
+Cool Agent Go     makes it     easy to					build AI-powered     applications     with Go.					xxxxx

@@ -22,7 +22,7 @@ All other configuration options (connection, session, async persistence, summari
 ## Quick Start
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 sessionService, err := mysql.NewService(
     mysql.WithMySQLClientDSN("user:password@tcp(tdsql-proxy:3306)/db?parseTime=true&charset=utf8mb4"),
@@ -68,8 +68,8 @@ Since all Session read/write paths naturally carry `user_id`, it is used directl
 
 ## Table Schema
 
-- **TDSQL schema**: [`session/mysql/schema_tdsql.sql`](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema_tdsql.sql)
-- **MySQL schema** (for comparison): [`session/mysql/schema.sql`](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql)
+- **TDSQL schema**: [`session/mysql/schema_tdsql.sql`](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema_tdsql.sql)
+- **MySQL schema** (for comparison): [`session/mysql/schema.sql`](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql)
 
 ## Known Limitations
 

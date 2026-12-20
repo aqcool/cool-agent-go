@@ -2,7 +2,7 @@
 
 > **说明**
 >
-> 本文档定义 tRPC-Agent-Go 旧版与 v1 A2A 包共享的扩展实现规范。普通用户无需关注，框架会自动完成转换；只有开发非 tRPC-Agent-Go 的 Client 或 Server 并需要与这些扩展互通时才需参考，具体版本的承载方式见下文。
+> 本文档定义 Cool Agent Go 旧版与 v1 A2A 包共享的扩展实现规范。普通用户无需关注，框架会自动完成转换；只有开发非 Cool Agent Go 的 Client 或 Server 并需要与这些扩展互通时才需参考，具体版本的承载方式见下文。
 
 ## 背景
 
@@ -21,9 +21,9 @@
 
 可以看到，A2A 期望 Agent 之间以「黑盒」方式协作——彼此发现能力、协商交互模式、管理协作任务，但不需要访问对方的工具（Tools）、记忆（Memory）和内部状态（Internal State）。基于这一设计理念，Agent 执行过程中的 trace 数据——如工具调用链路（Function Call / Response）、代码执行过程、模型推理步骤（Reasoning）等——并不在 A2A 协议的规范范围内，协议也没有定义这些数据应如何传递。
 
-然而在实际的多 Agent 编排场景中，部分用户希望能够看到远程 Agent 的执行路径，以便进行调试、审计或更精细的协同。考虑到这一需求，trpc-agent-go 利用 A2A 协议预留的扩展机制（`DataPart`、`Message.metadata` 等），在不违背协议规范的前提下支持了这些数据的传递。
+然而在实际的多 Agent 编排场景中，部分用户希望能够看到远程 Agent 的执行路径，以便进行调试、审计或更精细的协同。考虑到这一需求，cool-agent-go 利用 A2A 协议预留的扩展机制（`DataPart`、`Message.metadata` 等），在不违背协议规范的前提下支持了这些数据的传递。
 
-本文档定义了 trpc-agent-go 在 A2A 协议之上的**交互规范**，作为 Client 和 Server 实现的标准参考。当 A2A 协议升级时，本文档将同步更新。
+本文档定义了 cool-agent-go 在 A2A 协议之上的**交互规范**，作为 Client 和 Server 实现的标准参考。当 A2A 协议升级时，本文档将同步更新。
 
 > **后续规划**
 >
@@ -54,7 +54,7 @@
 
 **当前交互规范版本：`0.1`**
 
-trpc-agent-go 通过 A2A 协议标准的 `AgentCard.capabilities.extensions` 字段声明交互规范版本，使 Client 端在发现远程 Agent 时即可感知对端支持的规范版本，从而在后续升级时实现兼容处理。
+cool-agent-go 通过 A2A 协议标准的 `AgentCard.capabilities.extensions` 字段声明交互规范版本，使 Client 端在发现远程 Agent 时即可感知对端支持的规范版本，从而在后续升级时实现兼容处理。
 
 此 extension 标识的是 **Agent 交互规范**——即消息编码格式、流式控制约定、metadata 字段定义等整体协议层面的约定。工具调用链路（tool call trace）等执行过程数据的跨 Agent 传递属于独立的能力，后续将通过单独的 extension 来声明和控制开关，不在此 extension 的范围内。
 
@@ -105,7 +105,7 @@ A2A Client 在发送请求（`message/send` 或 `message/stream`）时，会在 
 | `interaction_spec_version`    | Client 支持的交互规范版本号，Server 可据此决定响应的编码方式          |
 
 Server 端可以根据此字段判断 Client 的能力：
-- **字段存在**：Client 是 trpc-agent-go 客户端，支持对应版本的交互规范（如 tool call、reasoning content 等扩展编码）
+- **字段存在**：Client 是 cool-agent-go 客户端，支持对应版本的交互规范（如 tool call、reasoning content 等扩展编码）
 - **字段不存在**：Client 是标准 A2A 客户端或其他框架的客户端，Server 应按基础 A2A 协议行为返回响应
 
 ### 兼容策略

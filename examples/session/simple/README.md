@@ -56,7 +56,7 @@ This implementation highlights the power of session management in conversational
 | `PG_PORT`     | PostgreSQL port       | `5432`            |
 | `PG_USER`     | PostgreSQL user       | `root`            |
 | `PG_PASSWORD` | PostgreSQL password   | ``                |
-| `PG_DATABASE` | PostgreSQL database   | `trpc-agent-go`   |
+| `PG_DATABASE` | PostgreSQL database   | `cool-agent-go`   |
 
 **PGVector:**
 | Variable                   | Description           | Default Value                 |
@@ -388,7 +388,7 @@ The `*` indicates the currently active session.
 🚀 Session Management Demo
 Model: deepseek-v4-flash
 Streaming: true
-Session Backend: PostgreSQL (localhost:5432/trpc-agent-go)
+Session Backend: PostgreSQL (localhost:5432/cool-agent-go)
 ==================================================
 ✅ Chat ready! Session: chat-session-1703123456
 

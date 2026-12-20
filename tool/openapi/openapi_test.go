@@ -122,8 +122,8 @@ func TestNewToolSet(t *testing.T) {
 			args: args{
 				opts: []Option{
 					WithSpecLoader(petStoreSpecLoaderJSON),
-					WithUserAgent("trpc-agent-go-test"),
-					WithName("trpc-agent-go-test"),
+					WithUserAgent("cool-agent-go-test"),
+					WithName("cool-agent-go-test"),
 					WithHTTPClient(http.DefaultClient),
 				},
 			},

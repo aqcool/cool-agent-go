@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
 )
 
 func TestSetSkillEnabledInConfig_CreatesSkillsEntries(t *testing.T) {

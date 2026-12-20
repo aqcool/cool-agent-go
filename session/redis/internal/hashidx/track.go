@@ -16,8 +16,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 // AppendTrackEvent persists a track event to HashIdx storage.

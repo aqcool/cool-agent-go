@@ -3,7 +3,7 @@ English | [中文](README.zh_CN.md)
 # OpenClaw-like Implementation (Telegram + HTTP Gateway)
 
 This directory is a small runnable binary that implements an
-OpenClaw-like shape on top of `trpc-agent-go`:
+OpenClaw-like shape on top of `cool-agent-go`:
 
 - A long-running **gateway** process (HTTP endpoints).
 - An optional **A2A** surface for sub-agent and sandbox access.
@@ -25,7 +25,7 @@ running", use the public install script:
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -403,7 +403,7 @@ Notes:
   ```
 
   Use identifier-safe table names such as `trpc_agent_go`; do not use raw
-  names like `trpc-agent-go`.
+  names like `cool-agent-go`.
 - The sample Telegram config enables the native `browser` tool against the
   local browser-server defaults. When `server_url` points at
   `http://127.0.0.1:19790`, `go run ./cmd/openclaw` now probes that address
@@ -558,7 +558,7 @@ the same fail-closed selector semantics as YAML.
 
 OpenClaw can publish a native A2A surface alongside the HTTP gateway.
 This is the preferred way to attach a sandboxed OpenClaw runtime as a
-sub-agent for another `trpc-agent-go` process.
+sub-agent for another `cool-agent-go` process.
 
 YAML:
 
@@ -1583,13 +1583,13 @@ List available skills, then run the hello skill.
 ## Extending OpenClaw (custom channels / internal skills)
 
 OpenClaw is intentionally small and "composition-first": it wires
-existing `trpc-agent-go` building blocks together, instead of hiding
+existing `cool-agent-go` building blocks together, instead of hiding
 them behind a large framework.
 
 It ships:
 
 - A runnable binary: `go run ./cmd/openclaw`
-- An importable library: `trpc.group/trpc-go/trpc-agent-go/openclaw/app`
+- An importable library: `github.com/aqcool/cool-agent-go/openclaw/app`
 
 For enterprise/internal customization, the recommended pattern is to
 build your own "distribution binary" in another repo:
@@ -1666,7 +1666,7 @@ without forking the gateway/channel code.
 
 ## Session and memory
 
-OpenClaw uses `trpc-agent-go` sessions to store conversation history
+OpenClaw uses `cool-agent-go` sessions to store conversation history
 per `session_id` (derived from DM vs group/topic).
 
 The session service is in-memory by default, so session history is
@@ -1731,7 +1731,7 @@ path does not require the extra `sqlite-vec` header dependency.
 ### SQL backends (MySQL/Postgres/ClickHouse/PGVector)
 
 OpenClaw also supports SQL backends already implemented in
-`trpc-agent-go`:
+`cool-agent-go`:
 
 - Session: `mysql`, `postgres`, `clickhouse`
 - Memory: `mysql`, `postgres`, `pgvector` (vector search via Postgres)

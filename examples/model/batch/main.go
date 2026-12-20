@@ -8,7 +8,7 @@
 //
 
 // Package main demonstrates how to use the Batch APIs with the OpenAI-like
-// model in trpc-agent-go.
+// model in cool-agent-go.
 package main
 
 import (
@@ -21,9 +21,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
 	openaisdk "github.com/openai/openai-go"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
 )
 
 // Constants to avoid magic strings and provide sane defaults.

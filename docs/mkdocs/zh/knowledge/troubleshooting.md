@@ -32,7 +32,7 @@ import (
     "log"
     "os"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 )
 
 embedder := openaiembedder.New(
@@ -54,14 +54,14 @@ if _, err := embedder.GetEmbedding(ctx, "ping"); err != nil {
 ```go
 import (
     // 引入 PDF reader 以支持 .pdf 文件解析
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 ```
 
 
 ## 运行示例所需的环境变量
 
-> 以下环境变量用于运行 [examples/knowledge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge) 目录下的示例程序。
+> 以下环境变量用于运行 [examples/knowledge](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge) 目录下的示例程序。
 
 ```bash
 # OpenAI API 配置（当使用 OpenAI embedder 时必选，会被 OpenAI SDK 自动读取）

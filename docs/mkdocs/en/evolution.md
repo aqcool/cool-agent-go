@@ -2,7 +2,7 @@
 
 ## Overview
 
-Evolution is the self-learning system in the tRPC-Agent-Go framework. It enables agents to **automatically extract reusable skills from past executions** and load them on future tasks. The entire process runs as an asynchronous background loop — the main task path is never blocked.
+Evolution is the self-learning system in the Cool Agent Go framework. It enables agents to **automatically extract reusable skills from past executions** and load them on future tasks. The entire process runs as an asynchronous background loop — the main task path is never blocked.
 
 ### Purpose
 
@@ -66,11 +66,11 @@ It excels at capturing: stable multi-step workflows, tool-calling best practices
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/evolution"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/evolution"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -628,7 +628,7 @@ if mp, ok := evoSvc.(evolution.ApprovalGateMetricsProvider); ok {
 
 ## Example
 
-See [`examples/evolution/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evolution)
+See [`examples/evolution/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/evolution)
 for a complete runnable example demonstrating:
 
 - Automatic skill extraction across multiple task rounds

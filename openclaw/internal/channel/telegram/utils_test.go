@@ -23,9 +23,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/croncmd"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/croncmd"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 func TestProbeBotInfo_EmptyToken(t *testing.T) {

@@ -14,9 +14,9 @@ import (
 	"errors"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/retriever"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/retriever"
 )
 
 // stubRetriever implements retriever.Retriever for tests.

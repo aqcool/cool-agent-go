@@ -16,14 +16,14 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/model"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
 	a2a "trpc.group/trpc-go/trpc-a2a-go/server"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestNewA2ASurface_Disabled(t *testing.T) {

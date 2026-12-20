@@ -1,41 +1,65 @@
-module trpc.group/trpc-go/trpc-agent-go/openclaw
+module github.com/aqcool/cool-agent-go/openclaw
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf => ../knowledge/document/reader/pdf
-	trpc.group/trpc-go/trpc-agent-go/memory/mysql => ../memory/mysql
-	trpc.group/trpc-go/trpc-agent-go/memory/pgvector => ../memory/pgvector
-	trpc.group/trpc-go/trpc-agent-go/memory/postgres => ../memory/postgres
-	trpc.group/trpc-go/trpc-agent-go/memory/redis => ../memory/redis
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlite => ../memory/sqlite
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec => ../memory/sqlitevec
-	trpc.group/trpc-go/trpc-agent-go/session/clickhouse => ../session/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/session/mysql => ../session/mysql
-	trpc.group/trpc-go/trpc-agent-go/session/postgres => ../session/postgres
-	trpc.group/trpc-go/trpc-agent-go/session/redis => ../session/redis
-	trpc.group/trpc-go/trpc-agent-go/session/sqlite => ../session/sqlite
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse => ../storage/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../storage/mysql
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../storage/postgres
-	trpc.group/trpc-go/trpc-agent-go/storage/redis => ../storage/redis
-	trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch => ../tool/arxivsearch
-	trpc.group/trpc-go/trpc-agent-go/tool/email => ../tool/email
-	trpc.group/trpc-go/trpc-agent-go/tool/google => ../tool/google
-	trpc.group/trpc-go/trpc-agent-go/tool/openapi => ../tool/openapi
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch => ../tool/webfetch/httpfetch
-	trpc.group/trpc-go/trpc-agent-go/tool/wikipedia => ../tool/wikipedia
+	github.com/aqcool/cool-agent-go => ../
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../knowledge/document/reader/pdf
+	github.com/aqcool/cool-agent-go/memory/mysql => ../memory/mysql
+	github.com/aqcool/cool-agent-go/memory/pgvector => ../memory/pgvector
+	github.com/aqcool/cool-agent-go/memory/postgres => ../memory/postgres
+	github.com/aqcool/cool-agent-go/memory/redis => ../memory/redis
+	github.com/aqcool/cool-agent-go/memory/sqlite => ../memory/sqlite
+	github.com/aqcool/cool-agent-go/memory/sqlitevec => ../memory/sqlitevec
+	github.com/aqcool/cool-agent-go/session/clickhouse => ../session/clickhouse
+	github.com/aqcool/cool-agent-go/session/mysql => ../session/mysql
+	github.com/aqcool/cool-agent-go/session/postgres => ../session/postgres
+	github.com/aqcool/cool-agent-go/session/redis => ../session/redis
+	github.com/aqcool/cool-agent-go/session/sqlite => ../session/sqlite
+	github.com/aqcool/cool-agent-go/storage/clickhouse => ../storage/clickhouse
+	github.com/aqcool/cool-agent-go/storage/mysql => ../storage/mysql
+	github.com/aqcool/cool-agent-go/storage/postgres => ../storage/postgres
+	github.com/aqcool/cool-agent-go/storage/redis => ../storage/redis
+	github.com/aqcool/cool-agent-go/tool/arxivsearch => ../tool/arxivsearch
+	github.com/aqcool/cool-agent-go/tool/email => ../tool/email
+	github.com/aqcool/cool-agent-go/tool/google => ../tool/google
+	github.com/aqcool/cool-agent-go/tool/openapi => ../tool/openapi
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch => ../tool/webfetch/httpfetch
+	github.com/aqcool/cool-agent-go/tool/wikipedia => ../tool/wikipedia
 )
 
-replace trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch => ../knowledge/vectorstore/elasticsearch
+replace github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch => ../knowledge/vectorstore/elasticsearch
 
-replace trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector => ../knowledge/vectorstore/pgvector
+replace github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector => ../knowledge/vectorstore/pgvector
 
 require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.46.0
 	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/alicebob/miniredis/v2 v2.35.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.8.0
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.8.0
+	github.com/aqcool/cool-agent-go/memory/mysql v1.8.0
+	github.com/aqcool/cool-agent-go/memory/pgvector v1.8.0
+	github.com/aqcool/cool-agent-go/memory/postgres v1.8.0
+	github.com/aqcool/cool-agent-go/memory/redis v1.8.0
+	github.com/aqcool/cool-agent-go/memory/sqlite v1.8.0
+	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.8.0
+	github.com/aqcool/cool-agent-go/session/clickhouse v1.8.0
+	github.com/aqcool/cool-agent-go/session/mysql v1.8.0
+	github.com/aqcool/cool-agent-go/session/postgres v1.8.0
+	github.com/aqcool/cool-agent-go/session/redis v1.8.0
+	github.com/aqcool/cool-agent-go/session/sqlite v1.8.0
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.8.0
+	github.com/aqcool/cool-agent-go/storage/mysql v1.8.0
+	github.com/aqcool/cool-agent-go/storage/postgres v1.8.0
+	github.com/aqcool/cool-agent-go/storage/redis v1.8.0
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.8.0
+	github.com/aqcool/cool-agent-go/tool/email v1.8.0
+	github.com/aqcool/cool-agent-go/tool/google v1.8.0
+	github.com/aqcool/cool-agent-go/tool/openapi v1.8.0
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.12.0
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.8.0
 	github.com/creack/pty v1.1.24
 	github.com/extrame/xls v0.0.1
 	github.com/fsnotify/fsnotify v1.7.0
@@ -53,30 +77,6 @@ require (
 	golang.org/x/net v0.50.0
 	gopkg.in/yaml.v3 v3.0.1
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/mysql v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/pgvector v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/postgres v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/redis v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlite v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/session/clickhouse v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/session/mysql v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/session/postgres v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/session/redis v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/session/sqlite v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/tool/email v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/tool/google v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/tool/openapi v1.8.0
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/tool/wikipedia v1.8.0
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
 )
 
@@ -89,6 +89,8 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
 	github.com/andybalholm/brotli v1.2.0 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.5.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v0.2.0 // indirect
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
@@ -197,6 +199,6 @@ require (
 	google.golang.org/grpc v1.79.3 // indirect
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf v1.5.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch v0.2.0 // indirect
 )
+
+replace github.com/aqcool/cool-agent-go/storage/elasticsearch => ../storage/elasticsearch

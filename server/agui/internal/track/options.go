@@ -9,7 +9,7 @@
 
 package track
 
-import "trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
+import "github.com/aqcool/cool-agent-go/server/agui/aggregator"
 
 // options configures the tracker.
 type options struct {

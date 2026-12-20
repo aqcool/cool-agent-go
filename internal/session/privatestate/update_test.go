@@ -14,8 +14,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func TestUpdateUsesPrivateWriterAndCopiesState(t *testing.T) {

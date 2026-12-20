@@ -14,8 +14,8 @@ import (
 	"fmt"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/errs"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/telemetry/errs"
 )
 
 func strPtr(s string) *string {

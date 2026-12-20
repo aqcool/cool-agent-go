@@ -15,7 +15,7 @@ import (
 	"log"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/ollama"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/ollama"
 )
 
 // ExampleNew demonstrates how to create a new Ollama embedder with default settings.

@@ -13,7 +13,7 @@ package message
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // TextContent returns the textual user input of msg. Non-empty Content is

@@ -15,8 +15,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 // MockDifyServer provides a mock Dify API server for testing

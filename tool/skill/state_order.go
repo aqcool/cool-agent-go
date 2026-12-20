@@ -13,8 +13,8 @@ package skill
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	skillstate "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	skillstate "github.com/aqcool/cool-agent-go/skill"
 )
 
 func appendLoadedOrderStateDelta(

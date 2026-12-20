@@ -29,7 +29,7 @@ Memory storage is suitable for development environments and small-scale applicat
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 // Default configuration (development)
 sessionService := inmemory.NewSessionService()
@@ -58,8 +58,8 @@ sessionService := inmemory.NewSessionService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 summarizer := summary.NewSummarizer(

@@ -28,9 +28,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
-	legacymcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	agenttool "github.com/aqcool/cool-agent-go/tool"
+	legacymcp "github.com/aqcool/cool-agent-go/tool/mcp"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 

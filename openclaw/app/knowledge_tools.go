@@ -17,17 +17,17 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	vectors "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch"
-	inmemoryvs "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
-	vectorpg "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	vectors "github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch"
+	inmemoryvs "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
+	vectorpg "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
+	"github.com/aqcool/cool-agent-go/tool"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

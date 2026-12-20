@@ -8,7 +8,7 @@ This example demonstrates a minimal, real-world usage of structured output with 
 ## Quick start
 
 ```bash
-cd trpc-agent-go/examples/structuredoutput
+cd cool-agent-go/examples/structuredoutput
 go build -o structuredoutput main.go
 ./structuredoutput -model deepseek-v4-flash
 ```

@@ -9,8 +9,8 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func newAgent(modelInstance model.Model, stream bool) *llmagent.LLMAgent {

@@ -22,14 +22,14 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 type providerKnowledge struct{}
@@ -271,7 +271,7 @@ func TestBuildKnowledgeTools_SingleKnowledgeCustomDescription(t *testing.T) {
 vector_store:
   type: inmemory
 `)
-	entry.Description = "Search the trpc-agent-go documentation including API reference and design docs."
+	entry.Description = "Search the cool-agent-go documentation including API reference and design docs."
 	bundle, err := buildKnowledgeTools([]knowledgeEntry{entry})
 	require.NoError(t, err)
 	require.NotNil(t, bundle)
@@ -279,7 +279,7 @@ vector_store:
 	require.Equal(t, "knowledge_search", bundle.tools[0].Declaration().Name)
 	require.Contains(t,
 		bundle.tools[0].Declaration().Description,
-		"Search the trpc-agent-go documentation including API reference and design docs.",
+		"Search the cool-agent-go documentation including API reference and design docs.",
 	)
 	require.Contains(t, bundle.tools[0].Declaration().Description, "== FILTER GUIDANCE ==")
 }

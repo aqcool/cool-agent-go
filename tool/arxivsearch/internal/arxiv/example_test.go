@@ -18,7 +18,7 @@ import (
 	"net/http/httptest"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch/internal/arxiv"
+	"github.com/aqcool/cool-agent-go/tool/arxivsearch/internal/arxiv"
 )
 
 func newFakeArxivServer() *httptest.Server {

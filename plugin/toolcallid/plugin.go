@@ -13,9 +13,9 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	pluginbase "trpc.group/trpc-go/trpc-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	pluginbase "github.com/aqcool/cool-agent-go/plugin"
 )
 
 const defaultPluginName = "tool_call_id"

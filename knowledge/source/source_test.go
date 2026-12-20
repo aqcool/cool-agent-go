@@ -14,8 +14,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
 )
 
 // mockSource implements the Source interface for testing

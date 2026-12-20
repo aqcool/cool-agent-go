@@ -14,12 +14,12 @@ import (
 	"errors"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	"trpc.group/trpc-go/trpc-agent-go/internal/summarydiag"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummarycontext "trpc.group/trpc-go/trpc-agent-go/session/internal/summarycontext"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/internal/summarydiag"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/session"
+	isummarycontext "github.com/aqcool/cool-agent-go/session/internal/summarycontext"
+	"github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Session summary outcomes are stable diagnostic values. They reuse the

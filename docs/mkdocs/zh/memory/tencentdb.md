@@ -3,7 +3,7 @@
 `memory/tencentdb` 通过 gateway 接入
 [TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)。
 它适合把 L0-L3 记忆流水线交给 TencentDB Agent Memory SDK，而
-tRPC-Agent-Go 侧继续负责 Runner、Session、Plugin 和 Tool 生命周期的场景。
+Cool Agent Go 侧继续负责 Runner、Session、Plugin 和 Tool 生命周期的场景。
 
 这个集成与内置后端的边界不同：
 
@@ -60,11 +60,11 @@ gateway 默认监听 `http://127.0.0.1:8420`。它会读取
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memorytencentdb "trpc.group/trpc-go/trpc-agent-go/memory/tencentdb"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memorytencentdb "github.com/aqcool/cool-agent-go/memory/tencentdb"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 gatewayURL := os.Getenv("TENCENTDB_AGENT_MEMORY_GATEWAY")

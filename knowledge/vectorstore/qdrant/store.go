@@ -17,9 +17,9 @@ import (
 
 	"github.com/qdrant/go-client/qdrant"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	qdrantstorage "trpc.group/trpc-go/trpc-agent-go/storage/qdrant"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	qdrantstorage "github.com/aqcool/cool-agent-go/storage/qdrant"
 )
 
 var _ vectorstore.VectorStore = (*VectorStore)(nil)

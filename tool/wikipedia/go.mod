@@ -1,13 +1,13 @@
-module trpc.group/trpc-go/trpc-agent-go/tool/wikipedia
+module github.com/aqcool/cool-agent-go/tool/wikipedia
 
 go 1.24.1
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

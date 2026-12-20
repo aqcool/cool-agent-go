@@ -22,7 +22,7 @@ TDSQL 模式仅新增一个配置项：
 ## 快速开始
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 sessionService, err := mysql.NewService(
     mysql.WithMySQLClientDSN("user:password@tcp(tdsql-proxy:3306)/db?parseTime=true&charset=utf8mb4"),
@@ -68,8 +68,8 @@ Session 的所有读写路径天然携带 `user_id`，因此直接使用 `user_i
 
 ## 表结构
 
-- **TDSQL schema**：[`session/mysql/schema_tdsql.sql`](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema_tdsql.sql)
-- **MySQL schema**（对比参考）：[`session/mysql/schema.sql`](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql)
+- **TDSQL schema**：[`session/mysql/schema_tdsql.sql`](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema_tdsql.sql)
+- **MySQL schema**（对比参考）：[`session/mysql/schema.sql`](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql)
 
 ## 已知限制
 

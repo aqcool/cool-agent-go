@@ -17,12 +17,12 @@ import (
 	"sort"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/workspaceinput"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	rootskill "trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/workspaceinput"
+	"github.com/aqcool/cool-agent-go/model"
+	rootskill "github.com/aqcool/cool-agent-go/skill"
 )
 
 // BootstrapSpec is the declarative workspace bootstrap description

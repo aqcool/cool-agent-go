@@ -2,7 +2,7 @@
 
 ## Overview
 
-tRPC-Agent-Go provides a `Codex` `Agent` implementation. It executes a local Codex CLI with `codex exec --json`, parses the JSONL event stream, and maps Codex activity into framework events as the stream arrives.
+Cool Agent Go provides a `Codex` `Agent` implementation. It executes a local Codex CLI with `codex exec --json`, parses the JSONL event stream, and maps Codex activity into framework events as the stream arrives.
 
 The primary use cases include:
 
@@ -19,13 +19,13 @@ The primary use cases include:
 
 ### Basic usage
 
-See the full example at [examples/codex](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/codex). The example includes a temporary project-local MCP server and a project-local skill.
+See the full example at [examples/codex](https://github.com/aqcool/cool-agent-go/tree/main/examples/codex). The example includes a temporary project-local MCP server and a project-local skill.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/codex"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/codex"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 ag, err := codex.New(
@@ -124,7 +124,7 @@ Recommended configuration:
 The example below omits standard-library imports such as `context` and `strings`, and shows only the agent-specific import. It joins non-partial message text only; production builders can choose whether to include tool calls and tool results.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/codex"
+import "github.com/aqcool/cool-agent-go/agent/codex"
 
 ag, err := codex.New(
   codex.WithMessageBuilder(func(ctx context.Context, args *codex.MessageBuilderArgs) (string, error) {

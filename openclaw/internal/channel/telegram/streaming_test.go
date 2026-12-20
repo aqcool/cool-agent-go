@@ -22,12 +22,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const debugEventsFilePattern = "events.jsonl*"

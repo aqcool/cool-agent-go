@@ -46,9 +46,9 @@ const (
 
 	defaultGitHubAPIBaseURL      = "https://api.github.com"
 	defaultGitHubDownloadBaseURL = "https://github.com"
-	defaultReleaseRepo           = "trpc-group/trpc-agent-go"
+	defaultReleaseRepo           = "aqcool/cool-agent-go"
 	defaultInstallScriptURL      = "https://github.com/" +
-		"trpc-group/trpc-agent-go/releases/latest/" +
+		"aqcool/cool-agent-go/releases/latest/" +
 		"download/openclaw-install.sh"
 
 	releaseAPIBaseURLEnvName      = "OPENCLAW_RELEASE_API_BASE_URL"

@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"golang.org/x/sync/semaphore"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 // Limiter enforces overall and disjoint shared-group concurrency limits.

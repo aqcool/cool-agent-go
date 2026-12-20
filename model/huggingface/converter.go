@@ -13,9 +13,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // convertRequest converts a model.Request to a HuggingFace ChatCompletionRequest.

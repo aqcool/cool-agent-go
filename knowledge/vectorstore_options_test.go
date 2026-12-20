@@ -13,8 +13,8 @@ import (
 	"context"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 func TestVectorStoreFunctionalOptions(t *testing.T) {

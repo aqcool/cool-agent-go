@@ -12,8 +12,8 @@ package statecopy
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestMessagesAreIsolated(t *testing.T) {

@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 // sessionIndexEntry is the value stored in the per-user session index Hash.

@@ -16,8 +16,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // fakeStore is an in-memory Store that records how it was called.

@@ -17,11 +17,11 @@ import (
 	"path"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/runner"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 	protocol "trpc.group/trpc-go/trpc-a2a-go/protocol"
 	a2a "trpc.group/trpc-go/trpc-a2a-go/server"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
 )
 
 const (

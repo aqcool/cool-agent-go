@@ -23,9 +23,9 @@ import (
 	"os"
 	"strings"
 
-	occhannel "trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	occhannel "github.com/aqcool/cool-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

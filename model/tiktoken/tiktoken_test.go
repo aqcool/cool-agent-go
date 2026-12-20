@@ -14,9 +14,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
 	"github.com/tiktoken-go/tokenizer"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // mockCodec implements Codec interface for testing error conditions

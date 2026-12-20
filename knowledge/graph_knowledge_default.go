@@ -18,14 +18,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 const (

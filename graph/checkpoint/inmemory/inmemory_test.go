@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 func TestInMemoryCheckpointSaver(t *testing.T) {

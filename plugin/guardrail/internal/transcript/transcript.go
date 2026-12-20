@@ -14,7 +14,7 @@ import (
 	"sort"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Default transcript shaping limits and markers used by guardrail reviewers.

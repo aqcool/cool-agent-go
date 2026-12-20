@@ -16,9 +16,9 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/log"
+	storage "github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 // initDB initializes the database schema including pgvector

@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 // CharDedup collapses consecutive repeated characters/strings into a single occurrence.

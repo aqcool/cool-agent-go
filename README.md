@@ -1,31 +1,18 @@
 <div align="center">
-  <img src="docs/mkdocs/assets/img/logo-readme-blue.png" alt="tRPC logo" width="260">
-
-  <a id="trpc-agent-go"></a>
-  <h1>tRPC-Agent-Go</h1>
+  <a id="cool-agent-go"></a>
+  <h1>Cool Agent Go</h1>
 
   <p>
     English | <a href="README.zh_CN.md">中文</a>
   </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/15288"><img src="https://trendshift.io/api/badge/repositories/15288" alt="GitHub Trending #3 Repository Of The Day archived by Trendshift" width="250" height="55"></a>
-  <a href="https://trendshift.io/repositories/15288"><img src="https://trendshift.io/api/badge/trendshift/repositories/15288/daily?language=Go" alt="Trendshift #1 Go Repository Of The Day" width="250" height="55"></a>
-</p>
-
-<p align="center">
-  <a href="https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go"><img src="https://pkg.go.dev/badge/trpc.group/trpc-go/trpc-agent-go.svg" alt="Go Reference"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green.svg" alt="LICENSE"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/releases"><img src="https://img.shields.io/github/release/trpc-group/trpc-agent-go.svg?style=flat-square" alt="Releases"></a>
-  <a href="https://github.com/trpc-group/trpc-agent-go/actions/workflows/prc.yml"><img src="https://github.com/trpc-group/trpc-agent-go/actions/workflows/prc.yml/badge.svg" alt="Tests"></a>
-  <a href="https://app.codecov.io/gh/trpc-group/trpc-agent-go/tree/main"><img src="https://codecov.io/gh/trpc-group/trpc-agent-go/branch/main/graph/badge.svg" alt="Coverage"></a>
-  <a href="https://trpc-group.github.io/trpc-agent-go/"><img src="https://img.shields.io/badge/Docs-Website-blue.svg" alt="Documentation"></a>
-</p>
-
-  <hr />
 </div>
 
-**tRPC-Agent-Go is a Go framework for building production agent systems.**
+Cool Agent Go is independently maintained and based on [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go). See [NOTICE](NOTICE) and [LICENSE](LICENSE) for the original attribution and license.
+
+[Documentation](docs/mkdocs/en/index.md) · [GitHub](https://github.com/aqcool/cool-agent-go)
+
+**Cool Agent Go is a Go framework for building production agent systems.**
 It provides LLM agents, graph workflows, tool calling, session and memory
 state, knowledge retrieval, agent self-evolution, evaluation, and OpenTelemetry
 observability in one Go-native stack.
@@ -33,7 +20,7 @@ observability in one Go-native stack.
 Use it when you want agent applications that fit Go services: concurrent,
 observable, easy to deploy, and ready to integrate with A2A, AG-UI, and MCP.
 
-**Why tRPC-Agent-Go?**
+**Why Cool Agent Go?**
 
 - **Go-Native Agent Runtime**: Streaming runners, context cancellation, and
   service-friendly APIs
@@ -212,7 +199,7 @@ _ = result.OverallStatus
 
 ## Table of Contents
 
-- [tRPC-Agent-Go](#trpc-agent-go)
+- [Cool Agent Go](#cool-agent-go)
   - [Use Cases](#use-cases)
   - [Key Features](#key-features)
     - [Multi-Agent Orchestration](#multi-agent-orchestration)
@@ -256,13 +243,12 @@ _ = result.OverallStatus
   - [Acknowledgements](#acknowledgements)
     - [**Enterprise Validation**](#enterprise-validation)
     - [**Open Source Inspiration**](#open-source-inspiration)
-  - [Star History](#star-history)
   - [License](#license)
     - [**GitHub Repository** • **Report Issues** • **Join Discussions**](#github-repository--report-issues--join-discussions)
 
 ## Documentation
 
-Ready to dive into tRPC-Agent-Go? Our [documentation](https://trpc-group.github.io/trpc-agent-go/) covers everything from basic concepts to advanced techniques, helping you build powerful AI applications with confidence. Whether you're new to AI agents or an experienced developer, you'll find detailed guides, practical examples, and best practices to accelerate your development journey.
+Ready to dive into Cool Agent Go? Our [documentation](docs/mkdocs/en/index.md) covers everything from basic concepts to advanced techniques, helping you build powerful AI applications with confidence. Whether you're new to AI agents or an experienced developer, you'll find detailed guides, practical examples, and best practices to accelerate your development journey.
 
 ### Blog
 
@@ -280,7 +266,7 @@ These blog posts cover the framework overview, core capabilities, and engineerin
 
 ![AG-UI report agent demo](docs/mkdocs/assets/gif/agui/report.gif)
 
-The demo above shows a tRPC-Agent-Go service streaming agent events to an
+The demo above shows a Cool Agent Go service streaming agent events to an
 AG-UI client while the agent plans, calls tools, and updates the interface.
 
 ### Prerequisites
@@ -289,14 +275,23 @@ AG-UI client while the agent plans, calls tools, and updates the interface.
 - LLM provider API key (OpenAI, DeepSeek, etc.)
 - 5 minutes to build your first intelligent agent
 
+### Import the Go module
+
+To use this private repository from another Go module, first configure Git for read access. Use `@main` because tags created before the migration declare the upstream module path.
+
+```bash
+export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/aqcool/cool-agent-go"
+go get github.com/aqcool/cool-agent-go@main
+```
+
 ### Run the Example
 
 **Get started in 3 simple steps:**
 
 ```bash
 # 1. Clone and setup
-git clone https://github.com/trpc-group/trpc-agent-go.git
-cd trpc-agent-go
+git clone https://github.com/aqcool/cool-agent-go.git
+cd cool-agent-go
 
 # 2. Configure your LLM
 export OPENAI_API_KEY="your-api-key-here"
@@ -326,12 +321,12 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -789,7 +784,7 @@ We love contributions! Join our growing community of developers building the fut
 
 ### **Ways to Contribute**
 
-- **Report bugs** or suggest features via [Issues](https://github.com/trpc-group/trpc-agent-go/issues)
+- **Report bugs** or suggest features via [Issues](https://github.com/aqcool/cool-agent-go/issues)
 - **Improve documentation** - help others learn faster
 - **Submit PRs** - bug fixes, new features, or examples
 - **Share your use cases** - inspire others with your agent applications
@@ -798,8 +793,8 @@ We love contributions! Join our growing community of developers building the fut
 
 ```bash
 # Fork & clone the repo
-git clone https://github.com/YOUR_USERNAME/trpc-agent-go.git
-cd trpc-agent-go
+git clone https://github.com/YOUR_USERNAME/cool-agent-go.git
+cd cool-agent-go
 
 # Run tests to ensure everything works
 go test ./...
@@ -812,19 +807,13 @@ go vet ./...
 
 ## Acknowledgements
 
-### **Enterprise Validation**
+### **Upstream acknowledgements**
 
 Special thanks to Tencent's business units including **Tencent Yuanbao**, **Tencent Video**, **Tencent News**, **IMA**, and **QQ Music** for their invaluable support and real-world validation. Production usage drives framework excellence!
 
 ### **Open Source Inspiration**
 
 Inspired by amazing frameworks like **ADK**, **Agno**, **CrewAI**, **AutoGen**, and many others. Standing on the shoulders of giants!
-
----
-
-## Star History
-
-[![Star History Chart](https://raw.githubusercontent.com/trpc-group/trpc-agent-go/star-history/star-history.svg)](https://github.com/trpc-group/trpc-agent-go/tree/star-history)
 
 ---
 
@@ -838,7 +827,7 @@ Licensed under the **Apache 2.0 License** - see [LICENSE](LICENSE) file for deta
 
 ### **GitHub Repository** • **Report Issues** • **Join Discussions**
 
-If tRPC-Agent-Go is useful for your Go agent projects, stars are welcome.
+If Cool Agent Go is useful for your Go agent projects, stars are welcome.
 
 _Empowering developers to build the next generation of intelligent applications_
 

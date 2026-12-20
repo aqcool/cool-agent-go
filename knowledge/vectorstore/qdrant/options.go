@@ -13,8 +13,8 @@ import (
 
 	"github.com/qdrant/go-client/qdrant"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	qdrantstorage "trpc.group/trpc-go/trpc-agent-go/storage/qdrant"
+	"github.com/aqcool/cool-agent-go/log"
+	qdrantstorage "github.com/aqcool/cool-agent-go/storage/qdrant"
 )
 
 const (

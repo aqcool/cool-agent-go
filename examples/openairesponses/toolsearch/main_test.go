@@ -15,12 +15,12 @@ import (
 	"reflect"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func TestKeywordSearchSelectsMatchingCandidates(t *testing.T) {

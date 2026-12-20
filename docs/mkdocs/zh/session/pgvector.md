@@ -1,6 +1,6 @@
 # PGVector 会话存储
 
-> **示例代码**: [examples/session/simple](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/simple)
+> **示例代码**: [examples/session/simple](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/simple)
 
 PGVector 会话存储基于 `session/postgres` 扩展，在常规 PostgreSQL Session 持久化能力之上，增加了基于 pgvector 的语义召回能力。它适用于既需要持久化会话历史，又需要按“语义”检索历史对话内容的场景。
 
@@ -99,8 +99,8 @@ PGVector 会话存储基于 `session/postgres` 扩展，在常规 PostgreSQL Ses
 import (
     "time"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    sessionpgvector "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    sessionpgvector "github.com/aqcool/cool-agent-go/session/pgvector"
 )
 
 embedder := openaiembedder.New(
@@ -126,9 +126,9 @@ defer sessionService.Close()
 
 ```go
 import (
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    sessionpg "github.com/aqcool/cool-agent-go/session/pgvector"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 postgres.RegisterPostgresInstance("my-postgres-instance",
@@ -157,7 +157,7 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 ctx := context.Background()
@@ -210,9 +210,9 @@ system prompt：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 assistant := llmagent.New(

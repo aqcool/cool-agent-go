@@ -13,7 +13,7 @@ package structuredoutput
 import (
 	"reflect"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonschema"
+	"github.com/aqcool/cool-agent-go/internal/jsonschema"
 )
 
 // Name returns the provider-facing structured output schema name.

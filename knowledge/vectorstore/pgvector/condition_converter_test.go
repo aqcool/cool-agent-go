@@ -13,7 +13,7 @@ import (
 	"reflect"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 )
 
 func Test_pgVectorConverter_convertCondition(t *testing.T) {

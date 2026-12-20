@@ -7,7 +7,7 @@
 //
 //
 
-// Package translator translates trpc-agent-go events to AG-UI events.
+// Package translator translates cool-agent-go events to AG-UI events.
 package translator
 
 import (
@@ -20,22 +20,22 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	aguitypes "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	agentevent "github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/multimodal"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/source"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/steerext"
+	aguitool "github.com/aqcool/cool-agent-go/server/agui/internal/tool"
+	"github.com/aqcool/cool-agent-go/skill"
 	"github.com/google/uuid"
-	agentevent "trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/multimodal"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/steerext"
-	aguitool "trpc.group/trpc-go/trpc-agent-go/server/agui/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
 )
 
-// Translator translates trpc-agent-go events to AG-UI events.
+// Translator translates cool-agent-go events to AG-UI events.
 type Translator interface {
-	// Translate translates a trpc-agent-go event to AG-UI events.
+	// Translate translates a cool-agent-go event to AG-UI events.
 	Translate(ctx context.Context, event *agentevent.Event) ([]aguievents.Event, error)
 }
 
@@ -119,7 +119,7 @@ const (
 	steerConsumedActivityType = "steer.consumed"
 )
 
-// Translate translates one trpc-agent-go event into zero or more AG-UI events.
+// Translate translates one cool-agent-go event into zero or more AG-UI events.
 func (t *translator) Translate(ctx context.Context, event *agentevent.Event) ([]aguievents.Event, error) {
 	if event == nil {
 		return nil, errors.New("event is nil")
@@ -599,7 +599,7 @@ func (t *translator) reasoningEvents(rsp *model.Response) ([]aguievents.Event, e
 	return events, nil
 }
 
-// textMessageEvent translates a text message trpc-agent-go event to AG-UI events.
+// textMessageEvent translates a text message cool-agent-go event to AG-UI events.
 func (t *translator) textMessageEvent(rsp *model.Response) ([]aguievents.Event, error) {
 	if rsp == nil || len(rsp.Choices) == 0 {
 		return nil, nil
@@ -669,7 +669,7 @@ func reasoningMessageID(responseID string) string {
 	return "reasoning-" + responseID
 }
 
-// toolCallEvent translates a tool call trpc-agent-go event to AG-UI events.
+// toolCallEvent translates a tool call cool-agent-go event to AG-UI events.
 func (t *translator) toolCallEvent(rsp *model.Response) ([]aguievents.Event, error) {
 	if rsp == nil || len(rsp.Choices) == 0 {
 		return nil, nil
@@ -685,7 +685,7 @@ func (t *translator) toolCallEvent(rsp *model.Response) ([]aguievents.Event, err
 	return events, nil
 }
 
-// toolResultEvent translates a tool result trpc-agent-go event to AG-UI events.
+// toolResultEvent translates a tool result cool-agent-go event to AG-UI events.
 func (t *translator) toolResultEvent(rsp *model.Response, messageID string) ([]aguievents.Event, error) {
 	if rsp == nil || len(rsp.Choices) == 0 {
 		return nil, nil

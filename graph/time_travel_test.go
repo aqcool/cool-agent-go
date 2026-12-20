@@ -19,8 +19,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	gr "trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
+	gr "github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
 )
 
 const (

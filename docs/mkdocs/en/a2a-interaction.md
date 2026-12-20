@@ -2,7 +2,7 @@
 
 > **Note**
 >
-> This document defines the extended implementation specification shared by the legacy and v1 A2A packages in tRPC-Agent-Go. Regular users do not need to read it because the framework handles the conversions. Refer to it when implementing a non-tRPC-Agent-Go Client or Server that must interoperate with these extensions; version-specific carriers are identified below.
+> This document defines the extended implementation specification shared by the legacy and v1 A2A packages in Cool Agent Go. Regular users do not need to read it because the framework handles the conversions. Refer to it when implementing a non-Cool Agent Go Client or Server that must interoperate with these extensions; version-specific carriers are identified below.
 
 ## Background
 
@@ -21,9 +21,9 @@ The [A2A (Agent-to-Agent) protocol](https://a2a-protocol.org/latest/specificatio
 
 As shown above, A2A envisions agents collaborating as "black boxes" — discovering capabilities, negotiating interaction modalities, and managing collaborative tasks, but without needing access to each other's Tools, Memory, or Internal State. Based on this design philosophy, trace data from an Agent's execution process — such as tool call chains (Function Call / Response), code execution steps, and model reasoning steps (Reasoning) — falls outside the scope of the A2A protocol, which does not define how such data should be transmitted.
 
-However, in real-world multi-Agent orchestration scenarios, some users want to see the execution path of a remote Agent for debugging, auditing, or finer-grained coordination. To address this need, trpc-agent-go leverages the extension mechanisms reserved by the A2A protocol (`DataPart`, `Message.metadata`, etc.) to support the transmission of such data without violating the protocol specification.
+However, in real-world multi-Agent orchestration scenarios, some users want to see the execution path of a remote Agent for debugging, auditing, or finer-grained coordination. To address this need, cool-agent-go leverages the extension mechanisms reserved by the A2A protocol (`DataPart`, `Message.metadata`, etc.) to support the transmission of such data without violating the protocol specification.
 
-This document defines the **interaction specification** of trpc-agent-go on top of the A2A protocol, serving as the standard reference for Client and Server implementations. This document will be updated as the A2A protocol evolves.
+This document defines the **interaction specification** of cool-agent-go on top of the A2A protocol, serving as the standard reference for Client and Server implementations. This document will be updated as the A2A protocol evolves.
 
 > **Future Plans**
 >
@@ -54,7 +54,7 @@ Unless a section explicitly describes v1, the JSON shapes, concrete Part types, 
 
 **Current interaction specification version: `0.1`**
 
-trpc-agent-go declares the interaction specification version through the standard A2A `AgentCard.capabilities.extensions` field, allowing the Client to detect the specification version supported by the remote Agent during discovery, enabling compatible handling during future upgrades.
+cool-agent-go declares the interaction specification version through the standard A2A `AgentCard.capabilities.extensions` field, allowing the Client to detect the specification version supported by the remote Agent during discovery, enabling compatible handling during future upgrades.
 
 This extension identifies the **Agent interaction specification** — the overall protocol-level conventions such as message encoding formats, streaming control, and metadata field definitions. The cross-Agent transmission of execution process data like tool call traces is an independent capability that will be declared and controlled through a separate extension in the future, and is not within the scope of this extension.
 
@@ -105,7 +105,7 @@ When the A2A Client sends a request (`message/send` or `message/stream`), it inc
 | `interaction_spec_version`    | The interaction specification version supported by the Client; the Server can use this to determine the response encoding format |
 
 The Server can determine the Client's capabilities based on this field:
-- **Field present**: The Client is a trpc-agent-go client that supports the corresponding version of the interaction specification (e.g., tool call, reasoning content, and other extended encodings)
+- **Field present**: The Client is a cool-agent-go client that supports the corresponding version of the interaction specification (e.g., tool call, reasoning content, and other extended encodings)
 - **Field absent**: The Client is a standard A2A client or a client from another framework; the Server should respond using basic A2A protocol behavior
 
 ### Compatibility Strategy

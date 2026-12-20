@@ -12,8 +12,8 @@ package tooltrajectory
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
 )
 
 func TestNewOptionsDefaults(t *testing.T) {

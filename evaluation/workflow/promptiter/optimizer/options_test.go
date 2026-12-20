@@ -17,9 +17,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestDefaultMessageBuilder(t *testing.T) {

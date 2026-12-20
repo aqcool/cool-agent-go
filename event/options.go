@@ -13,7 +13,7 @@ package event
 import (
 	"encoding/json"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option is a function that can be used to configure the Event.

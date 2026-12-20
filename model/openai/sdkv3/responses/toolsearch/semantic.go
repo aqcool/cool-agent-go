@@ -20,9 +20,9 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

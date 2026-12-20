@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 func mixedRequest() *systemone.Request {

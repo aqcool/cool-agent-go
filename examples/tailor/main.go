@@ -23,10 +23,10 @@ import (
 	"github.com/ollama/ollama/api"
 	openaisdk "github.com/openai/openai-go"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/provider"
-	"trpc.group/trpc-go/trpc-agent-go/model/tiktoken"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/provider"
+	"github.com/aqcool/cool-agent-go/model/tiktoken"
 )
 
 var (

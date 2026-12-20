@@ -16,8 +16,8 @@ import (
 	"sort"
 	"strings"
 
-	bridge "trpc.group/trpc-go/trpc-agent-go/codeexecutor/codeact"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	bridge "github.com/aqcool/cool-agent-go/codeexecutor/codeact"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Option configures the execute_tool_code tool.

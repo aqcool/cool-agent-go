@@ -25,10 +25,10 @@ import (
 	"github.com/yuin/goldmark/parser"
 	gtext "github.com/yuin/goldmark/text"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/fileref"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/internal/fileref"
+	"github.com/aqcool/cool-agent-go/log"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 const (

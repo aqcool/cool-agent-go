@@ -20,7 +20,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory"
 )
 
 // newTestChromaService creates a service backed by the package test server.

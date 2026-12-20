@@ -18,9 +18,9 @@ import (
 	"os"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	mcpcfg "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
-	"trpc.group/trpc-go/trpc-agent-go/tool/mcpbroker"
+	"github.com/aqcool/cool-agent-go/tool"
+	mcpcfg "github.com/aqcool/cool-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/tool/mcpbroker"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 

@@ -4,7 +4,7 @@ Embedder 负责将文本转换为向量表示，是 Knowledge 系统的核心组
 
 ## 支持的 Embedding 模型
 
-trpc-agent-go 支持多种 Embedding 模型平台：
+cool-agent-go 支持多种 Embedding 模型平台：
 
 
 | 平台类型    | 包路径                           | 说明                                                                                         |
@@ -29,8 +29,8 @@ OpenAI Embedder 会自动从环境变量中读取配置，无需在代码中硬�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 )
 
 // OpenAI Embedder 配置
@@ -75,7 +75,7 @@ import (
     "context"
     "log"
 
-    geminiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini"
+    geminiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/gemini"
 )
 
 embedder, err := geminiembedder.New(context.Background())
@@ -110,7 +110,7 @@ if err != nil {
 
 ```go
 import (
-    ollamaembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/ollama"
+    ollamaembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/ollama"
 )
 
 embedder := ollamaembedder.New()
@@ -137,7 +137,7 @@ HuggingFace Text Embedding Inference (TEI) 服务。
 
 ```go
 import (
-    huggingfaceembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/huggingface"
+    huggingfaceembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/huggingface"
 )
 
 embedder := huggingfaceembedder.New()

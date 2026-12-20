@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph/internal/channel"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph/internal/channel"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestFormatNodeAuthor(t *testing.T) {

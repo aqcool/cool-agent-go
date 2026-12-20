@@ -19,12 +19,12 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/model"
 	openai "github.com/openai/openai-go"
 	openaiopt "github.com/openai/openai-go/option"
 	"github.com/openai/openai-go/packages/pagination"
 	"github.com/openai/openai-go/packages/param"
 	"github.com/openai/openai-go/shared"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // BatchRequestInput represents one JSONL line for the batch input file.

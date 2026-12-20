@@ -18,9 +18,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/memoryfile"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/memoryfile"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 func TestMemoryFileContextMessages_UsesStorageScopeWithUserFallback(

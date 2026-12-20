@@ -8,9 +8,9 @@ EvalSet 是评估用例的集合，每个用例用 EvalCase 表达。默认模�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/toolmock"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/toolmock"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSet 表示评估集，用于组织一组评估用例
@@ -136,7 +136,7 @@ type Manager interface {
 如果希望从数据库、对象存储或配置平台读取 EvalSet，可以实现该接口并在创建 AgentEvaluator 时注入。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 evalSetManager := myevalset.New()
 agentEvaluator, err := evaluation.New(
@@ -162,8 +162,8 @@ Local 实现通过 `BaseDir` 指定根目录，通过 `Locator` 统一管理文�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/local"
 )
 
 type customLocator struct{}
@@ -230,8 +230,8 @@ EvalSetManager 的 MySQL 实现会将 EvalSet 与 EvalCase 持久化到 MySQL。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalsetmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalsetmysql "github.com/aqcool/cool-agent-go/evaluation/evalset/mysql"
 )
 
 evalSetManager, err := evalsetmysql.New(
@@ -257,8 +257,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	evalsetmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	evalsetmysql "github.com/aqcool/cool-agent-go/evaluation/evalset/mysql"
 )
 
 // 注册 MySQL instance
@@ -397,7 +397,7 @@ Trace 模式用于评估既有轨迹，可以将一次真实运行采集到的 I
 
 当只提供实际轨迹时，适合只依赖实际轨迹的指标，例如 `llm_rubric_response`、`llm_rubric_knowledge_recall` 与 `llm_hallucinations`。如果需要对比参考工具轨迹或参考最终回答，例如 `llm_final_response`、`llm_rubric_critic` 或 `llm_rubric_reference_critic`，可以额外配置预期轨迹。
 
-完整示例参见 [examples/evaluation/trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trace)。
+完整示例参见 [examples/evaluation/trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trace)。
 
 ## ExpectedRunner 动态预期输出
 
@@ -431,8 +431,8 @@ Trace 模式用于评估既有轨迹，可以将一次真实运行采集到的 I
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 actualRunner := runner.NewRunner(appName, candidateAgent)
@@ -580,7 +580,7 @@ agentEvaluator, err := evaluation.New(
 
 Trace 模式下 actual 侧不运行被测 Runner，因此 `toolMock.actual` 不会生效。如果开启 `expectedRunnerEnabled`，ExpectedRunner 仍会执行，此时 `toolMock.expected` 可以生效。当 Trace 用例同时配置 `actualConversation` 和 `conversation` 时，ExpectedRunner 使用 `actualConversation[i].userContent` 作为输入，并使用 `conversation[i].toolMock.expected` 作为 expected 侧工具 mock 配置。
 
-完整示例参见 [examples/evaluation/toolmock](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/toolmock)。
+完整示例参见 [examples/evaluation/toolmock](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/toolmock)。
 
 ## UserSimulation 动态用户模拟
 
@@ -609,7 +609,7 @@ Trace 模式下 actual 侧不运行被测 Runner，因此 `toolMock.actual` 不�
 - `evaluation.WithUserSimulator(...)`：必填，用于注入 UserSimulator。
 - `evaluation.WithExpectedRunner(...)`：当 `driver=expected` 或 `expectedRunnerEnabled=true` 时需要注入。
 
-完整示例参见 [examples/evaluation/usersimulation](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/usersimulation)。如果希望同时查看 `UserSimulation` 与 `ExpectedRunner` 的组合用法，可参考 [examples/evaluation/usersimulation_expectedrunner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/usersimulation_expectedrunner)，该示例当前演示的是 `conversationScenario.driver=expected`，由 ExpectedRunner 先驱动整条用户输入轨迹，再由被测 Runner 回放。
+完整示例参见 [examples/evaluation/usersimulation](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/usersimulation)。如果希望同时查看 `UserSimulation` 与 `ExpectedRunner` 的组合用法，可参考 [examples/evaluation/usersimulation_expectedrunner](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/usersimulation_expectedrunner)，该示例当前演示的是 `conversationScenario.driver=expected`，由 ExpectedRunner 先驱动整条用户输入轨迹，再由被测 Runner 回放。
 
 配置文件示例如下：
 
@@ -636,9 +636,9 @@ Trace 模式下 actual 侧不运行被测 Runner，因此 `toolMock.actual` 不�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/usersimulation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/usersimulation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 actualRunner := runner.NewRunner(appName, candidateAgent)
@@ -710,7 +710,7 @@ Simulated user:
       "contextMessages": [
         {
           "role": "system",
-          "content": "You are trpc-agent-go bot."
+          "content": "You are cool-agent-go bot."
         }
       ],
       "conversation": [
@@ -731,7 +731,7 @@ Simulated user:
 }
 ```
 
-完整示例参见 [examples/evaluation/contextmessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/contextmessage)。
+完整示例参见 [examples/evaluation/contextmessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/contextmessage)。
 
 ## 实时流量沉淀为评估集
 
@@ -741,10 +741,10 @@ Simulated user:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/recorder"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/recorder"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 evalSetManager := evalsetlocal.New(evalset.WithBaseDir("./data"))
@@ -763,4 +763,4 @@ run := runner.NewRunner(appName, agent, runner.WithPlugins(rec))
 
 如果希望把实时流量按 trace mode 作为 actual trace 落盘，可以开启 `WithTraceModeEnabled(true)`。开启后，recorder 会创建 `EvalModeTrace` 的 case，并将 turn 追加到 `ActualConversation`，而不是默认模式下的 `Conversation`。由于 `Conversation` 与 `ActualConversation` 在评估中的语义不同，向已有 EvalCase 追加时要求 mode 一致。
 
-完整示例参见 [examples/evaluation/evalsetrecorder](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/evalsetrecorder)。
+完整示例参见 [examples/evaluation/evalsetrecorder](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/evalsetrecorder)。

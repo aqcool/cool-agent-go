@@ -11,9 +11,9 @@ package structure
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent/structure"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
 )
 
 func TestNormalizeNodeKind(t *testing.T) {

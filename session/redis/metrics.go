@@ -13,14 +13,14 @@ import (
 	"context"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
+	ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
-	ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
 )
 
 const (
-	modulePath = "trpc.group/trpc-go/trpc-agent-go/session/redis"
+	modulePath = "github.com/aqcool/cool-agent-go/session/redis"
 	meterName  = "trpc_agent_go.session.redis"
 
 	metricPrefix = "trpc_agent_go.session.redis."

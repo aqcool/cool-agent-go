@@ -9,7 +9,7 @@
 // Package usage contains helpers for aggregating model token usage.
 package usage
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // Add adds src to dst and returns the resulting usage. A nil or zero-token
 // source is ignored, and the first non-zero source is copied so aggregators do

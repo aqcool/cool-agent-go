@@ -22,7 +22,7 @@ import (
 	"github.com/openai/openai-go/packages/ssestream"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestGenerateContentStreamingSSEContentType(t *testing.T) {

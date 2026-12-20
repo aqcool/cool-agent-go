@@ -2,7 +2,7 @@
 
 ## 概述
 
-tRPC-Agent-Go 提供了 `ClaudeCode` 的 `Agent` 实现，通过执行本地 Claude Code CLI 获取执行轨迹，映射为框架事件。
+Cool Agent Go 提供了 `ClaudeCode` 的 `Agent` 实现，通过执行本地 Claude Code CLI 获取执行轨迹，映射为框架事件。
 
 该实现的主要用途包括：
 
@@ -19,13 +19,13 @@ tRPC-Agent-Go 提供了 `ClaudeCode` 的 `Agent` 实现，通过执行本地 Cla
 
 ### 基本用法
 
-完整示例参见 [examples/claudecode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/claudecode)。
+完整示例参见 [examples/claudecode](https://github.com/aqcool/cool-agent-go/tree/main/examples/claudecode)。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/claudecode"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 ag, err := claudecode.New(
@@ -106,7 +106,7 @@ Claude Code CLI 的 `--session-id` 要求是 UUID。该 Agent 会基于 `invocat
 下面示例省略 `context`、`strings` 等标准库 import，只展示 Agent 相关配置。示例只拼接非 partial 的 message 文本；生产环境可以按业务需要选择是否加入工具调用和工具结果。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
+import "github.com/aqcool/cool-agent-go/agent/claudecode"
 
 ag, err := claudecode.New(
   claudecode.WithMessageBuilder(func(ctx context.Context, args *claudecode.MessageBuilderArgs) (string, error) {

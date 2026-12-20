@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // UpdateAppState updates the state by target scope and key.

@@ -13,7 +13,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	irunner "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/runner"
+	irunner "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/runner"
 )
 
 type samplePayload struct {

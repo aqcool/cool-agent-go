@@ -33,9 +33,9 @@ No API key or network access is required.
 
 ```text
 model request 1: loop warning=false
-tool search_docs: query="trpc-agent-go" limit=3
+tool search_docs: query="cool-agent-go" limit=3
 model request 2: loop warning=false
-tool search_docs: query="trpc-agent-go" limit=3
+tool search_docs: query="cool-agent-go" limit=3
 model request 3: loop warning=true
 assistant: The repeated tool loop was detected, so I stopped calling the tool.
 tool calls: 2

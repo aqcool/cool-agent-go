@@ -15,8 +15,8 @@ import (
 	"log"
 	"time"
 
-	ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 
 	"go.opentelemetry.io/otel/metric"
 )

@@ -12,8 +12,8 @@ import (
 	"context"
 	"testing"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 func TestWithAttributeRule_BuildsRule(t *testing.T) {

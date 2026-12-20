@@ -17,11 +17,11 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	criteriontext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	criteriontext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
 )
 
 type fixedLocator struct {

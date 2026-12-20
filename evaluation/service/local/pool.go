@@ -15,10 +15,10 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 	"github.com/panjf2000/ants/v2"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
 )
 
 type evalCaseInferenceParam struct {

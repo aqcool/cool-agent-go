@@ -50,11 +50,11 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -70,7 +70,7 @@ func main() {
 
 	// 3. 创建 Runner
 	r := runner.NewRunner("my-app", a)
-	defer r.Close()  // 确保资源被清理 (trpc-agent-go >= v0.5.0)
+	defer r.Close()  // 确保资源被清理 (cool-agent-go >= v0.5.0)
 
 	// 4. 运行对话
 	ctx := context.Background()
@@ -337,7 +337,7 @@ Runner 插件是一类全局、Runner 作用域的 Hook（钩子）。只需要�
 注册一次，后续该 Runner 执行的所有 Agent、Tool 和模型调用都会自动生效。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/plugin"
+import "github.com/aqcool/cool-agent-go/plugin"
 
 r := runner.NewRunner("my-app", a,
     runner.WithPlugins(
@@ -727,7 +727,7 @@ eventChan, err := r.Run(ctx, userID, sessionID, model.Message{}, agent.WithResum
 **显式恢复的已知限制。** 并行调用 A 和 B 时，如果最后一条事件是 A 的结果，B 的结果尚未保存，
 Runner 会跳过工具恢复，并在发送 Responses 请求前报告缺少 B 的结果。此时可以在同一 Session
 发新消息继续聊。模型会收到 A 的真实结果和 B 的状态未知提示，Runner 不会重新执行这两个工具。
-[恢复问题跟踪](https://github.com/trpc-group/trpc-agent-go/issues/2757) · [Responses 工具恢复说明](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/sdkv3/responses/README.md#tool-recovery-boundaries)
+[恢复问题跟踪](https://github.com/trpc-group/trpc-agent-go/issues/2757) · [Responses 工具恢复说明](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/sdkv3/responses/README.md#tool-recovery-boundaries)
 
 #### Tool Call 参数自动修复
 
@@ -779,7 +779,7 @@ Session。内容处理器不会读取这个选项，它只会从 Session 事件�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type UserMessageRewriter func(
@@ -804,8 +804,8 @@ type UserMessageRewriteArgs struct {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 func rewriteUserMessage(
@@ -851,7 +851,7 @@ eventChan, err := r.Run(
 )
 ```
 
-完整示例可参考 [examples/usermessagerewriter](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/usermessagerewriter)。
+完整示例可参考 [examples/usermessagerewriter](https://github.com/aqcool/cool-agent-go/tree/main/examples/usermessagerewriter)。
 
 #### 注入单次请求上下文（非持久化）
 
@@ -931,7 +931,7 @@ for e := range eventChan {
 import (
     "encoding/json"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for e := range eventChan {
@@ -988,9 +988,9 @@ import (
     "encoding/json"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const stateKeyNodeFatal = "node_fatal_error"
@@ -1251,7 +1251,7 @@ eventChan, err := r.Run(ctx, userID, sessionID, message,
 ### 内存会话（默认）
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 sessionService := inmemory.NewSessionService()
 r := runner.NewRunner("app", agent,
@@ -1261,7 +1261,7 @@ r := runner.NewRunner("app", agent,
 ### Redis 会话（分布式）
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // 创建 Redis 会话服务
 sessionService, err := redis.NewService(
@@ -1380,7 +1380,7 @@ r := runner.NewRunner("my-app", agent)
 Runner 可以执行复杂的多 Agent 结构（详细配置参见 multiagent.md）：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+import "github.com/aqcool/cool-agent-go/agent/chainagent"
 
 // 创建多 Agent 组合
 multiAgent := chainagent.New("pipeline",
@@ -1404,7 +1404,7 @@ Runner 相关文档里有两个容易混淆的“结束”概念，这里统一�
 ### 事件类型
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/event"
+import "github.com/aqcool/cool-agent-go/event"
 
 for event := range eventChan {
     // 错误事件
@@ -1671,7 +1671,7 @@ for range eventCh {
 
 #### 🔒 关闭 Runner（重要）
 
-**Runner 在不使用时必须调用 `Close()` 方法，否则会导致 goroutine 泄漏（要求 `trpc-agent-go >= v0.5.0`）。**
+**Runner 在不使用时必须调用 `Close()` 方法，否则会导致 goroutine 泄漏（要求 `cool-agent-go >= v0.5.0`）。**
 
 **Runner 只关闭它自己创建的资源**
 
@@ -1684,7 +1684,7 @@ for range eventCh {
 ```go
 // ✅ 推荐：使用 defer 确保资源被清理
 r := runner.NewRunner("my-app", agent)
-defer r.Close()  // 确保在函数退出时关闭 (trpc-agent-go >= v0.5.0)
+defer r.Close()  // 确保在函数退出时关闭 (cool-agent-go >= v0.5.0)
 
 // 使用 runner
 eventChan, err := r.Run(ctx, userID, sessionID, message)
@@ -1710,7 +1710,7 @@ defer sessionService.Close()  // 你负责关闭它
 // Runner 使用但不拥有这个 session service
 r := runner.NewRunner("my-app", agent,
 	runner.WithSessionService(sessionService))
-defer r.Close()  // 这不会关闭 sessionService（因为是你提供的） (trpc-agent-go >= v0.5.0)
+defer r.Close()  // 这不会关闭 sessionService（因为是你提供的） (cool-agent-go >= v0.5.0)
 
 // ... 使用 runner
 ```
@@ -1736,7 +1736,7 @@ func (s *Service) Start() error {
 // 在服务关闭时调用 Close
 func (s *Service) Stop() error {
 	// 关闭 runner（它会关闭自己拥有的 inmemory session service）
-    // 要求 trpc-agent-go >= v0.5.0
+    // 要求 cool-agent-go >= v0.5.0
 	if err := s.runner.Close(); err != nil {
 		return err
 	}
@@ -1785,8 +1785,8 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 检查 Runner 是否能正常工作
@@ -1821,11 +1821,11 @@ Best-of-N 用于在一次 `Runner.Run` 内完成多次生成、评估排序和�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 qualityMetric := &metric.EvalMetric{
@@ -1934,7 +1934,7 @@ bestOfNOpt, err := bestofn.NewRunnerOption(
 )
 ```
 
-使用 [llm_verifier_pairwise](evaluation/evaluator.md) 作为候选选择指标的完整示例参见 [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier)。
+使用 [llm_verifier_pairwise](evaluation/evaluator.md) 作为候选选择指标的完整示例参见 [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier)。
 
 运行时，Runner 会基于当前用户消息和 Session 创建多次候选运行。每个候选运行调用同一个 Agent，候选轨迹随后转换成 [评估用例 EvalCase](evaluation/evalset.md#evalset) 参与评估。选择完成后，外层 Session 只提交选中候选的运行事件，调用方收到的是选中候选事件和正常的完成事件。Agent 开启流式输出时，候选事件会先进入内部缓冲，调用方在选择完成后收到选中候选的流式片段。
 
@@ -1950,8 +1950,8 @@ bestOfNOpt, err := bestofn.NewRunnerOption(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
@@ -1972,8 +1972,8 @@ http.ListenAndServe(":8080", server.Handler())
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	"github.com/aqcool/cool-agent-go/model"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 remoteRunner, err := trpcagentrunner.New(
@@ -2030,4 +2030,4 @@ eventChan, err := r.Run(
 
 ## 📝 总结
 
-Runner 组件是 tRPC-Agent-Go 框架的核心，提供了完整的对话管理和 Agent 编排能力。通过合理使用会话管理、工具集成和事件处理，可以构建强大的智能对话应用。
+Runner 组件是 Cool Agent Go 框架的核心，提供了完整的对话管理和 Agent 编排能力。通过合理使用会话管理、工具集成和事件处理，可以构建强大的智能对话应用。

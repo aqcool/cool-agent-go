@@ -18,14 +18,14 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/session/hook"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/session"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/hook"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
 )
 
 var _ session.Service = (*Service)(nil)

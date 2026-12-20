@@ -19,10 +19,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
 	godocx "github.com/gomutex/godocx"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
 )
 
 // createDocx creates a simple DOCX file with given text and returns its bytes.

@@ -13,7 +13,7 @@ import (
 	"context"
 	"fmt"
 
-	irouge "trpc.group/trpc-go/trpc-agent-go/evaluation/internal/rouge"
+	irouge "github.com/aqcool/cool-agent-go/evaluation/internal/rouge"
 )
 
 // Tokenizer tokenizes text into a list of tokens.

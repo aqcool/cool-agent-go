@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/jackc/pgx/v5"
 	"github.com/pgvector/pgvector-go"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // mockRow implements pgx.Row for testing

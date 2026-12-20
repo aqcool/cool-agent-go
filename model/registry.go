@@ -12,7 +12,7 @@ package model
 import (
 	"strings"
 
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
 )
 
 // RegisterModelContextWindow registers a model's context window size.

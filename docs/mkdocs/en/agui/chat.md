@@ -8,7 +8,7 @@ Note that the same `SessionKey` (`AppName` + `userID` + `sessionID`) can only ha
 
 Even if the frontend SSE connection is closed, the backend continues running until it finishes normally, is canceled, or times out. By default, a single request can run for at most 1 hour. You can adjust this with `agui.WithTimeout(d)`, and setting it to `0` disables the timeout. The effective timeout is the smaller value between the request context deadline and `agui.WithTimeout(d)`.
 
-For a complete code example, see [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default).
+For a complete code example, see [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default).
 
 ## RunAgentInput Request Body
 
@@ -174,10 +174,10 @@ The following example demonstrates compatibility with a legacy business field. O
 ```go
 import (
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 hook := func(ctx context.Context, input *adapter.RunAgentInput) (*adapter.RunAgentInput, error) {
@@ -220,10 +220,10 @@ By default, AG-UI assigns every request to the fixed user ID `"user"`. `UserIDRe
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -254,9 +254,9 @@ When message snapshots are enabled, configure `agui.WithAppName(name)` as the de
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -281,7 +281,7 @@ server, _ := agui.New(
 
 ## Custom `RunOptionResolver`
 
-`RunOptionResolver` adds [`agent.RunOption`](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/invocation.go) for the current agent run. It runs for every request, and the returned options only affect that run. The AG-UI runner still maps request `input.Tools` to caller-executed tools after the custom resolver returns.
+`RunOptionResolver` adds [`agent.RunOption`](https://github.com/aqcool/cool-agent-go/blob/main/agent/invocation.go) for the current agent run. It runs for every request, and the returned options only affect that run. The AG-UI runner still maps request `input.Tools` to caller-executed tools after the custom resolver returns.
 
 Do not return `agent.WithAppName` from `RunOptionResolver` to configure AG-UI session ownership. AG-UI `AppName` should come from `agui.WithAppName` or `agui.WithAppNameResolver`; when the resolved `AppName` is non-empty, it overrides any `agent.WithAppName` set by `RunOptionResolver`.
 
@@ -290,11 +290,11 @@ import (
 	"context"
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(_ context.Context, input *adapter.RunAgentInput) ([]agent.RunOption, error) {
@@ -331,9 +331,9 @@ Returning `nil` means no state is merged. Returning an empty map does not add an
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 stateResolver := func(_ context.Context, input *adapter.RunAgentInput) (map[string]any, error) {
@@ -355,14 +355,14 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithStateRes
 
 After `RUN_STARTED` is sent, AG-UI creates the `Run` for the current request, binds it to the execution `ctx`, starts `RunHook`, and then calls the underlying Runner. A hook can use the `run` argument directly. Agent, Tool, or other business code that runs with the same `ctx` can retrieve the same `Run` through `aguirunner.RunFromContext(ctx)`. Events sent with `run.Emit(ctx, event)` are written into the SSE stream for the current request. If `SessionService` is configured, these events are also written to AG-UI history and can be restored through the [message snapshot route](history.md). They are not written to normal session events, so they do not become model context in later runs.
 
-The following example shows a background report task that pushes generation progress every 100ms. For the complete example, see [examples/agui/server/runhook](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/runhook). For proactive progress updates from GraphAgent nodes, see [examples/agui/server/graph_progress](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/graph_progress).
+The following example shows a background report task that pushes generation progress every 100ms. For the complete example, see [examples/agui/server/runhook](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/runhook). For proactive progress updates from GraphAgent nodes, see [examples/agui/server/graph_progress](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/graph_progress).
 
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 const reportEventName = "background.report.status"
@@ -425,12 +425,12 @@ If a custom Translator generates streaming events that need to be closed when th
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type customTranslator struct {
@@ -486,7 +486,7 @@ For example, when using React Planner, you can implement a custom Translator to 
 
 ![agui-react](../../assets/img/agui/agui-react.png)
 
-For the complete code example, see [examples/agui/server/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/react).
+For the complete code example, see [examples/agui/server/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/react).
 
 ## Event Translation Callbacks
 
@@ -499,10 +499,10 @@ Multiple callbacks run in registration order. The first callback that returns a 
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 callbacks := translator.NewCallbacks().
@@ -519,7 +519,7 @@ callbacks := translator.NewCallbacks().
 server, err := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslateCallbacks(callbacks)))
 ```
 
-For a complete example integrated with Langfuse observability, see [examples/agui/server/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/langfuse).
+For a complete example integrated with Langfuse observability, see [examples/agui/server/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/langfuse).
 
 ## Connection Close Handling
 
@@ -528,7 +528,7 @@ By default, the SSE connection of a real-time conversation request is decoupled 
 To cancel the backend run when the request context ends, enable `agui.WithCancelOnContextDoneEnabled(true)`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -542,7 +542,7 @@ server, err := agui.New(
 Some gateways, load balancers, or browsers close SSE connections if no data is written for a long time. If an agent run may spend a long time without outputting events, enable SSE heartbeats.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -559,9 +559,9 @@ The framework uses SSE to transport AG-UI event streams by default. To use WebSo
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/service"
 )
 
 type customService struct {
@@ -608,7 +608,7 @@ REASONING_END
 The framework does not output reasoning content by default. After enabling `agui.WithReasoningContentEnabled(true)` when creating the Server, the Translator converts reasoning content returned by the model into `REASONING_*` events.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -626,8 +626,8 @@ This capability requires the underlying model adapter to support and enable tool
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 llm := openai.New(
@@ -671,7 +671,7 @@ When the tool call ends, the AG-UI server emits `TOOL_CALL_END`. If the run is c
 
 The realtime route sends each `TOOL_CALL_ARGS` chunk to the frontend. If `SessionService` is configured, adjacent `TOOL_CALL_ARGS` events with the same `toolCallId` are aggregated before they are written into the session. The message snapshot route restores the accumulated tool arguments; it does not preserve the number or boundaries of realtime chunks.
 
-For a complete example, see [examples/agui/server/toolcall_delta](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/toolcall_delta).
+For a complete example, see [examples/agui/server/toolcall_delta](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/toolcall_delta).
 
 ## Streaming Tool Execution Results
 
@@ -682,7 +682,7 @@ By default, the Translator converts both streaming intermediate results and fina
 After enabling `agui.WithStreamingToolResultActivityEnabled(true)`, streaming intermediate results are rewritten as Activity events with `activityType` set to `tool.result.stream`. When the tool finishes, the frontend still receives one final `TOOL_CALL_RESULT`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -761,7 +761,7 @@ The content source of the final `TOOL_CALL_RESULT` stays unchanged. If the tool 
 
 The message snapshot route does not save these streaming intermediate Activity events. When restoring history through the message snapshot route, each tool call keeps only one final `tool` message, and its content matches the final `TOOL_CALL_RESULT` from the real-time conversation route.
 
-For a complete example, see [examples/agui/server/streamtool](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/streamtool).
+For a complete example, see [examples/agui/server/streamtool](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/streamtool).
 
 ## Event Source Metadata
 
@@ -877,14 +877,14 @@ Code snippet:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(run)
 ```
 
 By default, the AG-UI runner converts AG-UI `input.Tools` to declaration-only
-trpc-agent-go tools, passes them with `WithExternalTools`, exposes them to the
+cool-agent-go tools, passes them with `WithExternalTools`, exposes them to the
 model, and defers execution to the caller. If a dynamic declaration has the same
 name as an existing server tool, the existing server tool wins and the dynamic
 declaration does not override or intercept it.
@@ -892,7 +892,7 @@ declaration does not override or intercept it.
 This automatic mapping also applies when `WithRunOptionResolver` is used; the
 custom resolver only needs to return additional run options.
 
-For the complete LLMAgent example, see the server implementation in [examples/agui/server/externaltool/llmagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/llmagent), and the frontend client in [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat).
+For the complete LLMAgent example, see the server implementation in [examples/agui/server/externaltool/llmagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/llmagent), and the frontend client in [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat).
 
 LLMAgent request examples:
 
@@ -1024,12 +1024,12 @@ Code snippet:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguiadapter "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguiadapter "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 func externalToolNode(ctx context.Context, state graph.State) (any, error) {
@@ -1083,7 +1083,7 @@ server, err := agui.New(
 
 `graphResumeInput` reads `forwardedProps.lineage_id` and `forwardedProps.checkpoint_id`, then converts consecutive tail `role=tool` messages into `ResumeMap`.
 
-For the complete GraphAgent example, see the server implementation in [examples/agui/server/externaltool/graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/graphagent), and the frontend implementation in [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat).
+For the complete GraphAgent example, see the server implementation in [examples/agui/server/externaltool/graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/graphagent), and the frontend implementation in [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat).
 
 #### AgentNode Child LLMAgent External Tools
 
@@ -1131,7 +1131,7 @@ func mapExternalToolMessage(state graph.State) graph.State {
 
 `storeResearchResult` writes the child Agent's tool call into parent graph state. `mapExternalToolMessage` projects the tool message generated after resume to `graph.StateKeyAgentInputMessage`.
 
-Complete example: [examples/agui/server/externaltool/agentnode_llmagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_llmagent).
+Complete example: [examples/agui/server/externaltool/agentnode_llmagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_llmagent).
 
 #### AgentNode Child GraphAgent Interrupts
 
@@ -1181,7 +1181,7 @@ server, err := agui.New(
 
 Disable `TopLevelOnly` if the frontend needs to observe the child graph's own interrupt activity.
 
-Complete example: [examples/agui/server/externaltool/agentnode_graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_graphagent).
+Complete example: [examples/agui/server/externaltool/agentnode_graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_graphagent).
 
 #### AgentTool Child GraphAgent Interrupts
 
@@ -1233,7 +1233,7 @@ After `nodeExecuteTools` completes, the graph returns to `nodeCallReviewGraph`, 
 
 If the frontend also needs to observe inner graph events, enable `agenttool.WithStreamInner(true)` when constructing the AgentTool. If it only consumes the parent graph's `graph.node.interrupt` activity, the default configuration is enough.
 
-Complete example: [examples/agui/server/externaltool/agenttool_graphagent_graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agenttool_graphagent_graphagent). If the outer flow first uses an AgentNode to produce a handoff tool call, and then the parent graph selects an AgentTool to execute it, see [examples/agui/server/externaltool/agentnode_handoff_agenttool](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_handoff_agenttool).
+Complete example: [examples/agui/server/externaltool/agenttool_graphagent_graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agenttool_graphagent_graphagent). If the outer flow first uses an AgentNode to produce a handoff tool call, and then the parent graph selects an AgentTool to execute it, see [examples/agui/server/externaltool/agentnode_handoff_agenttool](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_handoff_agenttool).
 
 ### AG-UI `role=tool` Input Handling
 
@@ -1247,7 +1247,7 @@ To echo `role=tool` input through the Translator, enable `agui.WithToolResultInp
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(
@@ -1267,7 +1267,7 @@ For the `ACTIVITY_DELTA` event format, see the [official AG-UI documentation](ht
 Node lifecycle events represent graph node execution phases. Enable them with `agui.WithGraphNodeLifecycleActivityEnabled(true)` when creating the AG-UI Server:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1347,7 +1347,7 @@ The frontend can use `/node.nodeId` to locate the node and `/node.phase` to upda
 Interrupt state events represent graph pause and resume state. Enable them with `agui.WithGraphNodeInterruptActivityEnabled(true)`:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1411,7 +1411,7 @@ When a new run starts with resume input, the AG-UI Server sends a resume acknowl
 When using multi-level GraphAgents, subgraph interrupts bubble up, and the event stream may contain multiple `graph.node.interrupt` events by default. If the frontend only wants to keep the outermost interrupt used for resuming, additionally enable `agui.WithGraphNodeInterruptActivityTopLevelOnly(true)`:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1420,7 +1420,7 @@ server, err := agui.New(
 )
 ```
 
-For a complete example, see [examples/agui/server/graph](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/graph). For frontend rendering and approval interactions, see [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat).
+For a complete example, see [examples/agui/server/graph](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/graph). For frontend rendering and approval interactions, see [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat).
 
 ## Observability Reporting
 
@@ -1431,10 +1431,10 @@ On the input side, return `agent.WithSpanAttributes(...)` from `RunOptionResolve
 ```go
 import (
     "go.opentelemetry.io/otel/attribute"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/agent"
 )
 
 runOptionResolver := func(ctx context.Context, input *adapter.RunAgentInput) ([]agent.RunOption, error) {
@@ -1464,7 +1464,7 @@ server, err := agui.New(
 
 On the output side, accumulate text events in the `AfterTranslate` event translation callback, then write `trace.output` after output ends. This aligns frontend streaming events with backend traces for the same run, making it easier to inspect both input and final output in the observability platform.
 
-For the Langfuse observability integration example, see [examples/agui/server/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/langfuse).
+For the Langfuse observability integration example, see [examples/agui/server/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/langfuse).
 
 ## Concurrent Message Streams
 
@@ -1496,7 +1496,7 @@ RUN_STARTED
 If the frontend supports maintaining multiple open message streams by `messageId`, enable concurrent message streams:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -1571,6 +1571,6 @@ If a long document is inserted directly into the main conversation, it can easil
    - When an `open_report_document` tool event is captured: create a document panel and write subsequent text message content into that panel.
    - When a `close_report_document` tool event is captured: close the document panel or mark it as complete.
 
-The result is shown below. For the complete example, see [examples/agui/server/report](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/report). For the frontend implementation, see [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat).
+The result is shown below. For the complete example, see [examples/agui/server/report](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/report). For the frontend implementation, see [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat).
 
 ![report](../../assets/gif/agui/report.gif)

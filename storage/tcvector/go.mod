@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/tcvector
+module github.com/aqcool/cool-agent-go/storage/tcvector
 
 go 1.21
 

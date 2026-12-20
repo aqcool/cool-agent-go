@@ -9,7 +9,7 @@
 // Package loss provides internal helpers for PromptIter loss semantics.
 package loss
 
-import "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+import "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 
 // SeverityRank maps one loss severity to a stable sort rank.
 func SeverityRank(severity promptiter.LossSeverity) int {

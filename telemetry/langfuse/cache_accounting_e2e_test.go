@@ -23,15 +23,15 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	tracepb "go.opentelemetry.io/proto/otlp/trace/v1"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/failover"
-	"trpc.group/trpc-go/trpc-agent-go/model/hedge"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/tracetransform"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/failover"
+	"github.com/aqcool/cool-agent-go/model/hedge"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/telemetry/tracetransform"
 )
 
 // exclusiveUsage builds Usage the way the Anthropic and Bedrock adapters do:

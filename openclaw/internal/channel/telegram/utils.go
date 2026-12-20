@@ -19,12 +19,12 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/croncmd"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/persona"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/croncmd"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/persona"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 func buildRequestID(

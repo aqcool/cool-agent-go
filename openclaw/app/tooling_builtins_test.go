@@ -30,12 +30,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/mcp"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/mcp"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func TestNewHTTPWebFetchTools_RequiresAllowlist(t *testing.T) {

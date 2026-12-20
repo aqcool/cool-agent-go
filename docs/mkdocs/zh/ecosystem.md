@@ -1,6 +1,6 @@
-# tRPC-Agent-Go 生态建设指南
+# Cool Agent Go 生态建设指南
 
-本文档分析 tRPC-Agent-Go 框架中需要生态建设的模块，说明需要实现的接口，并提供贡献指导。
+本文档分析 Cool Agent Go 框架中需要生态建设的模块，说明需要实现的接口，并提供贡献指导。
 
 注意：所有共建组件都直接贡献到 GitHub 开源仓库的对应目录下，比如 `model/somemodel`、`tool/sometool`、`agent/someagent` 等。
 
@@ -12,9 +12,9 @@
 
 **目标：** 封装和适配第三方 Agent 框架
 
-**接口定义：** [agent.Agent](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/agent.go)
+**接口定义：** [agent.Agent](https://github.com/aqcool/cool-agent-go/blob/main/agent/agent.go)
 
-**现有实现参考：** [LLMAgent](https://github.com/trpc-group/trpc-agent-go/tree/main/agent/llmagent)
+**现有实现参考：** [LLMAgent](https://github.com/aqcool/cool-agent-go/tree/main/agent/llmagent)
 
 **实现注意事项：**
 
@@ -32,9 +32,9 @@ package langchain
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type LangChainAdapter struct {
@@ -105,15 +105,15 @@ func (a *LangChainAdapter) FindSubAgent(name string) agent.Agent {
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/agent/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/agent/`
 
 ### 2. 模型（Model）生态化
 
 **目标：** 支持更多模型提供商
 
-**接口定义：** [model.Model](https://github.com/trpc-group/trpc-agent-go/blob/main/model/model.go)
+**接口定义：** [model.Model](https://github.com/aqcool/cool-agent-go/blob/main/model/model.go)
 
-**现有实现参考：** [OpenAI Model](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai)
+**现有实现参考：** [OpenAI Model](https://github.com/aqcool/cool-agent-go/tree/main/model/openai)
 
 **实现注意事项：**
 
@@ -131,7 +131,7 @@ package gemini
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type GeminiModel struct {
@@ -195,7 +195,7 @@ func (g *GeminiModel) Info() model.Info {
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/model/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/model/`
 
 ### 3. 工具（Tool）生态化
 
@@ -203,10 +203,10 @@ func (g *GeminiModel) Info() model.Info {
 
 **接口定义：** 
 
-- [tool.Tool](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/tool.go) - 单个工具接口
-- [tool.ToolSet](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/toolset.go) - 工具集合接口
+- [tool.Tool](https://github.com/aqcool/cool-agent-go/blob/main/tool/tool.go) - 单个工具接口
+- [tool.ToolSet](https://github.com/aqcool/cool-agent-go/blob/main/tool/toolset.go) - 工具集合接口
 
-**现有实现参考：** [DuckDuckGo Tool](https://github.com/trpc-group/trpc-agent-go/tree/main/tool/duckduckgo)
+**现有实现参考：** [DuckDuckGo Tool](https://github.com/aqcool/cool-agent-go/tree/main/tool/duckduckgo)
 
 **实现注意事项：**
 
@@ -238,7 +238,7 @@ import (
     "fmt"
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type WeatherTool struct {
@@ -317,7 +317,7 @@ package apitools
 import (
     "context"
     "sync"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type APIToolSet struct {
@@ -380,17 +380,17 @@ func (a *APIToolSet) Name() string { return "api-tools" }
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/tool/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/tool/`
 
 ### 4. 知识库（Knowledge）生态化
 
 **目标：** 集成成熟的 RAG 组件
 
-**接口定义：** [knowledge.Knowledge](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/knowledge.go)
+**接口定义：** [knowledge.Knowledge](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/knowledge.go)
 
 **现有实现参考：** 
 
-* [InMemory Knowledge](https://github.com/trpc-group/trpc-agent-go/tree/main/knowledge/inmemory)
+* [InMemory Knowledge](https://github.com/aqcool/cool-agent-go/tree/main/knowledge/vectorstore/inmemory)
 
 **实现注意事项：**
 
@@ -408,8 +408,8 @@ package weaviate
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 type WeaviateKnowledge struct {
@@ -477,23 +477,23 @@ func (w *WeaviateKnowledge) buildQuery(req *knowledge.SearchRequest) *weaviate.Q
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/knowledge/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/knowledge/`
 
 ### 5. Session 生态化
 
 **目标：** 支持多种会话存储后端，管理用户会话状态和事件
 
-**接口定义：** [session.Service](https://github.com/trpc-group/trpc-agent-go/blob/main/session/session.go)
+**接口定义：** [session.Service](https://github.com/aqcool/cool-agent-go/blob/main/session/session.go)
 
 **现有实现参考：**
 
-- [InMemory Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/inmemory)
-- [Redis Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/redis)
-- [SQLite Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/sqlite)
-- [PostgreSQL Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/postgres)
-- [MySQL Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/mysql)
-- [ClickHouse Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/clickhouse)
-- [MongoDB Session](https://github.com/trpc-group/trpc-agent-go/tree/main/session/mongodb)
+- [InMemory Session](https://github.com/aqcool/cool-agent-go/tree/main/session/inmemory)
+- [Redis Session](https://github.com/aqcool/cool-agent-go/tree/main/session/redis)
+- [SQLite Session](https://github.com/aqcool/cool-agent-go/tree/main/session/sqlite)
+- [PostgreSQL Session](https://github.com/aqcool/cool-agent-go/tree/main/session/postgres)
+- [MySQL Session](https://github.com/aqcool/cool-agent-go/tree/main/session/mysql)
+- [ClickHouse Session](https://github.com/aqcool/cool-agent-go/tree/main/session/clickhouse)
+- [MongoDB Session](https://github.com/aqcool/cool-agent-go/tree/main/session/mongodb)
 
 **实现注意事项：**
 
@@ -515,8 +515,8 @@ import (
     "encoding/json"
     "fmt"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 type PostgreSQLService struct {
@@ -612,15 +612,15 @@ func (p *PostgreSQLService) unmarshalState(data []byte) session.StateMap {
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/session/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/session/`
 
 ### 6. Memory 生态化
 
 **目标：** 支持多种记忆存储后端，管理用户长期记忆和个性化信息
 
-**接口定义：** [memory.Service](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/memory.go)
+**接口定义：** [memory.Service](https://github.com/aqcool/cool-agent-go/blob/main/memory/memory.go)
 
-**现有实现参考：** [InMemory Memory](https://github.com/trpc-group/trpc-agent-go/tree/main/memory/inmemory)
+**现有实现参考：** [InMemory Memory](https://github.com/aqcool/cool-agent-go/tree/main/memory/inmemory)
 
 **实现注意事项：**
 
@@ -644,9 +644,9 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memorytool "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/memory"
+    memorytool "github.com/aqcool/cool-agent-go/memory/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type PostgreSQLMemoryService struct {
@@ -813,7 +813,7 @@ r := runner.NewRunner(
 **贡献方式：**
 
 - 在对应目录下创建组件（新建一个对应组件名称的子目录）
-- 直接贡献到 `https://github.com/trpc-group/trpc-agent-go/memory/`
+- 直接贡献到 `https://github.com/aqcool/cool-agent-go/memory/`
 
 ### 7. 可观测（Observability）生态化
 
@@ -821,11 +821,11 @@ r := runner.NewRunner(
 
 **核心包与接口：**
 
-- Logging: `trpc-agent-go/log`（`log.Logger` 接口与 `log.Default` 全局
+- Logging: `cool-agent-go/log`（`log.Logger` 接口与 `log.Default` 全局
   日志器）。
-- Metrics: `trpc-agent-go/telemetry/metric`（`metric.Meter` 全局 Meter 与
+- Metrics: `cool-agent-go/telemetry/metric`（`metric.Meter` 全局 Meter 与
   `metric.Start` 初始化）。
-- Tracing: `trpc-agent-go/telemetry/trace`（`trace.Tracer` 全局 Tracer 与
+- Tracing: `cool-agent-go/telemetry/trace`（`trace.Tracer` 全局 Tracer 与
   `trace.Start` 初始化）。
 - tRPC 集成：`trpc/log.go`、`trpc/telemetry/galileo/`。
 
@@ -846,7 +846,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/log"
+    "github.com/aqcool/cool-agent-go/log"
 )
 
 func main() {
@@ -888,7 +888,7 @@ plugins:
 - 资源标识：`service.name` 使用 OpenTelemetry SDK 的默认回退值；
   `service.namespace/version` 仅在显式配置时写入。
 - Instrumentation Scope：通过 meter 名称和从 Go 构建信息中读取的实际发出
-  指标的模块版本，标识由 tRPC-Agent-Go 产生的指标。
+  指标的模块版本，标识由 Cool Agent Go 产生的指标。
 
 示例（启动指标与上报 Counter）：
 
@@ -900,8 +900,8 @@ import (
 
     "go.opentelemetry.io/otel/metric"
 
-    "trpc.group/trpc-go/trpc-agent-go/telemetry/metric" // alias ametric
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
+    "github.com/aqcool/cool-agent-go/telemetry/metric" // alias ametric
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
 )
 
 func main() {
@@ -941,7 +941,7 @@ func main() {
 - 资源标识：`service.name` 使用 OpenTelemetry SDK 的默认回退值；
   `service.namespace/version` 仅在显式配置时写入。
 - Instrumentation Scope：使用 `trpc.agent.go` 和从 Go 构建信息中读取的框架
-  版本，标识由 tRPC-Agent-Go 产生的 span。
+  版本，标识由 Cool Agent Go 产生的 span。
 - Propagator：默认启用 `TraceContext`。
 
 示例（启动追踪与创建 Span）：
@@ -953,7 +953,7 @@ import (
     "context"
 
     "go.opentelemetry.io/otel/trace"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -1030,8 +1030,8 @@ import (
     "net/http"
 
     "github.com/gorilla/mux"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 type Server struct {
@@ -1108,9 +1108,9 @@ package myplanner
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/planner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/planner"
 )
 
 type Planner struct{}
@@ -1230,7 +1230,7 @@ memory, err := memoryService.AddMemory(ctx, userKey, "用户喜欢咖啡", []str
 
 **贡献流程：**
 
-1. Fork `https://github.com/trpc-group/trpc-agent-go`
+1. Fork `https://github.com/aqcool/cool-agent-go`
 2. 在对应模块的根目录下创建组件（如 `model/somemodel`、`tool/sometool`、`agent/someagent`）
 3. 实现相应的接口
 4. 编写测试和文档
@@ -1249,7 +1249,7 @@ model/gemini/
 
 ## 总结
 
-生态建设是 tRPC-Agent-Go 发展的重要方向。通过实现标准接口，可以轻松集成各种第三方服务和工具，扩展框架的能力。
+生态建设是 Cool Agent Go 发展的重要方向。通过实现标准接口，可以轻松集成各种第三方服务和工具，扩展框架的能力。
 
 **贡献要点：**
 

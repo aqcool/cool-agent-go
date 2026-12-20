@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 // CharFilter removes specific characters or strings from document content.

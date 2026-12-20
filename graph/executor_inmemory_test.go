@@ -13,9 +13,9 @@ import (
 	"context"
 	"testing"
 
+	gr "github.com/aqcool/cool-agent-go/graph"
+	checkpointinmemory "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
 	"github.com/stretchr/testify/require"
-	gr "trpc.group/trpc-go/trpc-agent-go/graph"
-	checkpointinmemory "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
 )
 
 // drainFinalState drains the event channel and returns the final state from the

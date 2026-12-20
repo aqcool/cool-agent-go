@@ -9,7 +9,7 @@
 
 package toolpipe
 
-import "trpc.group/trpc-go/trpc-agent-go/tool"
+import "github.com/aqcool/cool-agent-go/tool"
 
 // OpType identifies a supported filter operation.
 type OpType string

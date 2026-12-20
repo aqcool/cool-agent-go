@@ -1,6 +1,6 @@
 # PGVector Session Storage
 
-> **Example Code**: [examples/session/simple](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/simple)
+> **Example Code**: [examples/session/simple](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/simple)
 
 PGVector session storage builds on `session/postgres` and adds pgvector-based semantic recall for session events. It is suitable when you need both durable session persistence and the ability to search historical conversation content by meaning.
 
@@ -99,8 +99,8 @@ All regular PostgreSQL session capabilities still apply here: TTL cleanup, soft 
 import (
     "time"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    sessionpgvector "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    sessionpgvector "github.com/aqcool/cool-agent-go/session/pgvector"
 )
 
 embedder := openaiembedder.New(
@@ -126,9 +126,9 @@ defer sessionService.Close()
 
 ```go
 import (
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/pgvector"
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    sessionpg "github.com/aqcool/cool-agent-go/session/pgvector"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 postgres.RegisterPostgresInstance("my-postgres-instance",
@@ -157,7 +157,7 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 ctx := context.Background()
@@ -210,9 +210,9 @@ events from other sessions into the system prompt:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 assistant := llmagent.New(

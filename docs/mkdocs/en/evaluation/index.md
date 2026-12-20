@@ -4,15 +4,15 @@ As model capabilities and tool ecosystems mature, Agent systems are moving from 
 
 Unlike deterministic systems, Agent issues often appear as probabilistic deviations. Reproduction and replay are difficult, and diagnosis must cross logs, traces, and external dependencies, which significantly increases the cost to close the loop.
 
-The core purpose of evaluation is to turn key scenarios and acceptance criteria into assets and distill them into sustainable regression signals. tRPC-Agent-Go provides out-of-the-box evaluation capabilities, supporting asset management and result persistence based on evaluation sets and metrics. It includes static evaluators and LLM Judge evaluators, and provides multi-turn evaluation, repeated runs, `Trace` evaluation mode, callbacks, context injection, and concurrent inference to support local debugging and pipeline regression at engineering scale.
+The core purpose of evaluation is to turn key scenarios and acceptance criteria into assets and distill them into sustainable regression signals. Cool Agent Go provides out-of-the-box evaluation capabilities, supporting asset management and result persistence based on evaluation sets and metrics. It includes static evaluators and LLM Judge evaluators, and provides multi-turn evaluation, repeated runs, `Trace` evaluation mode, callbacks, context injection, and concurrent inference to support local debugging and pipeline regression at engineering scale.
 
 If you want to further automate prompt optimization on top of evaluation, continue with the [PromptIter Guide](../promptiter.md). PromptIter is built on top of Evaluation and provides train/validation separation, multi-round optimization, asynchronous run management, and HTTP APIs.
 
 ## Quick Start
 
-This section provides a minimal example to help you quickly understand how to use tRPC-Agent-Go evaluation.
+This section provides a minimal example to help you quickly understand how to use Cool Agent Go evaluation.
 
-This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local). The framework also provides an in-memory evaluation implementation. See [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory) for the full example.
+This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local). The framework also provides an in-memory evaluation implementation. See [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory) for the full example.
 
 ### Environment Setup
 
@@ -29,7 +29,7 @@ export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 
 ### Local File Evaluation Example
 
-This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local).
+This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local).
 
 #### Code Example
 
@@ -41,12 +41,12 @@ This snippet builds a minimal evaluable Agent. It mounts a function tool named `
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newCalculatorAgent(modelName string, stream bool) agent.Agent {
@@ -115,15 +115,15 @@ This snippet creates a runnable Runner from the Agent, configures three local Ma
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 const (
@@ -358,21 +358,21 @@ The result file retains both actual and expected traces. As long as the tool tra
 
 `inmemory` maintains evaluation sets, metrics, and results in memory.
 
-See [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory) for the complete example.
+See [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory) for the complete example.
 
 #### Code
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metricinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultinmemory "github.com/aqcool/cool-agent-go/evaluation/evalresult/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetinmemory "github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metricinmemory "github.com/aqcool/cool-agent-go/evaluation/metric/inmemory"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // Create Runner.
@@ -415,8 +415,8 @@ if err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 )
 
 if _, err := evalSetManager.Create(ctx, appName, evalSetID); err != nil {
@@ -472,11 +472,11 @@ for _, evalCase := range cases {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 evalMetric := &metric.EvalMetric{
@@ -532,18 +532,18 @@ Integrating evaluation into engineering workflows often delivers more value than
 
 Two things are most dangerous in Agent evolution: small-looking changes that cause silent behavior drift, and issues that only surface for users, which multiplies diagnosis cost. Evaluation exists to block these risks early.
 
-tRPC-Agent-Go in [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner) encodes critical paths into evaluation sets and metrics and runs them in the release pipeline. The Runner quickstart cases cover common scenarios such as calculator, time tool, and compound interest, with a clear goal to guard tool selection and output shape. If behavior drifts, the pipeline fails early, and you can locate the issue directly with the corresponding case and trace.
+Cool Agent Go in [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner) encodes critical paths into evaluation sets and metrics and runs them in the release pipeline. The Runner quickstart cases cover common scenarios such as calculator, time tool, and compound interest, with a clear goal to guard tool selection and output shape. If behavior drifts, the pipeline fails early, and you can locate the issue directly with the corresponding case and trace.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-    localevalresult "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-    localevalset "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    localmetric "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+    "github.com/aqcool/cool-agent-go/evaluation"
+    "github.com/aqcool/cool-agent-go/evaluation/evalresult"
+    localevalresult "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+    "github.com/aqcool/cool-agent-go/evaluation/evalset"
+    localevalset "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    localmetric "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+    "github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 func TestTool(t *testing.T) {

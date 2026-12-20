@@ -13,7 +13,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 func TestSeverityRank(t *testing.T) {

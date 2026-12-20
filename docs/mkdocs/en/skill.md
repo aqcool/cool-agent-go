@@ -237,7 +237,7 @@ Examples:
   `SKILL.md` on demand (skill body comes from a file-read tool result):
   https://github.com/openai/codex/blob/383b45279efda1ef611a4aa286621815fe656b8a/codex-rs/core/src/project_doc.rs
 
-In trpc-agent-go:
+In cool-agent-go:
 - Legacy mode appends loaded skill bodies/docs to the **system message**
   (simple and backward-compatible, but can reduce cacheable prefix length).
 - Tool-result materialization keeps the **system message stable** and
@@ -256,7 +256,7 @@ skills/
     ...
 ```
 
-Repository and parsing: [skill/repository.go](https://github.com/trpc-group/trpc-agent-go/blob/main/skill/repository.go)
+Repository and parsing: [skill/repository.go](https://github.com/aqcool/cool-agent-go/blob/main/skill/repository.go)
 
 ## Quickstart
 
@@ -284,9 +284,9 @@ Provide a repository to `LLMAgent`.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    local "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    local "github.com/aqcool/cool-agent-go/codeexecutor/local"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 repo, _ := skill.NewFSRepository("./skills")
@@ -361,7 +361,7 @@ agent := llmagent.New(
 Key points:
 - Request processor injects overview and on‑demand content:
   [internal/flow/processor/skills.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/internal/flow/processor/skills.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/internal/flow/processor/skills.go)
 - `WithSkills` auto-registers the built-in skill tools (`skill_load`,
   `skill_select_docs`, `skill_list_docs`); no manual wiring is required.
   These are knowledge-injection tools and do not execute scripts
@@ -411,18 +411,18 @@ Key points:
     `WithAllowedSkillTools(...)`.
   - If you disable it, make sure your instruction tells the model which
     skill tools are available under your allowlist.
-  - Loader: [tool/skill/load.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)
+  - Loader: [tool/skill/load.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)
 
 ### 3) Run the Example
 
 GAIA benchmark demo (skills + file tools + `workspace_exec`):
-[examples/skill/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skill/README.md)
+[examples/skill/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skill/README.md)
 
 It includes a dataset downloader script and notes on Python dependencies
 for skills like `whisper` (audio) and `ocr` (images).
 
 Real discovery/install demo (real model + real web/GitHub):
-[examples/skillfind/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillfind/README.md)
+[examples/skillfind/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillfind/README.md)
 
 It starts with a built-in `skill-find` skill, searches the public web for
 candidate skills, installs a public skill from GitHub into a user-private
@@ -430,10 +430,10 @@ directory, refreshes the repository, and uses the new skill in the same
 conversation.
 
 SkillLoadMode demo (no API key required):
-[examples/skillloadmode/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillloadmode/README.md)
+[examples/skillloadmode/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillloadmode/README.md)
 
 Sub-agent skill isolation demo (AgentTool + Skills):
-[examples/skillisolation/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillisolation/README.md)
+[examples/skillisolation/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skillisolation/README.md)
 
 Quick start (download dataset JSON into `examples/skill/data/`):
 
@@ -488,7 +488,7 @@ https://github.com/anthropics/skills
 
 ### `skill_load`
 
-Declaration: [tool/skill/load.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/load.go)
+Declaration: [tool/skill/load.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/load.go)
 
 Input:
 - `skill` (required)
@@ -544,10 +544,10 @@ import (
     "sort"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func loadedSkillNames(inv *agent.Invocation) []string {
@@ -660,11 +660,11 @@ import (
     "sort"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 const (
@@ -898,11 +898,11 @@ carry across turns:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 ctx := context.Background()
@@ -995,7 +995,7 @@ agent := llmagent.New(
 
 ### `skill_select_docs`
 
-Declaration: [tool/skill/select_docs.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/select_docs.go)
+Declaration: [tool/skill/select_docs.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/select_docs.go)
 
 Input:
 - `skill` (required)
@@ -1027,7 +1027,7 @@ Behavior:
 
 ### `skill_list_docs`
 
-Declaration: [tool/skill/list_docs.go](https://github.com/trpc-group/trpc-agent-go/blob/main/tool/skill/list_docs.go)
+Declaration: [tool/skill/list_docs.go](https://github.com/aqcool/cool-agent-go/blob/main/tool/skill/list_docs.go)
 
 Input:
 - `skill` (required)
@@ -1062,14 +1062,14 @@ relative paths:
 
 ## Executor
 
-Interface: [codeexecutor/codeexecutor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/codeexecutor.go)
+Interface: [codeexecutor/codeexecutor.go](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/codeexecutor.go)
 
 Implementations:
 - Local: [codeexecutor/local/workspace_runtime.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/local/workspace_runtime.go)
 - Container (Docker):
   [codeexecutor/container/workspace_runtime.go]
-  (https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)
+  (https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go)
 
 Container notes:
 - Writable run base; `$SKILLS_ROOT` mounted read‑only when present
@@ -1113,7 +1113,7 @@ so that a provider function is called on every `RunProgram` /
 `StartProgram` to merge extra env vars into `RunProgramSpec.Env`.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+import "github.com/aqcool/cool-agent-go/codeexecutor"
 
 wrapped := codeexecutor.NewEnvInjectingCodeExecutor(exec,
     func(ctx context.Context) map[string]string {
@@ -1209,16 +1209,16 @@ example with `llmagent.WithWorkspaceExecSurfaceEnabled(false)`.
 
 ToolSets registered with `WithToolSets(...)` enter model requests together with the Agent. Tool activation provides another way to attach tools: first register ToolSets as candidates, then decide whether they enter later model requests based on the result of `skill_load`.
 
-For a complete example, see [examples/skilltoolactivation/README.md](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skilltoolactivation/README.md).
+For a complete example, see [examples/skilltoolactivation/README.md](https://github.com/aqcool/cool-agent-go/blob/main/examples/skilltoolactivation/README.md).
 
 The following example registers `example_file` as a candidate ToolSet and declares that loading `example-skill` activates that ToolSet. After the model successfully calls `skill_load`, later model requests include the tools expanded from `example_file`.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/file"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/file"
 )
 
 repo, _ := skill.NewFSRepository("./skills")
@@ -1403,8 +1403,8 @@ is recorded.
     https://github.com/openai/codex/blob/383b45279efda1ef611a4aa286621815fe656b8a/codex-rs/core/src/project_doc.rs
 - This repo:
   - GAIA benchmark demo: [examples/skill/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skill/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skill/README.md)
   - Real discovery/install demo: [examples/skillfind/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillfind/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skillfind/README.md)
   - Sub-agent skill isolation demo: [examples/skillisolation/README.md]
-    (https://github.com/trpc-group/trpc-agent-go/blob/main/examples/skillisolation/README.md)
+    (https://github.com/aqcool/cool-agent-go/blob/main/examples/skillisolation/README.md)

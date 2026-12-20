@@ -8,7 +8,7 @@
 
 package dynamicworkflow_test
 
-import "trpc.group/trpc-go/trpc-agent-go/tool/dynamicworkflow"
+import "github.com/aqcool/cool-agent-go/tool/dynamicworkflow"
 
 // Keep the original positional literal source-compatible.
 var _ dynamicworkflow.Runtime = dynamicworkflow.LocalRunner{"python3"}

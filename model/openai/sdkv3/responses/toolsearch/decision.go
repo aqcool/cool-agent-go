@@ -16,8 +16,8 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
 )
 
 type decisionOptions struct {

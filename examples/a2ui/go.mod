@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/a2ui
+module github.com/aqcool/cool-agent-go/examples/a2ui
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/server/agui => ../../server/agui
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/server/agui => ../../server/agui
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/server/agui v1.7.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/server/agui v1.7.0
 )
 
 require (

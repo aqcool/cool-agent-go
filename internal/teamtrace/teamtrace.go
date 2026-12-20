@@ -12,8 +12,8 @@ package teamtrace
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/agent"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
 )
 
 const memberTraceRootConfigsKey = "__trpc_agent_internal_team_member_trace_root__"

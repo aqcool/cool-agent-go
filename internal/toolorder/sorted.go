@@ -13,7 +13,7 @@ package toolorder
 import (
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // SortedTools returns tools in deterministic request order.

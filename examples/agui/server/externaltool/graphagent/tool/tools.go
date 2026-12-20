@@ -9,7 +9,7 @@
 
 package tool
 
-import agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
+import agenttool "github.com/aqcool/cool-agent-go/tool"
 
 // NewInternalTools returns the tools executed by the graph.
 func NewInternalTools() map[string]agenttool.Tool {

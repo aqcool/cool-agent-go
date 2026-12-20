@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 const (

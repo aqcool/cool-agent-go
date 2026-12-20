@@ -22,12 +22,12 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 	"github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
 )
 
 type evalCasePayloadMatcher struct {

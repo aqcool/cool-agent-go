@@ -1,6 +1,6 @@
 # Artifacts
 
-Artifacts in trpc-agent-go are named, versioned binary data objects that can be linked to user sessions or persistently associated with users across sessions. The artifact system consists of two main components:
+Artifacts in cool-agent-go are named, versioned binary data objects that can be linked to user sessions or persistently associated with users across sessions. The artifact system consists of two main components:
 
 1. **Artifacts**: The data objects themselves - containing binary content, metadata, and versioning information
 2. **Artifact Service**: The storage and management service that handles saving, retrieving, and organizing artifacts
@@ -76,7 +76,7 @@ The Artifact Service provides different storage implementations for managing art
 Perfect for development and testing:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
+import "github.com/aqcool/cool-agent-go/artifact/inmemory"
 
 service := inmemory.NewService()
 ```
@@ -86,7 +86,7 @@ service := inmemory.NewService()
 For production deployments with Tencent Cloud:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/cos"
+import "github.com/aqcool/cool-agent-go/artifact/cos"
 
 // Set environment variables
 // export COS_SECRETID="your-secret-id"
@@ -100,7 +100,7 @@ service := cos.NewService("https://bucket.cos.region.myqcloud.com")
 The S3 backend supports AWS S3 and S3-compatible services (MinIO, DigitalOcean Spaces, Cloudflare R2, etc.).
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
+import "github.com/aqcool/cool-agent-go/artifact/s3"
 ```
 
 #### Usage
@@ -111,7 +111,7 @@ import (
     "log"
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
+    "github.com/aqcool/cool-agent-go/artifact/s3"
 )
 
 ctx := context.Background()
@@ -131,7 +131,7 @@ service, err := s3.NewService(ctx, os.Getenv("S3_BUCKET"),
 )
 
 // With debug logging enabled
-import "trpc.group/trpc-go/trpc-agent-go/log"
+import "github.com/aqcool/cool-agent-go/log"
 
 service, err := s3.NewService(ctx, os.Getenv("S3_BUCKET"),
     s3.WithLogger(log.Default),
@@ -174,8 +174,8 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/artifact/s3"
-    s3storage "trpc.group/trpc-go/trpc-agent-go/storage/s3"
+    "github.com/aqcool/cool-agent-go/artifact/s3"
+    s3storage "github.com/aqcool/cool-agent-go/storage/s3"
 )
 
 ctx := context.Background()
@@ -207,8 +207,8 @@ artifactService, _ := s3.NewService(ctx, "my-bucket", s3.WithClient(client))
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // Create artifact service

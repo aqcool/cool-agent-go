@@ -16,7 +16,7 @@ In practice, those details may come from:
 - A child subgraph or sub-agent
 - A remote A2A agent
 
-tRPC-Agent-Go provides one standard path for all three.
+Cool Agent Go provides one standard path for all three.
 
 ## Design goals
 
@@ -145,7 +145,7 @@ package ordererrors
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -230,7 +230,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func newCollector() *graph.ExecutionErrorCollector {
@@ -352,7 +352,7 @@ package main
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 type quotaSoftLimitError struct {
@@ -387,7 +387,7 @@ package main
 import (
     "errors"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 var errQuotaSoftLimit = errors.New("quota soft limit")
@@ -426,7 +426,7 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func newCollector() *graph.ExecutionErrorCollector {
@@ -471,10 +471,10 @@ package main
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const codeInventorySoftTimeout = "ORDER_INVENTORY_SOFT_TIMEOUT"
@@ -601,9 +601,9 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type RunSummary struct {
@@ -735,7 +735,7 @@ compose your own mapper around `collector.SubgraphStateUpdate(result)`:
 ```go
 package main
 
-import "trpc.group/trpc-go/trpc-agent-go/graph"
+import "github.com/aqcool/cool-agent-go/graph"
 
 func parentOutputMapper(
     collector *graph.ExecutionErrorCollector,
@@ -862,9 +862,9 @@ Complete server and client setup:
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-    a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/a2aagent"
+    a2aserver "github.com/aqcool/cool-agent-go/server/a2a"
 )
 
 func buildA2AServer(myAgent agent.Agent) error {

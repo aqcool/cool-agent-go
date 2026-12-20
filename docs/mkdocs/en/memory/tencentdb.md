@@ -3,7 +3,7 @@
 `memory/tencentdb` integrates
 [TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)
 through its gateway. It is suitable when you want the TencentDB Agent Memory
-SDK to own the L0-L3 memory pipeline while tRPC-Agent-Go keeps the Runner,
+SDK to own the L0-L3 memory pipeline while Cool Agent Go keeps the Runner,
 session, plugin, and tool lifecycle in Go.
 
 The boundary is intentionally different from built-in backends:
@@ -69,11 +69,11 @@ scene/persona generation, and recall.
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memorytencentdb "trpc.group/trpc-go/trpc-agent-go/memory/tencentdb"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memorytencentdb "github.com/aqcool/cool-agent-go/memory/tencentdb"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 gatewayURL := os.Getenv("TENCENTDB_AGENT_MEMORY_GATEWAY")

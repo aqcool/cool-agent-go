@@ -20,16 +20,16 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 
 	// Import readers to register them
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/csv"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/docx"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/json"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/markdown"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/text"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/docx"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 )
 
 type mockChunkingStrategy struct {

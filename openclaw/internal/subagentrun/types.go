@@ -16,9 +16,9 @@ import (
 
 	"github.com/google/uuid"
 
-	coretaskrun "trpc.group/trpc-go/trpc-agent-go/agent/taskrun"
-	"trpc.group/trpc-go/trpc-agent-go/internal/gitworktree"
-	openclawsubagent "trpc.group/trpc-go/trpc-agent-go/openclaw/subagent"
+	coretaskrun "github.com/aqcool/cool-agent-go/agent/taskrun"
+	"github.com/aqcool/cool-agent-go/internal/gitworktree"
+	openclawsubagent "github.com/aqcool/cool-agent-go/openclaw/subagent"
 )
 
 const (

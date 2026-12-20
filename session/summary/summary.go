@@ -6,7 +6,7 @@
 // trpc-agent-go is licensed under the Apache License Version 2.0.
 //
 
-// Package summary provides session summarization functionality for trpc-agent-go.
+// Package summary provides session summarization functionality for cool-agent-go.
 // It includes automatic conversation compression, LLM integration, and configurable
 // trigger conditions to reduce memory usage while maintaining conversation context.
 package summary
@@ -15,8 +15,8 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // SessionSummarizer defines the interface for generating session summaries.

@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestCapture_TracksFanOutJoinAndNestedInvocationPredecessors(t *testing.T) {

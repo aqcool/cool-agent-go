@@ -1,6 +1,6 @@
 # AG-UI Examples
 
-This folder collects runnable demos that showcase how to integrate the `tRPC-Agent-Go` AG-UI server and various clients.
+This folder collects runnable demos that showcase how to integrate the `Cool Agent Go` AG-UI server and various clients.
 
 - [`client/`](client/) – General client-side samples.
 - [`server/`](server/) – General server-side samples.

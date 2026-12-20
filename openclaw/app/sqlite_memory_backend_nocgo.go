@@ -14,8 +14,8 @@ package app
 import (
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func newSQLiteMemoryBackend(

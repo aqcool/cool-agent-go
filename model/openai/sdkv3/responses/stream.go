@@ -23,13 +23,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/internal/providerdata/responseshistory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/openai/openai-go/v3/packages/respjson"
 	"github.com/openai/openai-go/v3/packages/ssestream"
 	"github.com/openai/openai-go/v3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata/responseshistory"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 const (

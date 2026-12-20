@@ -21,17 +21,17 @@ import (
 	"strings"
 	"time"
 
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/memory"
+	memorysqlite "github.com/aqcool/cool-agent-go/memory/sqlite"
 	_ "github.com/mattn/go-sqlite3"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memorysqlite "trpc.group/trpc-go/trpc-agent-go/memory/sqlite"
 )
 
 const (
 	sqliteDriverName = "sqlite3"
 
-	sqliteTempDBPattern    = "trpc-agent-go-mem-sqlite-*.db"
-	sqliteVecTempDBPattern = "trpc-agent-go-mem-sqlitevec-*.db"
+	sqliteTempDBPattern    = "cool-agent-go-mem-sqlite-*.db"
+	sqliteVecTempDBPattern = "cool-agent-go-mem-sqlitevec-*.db"
 
 	envOpenAIAPIKey  = "OPENAI_API_KEY"
 	envOpenAIBaseURL = "OPENAI_BASE_URL"

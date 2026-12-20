@@ -25,16 +25,16 @@ import (
 	"fmt"
 	"log"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/text"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 )
 
 func main() {

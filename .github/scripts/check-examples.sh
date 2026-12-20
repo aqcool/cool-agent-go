@@ -30,12 +30,12 @@ for mod_file in "${go_mod_files[@]}"; do
     echo "::group::Checking ${group_name}"
     cd "${mod_dir}"
     if grep -r --include="*.go" \
-        "trpc.group/trpc-go/trpc-agent-go/internal" . >/dev/null 2>&1; then
+        "github.com/aqcool/cool-agent-go/internal" . >/dev/null 2>&1; then
         has_internal_imports=true
         internal_import_modules+=("${module_path}")
         echo "::error::${module_path} contains imports of internal packages. Examples must not use internal packages."
         grep -rn --include="*.go" \
-            "trpc.group/trpc-go/trpc-agent-go/internal" . || true
+            "github.com/aqcool/cool-agent-go/internal" . || true
         echo "::endgroup::"
         continue
     fi

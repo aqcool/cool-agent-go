@@ -13,10 +13,10 @@ import (
 	"fmt"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/graph"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Export exports the static structure of the graph agent.

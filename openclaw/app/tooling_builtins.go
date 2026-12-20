@@ -20,22 +20,22 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
-	"trpc.group/trpc-go/trpc-agent-go/tool/file"
-	"trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/duckduckgo"
+	"github.com/aqcool/cool-agent-go/tool/file"
+	"github.com/aqcool/cool-agent-go/tool/mcp"
 
-	arxivsearch "trpc.group/trpc-go/trpc-agent-go/tool/arxivsearch"
-	email "trpc.group/trpc-go/trpc-agent-go/tool/email"
-	googlesearch "trpc.group/trpc-go/trpc-agent-go/tool/google/search"
-	openapitool "trpc.group/trpc-go/trpc-agent-go/tool/openapi"
-	httpfetch "trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch"
-	"trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
-	youcomsearch "trpc.group/trpc-go/trpc-agent-go/tool/youcom"
+	arxivsearch "github.com/aqcool/cool-agent-go/tool/arxivsearch"
+	email "github.com/aqcool/cool-agent-go/tool/email"
+	googlesearch "github.com/aqcool/cool-agent-go/tool/google/search"
+	openapitool "github.com/aqcool/cool-agent-go/tool/openapi"
+	httpfetch "github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch"
+	"github.com/aqcool/cool-agent-go/tool/wikipedia"
+	youcomsearch "github.com/aqcool/cool-agent-go/tool/youcom"
 
-	ocbrowser "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/browser"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/imageinspect"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	ocbrowser "github.com/aqcool/cool-agent-go/openclaw/internal/browser"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/imageinspect"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

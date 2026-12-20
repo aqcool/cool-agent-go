@@ -4,7 +4,7 @@ Embedder is responsible for converting text into vector representations and is a
 
 ## Supported Embedding Models
 
-trpc-agent-go supports multiple embedding model platforms:
+cool-agent-go supports multiple embedding model platforms:
 
 | Platform | Package Path | Description |
 |----------|--------------|-------------|
@@ -28,8 +28,8 @@ OpenAI Embedder automatically reads configuration from environment variables, el
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 )
 
 // OpenAI Embedder configuration
@@ -73,7 +73,7 @@ import (
     "context"
     "log"
 
-    geminiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini"
+    geminiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/gemini"
 )
 
 embedder, err := geminiembedder.New(context.Background())
@@ -107,7 +107,7 @@ Locally running Ollama models.
 
 ```go
 import (
-    ollamaembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/ollama"
+    ollamaembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/ollama"
 )
 
 embedder := ollamaembedder.New()
@@ -133,7 +133,7 @@ HuggingFace Text Embedding Inference (TEI) service.
 
 ```go
 import (
-    huggingfaceembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/huggingface"
+    huggingfaceembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/huggingface"
 )
 
 embedder := huggingfaceembedder.New()

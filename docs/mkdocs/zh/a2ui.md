@@ -8,9 +8,9 @@ A2UI（Agent to UI）用于让 Agent 不再只返回自然语言，而是返回�
 
 ## 快速开始
 
-本节给出一个最小使用示例，帮助读者快速感受 tRPC-Agent-Go A2UI 的接入方式。
+本节给出一个最小使用示例，帮助读者快速感受 Cool Agent Go A2UI 的接入方式。
 
-本示例基于仓库中的 A2UI Demo。完整代码示例可参考 [examples/a2ui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/server/default)，前端演示代码可参考 [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client)。
+本示例基于仓库中的 A2UI Demo。完整代码示例可参考 [examples/a2ui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/server/default)，前端演示代码可参考 [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client)。
 
 ### 环境准备
 
@@ -36,13 +36,13 @@ export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newAgent(modelName string, stream bool) agent.Agent {
@@ -106,13 +106,13 @@ type calculatorResult struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 agent := newAgent(*modelName, *isStream)
@@ -374,7 +374,7 @@ Client-to-Server 默认消息类型如下表所示。
 | `userAction` | 回传用户触发的组件动作 | `name`、`surfaceId`、`sourceComponentId`、`timestamp`、`context` |
 | `error` | 回传客户端错误 | 结构开放，不做固定字段约束 |
 
-如果希望进一步了解 A2UI 自身的概念设计与消息语义，可直接参考官方文档。由于当前 `tRPC-Agent-Go` 的实现默认使用 `a2ui/v0.8` 消息语义与 Schema，因此阅读规范时建议优先参考 v0.8 版本。
+如果希望进一步了解 A2UI 自身的概念设计与消息语义，可直接参考官方文档。由于当前 `Cool Agent Go` 的实现默认使用 `a2ui/v0.8` 消息语义与 Schema，因此阅读规范时建议优先参考 v0.8 版本。
 
 - 协议与背景介绍：[What is A2UI?](https://a2ui.org/introduction/what-is-a2ui/)、[Core Concepts](https://a2ui.org/concepts/overview/)
 - 消息流与消息类型：[Data Flow](https://a2ui.org/concepts/data-flow/)、[Message Reference](https://a2ui.org/reference/messages/)、[A2UI v0.8 Protocol](https://a2ui.org/specification/v0.8-a2ui/)
@@ -389,9 +389,9 @@ A2UI Planner 的接入方式是给 Agent 挂载 `planner/a2ui`。对 `llmagent` 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
 )
 
 agent := llmagent.New(
@@ -432,9 +432,9 @@ agent := llmagent.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
 )
 
 plannerInstance := a2ui.New(
@@ -458,10 +458,10 @@ A2UI Translator 的作用是包装默认 AG-UI Translator，将模型输出的�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
 )
 
 innerTranslatorFactory := translator.NewFactory()
@@ -493,8 +493,8 @@ A2UI Translator 的默认行为如下。
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
 )
 
 a2uiTranslatorFactory := a2uitranslator.NewFactory(
@@ -715,7 +715,7 @@ A2UI 服务端输出必须遵循一行一个 JSON 对象的 JSONL 形式，并�
 - 如果基于标准 Catalog 组织表单，单选选择控件通常可用 `MultipleChoice` 配合 `maxAllowedSelections: 1` 表达；如果需要真正的下拉框等自定义组件，可以通过自定义 Catalog 扩展。
 - 顶层不允许混入解释文字、Markdown、代码块或额外字段。
 
-如果使用的是仓库中的示例前端，它会直接消费这些 `RAW` 事件，并把 `surfaceUpdate`、`dataModelUpdate`、`deleteSurface` 渲染为可见界面与交互动作。示例前端完整代码见 [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client)。
+如果使用的是仓库中的示例前端，它会直接消费这些 `RAW` 事件，并把 `surfaceUpdate`、`dataModelUpdate`、`deleteSurface` 渲染为可见界面与交互动作。示例前端完整代码见 [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client)。
 
 ### 与 AG-UI 能力结合使用
 
@@ -732,7 +732,7 @@ AG-UI 的完整使用方法可参见 [AG-UI 使用指南](./agui/index.md)，Pla
 
 ### SBTI 人格测试
 
-完整示例可参考 [examples/a2ui/server/sbti](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/server/sbti)，前端可参考 [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client)。
+完整示例可参考 [examples/a2ui/server/sbti](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/server/sbti)，前端可参考 [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client)。
 
 问卷页示意：
 

@@ -8,10 +8,10 @@ Service 的接口定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Service 是评估服务接口
@@ -118,10 +118,10 @@ Local 实现会通过 Registry 获取 Evaluator，并调用 `Evaluator.Evaluate`
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type EvalCaseResultAggregator interface {
@@ -144,13 +144,13 @@ type EvalCaseResultAggregationResult struct {
 }
 ```
 
-下面示例按 `EvalMetric.Extension.weight` 计算加权分。完整示例参见 [examples/evaluation/caseaggregation](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/caseaggregation)。
+下面示例按 `EvalMetric.Extension.weight` 计算加权分。完整示例参见 [examples/evaluation/caseaggregation](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/caseaggregation)。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 type weightedAggregator struct {
@@ -209,8 +209,8 @@ agentEvaluator, err := evaluation.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 callbacks := service.NewCallbacks()
@@ -250,7 +250,7 @@ agentEvaluator, err := evaluation.New(
 
 如果只需要注册单个回调点，也可以使用对应回调点的注册方法，例如 `callbacks.RegisterBeforeInferenceSet(name, fn)`。
 
-完整示例参见 [examples/evaluation/callbacks](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/callbacks)。
+完整示例参见 [examples/evaluation/callbacks](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/callbacks)。
 
 回调点说明如下表所示。
 
@@ -292,7 +292,7 @@ agentEvaluator, err := evaluation.New(
 在创建 AgentEvaluator 时开启并发推理，并设置最大并发数。不设置时并发数默认值为 `runtime.GOMAXPROCS(0)`。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,
@@ -313,7 +313,7 @@ agentEvaluator, err := evaluation.New(
 在创建 AgentEvaluator 时开启并发评估，并设置最大并发数。不设置时并发数默认值为 `runtime.GOMAXPROCS(0)`。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 agentEvaluator, err := evaluation.New(
 	appName,

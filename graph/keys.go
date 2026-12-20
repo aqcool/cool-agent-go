@@ -10,7 +10,7 @@
 
 package graph
 
-import "trpc.group/trpc-go/trpc-agent-go/internal/state/partsuserinput"
+import "github.com/aqcool/cool-agent-go/internal/state/partsuserinput"
 
 // Config map keys (used under config["configurable"])
 const (

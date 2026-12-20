@@ -15,7 +15,7 @@ import (
 	"regexp"
 	"strings"
 
-	clength "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/length"
+	clength "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/length"
 )
 
 // CompareFunc defines custom text comparison logic.

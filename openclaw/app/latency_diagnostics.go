@@ -12,10 +12,10 @@ package app
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/latencydiag"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/openclaw/latencydiag"
 )
 
 func appendLatencyDiagnosticsGatewayOption(

@@ -22,14 +22,14 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/prompt"
-	promptlangfuse "trpc.group/trpc-go/trpc-agent-go/prompt/provider/langfuse"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	lfconfig "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/prompt"
+	promptlangfuse "github.com/aqcool/cool-agent-go/prompt/provider/langfuse"
+	"github.com/aqcool/cool-agent-go/runner"
+	lfconfig "github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 var (

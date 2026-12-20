@@ -20,12 +20,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 func TestLog(t *testing.T) {

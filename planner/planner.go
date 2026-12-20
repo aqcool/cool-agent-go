@@ -8,14 +8,14 @@
 //
 
 // Package planner provides interfaces and implementations for planning
-// capabilities in the trpc-agent-go framework.
+// capabilities in the cool-agent-go framework.
 package planner
 
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Planner is the interface that all planners must implement.

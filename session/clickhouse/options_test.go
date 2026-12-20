@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestServiceOptions(t *testing.T) {

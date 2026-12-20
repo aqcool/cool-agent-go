@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
 )
 
 const (

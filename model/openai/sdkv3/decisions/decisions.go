@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/decision"
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/openai/openai-go/v3/packages/param"
-	"trpc.group/trpc-go/trpc-agent-go/decision"
 )
 
 // Client evaluates decisions using the OpenAI Go SDK. Use New to construct it.

@@ -1,6 +1,6 @@
 # Langfuse AG-UI Server
 
-This example extends the default AG-UI SSE server with Langfuse telemetry. It demonstrates how to stream agent interactions to AG-UI while exporting structured traces to Langfuse using the OpenTelemetry SDK shipped with `tRPC-Agent-Go`.
+This example extends the default AG-UI SSE server with Langfuse telemetry. It demonstrates how to stream agent interactions to AG-UI while exporting structured traces to Langfuse using the OpenTelemetry SDK shipped with `Cool Agent Go`.
 
 ## Prerequisites
 

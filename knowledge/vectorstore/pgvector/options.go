@@ -13,11 +13,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/jackc/pgx/v5"
 	"github.com/pgvector/pgvector-go"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // defaultMaxResults is the default maximum number of search results.

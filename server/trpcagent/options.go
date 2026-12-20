@@ -11,8 +11,8 @@ package trpcagent
 import (
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // Option configures a tRPC-Agent API server.

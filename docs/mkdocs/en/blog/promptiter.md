@@ -1,10 +1,10 @@
-# tRPC-Agent-Go PromptIter: A Complete Guide to Automated Prompt Iteration and Engineering Practice for AI Agents
+# Cool Agent Go PromptIter: A Complete Guide to Automated Prompt Iteration and Engineering Practice for AI Agents
 
 > When an Agent's prompt carries business rules, version risk does not come only from obvious failures. It also comes from behavior drift after a rewrite. A manual prompt change may fix one failed sample while reducing output quality in other scenarios. A higher training-set score alone cannot prove that a candidate version is acceptable. Validation-set evaluation results and an acceptance policy jointly determine whether a candidate version should be accepted. PromptIter organizes training sets, validation sets, structure snapshots, and execution traces into a reproducible prompt iteration workflow, and records each candidate version, score, patch, and stop reason as a result snapshot.
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. tRPC-Agent-Go grows with community support. Stars are welcome.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. Cool Agent Go grows with community support. Stars are welcome.
 
-tRPC-Agent-Go provides PromptIter on top of the Evaluation capability to move Agent prompt optimization from manual rewriting to an evaluation-constrained automated iteration workflow. PromptIter centers on training sets, validation sets, and evaluation metrics. It backpropagates failure signals exposed by the training set along execution traces for attribution, converts them into candidate prompts through text-gradient aggregation and optimization patch generation, and then lets validation-set evaluation and the acceptance policy decide whether the candidate prompt enters later rounds. Each run records candidate prompts, validation results, acceptance decisions, and stop reasons, so different prompt versions can be compared, reviewed, and traced under fixed evaluation criteria. It supports synchronous runs, asynchronous runs, and HTTP iteration services.
+Cool Agent Go provides PromptIter on top of the Evaluation capability to move Agent prompt optimization from manual rewriting to an evaluation-constrained automated iteration workflow. PromptIter centers on training sets, validation sets, and evaluation metrics. It backpropagates failure signals exposed by the training set along execution traces for attribution, converts them into candidate prompts through text-gradient aggregation and optimization patch generation, and then lets validation-set evaluation and the acceptance policy decide whether the candidate prompt enters later rounds. Each run records candidate prompts, validation results, acceptance decisions, and stop reasons, so different prompt versions can be compared, reviewed, and traced under fixed evaluation criteria. It supports synchronous runs, asynchronous runs, and HTTP iteration services.
 
 ![image.png](../../assets/img/blog/promptiter/overview_en.png)
 
@@ -33,18 +33,18 @@ Prompt optimization is not just direct rewriting of prompt text. A more stable a
 
 These methods show that prompt optimization can form an automated workflow around evaluation feedback, candidate generation, and metric validation. From a business implementation perspective, however, ProTeGi mainly targets single-prompt search and is hard to apply directly to multi-node Agent scenarios. TextGrad provides a general abstraction for text-variable optimization, but engineering implementation such as evaluation asset management, candidate-version acceptance, and run-result tracing still needs to be built separately. DSPy requires language-model call flows to be reorganized around its modules and signatures, which brings a high migration cost for existing Agent projects.
 
-tRPC-Agent-Go uses PromptIter to bring this type of optimization workflow into existing Agent projects. It organizes training-set evaluation feedback, backpropagation attribution, text-gradient aggregation, optimization patch generation, candidate-prompt construction, validation-set acceptance decisions, and result tracing into a closed loop.
+Cool Agent Go uses PromptIter to bring this type of optimization workflow into existing Agent projects. It organizes training-set evaluation feedback, backpropagation attribution, text-gradient aggregation, optimization patch generation, candidate-prompt construction, validation-set acceptance decisions, and result tracing into a closed loop.
 
 ## Quick Start
 
-This section uses `examples/evaluation/promptiter/syncrun` to show the minimal integration path for synchronous prompt iteration. See the complete example at [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun).
+This section uses `examples/evaluation/promptiter/syncrun` to show the minimal integration path for synchronous prompt iteration. See the complete example at [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun).
 
 The example code covers the following integration modes.
 
-- [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun) demonstrates synchronous prompt iteration.
-- [examples/evaluation/promptiter/asyncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/asyncrun) demonstrates asynchronous prompt iteration.
-- [examples/evaluation/promptiter/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/server) demonstrates HTTP integration for prompt iteration.
-- [examples/evaluation/promptiter/multinode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/multinode) demonstrates multi-node prompt iteration.
+- [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun) demonstrates synchronous prompt iteration.
+- [examples/evaluation/promptiter/asyncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/asyncrun) demonstrates asynchronous prompt iteration.
+- [examples/evaluation/promptiter/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/server) demonstrates HTTP integration for prompt iteration.
+- [examples/evaluation/promptiter/multinode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/multinode) demonstrates multi-node prompt iteration.
 
 ### Environment Setup
 
@@ -73,10 +73,10 @@ The target Agent and Runner are created as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // newCandidateAgent creates the target Agent.
@@ -113,14 +113,14 @@ The evaluation stage needs to run the target Agent and calculate scores with the
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // A judge Runner is required when LLM Judge metrics are used.
@@ -234,11 +234,11 @@ When constructing the PromptIter `Engine`, provide the target Agent and `AgentEv
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // backwarderRunner calls the model to perform backpropagation attribution.
@@ -284,8 +284,8 @@ if err != nil {
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // targetScore is the target validation score for this run.
@@ -448,7 +448,7 @@ The training set is used to produce optimization signals, and the validation set
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // EvalSetInput specifies one training-set or validation-set input.
@@ -506,7 +506,7 @@ In an LLMAgent scenario, the target Agent is created with `llmagent.New`.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // llmagent.New creates the target Agent.
@@ -528,10 +528,10 @@ In a Graph Agent scenario, the static structure contains the root Agent, graph n
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 // newGraphAgent creates a Graph Agent with fan-out, fan-in, and conditional edges.
@@ -658,8 +658,8 @@ When the business side needs to supplement problem reasons, set `LossHints` in t
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // train specifies the training set that produces optimization signals and supplements known business-side problem reasons.
@@ -692,9 +692,9 @@ The responsibility of `Backwarder` is to generate two kinds of output from faile
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Backwarder performs backpropagation attribution on a single step.
@@ -780,7 +780,7 @@ The default `Backwarder` implementation is created through `backwarder.New`. It 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // New creates the default Backwarder implementation.
@@ -791,8 +791,8 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // backwarderRunner calls the model to perform backpropagation attribution.
@@ -806,8 +806,8 @@ Construction-time options can adjust message construction, Runner parameters, an
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option configures the default Backwarder implementation.
@@ -843,8 +843,8 @@ Different samples and different steps in the training set may attribute problems
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Aggregator aggregates multiple text gradients on the same surface.
@@ -908,7 +908,7 @@ The default `Aggregator` implementation is created through `aggregator.New`. It 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // New creates the default Aggregator implementation.
@@ -919,8 +919,8 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // aggregatorRunner calls the model to perform text-gradient aggregation.
@@ -934,8 +934,8 @@ Construction-time options can adjust message construction, Runner parameters, an
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option configures the default Aggregator implementation.
@@ -971,8 +971,8 @@ The responsibility of `Optimizer` is to generate a `SurfacePatch` from the curre
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Optimizer generates candidate patches from aggregated text gradients.
@@ -1018,7 +1018,7 @@ The default `Optimizer` implementation is created through `optimizer.New`. It or
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // New creates the default Optimizer implementation.
@@ -1029,8 +1029,8 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // optimizerRunner calls the model to perform optimization patch generation.
@@ -1044,8 +1044,8 @@ Construction-time options can adjust message construction, Runner parameters, an
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option configures the default Optimizer implementation.
@@ -1081,7 +1081,7 @@ func WithSessionIDSupplier(supplier SessionIDSupplier) Option
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 // Profile stores surface override values bound to a structure snapshot.
@@ -1144,8 +1144,8 @@ Stop decisions are executed in the following order.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // RunRequest describes all inputs of one PromptIter run.
@@ -1257,8 +1257,8 @@ type OptimizerOptions struct {
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // RunResult stores the state and historical results of one PromptIter run.
@@ -1328,7 +1328,7 @@ To inspect one run, read results in this order.
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 // Engine provides synchronous prompt iteration capability.
@@ -1344,11 +1344,11 @@ The default implementation is created through `engine.New`. It requires the targ
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
 )
 
 // New creates the default Engine implementation.
@@ -1366,7 +1366,7 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // engine.New assembles the synchronous PromptIter iteration entry point.
@@ -1403,7 +1403,7 @@ if err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // WithObserver registers a run-event callback.
@@ -1438,7 +1438,7 @@ Observable events are listed below.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // Manager manages asynchronous PromptIter runs.
@@ -1458,7 +1458,7 @@ The default implementation is created through `manager.New`. It requires the app
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // New creates the default Manager implementation.
@@ -1469,7 +1469,7 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // manager.New creates an asynchronous run manager with the default store.
@@ -1502,8 +1502,8 @@ Construction-time options can replace the storage implementation and configure r
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 // Option configures the default Manager implementation.
@@ -1546,7 +1546,7 @@ type RunResultSlimming struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // Store persists RunResult values of asynchronous PromptIter runs.
@@ -1568,7 +1568,7 @@ type Store interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 // New creates an in-memory Store implementation.
@@ -1579,7 +1579,7 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store/inmemory"
 )
 
 // inmemory.New creates an in-memory Store.
@@ -1592,7 +1592,7 @@ Use the MySQL implementation when runs need to be queried across processes or st
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 // New creates a MySQL Store implementation.
@@ -1603,7 +1603,7 @@ Example usage:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store/mysql"
 )
 
 // mysql.New creates a MySQL Store.
@@ -1634,7 +1634,7 @@ After creating the Store, pass it into Manager through `WithStore`.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // WithStore lets Manager use the specified Store to save asynchronous run state.
@@ -1692,7 +1692,7 @@ If the caller only reads structure snapshots and starts blocking synchronous ite
 import (
 	"net/http"
 
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 const addr = ":8080"
@@ -1720,7 +1720,7 @@ If the caller needs to submit background iteration tasks and query status or req
 import (
 	"net/http"
 
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 const addr = ":8080"
@@ -1748,8 +1748,8 @@ In addition to `WithAppName`, `WithEngine`, and `WithManager` shown above, the H
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // Option configures the PromptIter HTTP service.
@@ -1797,8 +1797,8 @@ Synchronous and asynchronous run APIs use the same request and response structur
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // RunRequest represents one PromptIter run request.
@@ -1824,21 +1824,21 @@ When integrating PromptIter on the business side, callers usually call `/structu
 
 ### Synchronous Iteration
 
-Synchronous iteration completes in the current process through `Engine.Run`. It is suitable for local debugging, script tasks, and integration modes that block while waiting for results. The key steps are creating the target Runner, judge Runner, `AgentEvaluator`, three PromptIter worker components, and `Engine`, then submitting `RunRequest`. See the complete code at [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun).
+Synchronous iteration completes in the current process through `Engine.Run`. It is suitable for local debugging, script tasks, and integration modes that block while waiting for results. The key steps are creating the target Runner, judge Runner, `AgentEvaluator`, three PromptIter worker components, and `Engine`, then submitting `RunRequest`. See the complete code at [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun).
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // candidateAgent is the target Agent of this iteration.
@@ -2006,22 +2006,22 @@ This output reflects PromptIter's acceptance semantics. The candidates in rounds
 
 ### Asynchronous Iteration
 
-Asynchronous iteration manages background execution of `Engine.Run` through `Manager`. It is suitable for integration modes where the caller submits a run request and queries the result later. Integration still needs to assemble the target Agent, `AgentEvaluator`, and three PromptIter worker components first, then create `Engine` and `Manager` from those dependencies. See the complete code at [examples/evaluation/promptiter/asyncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/asyncrun).
+Asynchronous iteration manages background execution of `Engine.Run` through `Manager`. It is suitable for integration modes where the caller submits a run request and queries the result later. Integration still needs to assemble the target Agent, `AgentEvaluator`, and three PromptIter worker components first, then create `Engine` and `Manager` from those dependencies. See the complete code at [examples/evaluation/promptiter/asyncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/asyncrun).
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // candidateAgent is the target Agent of this iteration.
@@ -2194,7 +2194,7 @@ if err != nil {
 
 ### HTTP Iteration Service
 
-The HTTP service exposes structure query, synchronous iteration, and asynchronous iteration as remote APIs. It is suitable for console pages, task systems, or other backend services. The HTTP layer receives `Engine` and optional `Manager` instances, and converts requests into local `Describe`, `Run`, `Start`, `Get`, and `Cancel` calls. See the complete code at [examples/evaluation/promptiter/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/server).
+The HTTP service exposes structure query, synchronous iteration, and asynchronous iteration as remote APIs. It is suitable for console pages, task systems, or other backend services. The HTTP layer receives `Engine` and optional `Manager` instances, and converts requests into local `Describe`, `Run`, `Start`, `Get`, and `Cancel` calls. See the complete code at [examples/evaluation/promptiter/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/server).
 
 When structure query and synchronous iteration are needed, create `Engine` according to the synchronous iteration integration method, then configure `WithAppName` and `WithEngine`.
 
@@ -2202,8 +2202,8 @@ When structure query and synchronous iteration are needed, create `Engine` accor
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 // engineInstance binds the target Agent, evaluator, and three PromptIter worker components.
@@ -2242,9 +2242,9 @@ When asynchronous submit, query, and cancellation capabilities are needed, creat
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 // engineInstance binds the target Agent, evaluator, and three PromptIter worker components.
@@ -2300,17 +2300,17 @@ When external systems start prompt iteration, they usually call `/structure` fir
 
 ### Multi-Node Iteration
 
-Multi-node iteration applies when the target object is a Graph Agent and prompts of multiple child Agents jointly affect the final output. Normal function nodes participate in the execution flow but do not export iterable prompts. Child Agents mounted through `AddAgentNode` export their own `instruction surface` values, and these IDs can be written into `RunRequest.TargetSurfaceIDs` as iteration targets. See the complete `multinode` code at [examples/evaluation/promptiter/multinode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/multinode).
+Multi-node iteration applies when the target object is a Graph Agent and prompts of multiple child Agents jointly affect the final output. Normal function nodes participate in the execution flow but do not export iterable prompts. Child Agents mounted through `AddAgentNode` export their own `instruction surface` values, and these IDs can be written into `RunRequest.TargetSurfaceIDs` as iteration targets. See the complete `multinode` code at [examples/evaluation/promptiter/multinode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/multinode).
 
 `multinode` constructs a sports-recap Graph Agent. The flow first dispatches input from `prepare_game_input`, then generates the headline, highlights, and data angle in parallel. The three results join at `join_recap_parts`, then enter body generation, and finally go to an editor-polish node to produce the final result. The code below shows the Graph Agent node relationships and target Runner creation. Branch input and output mapping belongs to Graph Agent business logic and is handled in the complete source code.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // subAgents are child Agents in the Graph Agent that can be iterated by PromptIter.
@@ -2397,9 +2397,9 @@ The example below omits repeated assembly code for `Engine`, `AgentEvaluator`, `
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // targetSurfaceIDs specifies the instructions of multiple AgentNode nodes allowed to be iterated in this run.
@@ -2504,7 +2504,7 @@ When the target scope is focused, the relationship between candidate patches and
 
 ## Summary
 
-This article introduced the PromptIter capability in tRPC-Agent-Go and described usage paths from synchronous iteration to asynchronous runs, HTTP services, and multi-node Agents. PromptIter centers on training sets, validation sets, and evaluation metrics. It unifies failure-signal extraction, backpropagation attribution, text-gradient aggregation, optimization patch generation, and acceptance decisions into a repeatable prompt iteration workflow, and records structured run results that include candidate prompts, validation results, acceptance decisions, and stop reasons.
+This article introduced the PromptIter capability in Cool Agent Go and described usage paths from synchronous iteration to asynchronous runs, HTTP services, and multi-node Agents. PromptIter centers on training sets, validation sets, and evaluation metrics. It unifies failure-signal extraction, backpropagation attribution, text-gradient aggregation, optimization patch generation, and acceptance decisions into a repeatable prompt iteration workflow, and records structured run results that include candidate prompts, validation results, acceptance decisions, and stop reasons.
 
 The framework reuses Evaluation assets and execution infrastructure. Together with structure snapshots, execution traces, iteration target constraints, acceptance policies, and stop policies, it gives explicit evidence for candidate prompt generation, validation, acceptance, and rejection. By turning key scenarios into training sets and validation sets, and combining them with reliable evaluation metrics, necessary judge context, and human review, prompt optimization can become part of local debugging, test-environment validation, and service-based iteration, continuously reducing behavior drift caused by isolated manual rewrites.
 
@@ -2513,18 +2513,18 @@ The framework reuses Evaluation assets and execution infrastructure. Together wi
 - [ProTeGi: Automatic Prompt Optimization with Gradient Descent and Beam Search](https://arxiv.org/abs/2305.03495)
 - [TextGrad: Automatic Differentiation via Text](https://arxiv.org/abs/2406.07496)
 - [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714)
-- [PromptIter documentation](https://github.com/trpc-group/trpc-agent-go/blob/master/docs/mkdocs/en/promptiter.md)
-- [PromptIter syncrun example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun)
-- [PromptIter asyncrun example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/asyncrun)
-- [PromptIter server example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/server)
-- [PromptIter multinode example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/multinode)
+- [PromptIter documentation](https://github.com/aqcool/cool-agent-go/blob/master/docs/mkdocs/en/promptiter.md)
+- [PromptIter syncrun example](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun)
+- [PromptIter asyncrun example](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/asyncrun)
+- [PromptIter server example](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/server)
+- [PromptIter multinode example](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/multinode)
 
 **Code Repository**:
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 
 ## Usage and Discussion
 
-You are welcome to use the tRPC-Agent-Go framework. For detailed documentation and examples, visit the [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go).
+You are welcome to use the Cool Agent Go framework. For detailed documentation and examples, visit the [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go).
 
 Feel free to discuss framework usage, share best practices, and propose improvements through GitHub Issues. Together, we can advance Go in the AI Agent ecosystem.

@@ -24,9 +24,9 @@ import (
 	"net/http"
 	"time"
 
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/openviking/internal/client"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/openviking/internal/client"
 )
 
 // Profile selects which tools a ToolSet exposes.

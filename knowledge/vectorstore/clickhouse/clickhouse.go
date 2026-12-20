@@ -26,10 +26,10 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 )
 
 // Errors returned by vector store operations.

@@ -16,9 +16,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestKeywordToolSearchLimit(t *testing.T) {

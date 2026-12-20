@@ -25,10 +25,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	agentlog "trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	agentlog "github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // stubTool implements tool.Tool for testing purposes.

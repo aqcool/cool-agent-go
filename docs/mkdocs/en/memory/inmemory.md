@@ -6,7 +6,7 @@ For common Agent integration, extraction modes, and tool configuration, see
 **Use case**: Development, testing, rapid prototyping
 
 ```go
-import memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
+import memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
 
 memoryService := memoryinmemory.NewMemoryService()
 ```

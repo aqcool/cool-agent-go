@@ -17,13 +17,13 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
+	"github.com/aqcool/cool-agent-go/session"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/protocol"
 	protocolserver "trpc.group/trpc-go/trpc-a2a-go/v2/server"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 type testRunner struct {

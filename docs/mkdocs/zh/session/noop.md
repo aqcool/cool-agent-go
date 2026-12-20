@@ -10,9 +10,9 @@ Noop 并不是把 Runner 内部的 Session 对象设置为 `nil`。Runner 在单
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessionnoop "trpc.group/trpc-go/trpc-agent-go/session/noop"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessionnoop "github.com/aqcool/cool-agent-go/session/noop"
 )
 
 sessionService := sessionnoop.NewService()
@@ -66,4 +66,4 @@ Noop 只控制 Session Service。它不会禁用独立配置的 Memory、Artifac
 
 ## 相关示例
 
-- [Noop + RunWithMessages 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runwithmessages)
+- [Noop + RunWithMessages 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/runwithmessages)

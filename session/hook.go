@@ -12,7 +12,7 @@ package session
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
+	"github.com/aqcool/cool-agent-go/event"
 )
 
 // AppendEventContext carries context for AppendEvent hooks.

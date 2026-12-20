@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
 )
 
 type debugStatus struct {

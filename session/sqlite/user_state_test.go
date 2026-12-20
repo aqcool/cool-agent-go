@@ -14,8 +14,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestSessionSQLite_UpdateAppAndUserState_UpdateExisting(t *testing.T) {

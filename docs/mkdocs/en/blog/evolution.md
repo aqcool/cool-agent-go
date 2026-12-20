@@ -1,10 +1,10 @@
-# tRPC-Agent-Go Evolution: Online Learning, Offline Optimization, and Evaluation for Self-Improving Agents
+# Cool Agent Go Evolution: Online Learning, Offline Optimization, and Evaluation for Self-Improving Agents
 
-When an agent moves beyond “finish this task” toward “do the next one better,” it needs to retain more than facts. It also needs methods: how to combine tools, recover from failures, and verify the result. Evolution turns execution traces into Skills, then uses evaluation, approval, publishing, and rollback to make those methods reusable in later tasks. Starting with procedural memory in Hermes Agent, this article explains the principles and integration of online learning and offline optimization in tRPC-Agent-Go, and shows how the SkillCraft Benchmark decides whether a candidate should be accepted or rejected.
+When an agent moves beyond “finish this task” toward “do the next one better,” it needs to retain more than facts. It also needs methods: how to combine tools, recover from failures, and verify the result. Evolution turns execution traces into Skills, then uses evaluation, approval, publishing, and rollback to make those methods reusable in later tasks. Starting with procedural memory in Hermes Agent, this article explains the principles and integration of online learning and offline optimization in Cool Agent Go, and shows how the SkillCraft Benchmark decides whether a candidate should be accepted or rejected.
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) is an open-source agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-agent collaboration, graph orchestration, knowledge bases, observability, and more. Star the project on GitHub, try it out, and join the community.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go) is an open-source agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-agent collaboration, graph orchestration, knowledge bases, observability, and more. Star the project on GitHub, try it out, and join the community.
 >
-> Version requirement: The Evolution APIs in this article require **tRPC-Agent-Go v1.11.0 or later**.
+> Version requirement: The Evolution APIs in this article require **Cool Agent Go v1.11.0 or later**.
 
 ![Evolution comic: from one execution to reuse in the next](../../assets/img/blog/evolution/en/comic_banner_en.png)
 
@@ -14,11 +14,11 @@ The problem appears the second time. The user changes only a few cities, yet the
 
 That is the problem agent self-improvement should solve: identify the stable, reusable parts of one execution and turn them into a Skill that later tasks can load when needed. Otherwise, once the Session ends, the method discovered through trial and error is difficult to reuse. The artifact being created and updated is always a Skill; the weights of the online model do not change as tasks run.
 
-tRPC-Agent-Go Evolution provides two paths. Online learning asynchronously reviews a real task after it finishes, looking for methods worth retaining in user corrections, error recovery, and multi-step tool use. Offline optimization repeatedly rewrites and compares a known Skill on a reproducible dataset, then evaluates the selected candidate independently on reserved examples. Candidates from either path can enter the same automated checks, human approval, publishing, and rollback process.
+Cool Agent Go Evolution provides two paths. Online learning asynchronously reviews a real task after it finishes, looking for methods worth retaining in user corrections, error recovery, and multi-step tool use. Offline optimization repeatedly rewrites and compares a known Skill on a reproducible dataset, then evaluates the selected candidate independently on reserved examples. Candidates from either path can enter the same automated checks, human approval, publishing, and rollback process.
 
 The companion [trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark) evaluates the result in three stages. Once a Skill exists, do later tasks actually improve? Does a candidate that scores better on development data remain effective on unseen examples? After independent evaluation, does the benefit survive when the candidate returns to the complete Evolution workflow?
 
-This article first uses Hermes Agent to explain procedural memory, then walks through online learning, offline optimization, integration, and the SkillCraft Benchmark in tRPC-Agent-Go. Its central idea is:
+This article first uses Hermes Agent to explain procedural memory, then walks through online learning, offline optimization, integration, and the SkillCraft Benchmark in Cool Agent Go. Its central idea is:
 
 > Agent self-improvement writes methods learned during execution into Skills, then uses checks and evaluation results to decide whether later tasks should use them.
 
@@ -36,13 +36,13 @@ To understand Hermes, first distinguish remembering what happened from learning 
 | Session Search | Raw evidence from past conversations and tool executions | “What was the exact error last time?” |
 | Skill | Stable procedures, tool ordering, and pitfalls for a class of tasks | “How should I handle this kind of task again?” |
 
-Session Search here refers to Hermes' ability to query historical conversations and tool traces. When we discuss tRPC-Agent-Go later, the main distinction will be between Memory and Skill.
+Session Search here refers to Hermes' ability to query historical conversations and tool traces. When we discuss Cool Agent Go later, the main distinction will be between Memory and Skill.
 
 If the agent stored the weather task verbatim in Memory, retrieving it later would yield only a story: it queried Beijing, Shanghai, and Shenzhen with certain parameters and encountered a particular timeout. A Skill has a harder job. It must remove city names, temporary paths, and incidental numbers while preserving a structure that transfers to other tasks: geocode first, request data in a consistent time zone, retry only failed cities instead of rerunning the whole batch, and verify that the output contains every requested city before producing the report.
 
 In cognitive science, this kind of “knowing how” is often called procedural memory. The system should prioritize the accuracy and reusability of the retained method instead of simply accumulating more raw conversation history.
 
-Hermes Skills also use progressive disclosure. Initially, the model sees only a Skill index and short descriptions. Once it judges a Skill relevant, it calls `skill_view(name)` to load the full content; if that content refers to supporting material, the model then reads the specific reference. This avoids inserting the entire Skill library into every prompt without making prior experience invisible. The `skill_load` mechanism in tRPC-Agent-Go follows the same pattern: first expose the available capabilities, then load the full instructions only when needed.
+Hermes Skills also use progressive disclosure. Initially, the model sees only a Skill index and short descriptions. Once it judges a Skill relevant, it calls `skill_view(name)` to load the full content; if that content refers to supporting material, the model then reads the specific reference. This avoids inserting the entire Skill library into every prompt without making prior experience invisible. The `skill_load` mechanism in Cool Agent Go follows the same pattern: first expose the available capabilities, then load the full instructions only when needed.
 
 Readable Skills still leave one question: who writes them? Hermes allows the foreground agent to call `skill_manage` after completing a complex task and save the procedure it just validated. If a loaded Skill turns out to be obsolete or incomplete, the agent can revise it immediately. This approach uses the full task context, but writing the Skill consumes tokens and time in the current request, and the foreground agent may not remember to do it consistently.
 
@@ -54,17 +54,17 @@ The Reviewer first checks whether any Skill used in the task needs to be revised
 
 Hermes' approach can be summarized as follows: after completing a task, the agent turns reusable methods into procedural memory. Hermes, however, primarily targets personal or single-machine environments. A server-side framework has additional questions to answer. Do multiple applications and users share Skills? May an automated Reviewer overwrite a manually maintained Skill? Can a candidate produced by a failed task be published? What happens when two Reviewers create nearly identical Skills at the same time? Who approves, records, and rolls back a change?
 
-While designing Evolution, tRPC-Agent-Go also reconsidered where procedural memory belongs. Its early design predated a standalone Evolution Service. Following the classic categories of memory, this path first tried to store task methods as a third kind of Memory alongside semantic and episodic memory. The idea sounded natural: if “what the user prefers” and “what happened before” can each become a database record, perhaps “how to perform this kind of task” can as well.
+While designing Evolution, Cool Agent Go also reconsidered where procedural memory belongs. Its early design predated a standalone Evolution Service. Following the classic categories of memory, this path first tried to store task methods as a third kind of Memory alongside semantic and episodic memory. The idea sounded natural: if “what the user prefers” and “what happened before” can each become a database record, perhaps “how to perform this kind of task” can as well.
 
-Application experience exposed the difference between a Memory record and a Skill document. Memory works well for independently retrievable database items. A method, however, is usually a complete instruction with ordered steps, applicability conditions, result checks, and failure handling. Splitting it into separate records breaks the relationships between steps, while storing the entire method as one record creates an oversized fact. A Skill is a better fit: it is a readable, editable document that can be loaded on demand and can link to supporting material. tRPC-Agent-Go therefore moved procedural memory into Skills. The Evolution Service generates Skills from execution traces and manages their evaluation, publication, and rollback.
+Application experience exposed the difference between a Memory record and a Skill document. Memory works well for independently retrievable database items. A method, however, is usually a complete instruction with ordered steps, applicability conditions, result checks, and failure handling. Splitting it into separate records breaks the relationships between steps, while storing the entire method as one record creates an oversized fact. A Skill is a better fit: it is a readable, editable document that can be loaded on demand and can link to supporting material. Cool Agent Go therefore moved procedural memory into Skills. The Evolution Service generates Skills from execution traces and manages their evaluation, publication, and rollback.
 
-tRPC-Agent-Go Evolution makes Skill generation, checking, approval, publication, and rollback explicit instead of relying solely on prompts that ask the agent to remember to do these things.
+Cool Agent Go Evolution makes Skill generation, checking, approval, publication, and rollback explicit instead of relying solely on prompts that ask the agent to remember to do these things.
 
 ---
 
 ## 2. Evolution Creates and Updates Skills
 
-The term “self-improvement” can be misleading, so it is worth defining the boundary first. **tRPC-Agent-Go Evolution manages Skills outside the model; it does not change model weights.** Session continues to hold context for the current task, Memory retains stable facts across sessions, and Summary compresses long conversations. Evolution creates, optimizes, publishes, and rolls back Skills.
+The term “self-improvement” can be misleading, so it is worth defining the boundary first. **Cool Agent Go Evolution manages Skills outside the model; it does not change model weights.** Session continues to hold context for the current task, Memory retains stable facts across sessions, and Summary compresses long conversations. Evolution creates, optimizes, publishes, and rolls back Skills.
 
 | Capability | What it stores or changes | When it takes effect |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ Holdout measures unseen tasks only because it has not influenced any previous re
 
 ### How GEPA Improves a Skill Step by Step
 
-The built-in offline optimizer in tRPC-Agent-Go draws on [GEPA (Genetic-Pareto)](https://arxiv.org/abs/2507.19457). A practical way to understand it is as a sequence of small experiments: choose one retained version as the starting point for a round, change one part, then use task scores to decide whether the change is worth keeping. At the beginning, the initial Skill is the first member of the candidate pool—the set of retained versions that may be revised in later rounds.
+The built-in offline optimizer in Cool Agent Go draws on [GEPA (Genetic-Pareto)](https://arxiv.org/abs/2507.19457). A practical way to understand it is as a sequence of small experiments: choose one retained version as the starting point for a round, change one part, then use task scores to decide whether the change is worth keeping. At the beginning, the initial Skill is the first member of the candidate pool—the set of retained versions that may be revised in later rounds.
 
 ![GEPA generates, compares, retains, and confirms Skill revisions](../../assets/img/blog/evolution/en/diagram_gepa_optimization_en.png)
 
@@ -200,11 +200,11 @@ The minimal integration starts by giving the agent and Evolution the same Skill 
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/evolution"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/evolution"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -532,7 +532,7 @@ Practice stopping learning and rolling back revisions regularly. The team should
 
 ## 8. Closing: Let Later Tasks Reuse Methods That Have Been Tested
 
-Hermes Agent and tRPC-Agent-Go both preserve reusable methods after tasks finish. Hermes demonstrates how a personal agent can accumulate procedural memory. tRPC-Agent-Go extends the idea to server-side requirements, including user and application isolation, candidate evaluation, human approval, revision publication, and rollback.
+Hermes Agent and Cool Agent Go both preserve reusable methods after tasks finish. Hermes demonstrates how a personal agent can accumulate procedural memory. Cool Agent Go extends the idea to server-side requirements, including user and application isolation, candidate evaluation, human approval, revision publication, and rollback.
 
 Online learning and offline optimization solve different problems and can be used independently or together. Online learning discovers personalized needs, rare failures, and user corrections in real tasks, but one execution does not prove that a method generalizes. Offline optimization compares versions repeatedly under the same tasks and scoring rules, but it cannot fully reproduce production task ordering and runtime variation. Revision history, Gates, and approval let an application inspect a candidate and control when agents may use it.
 
@@ -547,12 +547,12 @@ Only when generation, evaluation, approval, publication, monitoring, and rollbac
 - Hermes Agent: [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
 - Hermes Skills: [Skills — procedural memory](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)
 - Hermes Skill Curator: [Skill Curator](https://hermes-agent.nousresearch.com/docs/user-guide/features/curator)
-- tRPC-Agent-Go: [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
-- Evolution source: [trpc-agent-go/evolution](https://github.com/trpc-group/trpc-agent-go/tree/main/evolution)
-- Offline Optimizer source: [trpc-agent-go/evolution/optimization](https://github.com/trpc-group/trpc-agent-go/tree/main/evolution/optimization)
+- Cool Agent Go: [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
+- Evolution source: [cool-agent-go/evolution](https://github.com/aqcool/cool-agent-go/tree/main/evolution)
+- Offline Optimizer source: [cool-agent-go/evolution/optimization](https://github.com/aqcool/cool-agent-go/tree/main/evolution/optimization)
 - GEPA paper: [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457)
-- Evolution examples: [trpc-agent-go/examples/evolution](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evolution)
-- Evolution documentation: [Evolution (Agent Self-Learning)](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/en/evolution.md)
+- Evolution examples: [cool-agent-go/examples/evolution](https://github.com/aqcool/cool-agent-go/tree/main/examples/evolution)
+- Evolution documentation: [Evolution (Agent Self-Learning)](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/en/evolution.md)
 - Benchmark repository: [github.com/trpc-group/trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark)
 - Online SkillCraft report: [Agent Self-Evolution Evaluation Based on the SkillCraft Benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/REPORT.md)
 - Offline optimization report: [SkillCraft-Based Reflective Skill Optimization Evaluation](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/gepa_reflective_optimization/REPORT.md)

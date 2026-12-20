@@ -18,9 +18,9 @@ import (
 	"time"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
+	"github.com/aqcool/cool-agent-go/server/agui/aggregator"
+	"github.com/aqcool/cool-agent-go/session"
 	"go.uber.org/multierr"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 // TrackAGUI is the AG-UI track identifier.

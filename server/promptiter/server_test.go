@@ -24,11 +24,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	workflowpromptiter "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	enginepkg "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	managerpkg "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
-	agentlog "trpc.group/trpc-go/trpc-agent-go/log"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	workflowpromptiter "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	enginepkg "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	managerpkg "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
+	agentlog "github.com/aqcool/cool-agent-go/log"
 )
 
 type fakeEngine struct {

@@ -128,7 +128,7 @@ type Options struct {
     ReasoningEffort *string
     // ThinkingEnabled 为支持思考的模型启用思考模式
     // 对 DeepSeek v4，以及通过 OpenAI API 的 Claude / Gemini 模型有效。
-    // 留空（nil）时 trpc-agent-go 不会在请求中带 "thinking" 字段，由服务方
+    // 留空（nil）时 cool-agent-go 不会在请求中带 "thinking" 字段，由服务方
     // 自行决定默认行为（DeepSeek v4 的服务端默认是 "enabled"）。
     ThinkingEnabled *bool
     // ThinkingTokens 控制思考的长度
@@ -146,9 +146,9 @@ type Options struct {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/planner/builtin"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/planner/builtin"
 )
 
 // 创建模型实例
@@ -191,10 +191,10 @@ ReActPlanner 使用以下特定标签来组织响应内容：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/planner/react"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/planner/react"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 创建模型实例
@@ -221,7 +221,7 @@ llmAgent := llmagent.New(
 )
 ```
 
-完整代码示例可参考 [examples/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/react)
+完整代码示例可参考 [examples/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/react)
 
 ## 自定义 Planner
 

@@ -11,8 +11,8 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/decision"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/decision"
 )
 
 func TestRequestValidate(t *testing.T) {

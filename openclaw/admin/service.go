@@ -23,11 +23,11 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/cron"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/octool"
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/cron"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/octool"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 const (

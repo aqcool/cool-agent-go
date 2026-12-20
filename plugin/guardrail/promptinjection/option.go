@@ -8,7 +8,7 @@
 
 package promptinjection
 
-import "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/promptinjection/review"
+import "github.com/aqcool/cool-agent-go/plugin/guardrail/promptinjection/review"
 
 const defaultPluginName = "promptinjection"
 

@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 	drivermysql "github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
 )
 
 func TestEventTimestampSortMemoryIntegration(t *testing.T) {

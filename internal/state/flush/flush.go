@@ -15,7 +15,7 @@ import (
 	"context"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 // StateKeyFlushSession is the invocation state key used by flush.Attach.

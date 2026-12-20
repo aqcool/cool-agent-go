@@ -203,8 +203,8 @@ The program only configures the model, the tools, and the deferral policy:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
-    "trpc.group/trpc-go/trpc-agent-go/tool/deferred"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
+    "github.com/aqcool/cool-agent-go/tool/deferred"
 )
 
 search := responses.WithHostedToolSearch() // -mode server

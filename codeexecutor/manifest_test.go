@@ -13,8 +13,8 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
 )
 
 func TestOutputSpec_UnmarshalJSON_SnakeCase(t *testing.T) {

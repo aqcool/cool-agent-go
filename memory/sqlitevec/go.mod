@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec
+module github.com/aqcool/cool-agent-go/memory/sqlitevec
 
 go 1.24.0
 
 toolchain go1.24.11
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/mattn/go-sqlite3 v1.14.32
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

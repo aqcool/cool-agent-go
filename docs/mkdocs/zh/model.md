@@ -2,7 +2,7 @@
 
 ## 概述
 
-Model 模块是 tRPC-Agent-Go 框架的大语言模型抽象层，提供了统一的 LLM 接口设计，目前支持 OpenAI 和 Anthropic 兼容的 API 调用。通过标准化的接口设计，开发者可以灵活切换不同的模型提供商，实现模型的无缝集成和调用。该模块已验证兼容公司内外大多数 OpenAI-like 接口。
+Model 模块是 Cool Agent Go 框架的大语言模型抽象层，提供了统一的 LLM 接口设计，目前支持 OpenAI 和 Anthropic 兼容的 API 调用。通过标准化的接口设计，开发者可以灵活切换不同的模型提供商，实现模型的无缝集成和调用。该模块已验证兼容公司内外大多数 OpenAI-like 接口。
 
 Model 模块具有以下核心特性：
 
@@ -53,11 +53,11 @@ a := llmagent.New("assistant",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 func main() {
@@ -99,7 +99,7 @@ func main() {
 }
 ```
 
-示例代码位于 [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
+示例代码位于 [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
 
 ### 使用方式与平台接入指南
 
@@ -372,7 +372,7 @@ export OPENAI_BASE_URL="https://api.openai.com" # 可选配置，默认为此 BA
 #### 代码方式
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 m := openai.New(
     "gpt-4o",
@@ -388,8 +388,8 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func main() {
@@ -781,8 +781,8 @@ Token 计数细节仍以具体服务方定义为准。例如，不应把 `Cached
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func latestNonZeroUsage(current, delta model.Usage) model.Usage {
@@ -820,7 +820,7 @@ import (
     "context"
 
     openai "github.com/openai/openai-go"
-    oaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    oaimodel "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 model := oaimodel.New("deepseek-v4-flash",
@@ -858,9 +858,9 @@ model := oaimodel.New("deepseek-v4-flash",
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func runOnce(ctx context.Context, r runner.Runner, cacheKey string) error {
@@ -919,8 +919,8 @@ Agent 级别切换会改变 Agent 的默认模型，影响所有后续请求。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建 Agent.
@@ -949,9 +949,9 @@ if isComplexTask {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建多个模型实例.
@@ -1014,8 +1014,8 @@ if hour >= 22 || hour < 8 {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 为这次请求使用特定模型.
@@ -1135,11 +1135,11 @@ eventChan, err := runner.Run(ctx, userID, sessionID, visionMessage,
 **按模型覆盖提示词（LLMAgent）**：
 
 - 使用 `llmagent.WithModelInstructions` / `llmagent.WithModelGlobalInstructions` 按 `model.Info().Name` 覆盖提示词；未命中映射时回退到 Agent 默认提示词。
-- 可运行示例见 [examples/model/promptmap](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/promptmap)。
+- 可运行示例见 [examples/model/promptmap](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/promptmap)。
 
 ##### 使用示例
 
-完整的交互式示例请参考 [examples/model/switch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/switch)，该示例演示了 Agent 级别和请求级别两种切换方式。
+完整的交互式示例请参考 [examples/model/switch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/switch)，该示例演示了 Agent 级别和请求级别两种切换方式。
 
 #### 3. 批量处理（Batch API）
 
@@ -1160,8 +1160,8 @@ Batch API 是一种异步批量处理技术，用于高效处理大量请求。�
 ```go
 import (
     openaisdk "github.com/openai/openai-go"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建模型实例
@@ -1335,7 +1335,7 @@ Batch API 的执行流程：
 
 ##### 使用示例
 
-完整的交互式示例请参考 [examples/model/batch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/batch)。
+完整的交互式示例请参考 [examples/model/batch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/batch)。
 
 #### 4. 重试机制（Retry）
 
@@ -1373,7 +1373,7 @@ import (
     "time"
 
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建带重试配置的模型实例
@@ -1487,7 +1487,7 @@ llm := openai.New("gpt-4o-mini",
 
 ##### 使用示例
 
-完整的交互式示例请参考 [examples/model/retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/retry)。
+完整的交互式示例请参考 [examples/model/retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/retry)。
 
 #### 5. 自定义 HTTP Header
 
@@ -1508,7 +1508,7 @@ HTTP Header（例如组织/租户标识、灰度路由、自定义鉴权等）�
 ##### 1. 使用 openai.WithHeaders 追加 Header
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 llm := openai.New("deepseek-v4-flash",
     openai.WithHeaders(map[string]string{
@@ -1546,7 +1546,7 @@ events, err := r.Run(
 ```go
 import (
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 llm := openai.New("deepseek-v4-flash",
@@ -1555,7 +1555,7 @@ llm := openai.New("deepseek-v4-flash",
         openaiopt.WithHeader("X-Custom-Header", "custom-value"),
         openaiopt.WithHeader("X-Request-ID", "req-123"),
         // 也可设置 User-Agent 或厂商特定头
-        openaiopt.WithHeader("User-Agent", "trpc-agent-go/1.0"),
+        openaiopt.WithHeader("User-Agent", "cool-agent-go/1.0"),
     ),
 )
 ```
@@ -1611,8 +1611,8 @@ import (
     "strings"
 
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const streamContentType = "text/event-stream"
@@ -1725,7 +1725,7 @@ estimatedTokens = countedUTF8Runes / N
 **使用方式：**
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // 使用默认配置（英文场景）
 counter := model.NewSimpleTokenCounter()
@@ -1775,7 +1775,7 @@ counter := model.NewSimpleTokenCounter(
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type MyCustomCounter struct{}
@@ -1838,8 +1838,8 @@ llm := openai.New("deepseek-v4-flash",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 1. 创建针对中文优化的计数器
@@ -1879,7 +1879,7 @@ Token Tailoring **默认关闭**。如需在请求发送给模型服务前自动
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 只需启用 token tailoring，其他参数自动配置
@@ -2073,7 +2073,7 @@ Variant 机制是 Model 模块的重要优化，用于处理不同 OpenAI 兼容
 **使用示例**：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 // 使用混元平台
 model := openai.New("hunyuan-model",
@@ -2105,7 +2105,7 @@ model = openai.New("MiniMax-M3",
 **消息内容处理差异**：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // 对于混元平台，文件 ID 会放在 extraFields 中而非 content parts
 message := model.Message{
@@ -2138,7 +2138,7 @@ export MINIMAX_API_KEY="your-api-key"
 ```
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // DeepSeek 自动配置示例
 model := openai.New("deepseek-v4-flash",
@@ -2282,10 +2282,10 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -2328,9 +2328,9 @@ func main() {
 }
 ```
 
-未传入会话服务时，Runner 会创建内存会话，并在 `Close` 时关闭它。示例显式传入内存会话，生命周期同样限于当前进程。本地工具的接法见 [`examples/openairesponses/tools/main.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/openairesponses/tools/main.go)。
+未传入会话服务时，Runner 会创建内存会话，并在 `Close` 时关闭它。示例显式传入内存会话，生命周期同样限于当前进程。本地工具的接法见 [`examples/openairesponses/tools/main.go`](https://github.com/aqcool/cool-agent-go/blob/main/examples/openairesponses/tools/main.go)。
 
-[`examples/openairesponses`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses) 是独立的 Go 1.25 模块。`-model` 默认为 `gpt-5`，`-streaming` 默认为 `true`。
+[`examples/openairesponses`](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses) 是独立的 Go 1.25 模块。`-model` 默认为 `gpt-5`，`-streaming` 默认为 `true`。
 
 ```bash
 cd examples/openairesponses
@@ -2354,8 +2354,8 @@ go run ./tools -streaming=false
 字符串格式，普通 JSON 文本不会被自动解释为图片块。原始字节使用 `AddImageData`，
 图片 URL 或已编码的 data URL 使用 `AddImageURL`。
 
-可参考 [ReadImage 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses#readimage-tool)
-和[工具返回图片说明](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#images-returned-by-local-tools)。
+可参考 [ReadImage 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses#readimage-tool)
+和[工具返回图片说明](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#images-returned-by-local-tools)。
 所选模型和网关需要支持工具输出中的图片。
 
 ### 回调与模型历史
@@ -2373,7 +2373,7 @@ go run ./tools -streaming=false
 `BeforeModel` 改写的是本次请求的历史副本；`BeforeTool` 的 `ModifiedArguments` 只影响
 本次工具执行，不反写原生历史。只脱敏展示字段时，原文仍可能保存在 ProviderData 中。
 需要恢复未完成的工具轮时，保留该轮的 ProviderData。完整示例和模型包装器要求见
-[适配器 README](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#editing-native-output)。
+[适配器 README](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#editing-native-output)。
 
 ### 切换模型与恢复工具调用
 
@@ -2395,7 +2395,7 @@ go run ./tools -streaming=false
 加载由 Agent 决定。延迟加载的工具仍由 Agent 注册、过滤和执行，变化的只是模型一开始能看到的内容。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/deferred"
+import "github.com/aqcool/cool-agent-go/tool/deferred"
 
 // 托管搜索：由 API 在请求中声明的延迟工具里搜索。
 llm := responses.New("gpt-5.4", responses.WithHostedToolSearch())
@@ -2414,7 +2414,7 @@ agent := llmagent.New(
 在客户端模式下，可以按模型可见的工具名、命名空间和工具说明检索本次请求的延迟工具。内置关键词搜索默认最多返回 5 个匹配项。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
+import "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
 
 llm := responses.New("gpt-5.4", responses.WithClientToolSearch(toolsearch.NewKeyword()))
 ```
@@ -2426,7 +2426,7 @@ import (
     "context"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
 )
 
 search := responses.WithClientToolSearch(
@@ -2487,7 +2487,7 @@ llm := responses.New("gpt-5.4", search)
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type staticToolSet struct {
@@ -2512,10 +2512,10 @@ billing := staticToolSet{
 `deferred.ToolSet` 会保留这段描述，适配器将它写入 `namespace.description`；客户端搜索的
 `ToolSearchEntry.NamespaceDescription` 也使用这段描述。
 
-[`examples/openairesponses`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses)
+[`examples/openairesponses`](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses)
 中的 `go run ./toolsearch -mode server` 和 `go run ./toolsearch -mode client` 分别演示两种模式。
 完整契约和尚未验证的边界见
-[适配器 README](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#tool-search)。
+[适配器 README](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#tool-search)。
 
 ### 说明
 
@@ -2526,13 +2526,13 @@ billing := staticToolSet{
 - 函数调用由框架中的工具执行器处理，不使用 OpenAI 托管工具。`Runner` 等流成功结束后才执行工具。没有合法的完成事件就报错，不执行部分调用。流式示例会显示 assistant 文本增量，工具调用只取完成消息里的 `Message.ToolCalls`，工具结果只取已提交的工具消息。
 - 终帧输出非空时，如果 `output_item.done` 序列包含函数调用、校验通过，且能按顺序对应终帧中除 `function_call` 外的所有条目，就优先用这批 done；否则用合法的终帧输出。要求完整的是每条入选的调用，不是每个预览都要有 done。比如 A 有 done，B 只有参数增量，终帧是 `[A, B]`，只执行 A。done 是 `[A, B]`，终帧是 `[B, C]`，就按 done 的参数执行 A 和 B，不拼两份清单。终帧输出为空时，所有已观察到的位置都要有对应的 done。
 - 遇到未注册的工具，按原 `call_id` 返回找不到工具，不换成终帧里的其他工具。选中的客户端搜索即使没在终帧里重复出现，也会调用已配置的 handler。未配置时，如果同一批流式输出里还有已注册的普通函数，就给搜索返回空的 `tool_search_output`，普通函数仍可执行。禁用工具时，搜索报错，不调 handler。
-- 历史、回调、摘要、兼容性、恢复、模块版本和发布要求见 [Responses 适配器 README](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/sdkv3/responses/README.md)。
+- 历史、回调、摘要、兼容性、恢复、模块版本和发布要求见 [Responses 适配器 README](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/sdkv3/responses/README.md)。
 
 ## 决策模型
 
 通过 `decision.Decider`，可对同一份材料提交带 ID 的真伪、选择或评分问题。
 同一份请求可以交给 OpenAI Decisions 或 System One（Jev 和兼容的 Laya 服务）。
-后端配置和可运行示例见[决策模型指南](https://github.com/trpc-group/trpc-agent-go/tree/main/decision)。
+后端配置和可运行示例见[决策模型指南](https://github.com/aqcool/cool-agent-go/tree/main/decision)。
 
 ## Anthropic Model
 
@@ -2550,7 +2550,7 @@ export ANTHROPIC_BASE_URL="https://api.anthropic.com" # 可选配置，默认为
 #### 代码方式
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+import "github.com/aqcool/cool-agent-go/model/anthropic"
 
 m := anthropic.New(
     "claude-sonnet-4-0",
@@ -2563,8 +2563,8 @@ m := anthropic.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2611,8 +2611,8 @@ func main() {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2695,8 +2695,8 @@ import (
     "context"
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2739,7 +2739,7 @@ func main() {
 ```go
 import (
     anthropicsdk "github.com/anthropics/anthropic-sdk-go"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 model := anthropic.New(
@@ -2781,8 +2781,8 @@ Agent 级别切换会改变 Agent 的默认模型，影响所有后续请求。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // 创建 Agent.
@@ -2811,9 +2811,9 @@ if isComplexTask {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // 创建多个模型实例.
@@ -2876,8 +2876,8 @@ if hour >= 22 || hour < 8 {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // 为这次请求使用特定模型.
@@ -2992,11 +2992,11 @@ eventChan, err := runner.Run(ctx, userID, sessionID, visionMessage,
 **按模型覆盖提示词（LLMAgent）**：
 
 - 使用 `llmagent.WithModelInstructions` / `llmagent.WithModelGlobalInstructions` 按 `model.Info().Name` 覆盖提示词；未命中映射时回退到 Agent 默认提示词。
-- 可运行示例见 [examples/model/promptmap](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/promptmap)。
+- 可运行示例见 [examples/model/promptmap](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/promptmap)。
 
 ##### 使用示例
 
-完整的交互式示例请参考 [examples/model/switch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/switch)，该示例演示了 Agent 级别和请求级别两种切换方式。
+完整的交互式示例请参考 [examples/model/switch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/switch)，该示例演示了 Agent 级别和请求级别两种切换方式。
 
 #### 3. 自定义 HTTP Header
 
@@ -3013,7 +3013,7 @@ eventChan, err := runner.Run(ctx, userID, sessionID, visionMessage,
 ##### 1. 使用 anthropic.WithHeaders 追加 Header
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+import "github.com/aqcool/cool-agent-go/model/anthropic"
 
 llm := anthropic.New("claude-sonnet-4-0",
     anthropic.WithHeaders(map[string]string{
@@ -3030,7 +3030,7 @@ llm := anthropic.New("claude-sonnet-4-0",
 ```go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 llm := anthropic.New("claude-sonnet-4-0",
@@ -3039,7 +3039,7 @@ llm := anthropic.New("claude-sonnet-4-0",
         anthropicopt.WithHeader("X-Custom-Header", "custom-value"),
         anthropicopt.WithHeader("X-Request-ID", "req-123"),
         // 也可设置 User-Agent 或厂商特定头
-        anthropicopt.WithHeader("User-Agent", "trpc-agent-go/1.0"),
+        anthropicopt.WithHeader("User-Agent", "cool-agent-go/1.0"),
     ),
 )
 ```
@@ -3049,7 +3049,7 @@ llm := anthropic.New("claude-sonnet-4-0",
 ```go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 llm := anthropic.New("claude-sonnet-4-0",
@@ -3080,7 +3080,7 @@ llm := anthropic.New("claude-sonnet-4-0",
 ```go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 type headerRoundTripper struct{ base http.RoundTripper }
@@ -3112,7 +3112,7 @@ Anthropic 模型同样支持 Token 裁剪功能，用于在消息超出模型上
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // 只需启用 token tailoring，其他参数自动配置
@@ -3188,8 +3188,8 @@ Provider 支持以下 `Option`：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/provider"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/provider"
 )
 
 providerName := "openai"        // provider 支持 openai 和 anthropic.
@@ -3218,8 +3218,8 @@ agent := llmagent.New("chat-assistant", llmagent.WithModel(modelInstance))
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/provider"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/provider"
 )
 
 // 为所有 provider 自定义 token 裁剪预算参数
@@ -3238,7 +3238,7 @@ modelInstance, err := provider.Model(
 )
 ```
 
-完整代码可参见 [examples/provider](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/provider)。
+完整代码可参见 [examples/provider](https://github.com/aqcool/cool-agent-go/tree/main/examples/provider)。
 
 ### 注册自定义 Provider
 
@@ -3247,7 +3247,7 @@ modelInstance, err := provider.Model(
 通过 `provider.Register` 可以定义根据 Options 创建自定义模型实例的方法。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/provider"
+import "github.com/aqcool/cool-agent-go/model/provider"
 
 provider.Register("custom-provider", func(opts *provider.Options) (model.Model, error) {
     return newCustomModel(opts.ModelName, WithAPIKey(opts.APIKey)), nil
@@ -3264,8 +3264,8 @@ customModel, err := provider.Model("custom-provider", "custom-model")
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/failover"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/failover"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 primary := openai.New(
@@ -3285,7 +3285,7 @@ if err != nil {
 }
 ```
 
-`failover.New(...)` 返回普通的 `model.Model`，可以直接传给 `llmagent.WithModel(...)` 等接受 `model.Model` 的位置使用。完整示例见 [examples/model/failover](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/failover)。
+`failover.New(...)` 返回普通的 `model.Model`，可以直接传给 `llmagent.WithModel(...)` 等接受 `model.Model` 的位置使用。完整示例见 [examples/model/failover](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/failover)。
 
 **切换规则：**
 
@@ -3302,8 +3302,8 @@ if err != nil {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/hedge"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/hedge"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 primary := openai.New(
@@ -3324,7 +3324,7 @@ if err != nil {
 }
 ```
 
-`hedge.New(...)` 同样返回普通的 `model.Model`，可以直接传给 `llmagent.WithModel(...)` 等接受 `model.Model` 的位置使用。上面这段代码使用包默认 delay；如果要显式控制补发时序，可继续使用 `WithDelay(...)` 或 `WithDelays(...)`。如果 hedge wrapper 会配合 context-threshold summary 或 token tailoring 使用，且候选模型的 context window 不同或未知，可以通过 `hedge.WithContextWindow(...)` 显式设置稳定的 wrapper window；否则只有当所有候选都暴露相同正数窗口时，wrapper 才会自动透传该共享窗口。完整示例见 [examples/model/hedge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/hedge)。
+`hedge.New(...)` 同样返回普通的 `model.Model`，可以直接传给 `llmagent.WithModel(...)` 等接受 `model.Model` 的位置使用。上面这段代码使用包默认 delay；如果要显式控制补发时序，可继续使用 `WithDelay(...)` 或 `WithDelays(...)`。如果 hedge wrapper 会配合 context-threshold summary 或 token tailoring 使用，且候选模型的 context window 不同或未知，可以通过 `hedge.WithContextWindow(...)` 显式设置稳定的 wrapper window；否则只有当所有候选都暴露相同正数窗口时，wrapper 才会自动透传该共享窗口。完整示例见 [examples/model/hedge](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/hedge)。
 
 **调度与提交规则：**
 
@@ -3417,4 +3417,4 @@ a := llmagent.New(
 - 同时配置时，`agent.WithModelSelector(...)` 优先于 `llmagent.WithModelSelector(...)`。
 - selector 返回 `nil, nil` 表示不切换模型，并保留当前 `inv.Model`；返回 error 会终止本次 LLM 调用。
 
-完整示例见 [examples/model/selector](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/selector)。
+完整示例见 [examples/model/selector](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/selector)。

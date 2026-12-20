@@ -14,9 +14,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph/internal/channel"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph/internal/channel"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Event authors for graph-related events.

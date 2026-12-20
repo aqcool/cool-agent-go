@@ -1,10 +1,10 @@
-# tRPC-Agent-Go: A Complete Guide to AI Agent Automated Evaluation Paradigms and Engineering Practice
+# Cool Agent Go: A Complete Guide to AI Agent Automated Evaluation Paradigms and Engineering Practice
 
-> When Agents enter business-critical paths, the most dangerous issue is often not an obvious failure, but behavior drift that is hard to notice. One correct output cannot prove that the next version will still be reliable. Fine-tuning a model or prompt, updating tools or knowledge bases, and adjusting orchestration logic can all change key decisions and output forms without warning. Evaluation needs to solidify key scenarios and acceptance criteria into reproducible regression signals, so issues are exposed and locatable before release. This article focuses on tRPC-Agent-Go evaluation capabilities. Starting from a minimal runnable example, it introduces how to organize evaluation assets with evaluation sets and metrics, persist results, choose between deterministic evaluation and LLM Judge semantic evaluation, and apply engineering integration practices that bring regression validation into local debugging and pipeline regression.
+> When Agents enter business-critical paths, the most dangerous issue is often not an obvious failure, but behavior drift that is hard to notice. One correct output cannot prove that the next version will still be reliable. Fine-tuning a model or prompt, updating tools or knowledge bases, and adjusting orchestration logic can all change key decisions and output forms without warning. Evaluation needs to solidify key scenarios and acceptance criteria into reproducible regression signals, so issues are exposed and locatable before release. This article focuses on Cool Agent Go evaluation capabilities. Starting from a minimal runnable example, it introduces how to organize evaluation assets with evaluation sets and metrics, persist results, choose between deterministic evaluation and LLM Judge semantic evaluation, and apply engineering integration practices that bring regression validation into local debugging and pipeline regression.
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. tRPC-Agent-Go grows with community support. Stars are welcome.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. Cool Agent Go grows with community support. Stars are welcome.
 
-tRPC-Agent-Go builds a complete automated evaluation system around evaluation sets and metrics. It unifies multi-turn conversations, tool calls, and final outputs into a repeatable evaluation process, and produces structured evaluation results to support regression validation. The framework integrates multiple metric types, including deterministic static evaluation, LLM Judge semantic evaluation, and rubric-based evaluation. Together with concurrent inference, Trace mode, callbacks, and context injection, it aims to provide end-to-end support from Agent development to regression testing, helping developers predict and catch potential behavior drift during version iteration.
+Cool Agent Go builds a complete automated evaluation system around evaluation sets and metrics. It unifies multi-turn conversations, tool calls, and final outputs into a repeatable evaluation process, and produces structured evaluation results to support regression validation. The framework integrates multiple metric types, including deterministic static evaluation, LLM Judge semantic evaluation, and rubric-based evaluation. Together with concurrent inference, Trace mode, callbacks, and context injection, it aims to provide end-to-end support from Agent development to regression testing, helping developers predict and catch potential behavior drift during version iteration.
 
 ![overview.png](../../assets/img/blog/evaluation/overview_en.png)
 
@@ -14,13 +14,13 @@ As large-model capabilities and tool ecosystems mature, Agent systems are moving
 
 Unlike deterministic systems, Agent system issues usually appear as probabilistic deviations. Reproduction and replay are difficult, and diagnosis must cross logs, traces, and external dependencies, which significantly increases the cost of closing the loop.
 
-The core purpose of evaluation is to turn key scenarios and acceptance criteria into assets and preserve them as sustainable regression signals. tRPC-Agent-Go provides out-of-the-box evaluation capabilities. It supports asset management and result persistence based on evaluation sets and metrics, includes static evaluators and LLM Judge evaluators, and provides multi-turn conversation evaluation, repeated runs, `Trace` evaluation mode, callbacks, context injection, and concurrent inference, supporting engineering integration for local debugging and pipeline regression.
+The core purpose of evaluation is to turn key scenarios and acceptance criteria into assets and preserve them as sustainable regression signals. Cool Agent Go provides out-of-the-box evaluation capabilities. It supports asset management and result persistence based on evaluation sets and metrics, includes static evaluators and LLM Judge evaluators, and provides multi-turn conversation evaluation, repeated runs, `Trace` evaluation mode, callbacks, context injection, and concurrent inference, supporting engineering integration for local debugging and pipeline regression.
 
 ## Quick Start
 
-This section provides a minimal example to help you quickly understand how to use tRPC-Agent-Go evaluation.
+This section provides a minimal example to help you quickly understand how to use Cool Agent Go evaluation.
 
-This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/local). The framework also provides an in-memory evaluation implementation. See [examples/evaluation/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/inmemory) for the complete example.
+This example uses local file evaluation. The complete code is at [examples/evaluation/local](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/local). The framework also provides an in-memory evaluation implementation. See [examples/evaluation/inmemory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/inmemory) for the complete example.
 
 ### Environment Setup
 
@@ -45,12 +45,12 @@ This snippet builds a minimal evaluable Agent. It mounts a function tool named `
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newCalculatorAgent(modelName string, stream bool) agent.Agent {
@@ -116,15 +116,15 @@ This snippet creates a runnable Runner from the Agent, configures three local Ma
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 const (
@@ -388,8 +388,8 @@ EvalSet is a collection of evaluation cases. Each case is represented by EvalCas
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSet represents an evaluation set, which organizes a group of evaluation cases.
@@ -478,7 +478,7 @@ If you want to read EvalSet from a database, object storage, or configuration pl
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 evalSetManager := myevalset.New()
@@ -505,8 +505,8 @@ When you want to reuse an existing directory structure, you can customize `Locat
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/local"
 )
 
 type customLocator struct{}
@@ -556,10 +556,10 @@ The EvalMetric structure is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 // EvalMetric represents one evaluation metric.
@@ -652,7 +652,7 @@ The following code snippet customizes matching through `Compare`, trimming space
 
 ```go
 import (
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 textCriterion := ctext.New(
@@ -707,7 +707,7 @@ The following code snippet customizes matching through `Compare`. It treats the 
 
 ```go
 import (
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
 )
 
 jsonCriterion := cjson.New(
@@ -737,9 +737,9 @@ ToolTrajectoryCriterion compares tool traces. It processes Invocation turn by tu
 
 ```go
  import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // ToolTrajectoryCriterion represents the tool trajectory matching criterion.
@@ -827,8 +827,8 @@ The following code snippet customizes matching through `Compare`. It treats the 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	ctooltrajectory "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	ctooltrajectory "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 toolTrajectoryCriterion := ctooltrajectory.New(
@@ -874,9 +874,9 @@ FinalResponseCriterion compares the final response of each Invocation. It suppor
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	ctext "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	ctext "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // FinalResponseCriterion represents the final response matching criterion.
@@ -915,8 +915,8 @@ The following code snippet customizes matching through `Compare`. It treats the 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
 )
 
 finalResponseCriterion := cfinalresponse.New(
@@ -943,7 +943,7 @@ LLMCriterion configures LLM Judge evaluators. It is suitable for evaluating sema
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // LLMCriterion represents the LLM Judge criterion.
@@ -1049,7 +1049,7 @@ If you want to read Metric from a database, object storage, or configuration pla
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 metricManager := mymetric.New()
@@ -1072,8 +1072,8 @@ This implementation is concurrency-safe, with read and write protected by locks.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/local"
 )
 
 type customMetricLocator struct{}
@@ -1099,10 +1099,10 @@ The Evaluator interface is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Evaluator represents the evaluator interface.
@@ -1198,7 +1198,7 @@ The following is an example tool trajectory evaluation metric configuration:
 ]
 ```
 
-See the complete example at [examples/evaluation/tooltrajectory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/tooltrajectory).
+See the complete example at [examples/evaluation/tooltrajectory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/tooltrajectory).
 
 #### Final Response Evaluator
 
@@ -1232,11 +1232,11 @@ LLM Judge evaluators implement the `LLMEvaluator` interface, which combines four
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
 )
 
 // LLMEvaluator defines the LLM evaluator interface.
@@ -1257,9 +1257,9 @@ The interface is defined as follows:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessagesConstructor constructs judge input.
@@ -1284,9 +1284,9 @@ The interface is defined as follows:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResponseScorer extracts scores from judge output.
@@ -1310,8 +1310,8 @@ The interface is defined as follows:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // SamplesAggregator aggregates multiple samples for the same turn.
@@ -1332,8 +1332,8 @@ The interface is defined as follows:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // InvocationsAggregator aggregates multi-turn results.
@@ -1352,9 +1352,9 @@ LLM Judge evaluators support injecting different operator implementations throug
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	llmfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	llmfinalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 type minSamplesAggregator struct{}
@@ -1412,7 +1412,7 @@ The LLM final response evaluation metric configuration is shown below:
 ]
 ```
 
-See the complete example at [examples/evaluation/llm/finalresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/finalresponse).
+See the complete example at [examples/evaluation/llm/finalresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/finalresponse).
 
 ##### LLM Rubric Response Evaluator
 
@@ -1467,7 +1467,7 @@ The LLM rubric response evaluation metric configuration is shown below:
 ]
 ```
 
-See the complete example at [examples/evaluation/llm/rubricresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/rubricresponse).
+See the complete example at [examples/evaluation/llm/rubricresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/rubricresponse).
 
 ##### LLM Rubric Knowledge Recall Evaluator
 
@@ -1514,7 +1514,7 @@ The LLM rubric knowledge recall evaluation metric configuration is shown below:
 ]
 ```
 
-See the complete example at [examples/evaluation/llm/knowledgerecall](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/knowledgerecall).
+See the complete example at [examples/evaluation/llm/knowledgerecall](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/knowledgerecall).
 
 #### Evaluator Registry
 
@@ -1530,8 +1530,8 @@ You can register a custom evaluator and inject a custom Registry when creating A
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
 )
 
 reg := registry.New()
@@ -1554,10 +1554,10 @@ The EvalSetResult structure is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // EvalSetResult represents the result of one evaluation set run.
@@ -1661,7 +1661,7 @@ If you want to write results to object storage or a database, you can implement 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 evalResultManager := myresult.New()
@@ -1684,8 +1684,8 @@ This implementation is concurrency-safe. During writes, it uses a temporary file
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
 )
 
 type customResultLocator struct{}
@@ -1732,9 +1732,9 @@ The Service interface is defined as follows.
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // Service is the evaluation service interface.
@@ -1858,7 +1858,7 @@ Repeated run count does not linearly increase the number of evaluation result fi
 ```go
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 agentEvaluator, err := evaluation.New(appName, runner, evaluation.WithNumRuns(numRuns))
@@ -1925,7 +1925,7 @@ In Trace mode, the inference phase does not run Runner. It directly writes `conv
 
 Trace mode is more suitable for metrics that depend only on actual traces, such as `llm_rubric_response` and `llm_rubric_knowledge_recall`. Metrics that need to compare reference tool traces or reference final answers should use default mode and provide the corresponding fields on the expected side of EvalSet.
 
-See the complete example at [examples/evaluation/trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trace).
+See the complete example at [examples/evaluation/trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trace).
 
 ### Callback
 
@@ -1935,8 +1935,8 @@ Create a callback registry through `service.NewCallbacks()`. After registering c
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 callbacks := service.NewCallbacks()
@@ -1976,7 +1976,7 @@ agentEvaluator, err := evaluation.New(
 
 If you only need to register a single callback point, you can also use the registration method for that callback point, such as `callbacks.RegisterBeforeInferenceSet(name, fn)`.
 
-See the complete example at [examples/evaluation/callbacks](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/callbacks).
+See the complete example at [examples/evaluation/callbacks](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/callbacks).
 
 The callback points are described in the following table.
 
@@ -2011,7 +2011,7 @@ Enable concurrent inference and set the maximum concurrency when creating AgentE
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 agentEvaluator, err := evaluation.New(
@@ -2042,7 +2042,7 @@ Context injection example:
       "contextMessages": [
         {
           "role": "system",
-          "content": "You are trpc-agent-go bot."
+          "content": "You are cool-agent-go bot."
         }
       ],
       "conversation": [
@@ -2063,7 +2063,7 @@ Context injection example:
 }
 ```
 
-See the complete example at [examples/evaluation/contextmessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/contextmessage).
+See the complete example at [examples/evaluation/contextmessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/contextmessage).
 
 ### pass@k and pass^k
 
@@ -2089,7 +2089,7 @@ Code usage example:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 result, err := agentEvaluator.Evaluate(ctx, evalSetId)
@@ -2106,18 +2106,18 @@ Integrating evaluation into engineering workflows often provides more value than
 
 Agent evolution is most vulnerable to two things: changes that look small but silently drift behavior, and problems that are exposed only on the user side, where diagnosis cost grows sharply. Evaluation is meant to block these risks earlier.
 
-tRPC-Agent-Go writes critical paths as evaluation sets and evaluation metrics in [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner), and runs them in the pre-release pipeline. These Runner quickstart cases cover common scenarios such as calculator, time tool, and compound-interest calculation. Their goal is clear: hold the baseline for tool selection and output forms. Once behavior drifts, the pipeline gives a failure signal at the earliest stage, and you can go directly back to the corresponding case and trace to locate the issue.
+Cool Agent Go writes critical paths as evaluation sets and evaluation metrics in [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner), and runs them in the pre-release pipeline. These Runner quickstart cases cover common scenarios such as calculator, time tool, and compound-interest calculation. Their goal is clear: hold the baseline for tool selection and output forms. Once behavior drifts, the pipeline gives a failure signal at the earliest stage, and you can go directly back to the corresponding case and trace to locate the issue.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-    localevalresult "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-    localevalset "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    localmetric "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+    "github.com/aqcool/cool-agent-go/evaluation"
+    "github.com/aqcool/cool-agent-go/evaluation/evalresult"
+    localevalresult "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+    "github.com/aqcool/cool-agent-go/evaluation/evalset"
+    localevalset "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    localmetric "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+    "github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 func TestTool(t *testing.T) {
@@ -2178,13 +2178,13 @@ func TestTool(t *testing.T) {
 
 ## Summary
 
-This article introduced the evaluation capabilities of tRPC-Agent-Go and provided a usage path from a minimal example to engineering integration. Evaluation centers on `EvalSet` and `Metric`, unifying multi-turn conversations, tool calls, and final outputs into a repeatable evaluation flow, and producing structured `EvalResult` to support regression validation and issue localization.
+This article introduced the evaluation capabilities of Cool Agent Go and provided a usage path from a minimal example to engineering integration. Evaluation centers on `EvalSet` and `Metric`, unifying multi-turn conversations, tool calls, and final outputs into a repeatable evaluation flow, and producing structured `EvalResult` to support regression validation and issue localization.
 
 The framework supports deterministic comparison such as tool trajectory and final response, semantic evaluation based on LLM Judge, and rubric-based evaluation. It also uses `NumRuns`, `Trace` evaluation mode, callbacks, context injection, and case-level concurrent inference to reduce fluctuation and improve observability and runtime efficiency. At the same time, it retains extension points such as Manager, Registry, and Compare for integrating custom storage and metric systems. By preserving key paths as evaluation assets and bringing them into local debugging and pipeline regression, teams can continuously discover behavior drift during version iteration and reduce risk before release.
 
 ## References
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 
 **External References**:
 
@@ -2195,6 +2195,6 @@ The framework supports deterministic comparison such as tool trajectory and fina
 
 ## Usage and Communication
 
-You are welcome to use the tRPC-Agent-Go framework. For detailed documentation and examples, please visit the [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go).
+You are welcome to use the Cool Agent Go framework. For detailed documentation and examples, please visit the [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go).
 
 You are welcome to discuss framework usage experience, share best practices, and suggest improvements through GitHub Issues. Let's work together to advance Go in the field of AI Agents!

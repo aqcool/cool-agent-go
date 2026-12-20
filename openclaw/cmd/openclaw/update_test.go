@@ -22,7 +22,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/buildinfo"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/buildinfo"
 )
 
 func TestTopLevelRequestHelpers(t *testing.T) {
@@ -377,7 +377,7 @@ func TestFetchLatestReleaseVersion(t *testing.T) {
 		func(w http.ResponseWriter, r *http.Request) {
 			require.Equal(
 				t,
-				"/repos/trpc-group/trpc-agent-go/releases",
+				"/repos/aqcool/cool-agent-go/releases",
 				r.URL.Path,
 			)
 			_, _ = w.Write([]byte(`[
@@ -390,7 +390,7 @@ func TestFetchLatestReleaseVersion(t *testing.T) {
 	defer server.Close()
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	version, err := fetchLatestReleaseVersion(context.Background())
 	require.NoError(t, err)
@@ -401,9 +401,9 @@ func TestFetchLatestReleaseVersionFallsBackToFeed(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			switch r.URL.Path {
-			case "/repos/trpc-group/trpc-agent-go/releases":
+			case "/repos/aqcool/cool-agent-go/releases":
 				http.Error(w, "forbidden", http.StatusForbidden)
-			case "/trpc-group/trpc-agent-go/releases.atom":
+			case "/aqcool/cool-agent-go/releases.atom":
 				_, _ = w.Write([]byte(`
 <feed xmlns="http://www.w3.org/2005/Atom">
   <entry><title>v9.9.9</title></entry>
@@ -418,7 +418,7 @@ func TestFetchLatestReleaseVersionFallsBackToFeed(t *testing.T) {
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
 	t.Setenv(releaseDownloadBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	version, err := fetchLatestReleaseVersion(context.Background())
 	require.NoError(t, err)
@@ -429,9 +429,9 @@ func TestFetchLatestReleaseVersionErrors(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			switch r.URL.Path {
-			case "/repos/trpc-group/trpc-agent-go/releases":
+			case "/repos/aqcool/cool-agent-go/releases":
 				_, _ = w.Write([]byte("{"))
-			case "/trpc-group/trpc-agent-go/releases.atom":
+			case "/aqcool/cool-agent-go/releases.atom":
 				_, _ = w.Write([]byte(`
 <feed xmlns="http://www.w3.org/2005/Atom">
   <entry><title>v1.2.3</title></entry>
@@ -445,7 +445,7 @@ func TestFetchLatestReleaseVersionErrors(t *testing.T) {
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
 	t.Setenv(releaseDownloadBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	_, err := fetchLatestReleaseVersion(context.Background())
 	require.Error(t, err)
@@ -461,7 +461,7 @@ func TestUpgradeToLatestNoOpWhenAlreadyCurrent(t *testing.T) {
 	defer server.Close()
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	oldVersion := buildinfo.ReleaseVersion
 	buildinfo.ReleaseVersion = "v1.2.3"
@@ -509,7 +509,7 @@ func TestUpgradeToLatestReturnsBinaryDirError(t *testing.T) {
 	defer server.Close()
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	oldVersion := buildinfo.ReleaseVersion
 	buildinfo.ReleaseVersion = "v1.0.0"
@@ -546,7 +546,7 @@ func TestUpgradeToLatestInstallsLatestRelease(t *testing.T) {
 	defer server.Close()
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	oldVersion := buildinfo.ReleaseVersion
 	buildinfo.ReleaseVersion = "v1.0.0"
@@ -613,7 +613,7 @@ func TestRunUpgradeCommand(t *testing.T) {
 	defer server.Close()
 
 	t.Setenv(releaseAPIBaseURLEnvName, server.URL)
-	t.Setenv(releaseRepoEnvName, "trpc-group/trpc-agent-go")
+	t.Setenv(releaseRepoEnvName, "aqcool/cool-agent-go")
 
 	oldVersion := buildinfo.ReleaseVersion
 	buildinfo.ReleaseVersion = "v1.0.0"

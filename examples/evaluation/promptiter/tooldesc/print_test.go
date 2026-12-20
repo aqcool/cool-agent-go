@@ -13,7 +13,7 @@ import (
 	"os"
 	"testing"
 
-	promptiterengine "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	promptiterengine "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 func TestPrintSummaryAllowsPartialRoundData(t *testing.T) {

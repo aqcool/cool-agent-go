@@ -14,11 +14,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	coretaskrun "trpc.group/trpc-go/trpc-agent-go/agent/taskrun"
-	"trpc.group/trpc-go/trpc-agent-go/internal/gitworktree"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/agent"
+	coretaskrun "github.com/aqcool/cool-agent-go/agent/taskrun"
+	"github.com/aqcool/cool-agent-go/internal/gitworktree"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
 )
 
 type worktreeManager interface {

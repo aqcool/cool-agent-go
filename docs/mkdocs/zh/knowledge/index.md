@@ -4,7 +4,7 @@
 
 ## 概述
 
-Knowledge 是 tRPC-Agent-Go 框架中的知识管理系统，为 Agent 提供检索增强生成（Retrieval-Augmented Generation, RAG）能力。通过集成向量数据、embedding 模型和文档处理组件，Knowledge 系统能够帮助 Agent 访问和检索相关的知识信息，从而提供更准确、更有依据的响应。
+Knowledge 是 Cool Agent Go 框架中的知识管理系统，为 Agent 提供检索增强生成（Retrieval-Augmented Generation, RAG）能力。通过集成向量数据、embedding 模型和文档处理组件，Knowledge 系统能够帮助 Agent 访问和检索相关的知识信息，从而提供更准确、更有依据的响应。
 
 ### 使用模式
 
@@ -38,7 +38,7 @@ Knowledge 系统与 Agent 的集成方式：
 
 ## 快速开始
 
-> **完整示例**: [examples/knowledge/basic](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/basic)
+> **完整示例**: [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)
 
 ### 环境要求
 
@@ -62,22 +62,22 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/tool"
 
     // 如需支持 PDF 文件，需手动引入 PDF reader（独立 go.mod，避免引入不必要的第三方依赖）
-    // _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    // _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 func main() {
@@ -138,7 +138,7 @@ func main() {
 
 ## 核心概念
 
-[knowledge 模块](https://github.com/trpc-group/trpc-agent-go/tree/main/knowledge) 是 tRPC-Agent-Go 框架的知识管理核心，提供了完整的 RAG 能力。该模块采用模块化设计，支持多种文档源、向量存储后端和 embedding 模型。
+[knowledge 模块](https://github.com/aqcool/cool-agent-go/tree/main/knowledge) 是 Cool Agent Go 框架的知识管理核心，提供了完整的 RAG 能力。该模块采用模块化设计，支持多种文档源、向量存储后端和 embedding 模型。
 
 ```
 knowledge/
@@ -200,7 +200,7 @@ Knowledge 系统提供了搜索工具，可以将知识库能力集成到 Agent 
 simport (
     "context"
     "log"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // 创建 Knowledge 实例
@@ -224,7 +224,7 @@ if err := kb.Load(context.Background()); err != nil {
 
 ```go
 import (
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 searchTool := knowledgetool.NewKnowledgeSearchTool(
@@ -244,8 +244,8 @@ searchTool := knowledgetool.NewKnowledgeSearchTool(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 // 方式一（推荐）：自动获取所有源的元数据信息（用于智能过滤）
@@ -298,8 +298,8 @@ filterSearchTool := knowledgetool.NewAgenticFilterSearchTool(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 llmAgent := llmagent.New(
@@ -317,7 +317,7 @@ llmAgent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 llmAgent := llmagent.New(
@@ -332,7 +332,7 @@ llmAgent := llmagent.New(
 Knowledge 支持批量文档处理和并发加载，可以显著提升大量文档的处理性能：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 err := kb.Load(ctx,
     knowledge.WithShowProgress(true),      // 打印进度日志
@@ -374,14 +374,14 @@ err := kb.Load(ctx,
 > - 每个输入仍然对应且只对应一个向量，并按响应索引还原到原输入。同一段文本单独 embedding 与放在批次中 embedding 是否得到完全相同的向量，取决于具体 provider，框架不做这个保证
 > - 批量的确定收益是减少 embedding 请求数。它不改变输入文本和模型，也不减少向量库的写入次数；端到端吞吐是否提升需要在自己的负载上实测
 
-[批量 Embedding 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/batch-embedding)会对同一个文件分别在不带和带批量大小的情况下各加载一次，并打印两次加载各自发出的 embedding 请求数。
+[批量 Embedding 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding)会对同一个文件分别在不带和带批量大小的情况下各加载一次，并打印两次加载各自发出的 embedding 请求数。
 
 ### 加载进度回调
 
 通过 `WithLoadProgressCallback` 可以注册一个结构化的进度回调函数，用于驱动自定义 UI、指标采集或其他可观测性集成，无需解析日志输出：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 err := kb.Load(ctx,
     knowledge.WithLoadProgressCallback(func(ctx context.Context, evt knowledge.LoadProgressEvent) {
@@ -417,11 +417,11 @@ err := kb.Load(ctx,
 
 > **注意**：当使用并发加载时（`WithSourceConcurrency > 1` 或 `WithDocConcurrency > 1`），回调可能从多个 goroutine 并发调用，调用方需自行同步回调内部访问的共享状态。
 
-完整示例参见 [examples/knowledge/basic](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/basic)，其中演示了基于进度回调实现的多行进度条 UI。
+完整示例参见 [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)，其中演示了基于进度回调实现的多行进度条 UI。
 
 ## 评测对比
 
-我们使用 [RAGAS](https://docs.ragas.io/) 框架对 tRPC-Agent-Go、LangChain、Agno 和 CrewAI 进行了全面的 RAG 质量评测。
+我们使用 [RAGAS](https://docs.ragas.io/) 框架对 Cool Agent Go、LangChain、Agno 和 CrewAI 进行了全面的 RAG 质量评测。
 
 
 > **详细文档**: 完整的评测方案、参数配置和结果分析请参考 [knowledge/README.zh_CN.md](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/knowledge/README.zh_CN.md)
@@ -431,7 +431,7 @@ err := kb.Load(ctx,
 
 - **数据集**: HuggingFace 文档数据集（[m-ric/huggingface_doc](https://huggingface.co/datasets/m-ric/huggingface_doc)）
 - **评估指标**: 7 项 RAGAS 标准指标（Faithfulness、Answer Relevancy、Context Precision 等）
-- **对比对象**: tRPC-Agent-Go vs LangChain vs Agno vs CrewAI，使用相同的配置参数
+- **对比对象**: Cool Agent Go vs LangChain vs Agno vs CrewAI，使用相同的配置参数
 
 ### 配置对齐
 
@@ -449,7 +449,7 @@ err := kb.Load(ctx,
 
 ### 面向特定语料的 Contextual Retrieval 试验
 
-[Contextual Retrieval 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/contextual-retrieval)基于现有公开的 `source.Source` 和 `document.Document.EmbeddingText` 契约，对比原始索引文本与加入上下文后的索引文本，同时仍向 Agent 返回原始 chunk 内容。
+[Contextual Retrieval 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval)基于现有公开的 `source.Source` 和 `document.Document.EmbeddingText` 契约，对比原始索引文本与加入上下文后的索引文本，同时仍向 Agent 返回原始 chunk 内容。
 
 这是按语料选择启用的评估方案，不是 Knowledge 的默认行为，也不代表对所有任务均有收益。配对试验需保持模型、Embedder、分块方式、向量存储、检索设置、查询集和评测协议一致；在将父文档发送给配置的上下文模型前，请先阅读示例中的数据处理和成本说明。
 

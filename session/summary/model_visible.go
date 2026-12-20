@@ -12,10 +12,10 @@ package summary
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/summaryview"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummarycontext "trpc.group/trpc-go/trpc-agent-go/session/internal/summarycontext"
-	isummaryscope "trpc.group/trpc-go/trpc-agent-go/session/internal/summaryscope"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/session"
+	isummarycontext "github.com/aqcool/cool-agent-go/session/internal/summarycontext"
+	isummaryscope "github.com/aqcool/cool-agent-go/session/internal/summaryscope"
 )
 
 type modelVisibleItemsContextKey struct{}

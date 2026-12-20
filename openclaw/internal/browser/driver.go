@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	mcptool "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/tool"
+	mcptool "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 const (

@@ -22,7 +22,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/evolution"
 )
 
 func writeEvolutionTestRevisions(t *testing.T, dir string) {

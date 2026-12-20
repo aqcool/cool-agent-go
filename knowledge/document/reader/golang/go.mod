@@ -1,12 +1,12 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang
+module github.com/aqcool/cool-agent-go/knowledge/document/reader/golang
 
 go 1.21
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../../..
+replace github.com/aqcool/cool-agent-go => ../../../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	golang.org/x/tools v0.21.1-0.20240508182429-e35e4ccd0d2d
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

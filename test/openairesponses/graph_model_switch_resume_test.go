@@ -22,15 +22,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/graph"
+	graphsqlite "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+	"github.com/aqcool/cool-agent-go/model"
+	responses "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/tool"
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	graphsqlite "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	responses "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestGraphModelSwitchRetriesFailedRequestFromLatestCheckpoint(t *testing.T) {

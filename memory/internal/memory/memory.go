@@ -22,11 +22,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/extractor"
+	memorytool "github.com/aqcool/cool-agent-go/memory/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/go-ego/gse"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	memorytool "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 var (

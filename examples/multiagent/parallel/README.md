@@ -1,6 +1,6 @@
 # Parallel Multi-Agent Example
 
-This example demonstrates how to create and coordinate multiple agents working in **true parallel** using the trpc-agent-go framework. It showcases the handling of interleaved event streams from concurrent agents that analyze **different aspects** of the same problem simultaneously.
+This example demonstrates how to create and coordinate multiple agents working in **true parallel** using the cool-agent-go framework. It showcases the handling of interleaved event streams from concurrent agents that analyze **different aspects** of the same problem simultaneously.
 
 ## Overview
 

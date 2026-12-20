@@ -17,10 +17,10 @@ import (
 	"reflect"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/state/statecopy"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/statecopy"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const stateKey = "trpc_agent.summary.model_visible_view"

@@ -13,7 +13,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 func TestCodeExecutorForInvocation_NilInvocation(t *testing.T) {

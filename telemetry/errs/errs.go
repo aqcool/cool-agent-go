@@ -7,7 +7,7 @@
 // Package errs provides helpers to convert between the agent ResponseError
 package errs
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // ToResponseError converts an error to a ResponseError.
 var ToResponseError = func(err error) *model.ResponseError {

@@ -15,7 +15,7 @@
 - `gen_ai.client.operation.duration`：当前 workflow 观测对象自身的执行耗时。
 - `gen_ai.workflow.elapsed_time`：当前 workflow 观测对象相对某两个生命周期点的累计耗时。
 
-trpc-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen_ai.workflow.id/name/type` 标识当前 graph node，而不是额外引入 `workflow -> node` 层级。
+cool-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen_ai.workflow.id/name/type` 标识当前 graph node，而不是额外引入 `workflow -> node` 层级。
 
 ## 监控项
 
@@ -68,7 +68,7 @@ trpc-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen
 
 `gen_ai.client.operation.duration` 从 graph executor 记录的 node start time 开始，到节点最终 complete 或 error 为止。
 
-`gen_ai.workflow.elapsed_time` 是可选的相对耗时指标；只有上报该指标时，才需要同时填写 `gen_ai.workflow.elapsed.from` 和 `gen_ai.workflow.elapsed.to` 描述计算口径。当前 trpc-agent-go 初始映射为：
+`gen_ai.workflow.elapsed_time` 是可选的相对耗时指标；只有上报该指标时，才需要同时填写 `gen_ai.workflow.elapsed.from` 和 `gen_ai.workflow.elapsed.to` 描述计算口径。当前 cool-agent-go 初始映射为：
 
 - `gen_ai.workflow.elapsed.from=root_workflow.start`：本次 root workflow 执行窗口开始。当前实现对应本次 graph `Execute()` start。
 - `gen_ai.workflow.elapsed.to=current_workflow.end`：当前 workflow 观测对象结束。当前实现对应当前 graph node 最终 complete 或 error。

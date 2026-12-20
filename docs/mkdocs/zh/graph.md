@@ -115,7 +115,7 @@ graphAgent, err := graphagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 创建状态模式
@@ -139,7 +139,7 @@ graph := graph.New(schema)
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 节点函数签名
@@ -160,7 +160,7 @@ node := &graph.Node{
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 状态是一个键值对映射
@@ -211,7 +211,7 @@ Graph 包提供了一些内置状态键，主要用于系统内部通信：
 import (
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 创建状态模式
@@ -289,8 +289,8 @@ schema.AddField("counter", graph.StateField{
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -366,7 +366,7 @@ func preprocess(ctx context.Context, state graph.State) (any, error) {
 
 #### 状态键常量与来源（可直接引用）
 
-- 导入包：`import "trpc.group/trpc-go/trpc-agent-go/graph"`
+- 导入包：`import "github.com/aqcool/cool-agent-go/graph"`
 - 常量定义位置：`graph/state.go`
 
 - 用户可见、常用键
@@ -402,7 +402,7 @@ func preprocess(ctx context.Context, state graph.State) (any, error) {
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func myNode(ctx context.Context, state graph.State) (any, error) {
@@ -415,7 +415,7 @@ func myNode(ctx context.Context, state graph.State) (any, error) {
 
 #### 事件元数据键（StateDelta）
 
-- 导入包：`import "trpc.group/trpc-go/trpc-agent-go/graph"`
+- 导入包：`import "github.com/aqcool/cool-agent-go/graph"`
 - 常量定义位置：`graph/events.go`
 
 - 模型元数据：`_model_metadata` → `graph.MetadataKeyModel`（结构体 `graph.ModelExecutionMetadata`）
@@ -567,11 +567,11 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -1055,9 +1055,9 @@ stateGraph.AddLLMNode("answer", mdl,
   跨会话保留的配置，请通过 SessionService（会话服务）更新
   `user:*`/`app:*`。
 - 为什么推荐用 SetState：LLM 节点从图状态里的会话对象读取并展开占位符，使用 `sess.SetState` 可避免不安全的并发 map 访问。
-- 服务侧护栏：内存实现禁止通过“更新用户态”的接口写 `temp:*`（以及 `app:*` via user updater），见 [session/inmemory/service.go](https://github.com/trpc-group/trpc-agent-go/blob/main/session/inmemory/service.go)。
+- 服务侧护栏：内存实现禁止通过“更新用户态”的接口写 `temp:*`（以及 `app:*` via user updater），见 [session/inmemory/service.go](https://github.com/aqcool/cool-agent-go/blob/main/session/inmemory/service.go)。
 - 并发建议：并行分支不要同时改同一批 `session.State` 键；建议汇总到单节点合并后一次写入，或先放图状态再一次写到 `temp:*`。
-- 可观测性：若希望在完成事件中看到摘要，可额外把精简信息放入图状态（如 `metadata`）；最终事件会序列化非内部的最终状态，见 [graph/events.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/events.go)。
+- 可观测性：若希望在完成事件中看到摘要，可额外把精简信息放入图状态（如 `metadata`）；最终事件会序列化非内部的最终状态，见 [graph/events.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/events.go)。
 
 #### 通过 Reducer 与 MessageOp 实现的原子更新
 
@@ -1670,7 +1670,7 @@ stateGraph.AddToolsNode(
 - 当前仅对 `CallableTool` 生效；`StreamableTool` 暂不支持。
 - 重试只作用于当前这次工具调用，不会重跑整个 ToolsNode。
 - 默认判定只重试常见瞬时 raw error；如果需要覆盖结果级失败，可通过 `tool.RetryPolicy.RetryOn` 自定义。
-- 可运行示例见 [examples/graph/tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/tool_call_retry)。
+- 可运行示例见 [examples/graph/tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/tool_call_retry)。
 
 **工具调用配对机制与二次进入 LLM：**
 
@@ -1779,7 +1779,7 @@ schema := graph.MessagesStateSchema()
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 推荐：使用自定义状态键
@@ -1803,7 +1803,7 @@ return graph.State{
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 获取用户输入（由系统自动设置）
@@ -1848,7 +1848,7 @@ Graph 包通过中断和恢复功能支持人机协作 (HITL) 工作流。这使
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 创建一个可以中断执行等待人工输入的节点
@@ -1871,13 +1871,13 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 非导出常量，避免魔法字符串
@@ -2075,7 +2075,7 @@ Runner 会话后端可选项：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 sess, _ := redis.NewService(redis.WithRedisClientURL("redis://localhost:6379"))
@@ -2093,7 +2093,7 @@ ga, err := graphagent.New(
     graphagent.WithChannelBufferSize(512),
     graphagent.WithCheckpointSaver(saver),
     graphagent.WithSubAgents([]agent.Agent{subAgent}), // 配置子 Agent
-    graphagent.WithAgentCallbacks(agent.NewCallbacks()), // 注意：结构化回调 API 需要 trpc-agent-go >= 0.6.0
+    graphagent.WithAgentCallbacks(agent.NewCallbacks()), // 注意：结构化回调 API 需要 cool-agent-go >= 0.6.0
     // 设置传给模型的消息过滤模式，最终传给模型的消息需同时满足
     // WithMessageTimelineFilterMode 与 WithMessageBranchFilterMode 条件
     // 时间维度过滤条件
@@ -2126,7 +2126,7 @@ GraphAgent 采用 Schema + Reducer 模式管理状态。先明确状态结构与
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.MessagesStateSchema()
@@ -2150,7 +2150,7 @@ schema := graph.MessagesStateSchema()
 ```go
 import (
     "reflect"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.NewStateSchema()
@@ -2188,7 +2188,7 @@ GraphAgent 提供了四种内置节点类型：
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -2211,8 +2211,8 @@ sg.AddNode(nodeProcess, func(ctx context.Context, state graph.State) (any, error
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const (
@@ -2245,14 +2245,14 @@ sg.AddLLMNode(llmNodeAssistant, model, llmSystemPrompt, tools)
 
 参考：
 
-- Graph 接口（缓存与策略的访问/设置）：[graph/graph.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/graph.go)
+- Graph 接口（缓存与策略的访问/设置）：[graph/graph.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/graph.go)
 - 默认策略与内存后端实现：
-  - 接口/策略与默认键函数（规范化 JSON + SHA‑256）：[graph/cache.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache.go)
-  - 内存缓存（InMemoryCache）并发安全实现（读写锁 + 深拷贝）：[graph/cache.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache.go)
+  - 接口/策略与默认键函数（规范化 JSON + SHA‑256）：[graph/cache.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache.go)
+  - 内存缓存（InMemoryCache）并发安全实现（读写锁 + 深拷贝）：[graph/cache.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache.go)
 - 执行器：
-  - 节点执行前尝试 Get，命中则跳过节点函数执行，仅触发 after 回调与写出（Writes）：[graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
-  - 正常执行成功后写入缓存（Set）：[graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
-  - 节点完成事件中附带 `_cache_hit` 观察标记（命中时插入 `StateDelta["_cache_hit"]=true`）：[graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
+  - 节点执行前尝试 Get，命中则跳过节点函数执行，仅触发 after 回调与写出（Writes）：[graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
+  - 正常执行成功后写入缓存（Set）：[graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
+  - 节点完成事件中附带 `_cache_hit` 观察标记（命中时插入 `StateDelta["_cache_hit"]=true`）：[graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
 
 最小用法：
 
@@ -2282,7 +2282,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2315,7 +2315,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2343,7 +2343,7 @@ func build() (*graph.Graph, error) {
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2367,7 +2367,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2394,7 +2394,7 @@ func build() (*graph.Graph, error) {
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func clear(sg *graph.StateGraph) {
@@ -2414,9 +2414,9 @@ package main
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func runAndReadHits(executor *graph.Executor, initial graph.State) error {
@@ -2441,7 +2441,7 @@ func runAndReadHits(executor *graph.Executor, initial graph.State) error {
 
 - 仅对“纯函数（相同输入 → 相同输出，无外部副作用）”节点开启缓存，避免语义错误。
 - TTL（Time To Live）为 0 表示不过期，需防止内存增长；生产建议使用持久化后端（如 Redis/SQLite）与定期清理。
-- 键函数会“净化输入”后再规范化序列化，避免把会话、执行上下文等“易变/不可序列化”值纳入键，提升命中率、避免错误（见 [graph/cache_key.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache_key.go)）。
+- 键函数会“净化输入”后再规范化序列化，避免把会话、执行上下文等“易变/不可序列化”值纳入键，提升命中率、避免错误（见 [graph/cache_key.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache_key.go)）。
 - 代码更新后可调用 `ClearCache("nodeID")` 清理旧缓存，或在键/命名空间中引入“函数标识符/版本”维度。
 
 Runner + GraphAgent 环境使用示例：
@@ -2458,12 +2458,12 @@ import (
     "strings"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -2519,7 +2519,7 @@ func atoi(s string) int { var n int; fmt.Sscanf(s, "%d", &n); return n }
 
 示例：
 
-- 交互式（Interactive）+ Runner + GraphAgent 演示：`examples/graph/nodecache`，入口 [examples/graph/nodecache/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/graph/nodecache/main.go)
+- 交互式（Interactive）+ Runner + GraphAgent 演示：`examples/graph/nodecache`，入口 [examples/graph/nodecache/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/graph/nodecache/main.go)
 
 #### Tools 节点
 
@@ -2527,7 +2527,7 @@ func atoi(s string) int { var n int; fmt.Sscanf(s, "%d", &n); return n }
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeTools = "tools"
@@ -2593,8 +2593,8 @@ sg.AddNode("collect_tool_results", func(ctx context.Context, s graph.State) (any
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 const (
@@ -2619,7 +2619,7 @@ graphAgent, _ := graphagent.New(graphAgentNameMain, g,
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3256,7 +3256,7 @@ exec, err := graph.NewExecutor(g,
 
 ## 与多 Agent 系统集成
 
-GraphAgent 的设计初衷就是成为 tRPC-Agent-Go 多 Agent 生态的一部分，而不是独立存在。它实现了标准的 Agent 接口，可以和其他 Agent 类型无缝协作。
+GraphAgent 的设计初衷就是成为 Cool Agent Go 多 Agent 生态的一部分，而不是独立存在。它实现了标准的 Agent 接口，可以和其他 Agent 类型无缝协作。
 
 ### GraphAgent 作为 Agent
 
@@ -3264,8 +3264,8 @@ GraphAgent 实现了标准 Agent 接口：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
 )
 
 // 可以直接在 ChainAgent, ParallelAgent, CycleAgent 中使用
@@ -3355,8 +3355,8 @@ flowchart LR
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 // 创建子 Agent
@@ -3424,10 +3424,10 @@ sg.AddAgentNode("orchestrator",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 sg := graph.NewStateGraph(schema)
@@ -3721,8 +3721,8 @@ LLM 节点内置了一套固定的输入选择逻辑（无需额外配置）：
 ```go
 // OneShot（graph.StateKeyOneShotMessages）：完全覆盖本轮输入（包含 system/user），适合“前置节点构造完整 prompt”
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -3745,7 +3745,7 @@ sg.AddNode("prepare_prompt", func(ctx context.Context, s graph.State) (any, erro
 import (
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3764,7 +3764,7 @@ sg.AddNode("clean_input", func(ctx context.Context, s graph.State) (any, error) 
 ```go
 // Messages-only（graph.StateKeyMessages）：工具回路返回后，graph.StateKeyUserInput 已清空；LLM 仅基于 graph.StateKeyMessages（含 tool 响应）继续推理
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3795,7 +3795,7 @@ GraphAgent 会把当前 `*session.Session` 放入状态（`graph.StateKeySession
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 这样的图结构会自动并行执行
@@ -3920,12 +3920,12 @@ import (
     "database/sql"
 
     _ "github.com/mattn/go-sqlite3"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/redis"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/redis"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // 配置检查点
@@ -4087,9 +4087,9 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -4245,7 +4245,7 @@ sg.AddConditionalEdges(nodeExternalGate, routeAfterExternalGate, map[string]stri
 ```go
 import (
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range eventCh {
@@ -4290,7 +4290,7 @@ for ev := range eventCh {
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeIDWatch = "ask"
@@ -4363,7 +4363,7 @@ eventCh, err := r.Run(ctx, userID, sessionID, message,
 import (
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range events {
@@ -4398,8 +4398,8 @@ import (
     "context"
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -4452,7 +4452,7 @@ func buildGraph() (*graph.Graph, error) {
 建议：
 
 - 仅输出必要键，控制负载与敏感信息；
-- 内部/易变键不会被序列化到最终快照，亦不建议外发（参考 [graph/internal_keys.go:16](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/internal_keys.go#L16)）；
+- 内部/易变键不会被序列化到最终快照，亦不建议外发（参考 [graph/keys.go:116](https://github.com/aqcool/cool-agent-go/blob/main/graph/keys.go#L116)）；
 - 文本类中间结果优先复用模型流式事件（`choice.Delta.Content`）。
 
 #### 将节点错误视为“非致命”并继续执行
@@ -4485,7 +4485,7 @@ import (
     "errors"
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -4566,7 +4566,7 @@ func buildGraph() (*graph.Graph, error) {
 `Response.Error` 支持 `Code` 字段，你可以在消费事件时根据 `Code` 做不同逻辑处理：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/graph"
+import "github.com/aqcool/cool-agent-go/graph"
 
 for ev := range eventCh {
     if ev.Response == nil || ev.Response.Error == nil {
@@ -4609,12 +4609,12 @@ for ev := range eventCh {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // 方式一：构造回调并注册（推荐）
-// 注意：结构化回调 API 需要 trpc-agent-go >= 0.6.0
+// 注意：结构化回调 API 需要 cool-agent-go >= 0.6.0
 cb := agent.NewCallbacks().
     RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
         // 返回非空 CustomResponse 可直接短路此轮执行
@@ -4761,8 +4761,8 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func buildApprovalWorkflow() (*graph.Graph, error) {
@@ -4845,7 +4845,7 @@ func buildApprovalWorkflow() (*graph.Graph, error) {
 
 ## 参考与示例
 
-- 代码仓库: https://github.com/trpc-group/trpc-agent-go
+- 代码仓库: https://github.com/aqcool/cool-agent-go
 - Graph 示例: `examples/graph` 目录（基础/并行/多轮/中断与恢复等）
   - I/O 约定：`io_conventions`、`io_conventions_tools`
   - 并行 / 扇出：`parallel`、`fanout`、`diamond`

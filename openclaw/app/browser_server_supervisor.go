@@ -26,9 +26,9 @@ import (
 	"syscall"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/admin"
-	ocbrowser "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/browser"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/admin"
+	ocbrowser "github.com/aqcool/cool-agent-go/openclaw/internal/browser"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

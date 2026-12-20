@@ -50,11 +50,11 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -70,7 +70,7 @@ func main() {
 
 	// 3. Create Runner.
 	r := runner.NewRunner("my-app", a)
-	defer r.Close()  // Ensure cleanup (trpc-agent-go >= v0.5.0)
+	defer r.Close()  // Ensure cleanup (cool-agent-go >= v0.5.0)
 
 	// 4. Run conversation.
 	ctx := context.Background()
@@ -351,7 +351,7 @@ will apply automatically to all agents, tools, and model calls executed by that
 Runner.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/plugin"
+import "github.com/aqcool/cool-agent-go/plugin"
 
 r := runner.NewRunner("my-app", a,
     runner.WithPlugins(
@@ -770,7 +770,7 @@ Only the current pending round is eligible for execution during resume.
 and the last event is A's result, Runner skips tool recovery and reports B's
 missing result before sending a Responses request. Send a new user message in
 the same session to continue with A's recorded result and B's outcome marked
-unknown, without rerunning either tool. [Recovery tracking issue](https://github.com/trpc-group/trpc-agent-go/issues/2757) · [Responses tool recovery](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/sdkv3/responses/README.md#tool-recovery-boundaries)
+unknown, without rerunning either tool. [Recovery tracking issue](https://github.com/trpc-group/trpc-agent-go/issues/2757) · [Responses tool recovery](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/sdkv3/responses/README.md#tool-recovery-boundaries)
 
 #### Tool Call Arguments Auto Repair
 
@@ -830,7 +830,7 @@ The signature of `UserMessageRewriter` is:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type UserMessageRewriter func(
@@ -862,8 +862,8 @@ Example:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 func rewriteUserMessage(
@@ -909,7 +909,7 @@ eventChan, err := r.Run(
 )
 ```
 
-A complete example is available at [examples/usermessagerewriter](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/usermessagerewriter).
+A complete example is available at [examples/usermessagerewriter](https://github.com/aqcool/cool-agent-go/tree/main/examples/usermessagerewriter).
 
 #### Inject Per-run Context Messages (non-persistent)
 
@@ -993,7 +993,7 @@ For convenience, Runner now propagates the graph’s final snapshot into this la
 event. You can extract the final textual output via `graph.StateKeyLastResponse`:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/graph"
+import "github.com/aqcool/cool-agent-go/graph"
 
 for e := range eventChan {
     if e.IsRunnerCompletion() {
@@ -1055,9 +1055,9 @@ import (
     "encoding/json"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const stateKeyNodeFatal = "node_fatal_error"
@@ -1346,7 +1346,7 @@ parts or UI progress events, remain the application's responsibility.
 ### In-memory Session (Default)
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 sessionService := inmemory.NewSessionService()
 r := runner.NewRunner("app", agent,
@@ -1356,7 +1356,7 @@ r := runner.NewRunner("app", agent,
 ### Redis Session (Distributed)
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // Create Redis session service.
 sessionService, err := redis.NewService(
@@ -1477,7 +1477,7 @@ r := runner.NewRunner("my-app", agent)
 Runner can execute complex multi-Agent structures (see multiagent.md for details):
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+import "github.com/aqcool/cool-agent-go/agent/chainagent"
 
 // Create a multi-Agent pipeline.
 multiAgent := chainagent.New("pipeline",
@@ -1503,7 +1503,7 @@ Runner uses a few related but different completion signals:
 ### Event Types
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/event"
+import "github.com/aqcool/cool-agent-go/event"
 
 for event := range eventChan {
     // Error event.
@@ -1772,7 +1772,7 @@ See runnable demos:
 
 #### 🔒 Closing Runner (Important)
 
-**You MUST call `Close()` when the Runner is no longer needed to prevent goroutine leaks(`trpc-agent-go >= v0.5.0`).**
+**You MUST call `Close()` when the Runner is no longer needed to prevent goroutine leaks(`cool-agent-go >= v0.5.0`).**
 
 **Runner Only Closes Resources It Created**
 
@@ -1785,7 +1785,7 @@ If you don't call `Close()` on a Runner that owns an inmemory Session Service, t
 ```go
 // ✅ Recommended: Use defer to ensure cleanup
 r := runner.NewRunner("my-app", agent)
-defer r.Close()  // Ensure cleanup on function exit (trpc-agent-go >= v0.5.0)
+defer r.Close()  // Ensure cleanup on function exit (cool-agent-go >= v0.5.0)
 
 // Use the runner
 eventChan, err := r.Run(ctx, userID, sessionID, message)
@@ -1811,7 +1811,7 @@ defer sessionService.Close()  // YOU are responsible for closing it
 // Runner uses but doesn't own this session service
 r := runner.NewRunner("my-app", agent,
 	runner.WithSessionService(sessionService))
-defer r.Close()  // This will NOT close sessionService (you provided it) (trpc-agent-go >= v0.5.0)
+defer r.Close()  // This will NOT close sessionService (you provided it) (cool-agent-go >= v0.5.0)
 
 // ... use the runner
 ```
@@ -1837,7 +1837,7 @@ func (s *Service) Start() error {
 // Call Close when shutting down the service
 func (s *Service) Stop() error {
 	// Close runner (which closes its owned inmemory session service)
-    // trpc-agent-go >= v0.5.0
+    // cool-agent-go >= v0.5.0
 	if err := s.runner.Close(); err != nil {
 		return err
 	}
@@ -1886,8 +1886,8 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // Check whether Runner works properly.
@@ -1922,11 +1922,11 @@ The example below uses [llm_rubric_response](evaluation/evaluator.md#llm-rubric-
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 qualityMetric := &metric.EvalMetric{
@@ -2035,7 +2035,7 @@ bestOfNOpt, err := bestofn.NewRunnerOption(
 )
 ```
 
-For a complete example that uses [llm_verifier_pairwise](evaluation/evaluator.md#llm-pairwise-comparison-evaluator) as the candidate selection metric, see [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier).
+For a complete example that uses [llm_verifier_pairwise](evaluation/evaluator.md#llm-pairwise-comparison-evaluator) as the candidate selection metric, see [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier).
 
 At runtime, Runner creates multiple candidate runs based on the current user message and Session. Each candidate run calls the same Agent, and candidate traces are then converted into [EvalCase](evaluation/evalset.md#evalset) for evaluation. After selection completes, the outer Session commits only the selected candidate's run events. The caller receives the selected candidate events and the normal completion event. If the Agent enables streaming output, candidate events first enter an internal buffer, and the caller receives the selected candidate's streaming chunks after selection completes.
 
@@ -2051,8 +2051,8 @@ Expose the [tRPC-Agent API](trpcagent.md) on the user service side first:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
@@ -2073,8 +2073,8 @@ Create the remote Runner on the platform side:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	"github.com/aqcool/cool-agent-go/model"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 remoteRunner, err := trpcagentrunner.New(
@@ -2132,4 +2132,4 @@ eventChan, err := r.Run(
 
 ## 📝 Summary
 
-The Runner component is a core part of the tRPC-Agent-Go framework, providing complete conversation management and Agent orchestration capabilities. By properly using session management, tool integration, and event handling, you can build powerful intelligent conversational applications.
+The Runner component is a core part of the Cool Agent Go framework, providing complete conversation management and Agent orchestration capabilities. By properly using session management, tool integration, and event handling, you can build powerful intelligent conversational applications.

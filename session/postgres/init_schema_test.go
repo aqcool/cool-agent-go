@@ -14,9 +14,9 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
 )
 
 // TestTableExists_TableFound tests tableExists when table exists

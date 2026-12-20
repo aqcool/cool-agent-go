@@ -49,7 +49,7 @@ It's also recommended to add build constraints at the beginning of your code fil
 
 ## Quick Start
 
-> **Complete Example**: [examples/knowledge/features/OCR](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/OCR)
+> **Complete Example**: [examples/knowledge/features/OCR](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/OCR)
 
 ### Basic Usage
 
@@ -57,13 +57,13 @@ It's also recommended to add build constraints at the beginning of your code fil
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/ocr/tesseract"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    dirsource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/dir"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/ocr/tesseract"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
     
     // Import PDF reader to support PDF file parsing
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/pdf"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 func main() {

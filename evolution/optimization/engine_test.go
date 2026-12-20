@@ -20,10 +20,10 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/aqcool/cool-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/skill"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
 )
 
 type optimizerSkillRepository struct {

@@ -1,4 +1,4 @@
-# tRPC-Agent-Go：打造企业级安全可控的 OpenClaw Runtime
+# Cool Agent Go：打造企业级安全可控的 OpenClaw Runtime
 
 ## 导语
 
@@ -12,18 +12,18 @@
 
 ## 前言
 
-> tRPC-Agent-Go 是 tRPC-Go 团队推出的面向 Go 语言的自主式多
+> Cool Agent Go 是 tRPC-Go 团队推出的面向 Go 语言的自主式多
 > Agent 框架，具备工具调用、会话与记忆管理、制品管理、多
 > Agent 协同、图编排、知识库与可观测等能力。  
 >
 > GitHub 开源仓库：
-> [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)  
+> [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)<br>
 >
 > `openclaw` 目录：
-> [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)
+> [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)
 
-tRPC-Agent-Go 中的 `openclaw` 并不是对官方 OpenClaw 的工程结构、
-协议细节和运行时实现做一比一复刻，而是基于 tRPC-Agent-Go 已有抽象，
+Cool Agent Go 中的 `openclaw` 并不是对官方 OpenClaw 的工程结构、
+协议细节和运行时实现做一比一复刻，而是基于 Cool Agent Go 已有抽象，
 对“长期运行、多入口接入、持续调度、工具与技能可扩展”的
 OpenClaw 形态进行一次 Go 化落地。它的重点不是重新定义一套
 Agent 框架，而是把既有能力装配成更接近真实助手产品的运行时外壳。
@@ -31,15 +31,15 @@ Agent 框架，而是把既有能力装配成更接近真实助手产品的运�
 如果你第一次打开这个仓库，推荐先看下面几个入口：
 
 - 仓库根目录：
-  [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+  [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 - `openclaw` 目录：
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)
 - 参考配置：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/openclaw.yaml](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/openclaw.yaml)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/openclaw.yaml](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/openclaw.yaml)
 - 扩展文档：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/EXTENDING.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/EXTENDING.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/EXTENDING.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/EXTENDING.md)
 - 集成文档：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INTEGRATIONS.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INTEGRATIONS.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/INTEGRATIONS.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/INTEGRATIONS.md)
 
 这几份材料合起来，基本覆盖了三个问题：
 
@@ -70,7 +70,7 @@ Agent 框架，而是把既有能力装配成更接近真实助手产品的运�
 把 Gateway、Session、Memory、Tool、文件处理、
 调度与管理面组织成一个可长期运行的系统。
 
-tRPC-Agent-Go 中的 `openclaw` 正是在这个背景下出现的。
+Cool Agent Go 中的 `openclaw` 正是在这个背景下出现的。
 它把 `Runner` 作为执行中心，把 `Session` 与 `Memory`
 作为状态底座，把 Tool、Skill、ToolSet 与执行器
 作为能力扩展点，再在外围补上 Gateway、Channel、Cron、
@@ -88,7 +88,7 @@ tRPC-Agent-Go 中的 `openclaw` 正是在这个背景下出现的。
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -127,7 +127,7 @@ openclaw
 先准备下面几项：
 
 - Go 开发环境
-- tRPC-Agent-Go 仓库代码
+- Cool Agent Go 仓库代码
 - 一个消息入口凭证，文中示例使用 Telegram Bot Token
 - 一个可访问的模型服务，或者临时使用 `mock` 模式
 
@@ -399,7 +399,7 @@ flowchart TB
         UPLOADS[Upload Store]
     end
 
-    subgraph tRPC-Agent-Go
+    subgraph Cool Agent Go
         RUNNER[Runner]
         AGENT[LLMAgent / Claude Code Agent]
         SESSION[Session Service]
@@ -450,7 +450,7 @@ flowchart TB
 5. Gateway 把回复结果交还给 Channel，
    再由它发送回外部平台。
 
-在 tRPC-Agent-Go `openclaw` 的实现里，
+在 Cool Agent Go `openclaw` 的实现里，
 它承担的不是重新定义 Agent，
 而是把 Agent 放入一个可长期运行、可持续扩展的系统边界中。
 
@@ -517,7 +517,7 @@ URL 输入会经过协议和域名校验，音频也会尽量转换到模型
 ### Channel
 
 Channel 是运行时与外部世界之间最直接的接口。
-在 tRPC-Agent-Go `openclaw` 的实现里，它承担的是平台协议适配角色，
+在 Cool Agent Go `openclaw` 的实现里，它承担的是平台协议适配角色，
 把某个平台的消息协议转成 Gateway 可理解的请求，
 再把 Gateway 的回复转回对应平台的发送格式。
 
@@ -594,7 +594,7 @@ memory:
 
 ### Agent 运行时能力
 
-Gateway 之后，`openclaw` 直接复用 tRPC-Agent-Go 现有的执行体系。
+Gateway 之后，`openclaw` 直接复用 Cool Agent Go 现有的执行体系。
 当前实现中，可配置的核心能力包括：
 
 - Agent 类型：`llm`、`claude-code`
@@ -682,7 +682,7 @@ flowchart LR
 底层依赖、执行核心与外围入口各自分层清晰。
 Model 仍由 `model` 实现提供，
 Session 与 Memory 仍由各自后端提供，
-Tool、ToolSet 与 Skill 仍走 tRPC-Agent-Go 原生体系，
+Tool、ToolSet 与 Skill 仍走 Cool Agent Go 原生体系，
 而 `openclaw` 负责把这些能力装配成一个完整运行时。
 
 ### 已注册能力检查
@@ -732,10 +732,10 @@ package main
 import (
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/stdin"
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/telegram"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/stdin"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/telegram"
 )
 
 func main() {
@@ -781,8 +781,8 @@ ToolProvider 与 ToolSet 使用相同的注册模式，
 package echotool
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 func init() {
@@ -925,7 +925,7 @@ go run ./cmd/openclaw bootstrap deps -skill nano-pdf -apply
 
 ## 总结
 
-tRPC-Agent-Go 中的 `openclaw`，
+Cool Agent Go 中的 `openclaw`，
 是在既有 Agent 框架之上进一步实现的一套长期运行 Runtime 形态。
 它并不追求与官方 OpenClaw 的工程结构完全对齐，
 而是优先复用 `Runner`、`Session`、`Memory`、`Tool`、
@@ -946,17 +946,17 @@ tRPC-Agent-Go 中的 `openclaw`，
 ## 使用与交流
 
 - GitHub 仓库：
-  [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+  [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 - `openclaw` 目录：
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)
 - 参考配置：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/openclaw.yaml](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/openclaw.yaml)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/openclaw.yaml](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/openclaw.yaml)
 - 扩展文档：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/EXTENDING.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/EXTENDING.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/EXTENDING.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/EXTENDING.md)
 - 集成文档：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INTEGRATIONS.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INTEGRATIONS.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/INTEGRATIONS.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/INTEGRATIONS.md)
 
 如果你对这类长期运行 Agent Runtime 在 Go 与 tRPC-Go 体系中的落地方式感兴趣，
 欢迎继续共建，也欢迎给 GitHub 仓库
-[github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+[github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 点个 Star。

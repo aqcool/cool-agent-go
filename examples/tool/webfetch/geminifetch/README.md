@@ -15,7 +15,7 @@ go run main.go
 ### Example Session
 
 ```
- trpc-agent-go % ./dpskv3.sh
+ cool-agent-go % ./dpskv3.sh
 🚀 Gemini Web Fetch Chat Demo
 Model: deepseek-v3-local-II
 Gemini Fetch Model: gemini-2.5-flash

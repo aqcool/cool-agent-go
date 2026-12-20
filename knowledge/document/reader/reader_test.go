@@ -14,10 +14,10 @@ import (
 	"io"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/ocr"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 type mockChunkingStrategy struct {

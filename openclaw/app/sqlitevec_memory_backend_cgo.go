@@ -14,10 +14,10 @@ package app
 import (
 	"strings"
 
-	memorysqlitevec "trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec"
+	memorysqlitevec "github.com/aqcool/cool-agent-go/memory/sqlitevec"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const sqliteVecMemoryBackendEnabled = true

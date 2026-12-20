@@ -1,6 +1,6 @@
-# Reducing Agent Token Cost: Prompt Cache Engineering in tRPC-Agent-Go
+# Reducing Agent Token Cost: Prompt Cache Engineering in Cool Agent Go
 
-> This article focuses on Prompt Cache. Prompt Cache is not a local KV store inside the framework. It is a model-service capability that reuses stable prompt prefixes. The engineering work in tRPC-Agent-Go is to shape Agent requests as "stable prefix + dynamic suffix" whenever possible, improving cache-hit probability and reducing the cost of reusable input tokens.
+> This article focuses on Prompt Cache. Prompt Cache is not a local KV store inside the framework. It is a model-service capability that reuses stable prompt prefixes. The engineering work in Cool Agent Go is to shape Agent requests as "stable prefix + dynamic suffix" whenever possible, improving cache-hit probability and reducing the cost of reusable input tokens.
 
 When LLM applications enter the Agent stage, each request becomes longer.
 
@@ -10,7 +10,7 @@ This article covers four topics:
 
 - Why Prompt Cache helps Agent response latency and token cost.
 - How to understand `cached_tokens` and `prompt_cache_key` in OpenAI-compatible APIs.
-- How tRPC-Agent-Go reduces cache invalidation around system prompts, tools, Skills, summary, time, and post-tool prompts.
+- How Cool Agent Go reduces cache invalidation around system prompts, tools, Skills, summary, time, and post-tool prompts.
 - Which options are recommended and which dynamic capabilities should be used carefully.
 
 The configuration and examples mainly use OpenAI-compatible APIs as the reference shape. Anthropic's explicit `cache_control` mechanism is discussed in the appendix. An OpenAI-compatible API means a service that follows the request and response shape of OpenAI Chat Completions or similar APIs. Compatibility with the protocol does not imply that every provider supports the same Prompt Cache behavior. `cached_tokens`, `prompt_cache_key`, cache thresholds, TTL, and pricing rules should always be confirmed with the actual provider.
@@ -81,11 +81,11 @@ avoid:
 system / instruction being rewritten by summary, exact time, RAG snippets, or temporary user state
 ```
 
-tRPC-Agent-Go Prompt Cache optimizations are built around this shape.
+Cool Agent Go Prompt Cache optimizations are built around this shape.
 
-## 4. How tRPC-Agent-Go Shapes Cache-Friendly Requests
+## 4. How Cool Agent Go Shapes Cache-Friendly Requests
 
-tRPC-Agent-Go does not store model KV locally and does not replace provider Prompt Cache. It organizes requests so stable content appears early and remains stable, dynamic content appears later, and ordering is deterministic.
+Cool Agent Go does not store model KV locally and does not replace provider Prompt Cache. It organizes requests so stable content appears early and remains stable, dynamic content appears later, and ordering is deterministic.
 
 Three terms are easy to mix up:
 
@@ -143,7 +143,7 @@ llm := openai.New("your-model",
 
 **Risk**: Tool schemas are often large static blocks in Agent requests. Unstable tool ordering, dynamic filtering, or random map iteration can break prefix reuse.
 
-**Framework behavior**: tRPC-Agent-Go stabilizes tools at two layers. The flow layer caches the final visible tool list inside one invocation. Filtered tools are sorted by name. The OpenAI-compatible adapter also sorts tool names before converting them to the OpenAI-compatible `tools` parameter.
+**Framework behavior**: Cool Agent Go stabilizes tools at two layers. The flow layer caches the final visible tool list inside one invocation. Filtered tools are sorted by name. The OpenAI-compatible adapter also sorts tool names before converting them to the OpenAI-compatible `tools` parameter.
 
 **Suggestion**: The framework stabilizes order, but the application still controls the tool surface. Use dynamic filters, `WithRefreshToolSetsOnRun(true)`, and dynamic MCP tool lists carefully. If dynamic tools are required, bucket requests by scenario so similar requests see stable tool sets.
 
@@ -151,7 +151,7 @@ llm := openai.New("your-model",
 
 **Risk**: After a tool call, the model sees a `role=tool` result. A framework may add post-tool guidance to make the final answer natural. If that guidance is appended to the system message only after the first tool result, the prefix changes in the middle of the request flow.
 
-**Framework behavior**: tRPC-Agent-Go injects post-tool guidance stably from the first model request when an Agent has a potential tool surface. Later ReAct or tool-loop rounds do not rewrite the prefix just because a tool result has appeared.
+**Framework behavior**: Cool Agent Go injects post-tool guidance stably from the first model request when an Agent has a potential tool surface. Later ReAct or tool-loop rounds do not rewrite the prefix just because a tool result has appeared.
 
 **Suggestion**: Use `llmagent.WithPostToolPrompt("...")` for custom guidance or `llmagent.WithEnablePostToolPrompt(false)` to disable it. Custom prompts should be stable by Agent or version. Per-request temporary requirements should go into tool results or later user/history messages.
 
@@ -176,7 +176,7 @@ agent := llmagent.New(
 
 **Risk**: Long sessions often need summary or compaction. Summary generation itself can destroy cache reuse if it sends a completely separate prompt containing the whole conversation.
 
-**Framework behavior**: tRPC-Agent-Go provides optional cache-safe summary forking. The summary request can clone the parent model request and append only a compaction user message:
+**Framework behavior**: Cool Agent Go provides optional cache-safe summary forking. The summary request can clone the parent model request and append only a compaction user message:
 
 ```text
 parent request:
@@ -211,7 +211,7 @@ When customizing the fork prompt with `summary.WithCacheSafeForkPrompt(...)`, do
 
 **Risk**: Current time is a common Prompt Cache trap. If every request writes a full timestamp into the system message, the prefix changes every second.
 
-**Framework behavior**: tRPC-Agent-Go keeps the existing `WithAddCurrentTime` entry point but changes the default semantics to date-level context. When tools are available, the model can call the built-in `environment_context_current_time` tool for precise time. Legacy `WithOutputSchema` disables all tools, including this one; if you need both structured output and the exact-time tool, use `WithStructuredOutputJSONSchema` or `WithStructuredOutputJSON`.
+**Framework behavior**: Cool Agent Go keeps the existing `WithAddCurrentTime` entry point but changes the default semantics to date-level context. When tools are available, the model can call the built-in `environment_context_current_time` tool for precise time. Legacy `WithOutputSchema` disables all tools, including this one; if you need both structured output and the exact-time tool, use `WithStructuredOutputJSONSchema` or `WithStructuredOutputJSON`.
 
 ```go
 agent := llmagent.New(
@@ -224,7 +224,7 @@ agent := llmagent.New(
 
 ## 5. What Users Can Configure and Observe
 
-Prompt Cache hits happen on the model-service side, but users can still control request shape, pass provider-specific parameters, and observe cache effects through tRPC-Agent-Go.
+Prompt Cache hits happen on the model-service side, but users can still control request shape, pass provider-specific parameters, and observe cache effects through Cool Agent Go.
 
 ### Configure Cache-Friendly Request Shape
 
@@ -362,7 +362,7 @@ prompt := usage.PromptTokens
 hitRate := float64(cached) / float64(prompt)
 ```
 
-tRPC-Agent-Go defines provider-agnostic usage fields in the `model` package:
+Cool Agent Go defines provider-agnostic usage fields in the `model` package:
 
 - `model.Usage.PromptTokens`
 - `model.Usage.PromptTokensDetails.CachedTokens`
@@ -439,7 +439,7 @@ the preceding snapshot.
 #### Troubleshooting Streaming Usage
 
 For streaming requests, OpenAI-compatible providers commonly send usage in a
-final usage-only chunk. tRPC-Agent-Go consumes that chunk and attaches the
+final usage-only chunk. Cool Agent Go consumes that chunk and attaches the
 accumulated usage to the final `model.Response`.
 
 If the raw stream contains a nonzero `cached_tokens` value but the final
@@ -565,7 +565,7 @@ OpenAI-compatible APIs usually provide automatic prefix cache: the service check
 
 Anthropic provides explicit `cache_control` breakpoints. [Anthropic Prompt Caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) explains that cache covers the prompt from `tools` and `system` through the marked block in `messages`. Static content should be placed first, with a breakpoint at the end of reusable content.
 
-tRPC-Agent-Go's Anthropic adapter provides related options:
+Cool Agent Go's Anthropic adapter provides related options:
 
 - `anthropic.WithCacheSystemPrompt(true)`
 - `anthropic.WithCacheTools(true)`
@@ -592,7 +592,7 @@ The appendix helps explain API differences. The main practice still uses OpenAI-
 - [Anthropic Prompt Caching Cookbook](https://github.com/anthropics/claude-cookbooks/blob/main/misc/prompt_caching.ipynb)
 - [DeepSeek API introduces Context Caching on Disk](https://api-docs.deepseek.com/news/news0802)
 - [trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark)
-- [tRPC-Agent-Go source](https://github.com/trpc-group/trpc-agent-go) package references:
+- [Cool Agent Go source](https://github.com/aqcool/cool-agent-go) package references:
   - `agent/llmagent`: LLM Agent options, request processors, and Skills-related configuration.
   - `agent`: run options and request-level extra fields.
   - `internal/flow/processor`: instruction, content, post-tool, time, and Skills tool-result request processors.

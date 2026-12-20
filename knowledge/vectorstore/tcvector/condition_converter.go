@@ -7,7 +7,7 @@
 //
 //
 
-// Package tcvector provides search and filter functionality for trpc-agent-go.
+// Package tcvector provides search and filter functionality for cool-agent-go.
 package tcvector
 
 import (
@@ -16,9 +16,9 @@ import (
 	"runtime/debug"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/tencent/vectordatabase-sdk-go/tcvectordb"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 var comparisonOperators = map[string]string{

@@ -16,14 +16,14 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/tool"
 	openapi "github.com/getkin/kin-openapi/openapi3"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const (
 	// defaultUserAgent is the default user agent for HTTP requests.
-	defaultUserAgent = "trpc-agent-go-openapi/1.0"
+	defaultUserAgent = "cool-agent-go-openapi/1.0"
 	// defaultOpenAPIToolSetName is the default name for the OpenAPI tool set.
 	defaultOpenAPIToolSetName = "openapi"
 	// defaultTimeout is the default timeout for HTTP requests.

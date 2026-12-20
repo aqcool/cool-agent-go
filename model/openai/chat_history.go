@@ -14,9 +14,9 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata"
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata/responseshistory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/providerdata"
+	"github.com/aqcool/cool-agent-go/internal/providerdata/responseshistory"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // SupportsProviderHistory reports whether this adapter can project the given

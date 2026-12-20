@@ -19,9 +19,9 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	ci "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/codeinterpreter"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	ci "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/codeinterpreter"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // Option configures a CodeExecutor.

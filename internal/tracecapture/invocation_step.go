@@ -12,8 +12,8 @@ import (
 	"context"
 	"sync"
 
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // StepBinding identifies the execution trace step for one structural node

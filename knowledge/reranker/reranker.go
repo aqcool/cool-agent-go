@@ -13,8 +13,8 @@ package reranker
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
 )
 
 // Reranker re-ranks search results based on various criteria.

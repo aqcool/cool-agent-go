@@ -13,9 +13,9 @@ package chunking
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/encoding"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/encoding"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // RecursiveChunking implements a recursive chunking strategy that uses a hierarchy of separators.

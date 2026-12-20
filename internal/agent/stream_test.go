@@ -12,8 +12,8 @@ package agent
 import (
 	"testing"
 
-	publicagent "trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	publicagent "github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func boolPtr(v bool) *bool {

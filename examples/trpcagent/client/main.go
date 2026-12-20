@@ -14,11 +14,11 @@ import (
 	"fmt"
 	"strings"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 const (

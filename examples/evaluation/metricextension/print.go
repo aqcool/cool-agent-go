@@ -12,7 +12,7 @@ package main
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 func printSummary(result *evaluation.EvaluationResult, outDir string) {

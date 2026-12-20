@@ -19,11 +19,11 @@ import (
 	"github.com/Tencent/WeKnora/client"
 	"github.com/google/uuid"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
@@ -138,7 +138,7 @@ func (r *WeKnoraAgent) runStreaming(ctx context.Context, invocation *agent.Invoc
 		// Session might not exist, try to create it
 		newSession, createErr := r.weknoraClient.CreateSession(ctx, &client.CreateSessionRequest{
 			Title:       "Auto-created session",
-			Description: "Session automatically created by trpc-agent-go",
+			Description: "Session automatically created by cool-agent-go",
 		})
 		if createErr != nil {
 			return nil, fmt.Errorf("failed to get or create session: get err: %v, create err: %v", err, createErr)

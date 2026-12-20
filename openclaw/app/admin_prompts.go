@@ -18,7 +18,7 @@ import (
 	"sync"
 	"unicode"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/admin"
+	"github.com/aqcool/cool-agent-go/openclaw/admin"
 )
 
 const (

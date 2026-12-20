@@ -1,16 +1,16 @@
-module trpc.group/trpc-go/trpc-agent-go/codeexecutor/container
+module github.com/aqcool/cool-agent-go/codeexecutor/container
 
 go 1.23.0
 
-replace trpc.group/trpc-go/trpc-agent-go => ../..
+replace github.com/aqcool/cool-agent-go => ../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/docker/docker v28.4.0+incompatible
 	github.com/google/uuid v1.6.0
 	github.com/moby/go-archive v0.1.0
 	github.com/stretchr/testify v1.11.1
 	go.opentelemetry.io/otel v1.38.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

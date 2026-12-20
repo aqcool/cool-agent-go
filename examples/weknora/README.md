@@ -1,6 +1,6 @@
 # WeKnora Agent Examples
 
-This directory contains examples demonstrating how to use the WeKnora agent in `trpc-agent-go`.
+This directory contains examples demonstrating how to use the WeKnora agent in `cool-agent-go`.
 
 ## Prerequisites
 

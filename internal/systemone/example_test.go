@@ -16,7 +16,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 func ExampleClient_SystemOne() {

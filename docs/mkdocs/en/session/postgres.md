@@ -75,7 +75,7 @@ PostgreSQL storage is suitable for production environments and applications requ
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+import "github.com/aqcool/cool-agent-go/session/postgres"
 
 // Minimal configuration
 sessionService, err := postgres.NewService(
@@ -102,8 +102,8 @@ sessionService, err := postgres.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
+    sessionpg "github.com/aqcool/cool-agent-go/session/postgres"
 )
 
 postgres.RegisterPostgresInstance("my-postgres-instance",
@@ -328,7 +328,7 @@ ON user_states(expires_at)
 WHERE expires_at IS NOT NULL;
 ```
 
-See [session/postgres/init.go](https://github.com/trpc-group/trpc-agent-go/blob/main/session/postgres/init.go) for full table definitions.
+See [session/postgres/init.go](https://github.com/aqcool/cool-agent-go/blob/main/session/postgres/init.go) for full table definitions.
 
 ## Use Cases
 

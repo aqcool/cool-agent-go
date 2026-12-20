@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/weknora
+module github.com/aqcool/cool-agent-go/examples/weknora
 
 go 1.26.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/agent/weknora => ../../agent/weknora
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/agent/weknora => ../../agent/weknora
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/agent/weknora v0.8.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/agent/weknora v0.8.0
 )
 
 require (

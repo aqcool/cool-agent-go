@@ -25,11 +25,11 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwproto"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/debugrecorder"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/gwproto"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/debugrecorder"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 const (
@@ -40,7 +40,7 @@ const (
 
 	headerUserAgent = "User-Agent"
 
-	contentPartUserAgent = "trpc-agent-go/openclaw-gateway"
+	contentPartUserAgent = "cool-agent-go/openclaw-gateway"
 
 	imageDetailAuto = "auto"
 

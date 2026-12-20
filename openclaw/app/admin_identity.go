@@ -19,11 +19,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/admin"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/conversation"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/conversationscope"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/cron"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/openclaw/admin"
+	"github.com/aqcool/cool-agent-go/openclaw/conversation"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/conversationscope"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/cron"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const (

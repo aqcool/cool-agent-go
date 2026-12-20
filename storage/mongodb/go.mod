@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/mongodb
+module github.com/aqcool/cool-agent-go/storage/mongodb
 
 go 1.21
 

@@ -19,7 +19,7 @@ import (
 	"gorm.io/driver/sqlite"
 	gormio "gorm.io/gorm"
 
-	storagegorm "trpc.group/trpc-go/trpc-agent-go/storage/gorm"
+	storagegorm "github.com/aqcool/cool-agent-go/storage/gorm"
 )
 
 func TestWithOwnsConnection_ObservableFromExternalPackage(t *testing.T) {

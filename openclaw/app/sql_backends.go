@@ -15,17 +15,17 @@ import (
 	"fmt"
 	"strings"
 
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memmysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
-	mempgvector "trpc.group/trpc-go/trpc-agent-go/memory/pgvector"
-	mempostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionclickhouse "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
-	sessionmysql "trpc.group/trpc-go/trpc-agent-go/session/mysql"
-	sessionpostgres "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/memory"
+	memmysql "github.com/aqcool/cool-agent-go/memory/mysql"
+	mempgvector "github.com/aqcool/cool-agent-go/memory/pgvector"
+	mempostgres "github.com/aqcool/cool-agent-go/memory/postgres"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionclickhouse "github.com/aqcool/cool-agent-go/session/clickhouse"
+	sessionmysql "github.com/aqcool/cool-agent-go/session/mysql"
+	sessionpostgres "github.com/aqcool/cool-agent-go/session/postgres"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 type sqlSessionConfig struct {

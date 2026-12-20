@@ -13,10 +13,10 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 type semanticBenchmarkEmbedder struct {

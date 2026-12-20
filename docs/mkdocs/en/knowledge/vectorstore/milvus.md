@@ -1,6 +1,6 @@
 # Milvus
 
-> **Example Code**: [examples/knowledge/vectorstores/milvus](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/milvus)
+> **Example Code**: [examples/knowledge/vectorstores/milvus](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/milvus)
 
 [Milvus](https://milvus.io/) is a high-performance vector database designed for billion-scale vector search scenarios.
 
@@ -8,8 +8,8 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectormilvus "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/milvus"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectormilvus "github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus"
 )
 
 milvusVS, err := vectormilvus.New(ctx,
@@ -95,7 +95,7 @@ vectormilvus.WithMetricType(entity.COSINE)
 
 ```go
 import (
-    vectormilvus "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/milvus"
+    vectormilvus "github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus"
     "github.com/milvus-io/milvus/client/v2/entity"
 )
 

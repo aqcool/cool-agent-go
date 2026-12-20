@@ -12,10 +12,10 @@ import (
 	"encoding/json"
 	"slices"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memorytool "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/memory"
+	memorytool "github.com/aqcool/cool-agent-go/memory/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // backgroundToolCreators maps tool names to their creator functions.

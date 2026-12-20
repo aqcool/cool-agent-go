@@ -28,13 +28,13 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/anthropics/anthropic-sdk-go/packages/param"
 	"github.com/anthropics/anthropic-sdk-go/shared/constant"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolorder"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/internal/modeltailoring"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/toolorder"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
+	"github.com/aqcool/cool-agent-go/model/internal/modeltailoring"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
@@ -1133,7 +1133,7 @@ func buildToolDescription(declaration *tool.Declaration) string {
 	return desc
 }
 
-// convertMessages builds Anthropic message parameters and system prompts from trpc-agent-go messages.
+// convertMessages builds Anthropic message parameters and system prompts from cool-agent-go messages.
 // Merges consecutive tool results into a single user message and drops empty-content messages.
 func convertMessages(messages []model.Message) ([]anthropic.MessageParam, []anthropic.TextBlockParam, error) {
 	// Convert messages by role and collect system prompts.

@@ -12,7 +12,7 @@ package trace
 import (
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // TraceStatus describes the overall status of a single runner.Run execution trace.

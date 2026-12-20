@@ -11,8 +11,8 @@ package usersimulation
 import (
 	"context"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
 )
 
 type options struct {

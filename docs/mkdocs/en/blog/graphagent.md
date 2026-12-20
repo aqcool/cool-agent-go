@@ -1,6 +1,6 @@
-# tRPC-Agent-Go: GraphAgent Seamlessly Combines AI Workflows and Agents
+# Cool Agent Go: GraphAgent Seamlessly Combines AI Workflows and Agents
 
-> In AI Agent development, balancing intelligence and controllability has always been a core challenge. The GraphAgent module in tRPC-Agent-Go provides a unique solution: by deeply integrating a graph orchestration engine with the Agent framework, developers can enjoy the intelligent decision-making capabilities of LLMs while retaining precise control over the execution flow. This article introduces GraphAgent's design philosophy, core mechanisms, and best practices to help you quickly build AI Graph Agent systems.
+> In AI Agent development, balancing intelligence and controllability has always been a core challenge. The GraphAgent module in Cool Agent Go provides a unique solution: by deeply integrating a graph orchestration engine with the Agent framework, developers can enjoy the intelligent decision-making capabilities of LLMs while retaining precise control over the execution flow. This article introduces GraphAgent's design philosophy, core mechanisms, and best practices to help you quickly build AI Graph Agent systems.
 
 ## Background
 
@@ -9,7 +9,7 @@ In recent years, AI Agent practices have generally followed two paths:
 - Workflow orchestration: explicitly control the flow with nodes and edges, represented by [LangGraph](https://github.com/langchain-ai/langgraph), [LangChain](https://github.com/langchain-ai/langchain), and [Eino](https://github.com/cloudwego/eino). The advantage is controllability and debuggability. The limitation is reduced flexibility.
 - Autonomous collaboration: use the LLM as the smallest unit and let it make decisions autonomously, represented by [Microsoft AutoGen](https://github.com/microsoft/autogen), [Google ADK](https://github.com/google/adk-python), and [Agno](https://github.com/agno-agi/agno). The advantage is simplicity and adaptability. The limitation is unpredictable behavior and difficult auditing.
 
-tRPC-Agent-Go initially leaned more toward autonomous collaboration. As the first users adopted it in real business scenarios, we received many requests for graph orchestration. Users wanted controllable execution paths, complete observability, and recoverability for audit, compliance, human review, and precise resume, while still preserving the LLM's intelligent decision-making advantages.
+Cool Agent Go initially leaned more toward autonomous collaboration. As the first users adopted it in real business scenarios, we received many requests for graph orchestration. Users wanted controllable execution paths, complete observability, and recoverability for audit, compliance, human review, and precise resume, while still preserving the LLM's intelligent decision-making advantages.
 
 Based on this feedback, we introduced GraphAgent. It is neither a standalone workflow engine nor a pure Agent, but a fusion of both:
 
@@ -23,7 +23,7 @@ The following sections move from usage to design and implementation.
 
 **Repository**:
 
-- GitHub open-source repository: [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+- GitHub open-source repository: [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 
 ### First Example
 
@@ -45,7 +45,7 @@ flowchart LR
     classDef processNode fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
 ```
 
-The following code turns this graph into a tRPC-Agent-Go GraphAgent implementation:
+The following code turns this graph into a Cool Agent Go GraphAgent implementation:
 
 ```go
 package main
@@ -55,13 +55,13 @@ import (
     "fmt"
     "strings"
     
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -202,7 +202,7 @@ GraphAgent manages state through a Schema + Reducer pattern. You first define th
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.MessagesStateSchema()
@@ -226,7 +226,7 @@ schema := graph.MessagesStateSchema()
 import (
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.NewStateSchema()
@@ -264,7 +264,7 @@ The most basic node type executes custom logic:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -286,8 +286,8 @@ An LLM node integrates a language model and automatically manages conversation h
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const (
@@ -310,7 +310,7 @@ A Tools node executes tool calls. Note that execution is sequential:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeTools = "tools"
@@ -326,8 +326,8 @@ An Agent node embeds a sub-agent to enable multi-agent collaboration:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 const (
@@ -352,7 +352,7 @@ Edges define how execution flows between nodes:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Centralized constants improve readability.
@@ -476,7 +476,7 @@ This is the heart of the system and is inspired by the [Google Pregel](https://r
 Uses SQLite transactions for atomic persistence, saving state snapshots and PendingWrites. It supports checkpoint branching through parent-child relationships, enabling basic time travel and branch management.
 
 **`agent/graphagent/graph_agent.go`** - Bridge into the ecosystem  
-The GraphAgent wrapper handles session injection and callback forwarding so that Graph can integrate seamlessly into the tRPC-Agent-Go ecosystem.
+The GraphAgent wrapper handles session injection and callback forwarding so that Graph can integrate seamlessly into the Cool Agent Go ecosystem.
 
 ### Execution Model
 
@@ -513,7 +513,7 @@ This design makes every step observable, safely interruptible, and recoverable.
 
 ## Integration with Multi-Agent Systems
 
-GraphAgent is designed to be part of the tRPC-Agent-Go multi-agent ecosystem rather than a standalone component. It implements the standard Agent interface and can collaborate seamlessly with other Agent types.
+GraphAgent is designed to be part of the Cool Agent Go multi-agent ecosystem rather than a standalone component. It implements the standard Agent interface and can collaborate seamlessly with other Agent types.
 
 ### GraphAgent as an Agent
 
@@ -521,8 +521,8 @@ GraphAgent implements the standard Agent interface:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
 
 )
 
@@ -540,8 +540,8 @@ Inside a graph, existing sub-agents can be invoked as nodes. The following examp
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 
 )
 
@@ -573,10 +573,10 @@ Embedding dynamic decision-making inside a structured flow:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -663,8 +663,8 @@ Examples showing the three input paths:
 // OneShot fully overrides the current turn input, including system and user messages.
 // It is suitable when an upstream node constructs the full prompt.
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
     
 )
 
@@ -688,7 +688,7 @@ sg.AddNode("prepare_prompt", func(ctx context.Context, s graph.State) (any, erro
 import (
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -709,7 +709,7 @@ sg.AddNode("clean_input", func(ctx context.Context, s graph.State) (any, error) 
 // Messages-only is used after the tool loop returns and user_input has been cleared.
 // The LLM continues reasoning based only on messages, including tool responses.
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -724,7 +724,7 @@ When a node has multiple outgoing edges, parallel execution is triggered automat
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -752,11 +752,11 @@ import (
     _ "github.com/mattn/go-sqlite3"
     
     
-    "trpc.group/trpc-go/trpc-agent-go/agent"            // Used for WithRuntimeState.
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent" // Published as an executable Agent.
-    "trpc.group/trpc-go/trpc-agent-go/graph"            // Recovery config keys.
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"            // Used for WithRuntimeState.
+    "github.com/aqcool/cool-agent-go/agent/graphagent" // Published as an executable Agent.
+    "github.com/aqcool/cool-agent-go/graph"            // Recovery config keys.
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // Configure checkpointing.
@@ -787,9 +787,9 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -832,7 +832,7 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range eventCh {
@@ -878,7 +878,7 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const NodeIDWatch = "ask"
@@ -910,8 +910,8 @@ Callbacks can also be configured at the Agent level:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
     
 )
 
@@ -941,8 +941,8 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
     
 )
 
@@ -1022,19 +1022,19 @@ func buildApprovalWorkflow() (*graph.Graph, error) {
 
 ## Summary
 
-This article introduced the GraphAgent module in tRPC-Agent-Go, including its usage, design philosophy, and implementation. GraphAgent organically combines graph orchestration with the Agent form. It meets engineering needs for deterministic workflows while preserving the flexibility of intelligent decision-making. It is both a Graph with BSP supersteps, conditional and tool routing, and parallelism, and an Agent that implements the unified interface and supports nested sub-agents. For state management, GraphAgent uses Schema and Reducer mechanisms to maintain shared State and uses MessageOp for atomic message history updates, effectively avoiding concurrency and duplication issues. The event system carries both streaming deltas and process information. With the `Author` field, such as nodeID, graph-pregel, graph-executor, and user, consumers can precisely filter the events they need. GraphAgent also provides controllability features such as checkpoint time travel, including lineage and atomic persistence, Human-in-the-Loop interruption and resume, and A2A integration.
+This article introduced the GraphAgent module in Cool Agent Go, including its usage, design philosophy, and implementation. GraphAgent organically combines graph orchestration with the Agent form. It meets engineering needs for deterministic workflows while preserving the flexibility of intelligent decision-making. It is both a Graph with BSP supersteps, conditional and tool routing, and parallelism, and an Agent that implements the unified interface and supports nested sub-agents. For state management, GraphAgent uses Schema and Reducer mechanisms to maintain shared State and uses MessageOp for atomic message history updates, effectively avoiding concurrency and duplication issues. The event system carries both streaming deltas and process information. With the `Author` field, such as nodeID, graph-pregel, graph-executor, and user, consumers can precisely filter the events they need. GraphAgent also provides controllability features such as checkpoint time travel, including lineage and atomic persistence, Human-in-the-Loop interruption and resume, and A2A integration.
 
 GraphAgent is especially suitable for approval and compliance, content review, step-by-step data processing, human-agent collaboration, and other critical business scenarios that require full auditing and precise recovery. It is also suitable for complex flows that need to orchestrate multiple Agents structurally. For open-ended conversations, single-step tasks, or scenarios that mainly rely on autonomous exploration, LLMAgent or ChainAgent is often lighter.
 
 In production, conversational applications should usually start with `MessagesStateSchema()`, while non-conversational scenarios can use `NewStateSchema()` to define fields and Reducers explicitly. Node names, route labels, and state keys should be managed as constants, and `AddConditionalEdges(..., map[string]string{...})` should be used to make static reachability explicit. The event stream can drive UI or logging systems. Use `Response.Object` to distinguish event types and `Author` to filter precisely to a node's deltas and final results. Enable checkpoints when recovery is required, introduce interrupt-and-resume for critical decisions, and embed sub-agents for complex flows.
 
-It is worth emphasizing GraphAgent's close integration with the tRPC-Agent-Go multi-agent ecosystem. GraphAgent can be freely composed with ChainAgent, ParallelAgent, CycleAgent, LLMAgent, and other agent types. You can embed decision-making Agents inside a graph, or let ChainAgent, ParallelAgent, and CycleAgent schedule multiple GraphAgents. This combines structured execution and intelligent behavior to better serve business goals.
+It is worth emphasizing GraphAgent's close integration with the Cool Agent Go multi-agent ecosystem. GraphAgent can be freely composed with ChainAgent, ParallelAgent, CycleAgent, LLMAgent, and other agent types. You can embed decision-making Agents inside a graph, or let ChainAgent, ParallelAgent, and CycleAgent schedule multiple GraphAgents. This combines structured execution and intelligent behavior to better serve business goals.
 
 ## References
 
 **Code Repository**:
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 
 **External References**:
 
@@ -1043,6 +1043,6 @@ It is worth emphasizing GraphAgent's close integration with the tRPC-Agent-Go mu
 
 ## Usage and Discussion
 
-You are welcome to use the tRPC-Agent-Go framework. For detailed documentation and examples, visit the [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go).
+You are welcome to use the Cool Agent Go framework. For detailed documentation and examples, visit the [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go).
 
 Feel free to discuss framework usage, share best practices, and propose improvements through GitHub Issues. Together, we can advance Go in the AI Agent ecosystem.

@@ -139,7 +139,7 @@ docker run --rm \
   -- /bin/true
 ```
 
-These flags do not disable the sandbox executor. They allow the trpc-agent-go
+These flags do not disable the sandbox executor. They allow the cool-agent-go
 process inside the outer container to create the nested sandbox for executed
 code.
 

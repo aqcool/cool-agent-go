@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 const (

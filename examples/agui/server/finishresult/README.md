@@ -1,6 +1,6 @@
 # Finish Result AG-UI Server
 
-This example shows how to populate the `result` field on the `RUN_FINISHED` AG-UI event. It wraps the default `tRPC-Agent-Go` translator, remembers the last model `finish_reason`, and injects it into the final run-finished payload.
+This example shows how to populate the `result` field on the `RUN_FINISHED` AG-UI event. It wraps the default `Cool Agent Go` translator, remembers the last model `finish_reason`, and injects it into the final run-finished payload.
 
 ## Prerequisites
 

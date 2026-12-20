@@ -13,9 +13,9 @@
 package externalization
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	internal "trpc.group/trpc-go/trpc-agent-go/internal/session/externalization"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/artifact"
+	internal "github.com/aqcool/cool-agent-go/internal/session/externalization"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 var (

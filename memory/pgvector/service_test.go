@@ -23,12 +23,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/extractor"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/model"
+	storage "github.com/aqcool/cool-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // mockEmbedder is a mock implementation of the embedder.Embedder interface.

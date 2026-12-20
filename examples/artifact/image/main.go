@@ -14,7 +14,7 @@ import (
 	"flag"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 func main() {
@@ -22,10 +22,10 @@ func main() {
 	modelName := flag.String("model", "deepseek-v4-flash", "Model name to use")
 	flag.Parse()
 	imageGenerateAgent := newImageGenerateAgent("image_app", "image_generate_agent", *modelName)
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer imageGenerateAgent.runner.Close()
 	userMessage := []string{
-		"generate imageGenerateAgent black-white logo for trpc-agent-go",
+		"generate imageGenerateAgent black-white logo for cool-agent-go",
 	}
 	for _, msg := range userMessage {
 		func() {

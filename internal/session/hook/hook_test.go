@@ -14,9 +14,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestRunAppendEventHooks(t *testing.T) {

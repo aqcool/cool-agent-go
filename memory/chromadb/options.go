@@ -25,10 +25,10 @@ import (
 
 	"golang.org/x/net/http/httpguts"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/extractor"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
 )
 
 const (

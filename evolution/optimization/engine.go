@@ -15,8 +15,8 @@ import (
 	"math/rand"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/evolution"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
 )
 
 type engineOptions struct {

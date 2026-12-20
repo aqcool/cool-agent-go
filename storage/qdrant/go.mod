@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/qdrant
+module github.com/aqcool/cool-agent-go/storage/qdrant
 
 go 1.24.0
 

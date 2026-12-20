@@ -14,8 +14,8 @@ import (
 	"math"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/memory"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
 )
 
 // SearchMemories searches memories for a user using cosine similarity.

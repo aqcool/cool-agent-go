@@ -2,7 +2,7 @@
 
 These examples show the two sides of the tRPC-Agent API.
 
-- `server` exposes a local `tRPC-Agent-Go` agent as an HTTP tRPC-Agent API service.
+- `server` exposes a local `Cool Agent Go` agent as an HTTP tRPC-Agent API service.
 - `client` calls that HTTP service through `runner/trpcagent`, using the standard runner interface.
 
 ## Run

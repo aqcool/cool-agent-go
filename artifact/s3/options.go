@@ -9,8 +9,8 @@
 package s3
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	s3storage "trpc.group/trpc-go/trpc-agent-go/storage/s3"
+	"github.com/aqcool/cool-agent-go/log"
+	s3storage "github.com/aqcool/cool-agent-go/storage/s3"
 )
 
 type options struct {

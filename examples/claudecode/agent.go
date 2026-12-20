@@ -17,8 +17,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/claudecode"
 )
 
 // newClaudeAgent builds a Claude Code CLI agent with the provided settings.

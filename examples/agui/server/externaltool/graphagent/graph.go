@@ -12,9 +12,9 @@ package main
 import (
 	"context"
 
-	demotool "trpc.group/trpc-go/trpc-agent-go/examples/agui/server/externaltool/graphagent/tool"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	demotool "github.com/aqcool/cool-agent-go/examples/agui/server/externaltool/graphagent/tool"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (

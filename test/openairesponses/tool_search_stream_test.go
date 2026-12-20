@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	openaiserver "github.com/aqcool/cool-agent-go/server/openai"
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	openaiserver "trpc.group/trpc-go/trpc-agent-go/server/openai"
 )
 
 func TestClientToolSearchStreamFinishesAfterAnswer(t *testing.T) {

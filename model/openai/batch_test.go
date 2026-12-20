@@ -20,11 +20,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	openaisdk "github.com/openai/openai-go"
 	"github.com/openai/openai-go/shared"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestBatchRequestInput_JSON(t *testing.T) {

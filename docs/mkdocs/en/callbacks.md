@@ -457,8 +457,8 @@ client (`AfterTranslate`).
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type BeforeTranslateCallback func(ctx context.Context, evt *event.Event) (*event.Event, error)
@@ -588,8 +588,8 @@ toolCallbacks := tool.NewCallbacks().
 
 Complete runnable examples:
 
-- Timing with OpenTelemetry: [examples/callbacks/timer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/timer)
-- Auth & audit logging via Invocation State: [examples/callbacks/auth](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/auth)
+- Timing with OpenTelemetry: [examples/callbacks/timer](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/timer)
+- Auth & audit logging via Invocation State: [examples/callbacks/auth](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/auth)
 
 ### Mocking and Reusable Callback Chains
 
@@ -650,7 +650,7 @@ The guarantees below apply across all six structured callback chains
 ## Running the Example
 
 All core patterns above are demonstrated in
-[`examples/callbacks/main.go`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/callbacks/main.go):
+[`examples/callbacks/main.go`](https://github.com/aqcool/cool-agent-go/tree/main/examples/callbacks/main.go):
 
 ```bash
 cd examples/callbacks

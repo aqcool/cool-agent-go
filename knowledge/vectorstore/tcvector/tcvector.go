@@ -17,14 +17,14 @@ import (
 	"math"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
+	storage "github.com/aqcool/cool-agent-go/storage/tcvector"
 	"github.com/tencent/vectordatabase-sdk-go/tcvdbtext/encoder"
 	"github.com/tencent/vectordatabase-sdk-go/tcvectordb"
 	tcdocument "github.com/tencent/vectordatabase-sdk-go/tcvectordb/api/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/tcvector"
 )
 
 var _ vectorstore.VectorStore = (*VectorStore)(nil)
@@ -212,7 +212,7 @@ func initVectorDB(client storage.ClientInterface, options options) error {
 		options.collection,
 		options.sharding,
 		options.replicas,
-		"trpc-agent-go documents storage collection",
+		"cool-agent-go documents storage collection",
 		indexes,
 		createParams,
 	); err != nil {
@@ -231,7 +231,7 @@ func checkIndexes(db *tcvectordb.Database, option options) error {
 		return fmt.Errorf("tcvectordb collection %s not found", option.collection)
 	}
 	if len(collection.Indexes.VectorIndex) == 0 {
-		return fmt.Errorf("tcvectordb collection %s vector index not found, not trpc-agent-go collection, you can adjust vector index by yourself", option.collection)
+		return fmt.Errorf("tcvectordb collection %s vector index not found, not cool-agent-go collection, you can adjust vector index by yourself", option.collection)
 	}
 	vectorIndexExist := false
 	for _, index := range collection.Indexes.VectorIndex {
@@ -240,7 +240,7 @@ func checkIndexes(db *tcvectordb.Database, option options) error {
 		}
 	}
 	if !vectorIndexExist {
-		return fmt.Errorf("tcvectordb collection %s vector index [%s] not found, not trpc-agent-go collection, you can adjust vector index by yourself", option.collection, option.embeddingFieldName)
+		return fmt.Errorf("tcvectordb collection %s vector index [%s] not found, not cool-agent-go collection, you can adjust vector index by yourself", option.collection, option.embeddingFieldName)
 	}
 	if option.enableTSVector {
 		sparseVectorIndexExist := false
@@ -250,7 +250,7 @@ func checkIndexes(db *tcvectordb.Database, option options) error {
 			}
 		}
 		if !sparseVectorIndexExist {
-			return fmt.Errorf("tcvectordb collection %s sparse vector index [%s] not found, not trpc-agent-go collection, you can adjust sparse vector index by yourself", option.collection, option.sparseVectorFieldName)
+			return fmt.Errorf("tcvectordb collection %s sparse vector index [%s] not found, not cool-agent-go collection, you can adjust sparse vector index by yourself", option.collection, option.sparseVectorFieldName)
 		}
 	}
 

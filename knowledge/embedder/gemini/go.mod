@@ -1,14 +1,14 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini
+module github.com/aqcool/cool-agent-go/knowledge/embedder/gemini
 
 go 1.23.0
 
 toolchain go1.24.10
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../..
+replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	google.golang.org/genai v1.0.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

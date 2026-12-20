@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/envscrub"
+	"github.com/aqcool/cool-agent-go/internal/envscrub"
 )
 
 const defaultMaxCodeBytes = 64 << 10

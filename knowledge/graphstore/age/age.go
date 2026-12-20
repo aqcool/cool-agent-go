@@ -22,9 +22,9 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore"
-	"trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
+	"github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 const (

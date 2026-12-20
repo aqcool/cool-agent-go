@@ -11,7 +11,7 @@
 // coordinate per-call tool-result events.
 package toolresultround
 
-import "trpc.group/trpc-go/trpc-agent-go/event"
+import "github.com/aqcool/cool-agent-go/event"
 
 const extensionKey = "trpc_agent.tool_result_round_incomplete"
 

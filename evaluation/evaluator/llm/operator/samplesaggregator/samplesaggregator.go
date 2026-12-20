@@ -13,8 +13,8 @@ package samplesaggregator
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // SamplesAggregator defines the interface for aggregating multiple sample scores for one invocation.

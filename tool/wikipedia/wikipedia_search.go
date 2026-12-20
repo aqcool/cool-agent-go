@@ -23,15 +23,15 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/tool/wikipedia/internal/client"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool/wikipedia/internal/client"
 )
 
 // Default configuration constants
 const (
 	defaultBaseURL   = "https://en.wikipedia.org/w/api.php"
-	defaultUserAgent = "trpc-agent-go-wikipedia/1.0"
+	defaultUserAgent = "cool-agent-go-wikipedia/1.0"
 	defaultTimeout   = 30 * time.Second
 	defaultLanguage  = "en"
 	maxResults       = 5

@@ -27,11 +27,11 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool/webfetch/internal/urlfilter"
 	pdfpkg "github.com/dslipak/pdf"
 	"golang.org/x/net/html"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
-	"trpc.group/trpc-go/trpc-agent-go/tool/webfetch/internal/urlfilter"
 )
 
 const (
@@ -330,7 +330,7 @@ func (t *webFetchTool) fetchOne(ctx context.Context, urlStr string) resultItem {
 	if err != nil {
 		return item
 	}
-	req.Header.Set("User-Agent", "trpc-agent-go/web-fetch")
+	req.Header.Set("User-Agent", "cool-agent-go/web-fetch")
 
 	resp, err := t.client.Do(req)
 	if err != nil {

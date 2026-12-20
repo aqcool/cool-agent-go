@@ -1,6 +1,6 @@
-# 看见 Agent 运行时：tRPC-Agent-Go 可观测的设计与取舍
+# 看见 Agent 运行时：Cool Agent Go 可观测的设计与取舍
 
-> 本文聚焦 tRPC-Agent-Go 的可观测设计：框架不自建观测平台，而是把 Agent 运行时中的关键语义映射到 OpenTelemetry，让 Trace、Metric 和 GenAI 语义属性可以被不同后端消费。
+> 本文聚焦 Cool Agent Go 的可观测设计：框架不自建观测平台，而是把 Agent 运行时中的关键语义映射到 OpenTelemetry，让 Trace、Metric 和 GenAI 语义属性可以被不同后端消费。
 
 大模型应用从 Chat 走向 Agent 后，可观测性问题变得明显不一样了。
 
@@ -17,7 +17,7 @@
 - 错误发生在模型、工具、工作流节点，还是 Agent 调用边界？
 - 如果要接入不同观测平台，框架核心是否需要改？
 
-tRPC-Agent-Go 的 telemetry 设计，就是围绕这些问题展开的。它的核心选择不是做一个新的观测平台，而是把 Agent 运行时中的关键语义稳定映射到 OpenTelemetry，让不同后端可以消费同一套数据。
+Cool Agent Go 的 telemetry 设计，就是围绕这些问题展开的。它的核心选择不是做一个新的观测平台，而是把 Agent 运行时中的关键语义稳定映射到 OpenTelemetry，让不同后端可以消费同一套数据。
 
 一个典型 Agent 请求的 trace 形态可以先粗略理解为：
 
@@ -50,19 +50,19 @@ Agent 的执行路径经常不是静态写死的。模型可能根据用户输�
 
 所以，Agent 框架的 telemetry 不能停在“只观测入口接口和 HTTP/RPC 调用”。它需要把 Agent 自身的运行时对象变成一等观测对象。
 
-## 二、tRPC-Agent-Go Agent Runtime 观测的设计思路
+## 二、Cool Agent Go Agent Runtime 观测的设计思路
 
-tRPC-Agent-Go 的 telemetry 设计不是另起一套观测平台，而是在框架层把上一节提到的观测难点，转化为 Agent Runtime 可以稳定产生、持续演进的 telemetry 数据。
+Cool Agent Go 的 telemetry 设计不是另起一套观测平台，而是在框架层把上一节提到的观测难点，转化为 Agent Runtime 可以稳定产生、持续演进的 telemetry 数据。
 
-第一，针对“调用链更长、更动态”的问题，框架在 Agent runtime 的关键边界自动埋点。应用不需要在每个 Agent、Tool、Model 调用处手写 span；tRPC-Agent-Go 会在 Agent 调用、模型请求、工具执行、Graph/Workflow 节点运行等生命周期里生成 `invoke_agent`、`chat`、`execute_tool`、`workflow` 等 span。这样，一次入口请求内部的动态执行路径可以被还原成可阅读的执行树。
+第一，针对“调用链更长、更动态”的问题，框架在 Agent runtime 的关键边界自动埋点。应用不需要在每个 Agent、Tool、Model 调用处手写 span；Cool Agent Go 会在 Agent 调用、模型请求、工具执行、Graph/Workflow 节点运行等生命周期里生成 `invoke_agent`、`chat`、`execute_tool`、`workflow` 等 span。这样，一次入口请求内部的动态执行路径可以被还原成可阅读的执行树。
 
 第二，针对“成本和质量发生在内部步骤”的问题，框架同时记录 Trace 和 Metric。Trace 里可以看到模型名、是否流式、输入输出消息、finish reason、工具参数和工具结果；Metric 里可以聚合 token usage、TTFT、operation duration、输出 token 速率等指标。这样既能定位单次请求发生了什么，也能长期治理成本、性能和质量。
 
-第三，针对“排障需要语义化归因”的问题，观测对象围绕 Agent 语义，而不是只围绕 HTTP/RPC 语义。tRPC-Agent-Go 关注的是 Agent、LLM、Tool、Workflow 这些运行时概念，并用 `gen_ai.operation.name`、`gen_ai.agent.name`、`gen_ai.tool.name`、`gen_ai.workflow.name` 等属性描述上下文。读 trace 时，看到的不再只是一串基础设施 span，而是能直接判断问题发生在模型、工具、工作流节点还是 Agent 调用边界。
+第三，针对“排障需要语义化归因”的问题，观测对象围绕 Agent 语义，而不是只围绕 HTTP/RPC 语义。Cool Agent Go 关注的是 Agent、LLM、Tool、Workflow 这些运行时概念，并用 `gen_ai.operation.name`、`gen_ai.agent.name`、`gen_ai.tool.name`、`gen_ai.workflow.name` 等属性描述上下文。读 trace 时，看到的不再只是一串基础设施 span，而是能直接判断问题发生在模型、工具、工作流节点还是 Agent 调用边界。
 
 第四，针对“不同应用会接入不同观测后端”的问题，框架基于 OpenTelemetry，不自造观测协议。Trace、Metric、Resource、Exporter、Collector 这些能力尽量复用 OTel 标准生态；框架核心负责生成标准化 telemetry 数据，数据去往哪里由 OTel provider、exporter、collector 或外部插件决定。这样应用可以把数据导入 Jaeger、Prometheus、Langfuse 或其他 OTel 兼容后端，而平台适配不会反向污染 Agent runtime 的核心抽象。
 
-换句话说，tRPC-Agent-Go telemetry 的定位是“Agent 运行时语义层”，不是“观测平台本身”。
+换句话说，Cool Agent Go telemetry 的定位是“Agent 运行时语义层”，不是“观测平台本身”。
 
 ## 三、核心数据模型：Trace、Metric 与语义属性
 
@@ -72,7 +72,7 @@ Trace 负责描述一次请求内部发生了什么，Metric 负责把大量请�
 
 ### Trace：把运行过程变成执行树
 
-tRPC-Agent-Go 中几个核心 span 名称非常重要：
+Cool Agent Go 中几个核心 span 名称非常重要：
 
 | Span | 含义 | 典型问题 |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ tRPC-Agent-Go 中几个核心 span 名称非常重要：
 
 ### Metric：把运行过程变成可治理指标
 
-Trace 更适合单次排障，但生产治理离不开聚合指标。tRPC-Agent-Go 内置指标覆盖了几个关键维度：
+Trace 更适合单次排障，但生产治理离不开聚合指标。Cool Agent Go 内置指标覆盖了几个关键维度：
 
 | Metric | 关注点 |
 | --- | --- |
@@ -102,7 +102,7 @@ Trace 更适合单次排障，但生产治理离不开聚合指标。tRPC-Agent-
 
 这里有三个细节值得注意。
 
-第一，tRPC-Agent-Go 同时关心总耗时和流式体验。对于流式 Agent，用户感知不只取决于最终完成时间，还取决于首 token 时间是否足够快、后续 token 生成是否稳定。因此 TTFT、time per output token、output token per time 都是很重要的信号。
+第一，Cool Agent Go 同时关心总耗时和流式体验。对于流式 Agent，用户感知不只取决于最终完成时间，还取决于首 token 时间是否足够快、后续 token 生成是否稳定。因此 TTFT、time per output token、output token per time 都是很重要的信号。
 
 第二，token usage 不只是成本指标，也是质量和性能指标。输入 token 过长可能说明上下文管理有问题；输出 token 异常变长可能说明 prompt 或工具结果失控；缓存相关 token 则可以帮助分析 prompt cache 是否真正生效。
 
@@ -110,7 +110,7 @@ Trace 更适合单次排障，但生产治理离不开聚合指标。tRPC-Agent-
 
 ### 语义属性：让不同后端读懂同一套数据
 
-除了 span 和 metric 名称，属性设计同样关键。tRPC-Agent-Go 会使用 OpenTelemetry GenAI 语义约定和框架扩展字段来描述上下文，例如：
+除了 span 和 metric 名称，属性设计同样关键。Cool Agent Go 会使用 OpenTelemetry GenAI 语义约定和框架扩展字段来描述上下文，例如：
 
 | 属性 | 含义 |
 | --- | --- |
@@ -143,7 +143,7 @@ Trace 更适合单次排障，但生产治理离不开聚合指标。tRPC-Agent-
 
 ## 五、数据链路：运行时如何变成观测数据
 
-tRPC-Agent-Go 的 telemetry 链路可以抽象成四层：
+Cool Agent Go 的 telemetry 链路可以抽象成四层：
 
 ```mermaid
 flowchart LR
@@ -157,7 +157,7 @@ flowchart LR
 
 从框架视角看，Agent runtime 在关键生命周期里自动创建 span、记录属性、上报指标。例如 Agent 调用开始时建立 `invoke_agent`，模型请求时建立 `chat`，工具执行时建立 `execute_tool`，Graph/Workflow 节点运行时建立 `workflow`。这些位置是框架天然知道的边界，应用代码不需要重复感知。
 
-从平台视角看，数据最终去哪里不是由 Agent 核心决定的。它可以通过 OTLP HTTP/gRPC 到 OpenTelemetry Collector，再由 Collector fan-out 到多个后端；也可以通过特定 exporter 或插件直接进入某个观测系统。这个分层让 tRPC-Agent-Go 的核心保持稳定，也让平台接入可以按环境演进。
+从平台视角看，数据最终去哪里不是由 Agent 核心决定的。它可以通过 OTLP HTTP/gRPC 到 OpenTelemetry Collector，再由 Collector fan-out 到多个后端；也可以通过特定 exporter 或插件直接进入某个观测系统。这个分层让 Cool Agent Go 的核心保持稳定，也让平台接入可以按环境演进。
 
 这也是为什么本文不把“后端适配”单独作为可观测模块的核心设计来讲。平台适配是整体工程架构的一部分：开源环境可以选择 Langfuse、Jaeger、Prometheus 等后端，企业内部环境也可能选择自己的 OTel-compatible observability backend。可观测模块真正沉淀的核心，是前面这层 Agent telemetry 语义。
 
@@ -181,9 +181,9 @@ flowchart LR
 
 ## 七、对比、取舍与演进
 
-有了工程实践作为背景，再看其他框架的可观测设计，可以帮助我们理解 tRPC-Agent-Go 的选择。这里不是做优劣排名，而是看不同产品形态如何回答“运行时事实由谁记录、数据最终由谁消费”。
+有了工程实践作为背景，再看其他框架的可观测设计，可以帮助我们理解 Cool Agent Go 的选择。这里不是做优劣排名，而是看不同产品形态如何回答“运行时事实由谁记录、数据最终由谁消费”。
 
-| 类型 | 代表 | 可观测设计重点 | 对 tRPC-Agent-Go 的参照意义 |
+| 类型 | 代表 | 可观测设计重点 | 对 Cool Agent Go 的参照意义 |
 | --- | --- | --- | --- |
 | 平台闭环型 Agent 框架 | LangChain / LangGraph | 以 LangSmith 承载 trace、debug、评测、监控和反馈闭环 | 平台体验强，但框架语义和平台绑定更紧 |
 | 标准语义型 Agent 框架 | Google ADK | 内置日志、指标和 trace，并强调 OpenTelemetry GenAI 语义 | 说明 Agent span 标准化已经成为重要方向 |
@@ -191,7 +191,7 @@ flowchart LR
 | Go 生态组件框架 | CloudWeGo / Eino | 通过 Callback/Handler/RunInfo 暴露组件和 Graph 生命周期 | callback 扩展灵活，但需要用户或平台侧沉淀统一语义 |
 | Code Agent 产品 | OpenAI Codex / Claude Code | 更关注工具审批、命令执行、组织成本、安全审计和人机协作事件 | 观测对象偏产品事件流，不等同于业务 Agent 服务运行时 |
 
-对比下来，tRPC-Agent-Go 的选择更像是“标准语义 + 服务端框架内建埋点”。它不追求自己提供观测平台，也不只提供 callback 扩展点，而是在 Agent runtime 中直接沉淀稳定的 span、指标和属性。
+对比下来，Cool Agent Go 的选择更像是“标准语义 + 服务端框架内建埋点”。它不追求自己提供观测平台，也不只提供 callback 扩展点，而是在 Agent runtime 中直接沉淀稳定的 span、指标和属性。
 
 这个取舍让框架保持轻量和后端解耦，但也要求应用在生产接入时明确敏感字段治理策略。prompt、response、工具参数、工具结果、用户标识都可能包含敏感信息，是否上报、如何脱敏、如何控制属性大小和指标基数，需要在具体环境中治理。
 
@@ -209,16 +209,16 @@ Agent 框架的可观测性，关键不是“多打一批日志”，也不是�
 
 真正重要的是把 Agent 运行时看见：一次请求如何进入 Agent，如何调用模型，如何触发工具，如何走过 Graph/Workflow，在哪里消耗 token，在哪里等待首 token，在哪里失败，最终又如何被不同观测平台消费。
 
-tRPC-Agent-Go 的选择是先沉淀这套运行时语义，再通过 OpenTelemetry 连接不同后端。这种设计没有把观测平台塞进框架核心，也没有把 Agent 内部执行过程留给应用自己补埋点。它站在框架层，把最稳定、最关键的运行时事实记录下来。
+Cool Agent Go 的选择是先沉淀这套运行时语义，再通过 OpenTelemetry 连接不同后端。这种设计没有把观测平台塞进框架核心，也没有把 Agent 内部执行过程留给应用自己补埋点。它站在框架层，把最稳定、最关键的运行时事实记录下来。
 
 这也是“看见 Agent 运行时”的意义：不是为了多一个漂亮的 trace 页面，而是让 Agent 服务在生产环境里真正可解释、可定位、可度量、可治理。
 
 ## 参考资料
 
-- [tRPC-Agent-Go GitHub](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go documentation site](https://trpc-group.github.io/trpc-agent-go/)
-- [tRPC-Agent-Go Observability 文档](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/observability.md)
-- [tRPC-Agent-Go Langfuse 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry/langfuse)
+- [Cool Agent Go GitHub](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go documentation site](../index.md)
+- [Cool Agent Go Observability 文档](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/observability.md)
+- [Cool Agent Go Langfuse 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry/langfuse)
 - [OpenTelemetry Documentation](https://opentelemetry.io/docs/)
 - [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [LangSmith Observability](https://docs.langchain.com/langsmith/observability)

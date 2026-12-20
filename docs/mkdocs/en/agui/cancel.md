@@ -15,7 +15,7 @@ The cancel route is commonly used when:
 - The server needs time or cost controls and should interrupt abnormal runs in time.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -70,7 +70,7 @@ When a run ends because its configured deadline is exceeded, the same field is s
 If a multi-instance deployment cannot guarantee that the real-time conversation request and cancel request for the same `SessionKey` hit the same instance, enable distributed cancel:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,

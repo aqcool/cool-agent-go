@@ -12,7 +12,7 @@ package main
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/buildinfo"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/buildinfo"
 )
 
 const (

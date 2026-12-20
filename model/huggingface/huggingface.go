@@ -22,11 +22,11 @@ import (
 	"os"
 	"strings"
 
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/internal/modeltailoring"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
+	"github.com/aqcool/cool-agent-go/model/internal/modeltailoring"
 )
 
 // Model implements the model.Model interface for HuggingFace API.

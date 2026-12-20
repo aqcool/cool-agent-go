@@ -1,6 +1,6 @@
 # Query Enhancer 查询增强
 
-> **示例代码**: [examples/knowledge/query-enhancer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/query-enhancer)
+> **示例代码**: [examples/knowledge/query-enhancer](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/query-enhancer)
 
 Query Enhancer 用于在检索前对用户查询进行改写和优化，提升多轮对话场景下的检索质量。通过 `knowledge.WithQueryEnhancer` 注入。
 
@@ -34,7 +34,7 @@ Query Enhancer 主要适用于以下场景：
 ## 注入 Knowledge
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 kb := knowledge.New(
     knowledge.WithQueryEnhancer(enhancer),
@@ -50,8 +50,8 @@ kb := knowledge.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-    openaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/query"
+    openaimodel "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 llm := openaimodel.New("deepseek-v4-flash")
@@ -80,7 +80,7 @@ enhancer := query.NewLLMEnhancer(llm, query.WithSystemPrompt(`
 不做任何改写，直接返回原始查询。这是未配置 enhancer 时的默认行为。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/query"
+import "github.com/aqcool/cool-agent-go/knowledge/query"
 
 enhancer := query.NewPassthroughEnhancer()
 ```

@@ -10,9 +10,9 @@
 package dify
 
 import (
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // StreamingRespHandler handles the streaming response content

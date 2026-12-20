@@ -24,12 +24,12 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	docreader "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	docreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 func init() {
@@ -512,7 +512,7 @@ func TestResolveScanRootAndRelativePathHelpers(t *testing.T) {
 }
 
 func TestLooksLikeGitURLAndChooseRepoHelpers(t *testing.T) {
-	if !looksLikeGitURL("https://github.com/trpc-group/trpc-agent-go") {
+	if !looksLikeGitURL("https://github.com/aqcool/cool-agent-go") {
 		t.Fatal("https URL should be treated as git URL")
 	}
 	if looksLikeGitURL("./local/path") {
@@ -663,10 +663,10 @@ func TestCloneRemoteRepositoryCommitFetchFailure(t *testing.T) {
 }
 
 func TestLooksLikeGitURLAdditionalCases(t *testing.T) {
-	if !looksLikeGitURL("git@github.com:trpc-group/trpc-agent-go.git") {
+	if !looksLikeGitURL("git@github.com:aqcool/cool-agent-go.git") {
 		t.Fatal("git@ URL should be treated as git URL")
 	}
-	if !looksLikeGitURL("ssh://git@github.com/trpc-group/trpc-agent-go.git") {
+	if !looksLikeGitURL("ssh://git@github.com/aqcool/cool-agent-go.git") {
 		t.Fatal("ssh:// URL should be treated as git URL")
 	}
 	if looksLikeGitURL("C:/work/repo") {
@@ -879,8 +879,8 @@ func TestClassifyFilesAndRelativePathExtraCoverage(t *testing.T) {
 }
 
 func TestChooseRepoNameAndLooksLikeGitURLExtraCoverage(t *testing.T) {
-	if got := chooseRepoName("", "git@github.com:trpc-group/trpc-agent-go.git", "/tmp/fallback"); got != "trpc-agent-go" {
-		t.Fatalf("chooseRepoName(git@...) = %q, want trpc-agent-go", got)
+	if got := chooseRepoName("", "git@github.com:aqcool/cool-agent-go.git", "/tmp/fallback"); got != "cool-agent-go" {
+		t.Fatalf("chooseRepoName(git@...) = %q, want cool-agent-go", got)
 	}
 	if got := chooseRepoName("", "", "/tmp/fallback-name"); got != "fallback-name" {
 		t.Fatalf("chooseRepoName(fallback) = %q, want fallback-name", got)

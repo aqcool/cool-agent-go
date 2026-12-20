@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const defaultSystemPrompt = `Given a chat history and the latest user question, rewrite the question into a standalone search query optimized for vector database retrieval.

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // UpdateUserState updates user state.

@@ -14,8 +14,8 @@ package messageprojection
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const currentUserKey = "__trpc_agent_internal_projected_current_user_message__"

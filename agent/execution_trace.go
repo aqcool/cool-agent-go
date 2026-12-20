@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/internal/surfacepatch"
-	"trpc.group/trpc-go/trpc-agent-go/internal/tracecapture"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/internal/surfacepatch"
+	"github.com/aqcool/cool-agent-go/internal/tracecapture"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // WithExecutionTraceEnabled toggles execution trace recording for this run.

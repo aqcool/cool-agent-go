@@ -17,11 +17,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	cjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	crouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	cxml "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/xml"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	cjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	crouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	cxml "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/xml"
 )
 
 // CompareFunc defines custom final response comparison logic.

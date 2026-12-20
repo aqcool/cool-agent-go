@@ -1,6 +1,6 @@
 # Tool Usage Guide
 
-The Tool system is a core component of the tRPC-Agent-Go framework, enabling Agents to interact with external services and functions. The framework supports multiple tool types, including Function Tools and external tools integrated via the MCP (Model Context Protocol) standard.
+The Tool system is a core component of the Cool Agent Go framework, enabling Agents to interact with external services and functions. The framework supports multiple tool types, including Function Tools and external tools integrated via the MCP (Model Context Protocol) standard.
 
 ## Overview
 
@@ -189,7 +189,7 @@ Function Tools implement tool logic directly via Go functions and are the simple
 ### Basic Usage
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/function"
+import "github.com/aqcool/cool-agent-go/tool/function"
 
 // 1. Define a tool function.
 func calculator(ctx context.Context, req struct {
@@ -538,8 +538,8 @@ The following tool returns text and an image by ID. The application supplies
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 type ReadImageArgs struct {
@@ -613,8 +613,8 @@ Not currently supported:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
-    "trpc.group/trpc-go/trpc-agent-go/tool/resultformat"
+    "github.com/aqcool/cool-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/tool/resultformat"
 )
 
 bashTool := function.NewFunctionTool(
@@ -691,7 +691,7 @@ that method; a tool implemented outside `tool/function` that exposes the same
 method participates on the same terms and under the same support scope.
 
 For a runnable end-to-end example, see
-[examples/toolresultformat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/toolresultformat).
+[examples/toolresultformat](https://github.com/aqcool/cool-agent-go/tree/main/examples/toolresultformat).
 
 ## Built-in Tools
 
@@ -775,7 +775,7 @@ agent := llmagent.New(
 
 Runnable example:
 
-- [examples/llmagent_tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/llmagent_tool_call_retry)
+- [examples/llmagent_tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/llmagent_tool_call_retry)
 
 ### Enable It in Graph
 
@@ -789,7 +789,7 @@ sg.AddToolsNode(
 
 Runnable example:
 
-- [examples/graph/tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/tool_call_retry)
+- [examples/graph/tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/tool_call_retry)
 
 ### DuckDuckGo Search Tool
 
@@ -798,7 +798,7 @@ The DuckDuckGo tool is based on the DuckDuckGo Instant Answer API and provides f
 #### Basic Usage
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
+import "github.com/aqcool/cool-agent-go/tool/duckduckgo"
 
 // Create a DuckDuckGo search tool.
 searchTool := duckduckgo.NewTool()
@@ -815,7 +815,7 @@ searchAgent := llmagent.New("search-assistant",
 import (
     "net/http"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
+    "github.com/aqcool/cool-agent-go/tool/duckduckgo"
 )
 
 // Custom configuration.
@@ -856,9 +856,9 @@ The following table lists the tools currently exposed by `claudecode`:
 import (
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/claudecode"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/claudecode"
 )
 
 toolSet, err := claudecode.NewToolSet(
@@ -906,9 +906,9 @@ Reach for it when:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/todo"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 todoTool := todo.New()
@@ -928,9 +928,9 @@ agent := llmagent.New("todo-assistant",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/extension/todoenforcer"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/todo"
+    "github.com/aqcool/cool-agent-go/agent/extension/todoenforcer"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 agent := llmagent.New("todo-assistant",
@@ -1004,7 +1004,7 @@ todoTool := todo.New(
 )
 ```
 
-A complete runnable demo of the base tool, including the multi-turn pause/resume scenario and an ASCII renderer, lives in [`examples/todo/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/todo). A side-by-side enforcement demo lives in [`examples/todoenforcer/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/todoenforcer).
+A complete runnable demo of the base tool, including the multi-turn pause/resume scenario and an ASCII renderer, lives in [`examples/todo/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/todo). A side-by-side enforcement demo lives in [`examples/todoenforcer/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/todoenforcer).
 
 ## MCP Tools
 
@@ -1020,7 +1020,7 @@ MCP (Model Context Protocol) is an open protocol that standardizes how applicati
 ### Basic Usage
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+import "github.com/aqcool/cool-agent-go/tool/mcp"
 
 // Create an MCP ToolSet (STDIO example).
 mcpToolSet := mcp.NewMCPToolSet(
@@ -1057,8 +1057,8 @@ an individual registered ToolSet:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // githubToolSet is any tool.ToolSet implementation whose Name() is "github".
@@ -1236,7 +1236,7 @@ signature. Pass the hook through `WithMCPOptions`:
 ```go
 import (
     tmcp "trpc.group/trpc-go/trpc-mcp-go"
-    toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 mcpToolSet := toolmcp.NewMCPToolSet(
@@ -1300,10 +1300,10 @@ run, use `llmagent.WithRefreshToolSetsOnRun(true)` together with
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // 1. Create an MCP ToolSet (can be STDIO, SSE, or Streamable HTTP).
@@ -1413,9 +1413,9 @@ Typical trade-offs:
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcpbroker"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/tool/mcpbroker"
 )
 
 broker := mcpbroker.New(
@@ -1707,10 +1707,10 @@ AgentTool lets you expose an existing Agent as a tool to be used by a parent Age
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
 )
 
 // 1) Define a reusable child Agent (streaming recommended)
@@ -2163,11 +2163,11 @@ dynamic child should not call other AgentTools, narrow the boundary with
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
-    "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/tool/duckduckgo"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // Create function tools.
@@ -2238,8 +2238,8 @@ MCP ToolSets support filtering tools at creation time. It's recommended to use t
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // ✅ Recommended: Use the unified filter interface
@@ -2320,10 +2320,10 @@ Toolboxes, and let the plugin inject the catalog into the system prompt:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 ag := llmagent.New("assistant",
@@ -2419,7 +2419,7 @@ namespace:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
 )
 
 ts := toolsearch.New(
@@ -2496,9 +2496,9 @@ index path.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 semanticIndex, err := toolsearch.NewSemanticToolIndex(
@@ -2522,7 +2522,7 @@ With semantic search enabled, the embedding token usage produced by each
 metrics or cost analysis:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
+import "github.com/aqcool/cool-agent-go/plugin/toolsearch"
 
 if usage, ok := toolsearch.ToolSearchUsageFromContext(ctx); ok && usage != nil {
     // usage.PromptTokens / usage.CompletionTokens / usage.TotalTokens
@@ -2591,7 +2591,7 @@ Typical starting points, chosen based on scale and runtime constraints:
 Use blacklist approach to exclude unwanted tools:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool"
+import "github.com/aqcool/cool-agent-go/tool"
 
 // Option 1:
 // Exclude text_tool and dangerous_tool, all other tools available
@@ -3136,11 +3136,11 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -3232,4 +3232,4 @@ go run main.go -model="deepseek-v4-flash"
 
 ## Summary
 
-The Tool system provides rich extensibility for tRPC-Agent-Go, supporting Function Tools, the DuckDuckGo Search Tool, and MCP protocol tools.
+The Tool system provides rich extensibility for Cool Agent Go, supporting Function Tools, the DuckDuckGo Search Tool, and MCP protocol tools.

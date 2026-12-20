@@ -19,11 +19,11 @@ import (
 	"os"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/agent/codex"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent/codex"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 var (

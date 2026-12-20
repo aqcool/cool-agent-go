@@ -19,8 +19,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/aqcool/cool-agent-go/knowledge/ocr"
 	"github.com/otiai10/gosseract/v2"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr"
 )
 
 // Extractor implements OCR using Tesseract OCR with a client pool for concurrent processing.

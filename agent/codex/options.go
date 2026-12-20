@@ -14,8 +14,8 @@ import (
 	"errors"
 	"slices"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // StateKeyThreadID is the session state key used to persist the Codex thread id.

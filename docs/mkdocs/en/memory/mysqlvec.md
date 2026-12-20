@@ -11,8 +11,8 @@ to `BLOB` storage with Go-side cosine similarity. Use a currently supported
 MySQL 9.x release for native-vector production deployments.
 
 ```go
-import memorymysqlvec "trpc.group/trpc-go/trpc-agent-go/memory/mysqlvec"
-import openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+import memorymysqlvec "github.com/aqcool/cool-agent-go/memory/mysqlvec"
+import openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 
 embedder := openaiembedder.New(openaiembedder.WithModel("text-embedding-3-small"))
 
@@ -46,7 +46,7 @@ With `WithSkipDBInit(true)`, provision the table before startup. The service
 still probes native `VECTOR` support, so the `embedding` column must be
 `VECTOR(<configured dimension>)` when that probe succeeds and `BLOB` otherwise.
 Use
-[`memory/mysqlvec/init.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/mysqlvec/init.go)
+[`memory/mysqlvec/init.go`](https://github.com/aqcool/cool-agent-go/blob/main/memory/mysqlvec/init.go)
 as the authoritative native and fallback DDL.
 
 **Note**: Requires MySQL 5.7.8+ for the JSON column type. The service probes

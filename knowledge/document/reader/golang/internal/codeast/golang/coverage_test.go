@@ -22,7 +22,7 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
 // --- parser.go tests ---

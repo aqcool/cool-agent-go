@@ -14,7 +14,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory"
 )
 
 func TestFormatExistingMemory_IncludesFactTimeMetadata(t *testing.T) {

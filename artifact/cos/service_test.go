@@ -27,7 +27,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tencentyun/cos-go-sdk-v5"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/artifact"
 )
 
 // MockTransport implements http.RoundTripper to mock COS HTTP requests

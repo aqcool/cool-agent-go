@@ -18,7 +18,7 @@
 // required; doing so does not replace Runner session storage.
 //
 // The /v1 import-path suffix identifies the A2A Protocol v1.0 integration; it
-// does not require a v1 module tag for trpc-agent-go. The trpc-a2a-go/v2 module
+// does not require a v1 module tag for cool-agent-go. The trpc-a2a-go/v2 module
 // version is independent of the A2A protocol version.
 package a2a
 
@@ -32,6 +32,13 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/propagation"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/auth"
@@ -40,13 +47,6 @@ import (
 	a2a "trpc.group/trpc-go/trpc-a2a-go/v2/server"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/taskmanager"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/taskmanager/stateless"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 // New creates a new a2a server.
@@ -158,7 +158,7 @@ func buildA2AServer(options *options) (*a2a.A2AServer, error) {
 		processor = options.processorHook(processor)
 	}
 
-	// By default, A2A is only the transport: trpc-agent-go's session service owns
+	// By default, A2A is only the transport: cool-agent-go's session service owns
 	// conversation context and the stateless manager retains no duplicate task
 	// state. An explicit builder replaces the request-local manager when retained
 	// A2A task state is required.

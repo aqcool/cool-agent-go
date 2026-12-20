@@ -18,11 +18,11 @@ import (
 	"strings"
 	"testing"
 
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/genai"
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestBuildChatConfig_WiresExtrasRequestProvider(t *testing.T) {

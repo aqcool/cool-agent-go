@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/pairing"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/pairing"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const subcmdDoctor = "doctor"

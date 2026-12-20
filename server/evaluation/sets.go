@@ -13,7 +13,7 @@ import (
 	"net/http"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 )
 
 func (s *Server) handleSets(w http.ResponseWriter, r *http.Request) {

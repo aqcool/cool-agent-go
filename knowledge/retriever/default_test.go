@@ -13,12 +13,12 @@ import (
 	"context"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	q "trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	r "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/topk"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	q "github.com/aqcool/cool-agent-go/knowledge/query"
+	r "github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker/topk"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 // dummyEmbedder returns constant vector.

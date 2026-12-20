@@ -1,12 +1,12 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/ollama
+module github.com/aqcool/cool-agent-go/knowledge/embedder/ollama
 
 go 1.24.1
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../..
+replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/ollama/ollama v0.17.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

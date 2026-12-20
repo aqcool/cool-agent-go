@@ -7,9 +7,9 @@
 //
 //
 
-// Package main exposes the local trpc-agent-go code_search capability as an
+// Package main exposes the local cool-agent-go code_search capability as an
 // MCP server, so external MCP clients (e.g. Augment, Cursor, or another
-// trpc-agent-go runner) can consume exactly the same AST-backed code search
+// cool-agent-go runner) can consume exactly the same AST-backed code search
 // pipeline that comparison/local_agent.go uses.
 package main
 
@@ -26,16 +26,16 @@ import (
 	"syscall"
 	"time"
 
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/source/repo"
+	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+	agenttool "github.com/aqcool/cool-agent-go/tool"
 	"github.com/getkin/kin-openapi/openapi3"
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	_ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-	openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-	knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
 	mcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -44,8 +44,8 @@ const (
 	serverVersion             = "0.1.0"
 	defaultServerAddr         = "127.0.0.1:3001"
 	defaultServerPath         = "/mcp"
-	repoURL                   = "https://github.com/trpc-group/trpc-agent-go"
-	repoName                  = "trpc-agent-go"
+	repoURL                   = "https://github.com/aqcool/cool-agent-go"
+	repoName                  = "cool-agent-go"
 	repoBranch                = "main"
 	maxResults                = 5
 	embeddingModelNameEnvKey  = "EMBEDDING_MODEL_NAME"
@@ -352,7 +352,7 @@ func disallowAdditionalProperties() openapi3.AdditionalProperties {
 }
 
 // newCodeSearchHandler bridges an MCP CallToolRequest to the underlying
-// trpc-agent-go CallableTool. The MCP arguments are re-encoded to JSON and
+// cool-agent-go CallableTool. The MCP arguments are re-encoded to JSON and
 // forwarded as-is, so the behavior matches what comparison/local_agent.go
 // sees when the local LLMAgent calls code_search directly.
 func newCodeSearchHandler(callable agenttool.CallableTool) func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {

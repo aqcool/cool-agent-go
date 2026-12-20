@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/skill"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
 )
 
 func TestApprovalService_ListPending_Empty(t *testing.T) {

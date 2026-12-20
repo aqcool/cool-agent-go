@@ -20,14 +20,14 @@ import (
 	"strings"
 	"time"
 
-	imodelrequest "trpc.group/trpc-go/trpc-agent-go/internal/modelrequest"
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolorder"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/hunyuan/internal/hunyuan"
-	imodel "trpc.group/trpc-go/trpc-agent-go/model/internal/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/internal/modeltailoring"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
+	"github.com/aqcool/cool-agent-go/internal/toolorder"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/hunyuan/internal/hunyuan"
+	imodel "github.com/aqcool/cool-agent-go/model/internal/model"
+	"github.com/aqcool/cool-agent-go/model/internal/modeltailoring"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

@@ -16,14 +16,14 @@ import (
 	"strings"
 	"sync"
 
-	coretaskrun "trpc.group/trpc-go/trpc-agent-go/agent/taskrun"
-	taskruninprocess "trpc.group/trpc-go/trpc-agent-go/agent/taskrun/inprocess"
-	"trpc.group/trpc-go/trpc-agent-go/internal/gitworktree"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/outbound"
-	openclawsubagent "trpc.group/trpc-go/trpc-agent-go/openclaw/subagent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	coretaskrun "github.com/aqcool/cool-agent-go/agent/taskrun"
+	taskruninprocess "github.com/aqcool/cool-agent-go/agent/taskrun/inprocess"
+	"github.com/aqcool/cool-agent-go/internal/gitworktree"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/outbound"
+	openclawsubagent "github.com/aqcool/cool-agent-go/openclaw/subagent"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 type serviceOptions struct {

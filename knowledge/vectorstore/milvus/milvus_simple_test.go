@@ -23,7 +23,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 type mockClient struct {

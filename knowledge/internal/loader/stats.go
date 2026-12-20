@@ -12,7 +12,7 @@
 // API.
 package loader
 
-import "trpc.group/trpc-go/trpc-agent-go/log"
+import "github.com/aqcool/cool-agent-go/log"
 
 // This file provides Stats, a small helper to collect document-size statistics.
 

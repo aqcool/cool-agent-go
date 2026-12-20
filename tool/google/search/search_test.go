@@ -690,13 +690,13 @@ var (
     },
     {
       "kind": "customsearch#result",
-      "title": "inmemory package - trpc.group/trpc-go/trpc-agent-go/evaluation ...",
+      "title": "inmemory package - github.com/aqcool/cool-agent-go/evaluation ...",
       "htmlTitle": "inmemory package - trpc.group/trpc-go/\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e/evaluation ...",
-      "link": "https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go/evaluation/metric/inmemory",
+      "link": "https://pkg.go.dev/github.com/aqcool/cool-agent-go/evaluation/metric/inmemory",
       "displayLink": "pkg.go.dev",
       "snippet": "3 days ago ... Package inmemory provides an in-memory metric manager implementation.",
       "htmlSnippet": "3 days ago \u003cb\u003e...\u003c/b\u003e Package inmemory provides an in-memory metric manager implementation.",
-      "formattedUrl": "https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go/evaluation/.../inmemor...",
+      "formattedUrl": "https://pkg.go.dev/github.com/aqcool/cool-agent-go/evaluation/.../inmemor...",
       "htmlFormattedUrl": "https://pkg.go.dev/trpc.group/trpc-go/\u003cb\u003etrpc-agent-go\u003c/b\u003e/evaluation/.../inmemor...",
       "pagemap": {
         "metatags": [

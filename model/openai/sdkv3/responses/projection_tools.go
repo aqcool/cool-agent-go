@@ -11,9 +11,9 @@ package responses
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/providerdata/responseshistory"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/providerdata/responseshistory"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Existing calls already carry the actual request's projection. Reuse it when

@@ -23,12 +23,12 @@ import (
 	"github.com/milvus-io/milvus/client/v2/index"
 	client "github.com/milvus-io/milvus/client/v2/milvusclient"
 
-	internalknowledge "trpc.group/trpc-go/trpc-agent-go/internal/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/storage/milvus"
+	internalknowledge "github.com/aqcool/cool-agent-go/internal/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/storage/milvus"
 )
 
 var _ vectorstore.VectorStore = (*VectorStore)(nil)
@@ -123,7 +123,7 @@ func (vs *VectorStore) createCollection(ctx context.Context) error {
 	// Define schema
 	schema := &entity.Schema{
 		CollectionName: vs.option.collectionName,
-		Description:    "trpc-agent-go documents collection",
+		Description:    "cool-agent-go documents collection",
 		AutoID:         false,
 		Fields: []*entity.Field{
 			entity.NewField().

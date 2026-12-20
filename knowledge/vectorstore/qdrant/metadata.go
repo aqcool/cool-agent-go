@@ -15,8 +15,8 @@ import (
 
 	"github.com/qdrant/go-client/qdrant"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // Count returns the number of documents.

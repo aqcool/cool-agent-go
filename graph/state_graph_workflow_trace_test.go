@@ -18,8 +18,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/attribute"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	"github.com/aqcool/cool-agent-go/session"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 type workflowTraceMarshalProbe struct{ calls int }

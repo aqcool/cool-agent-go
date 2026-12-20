@@ -15,7 +15,7 @@ postgres://<user>:<password>@db.example.com:5432/dbname?sslmode=verify-full&sslr
 import (
     "os"
 
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
 )
 
 postgresService, err := memorypostgres.NewService(
@@ -52,8 +52,8 @@ if err != nil {
 import (
     "os"
 
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
-    storagepostgres "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
+    storagepostgres "github.com/aqcool/cool-agent-go/storage/postgres"
 )
 
 storagepostgres.RegisterPostgresInstance(

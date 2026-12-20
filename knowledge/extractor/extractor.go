@@ -19,7 +19,7 @@
 //
 // Example usage:
 //
-//	import "trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
+//	import "github.com/aqcool/cool-agent-go/knowledge/extractor"
 //
 //	// Use with file source
 //	source := file.New(paths, file.WithExtractor(myExtractor))

@@ -12,7 +12,7 @@ package a2a
 import (
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestGetADKMetadataKey(t *testing.T) {

@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	promptiter "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	promptiterengine "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	promptiterinmemory "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store/inmemory"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	promptiter "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	promptiterengine "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	promptiterinmemory "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store/inmemory"
 )
 
 type recordingStore struct {

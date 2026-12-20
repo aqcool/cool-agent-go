@@ -13,10 +13,10 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
 )
 
 type fixedTokenCounter struct {

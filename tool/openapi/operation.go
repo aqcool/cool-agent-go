@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	openapi "github.com/getkin/kin-openapi/openapi3"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func operationName(op *openapi.Operation, path, method string) string {

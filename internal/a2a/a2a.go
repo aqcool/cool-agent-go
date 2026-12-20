@@ -11,7 +11,7 @@
 package a2a
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -143,7 +143,7 @@ const (
 	// interaction protocol the server supports and apply compatible conversion logic.
 	ExtensionTRPCA2AVersion = "trpc-a2a-version"
 
-	// InteractionVersion is the current version of the trpc-agent-go interaction specification.
+	// InteractionVersion is the current version of the cool-agent-go interaction specification.
 	// Bump this when the metadata schema, part encoding, or streaming conventions change in a
 	// backward-incompatible way.
 	InteractionVersion = "0.1"

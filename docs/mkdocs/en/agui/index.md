@@ -2,7 +2,7 @@
 
 AG-UI (Agent-User Interaction), maintained by the open-source [AG-UI Protocol](https://github.com/ag-ui-protocol/ag-ui) project, is an open, lightweight, event-based protocol for interactions between agents and users. It standardizes the connection between AI agents and user-facing applications by defining how an agent backend receives protocol-compatible input and emits standardized runtime events during execution.
 
-`tRPC-Agent-Go` provides AG-UI server integration on top of existing agents. The frontend starts a conversation with an AG-UI request, the server runs the agent, and AG-UI events are streamed back throughout the run.
+`Cool Agent Go` provides AG-UI server integration on top of existing agents. The frontend starts a conversation with an AG-UI request, the server runs the agent, and AG-UI events are streamed back throughout the run.
 
 ## Quick Start
 
@@ -12,8 +12,8 @@ Assuming you already have an agent, you can expose it through AG-UI and start th
 import (
     "net/http"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 // Create the agent.
@@ -34,20 +34,20 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 
 `agui.WithPath` sets the real-time conversation route. The default route is `/`.
 
-For a complete example, see [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default).
+For a complete example, see [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default).
 
 For full Runner usage, see [runner](../runner.md).
 
 On the frontend, you can use any client framework that supports AG-UI, such as [CopilotKit](https://github.com/CopilotKit/CopilotKit) or [TDesign Chat](https://tdesign.tencent.com/react-chat/overview). This repository provides two runnable Web UI examples:
 
-- [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat): a Vite + React + TDesign client that demonstrates custom events, Graph interrupt approval, message snapshot loading, report side panels, and other capabilities.
-- [examples/agui/client/copilotkit](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/copilotkit): a Next.js client built with CopilotKit.
+- [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat): a Vite + React + TDesign client that demonstrates custom events, Graph interrupt approval, message snapshot loading, report side panels, and other capabilities.
+- [examples/agui/client/copilotkit](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/copilotkit): a Next.js client built with CopilotKit.
 
 ![agui](../../assets/img/agui/agui.png)
 
 ## Core Concepts
 
-The AG-UI integration lets a frontend call existing `tRPC-Agent-Go` agents through the AG-UI protocol. After receiving an AG-UI request, the server converts it into input that `runner.Runner` can execute. Internal framework events produced by `runner.Runner` are then translated into AG-UI events and returned to the frontend.
+The AG-UI integration lets a frontend call existing `Cool Agent Go` agents through the AG-UI protocol. After receiving an AG-UI request, the server converts it into input that `runner.Runner` can execute. Internal framework events produced by `runner.Runner` are then translated into AG-UI events and returned to the frontend.
 
 The main path for a real-time conversation request is:
 
@@ -87,7 +87,7 @@ In this path, `Server` provides the HTTP entry point, `Service` handles event-st
 Create a server as follows:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/runner"
+import "github.com/aqcool/cool-agent-go/runner"
 
 func New(runner runner.Runner, opt ...Option) (*Server, error)
 ```
@@ -123,7 +123,7 @@ The interface is:
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 type Runner interface {
@@ -131,20 +131,20 @@ type Runner interface {
 }
 ```
 
-During this process, the AG-UI Runner parses session data, messages, state, and forwarded parameters from the request, then organizes them into the input and run options required by `runner.Runner`. This lets the frontend continue using AG-UI while the backend continues using `tRPC-Agent-Go` Runner.
+During this process, the AG-UI Runner parses session data, messages, state, and forwarded parameters from the request, then organizes them into the input and run options required by `runner.Runner`. This lets the frontend continue using AG-UI while the backend continues using `Cool Agent Go` Runner.
 
 After the run starts, the AG-UI Runner also receives internal framework events produced by `runner.Runner`, passes them to the Translator, and returns the translated AG-UI events to Service.
 
 ### Translator
 
-`Translator` converts internal `tRPC-Agent-Go` events into AG-UI events. After the AG-UI Runner receives internal events from `runner.Runner`, it passes them to the Translator one by one. The AG-UI events returned by the Translator are then pushed to the frontend by Service.
+`Translator` converts internal `Cool Agent Go` events into AG-UI events. After the AG-UI Runner receives internal events from `runner.Runner`, it passes them to the Translator one by one. The AG-UI events returned by the Translator are then pushed to the frontend by Service.
 
 The interfaces are:
 
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    agentevent "trpc.group/trpc-go/trpc-agent-go/event"
+    agentevent "github.com/aqcool/cool-agent-go/event"
 )
 
 type Translator interface {
@@ -170,7 +170,7 @@ To append custom events, rewrite event content, or adapt to a specific frontend 
 Example:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -203,4 +203,4 @@ server, err := agui.New(
 
 To support message snapshots or cancel in a custom Runner, implement `aguirunner.MessagesSnapshotter` or `aguirunner.Canceler`. `WithRunnerFactory(nil)`, a nil Runner returned by the factory, or a factory error makes `agui.New` fail.
 
-For a complete example, see [examples/agui/server/runner_factory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/runner_factory).
+For a complete example, see [examples/agui/server/runner_factory](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/runner_factory).

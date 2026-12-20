@@ -18,15 +18,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
+	sessionpkg "github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/go-pdf/fpdf"
 	"github.com/stretchr/testify/require"
 	"github.com/xuri/excelize/v2"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
-	sessionpkg "trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func newReadDocumentTool(

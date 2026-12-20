@@ -14,7 +14,7 @@ package util
 import (
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory"
 )
 
 const sqliteVecMemoryUnavailableMessage = "" +

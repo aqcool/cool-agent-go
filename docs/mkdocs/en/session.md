@@ -2,7 +2,7 @@
 
 ## Overview
 
-tRPC-Agent-Go provides powerful session management capabilities to maintain conversation history and context information during Agent-user interactions. Through automatic persistence of conversation records, intelligent summary compression, and flexible storage backends, session management offers complete infrastructure for building stateful intelligent Agents.
+Cool Agent Go provides powerful session management capabilities to maintain conversation history and context information during Agent-user interactions. Through automatic persistence of conversation records, intelligent summary compression, and flexible storage backends, session management offers complete infrastructure for building stateful intelligent Agents.
 
 ### Positioning
 
@@ -25,7 +25,7 @@ Within the same conversation, it allows for seamless transitions between multipl
 
 ### Integration with Runner
 
-tRPC-Agent-Go's session management integrates with Runner through `runner.WithSessionService`. Runner automatically handles session creation, loading, updates, and persistence.
+Cool Agent Go's session management integrates with Runner through `runner.WithSessionService`. Runner automatically handles session creation, loading, updates, and persistence.
 
 **Supported Storage Backends:** Memory, SQLite, Redis, PostgreSQL, MySQL, ClickHouse
 
@@ -41,12 +41,12 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary" // Optional: required when enabling summary feature
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary" // Optional: required when enabling summary feature
 )
 
 func main() {
@@ -195,8 +195,8 @@ As conversations continue to grow, maintaining complete event history can consum
 ```go
 import (
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 // 1. Create summarizer
@@ -255,8 +255,8 @@ The `summarizer` supports model callbacks (structured signatures) around the und
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 callbacks := model.NewCallbacks().
@@ -409,7 +409,7 @@ sessionService := inmemory.NewSessionService(
 
 ## Storage Backend Comparison
 
-tRPC-Agent-Go provides six session storage backends to meet different scenario requirements:
+Cool Agent Go provides six session storage backends to meet different scenario requirements:
 
 | Storage Type | Use Case                         |
 | ------------ | -------------------------------- |
@@ -439,7 +439,7 @@ Suitable for development environments and small-scale applications, no external 
 ### Basic Configuration Example
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 // Default configuration (development environment)
 sessionService := inmemory.NewSessionService()
@@ -468,8 +468,8 @@ sessionService := inmemory.NewSessionService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Create summarizer
@@ -510,7 +510,7 @@ import (
     "time"
 
     _ "github.com/mattn/go-sqlite3"
-    sessionsqlite "trpc.group/trpc-go/trpc-agent-go/session/sqlite"
+    sessionsqlite "github.com/aqcool/cool-agent-go/session/sqlite"
 )
 
 db, err := sql.Open("sqlite3", "file:sessions.db?_busy_timeout=5000")
@@ -591,7 +591,7 @@ Suitable for production environments and distributed applications, provides high
 > Session operations are executed by the Runner, occurring before and after the Agent's `Run()` call. The Agent's root span is created inside `agent.Run()`, so Session spans are not automatically attached as children of the Agent span. To see a complete Session span hierarchy in observability platforms like Langfuse, you need to manually create a root span before calling `runner.Run()`:
 >
 > ```go
-> import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+> import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 >
 > // Create a root span before runner.Run(), so that session spans
 > // (create_session, get_session, append_event, etc.) become children
@@ -611,7 +611,7 @@ Suitable for production environments and distributed applications, provides high
 ### Basic Configuration Example
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // Create using URL (recommended)
 sessionService, err := redis.NewService(
@@ -642,8 +642,8 @@ If multiple components need to use the same Redis instance, you can register and
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/storage"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 // Register Redis instance
@@ -846,7 +846,7 @@ Suitable for production environments and applications requiring complex queries,
 ### Basic Configuration Example
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+import "github.com/aqcool/cool-agent-go/session/postgres"
 
 // Using DSN connection (recommended)
 sessionService, err := postgres.NewService(
@@ -896,8 +896,8 @@ sessionService, err := postgres.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
+    sessionpg "github.com/aqcool/cool-agent-go/session/postgres"
 )
 
 // Register PostgreSQL instance
@@ -1009,7 +1009,7 @@ sessionService, err := postgres.NewService(
 
 PostgreSQL uses relational table structure with JSON data stored using JSONB type.
 
-For complete table definitions, see [session/postgres/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/postgres/schema.sql)
+For complete table definitions, see [session/postgres/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/postgres/schema.sql)
 
 ## MySQL Storage
 
@@ -1051,7 +1051,7 @@ Suitable for production environments and applications requiring complex queries,
 ### Basic Configuration Example
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 // Default configuration (minimal)
 sessionService, err := mysql.NewService(
@@ -1091,8 +1091,8 @@ sessionService, err := mysql.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-    sessionmysql "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/storage/mysql"
+    sessionmysql "github.com/aqcool/cool-agent-go/session/mysql"
 )
 
 // Register MySQL instance
@@ -1180,7 +1180,7 @@ sessionService, err := mysql.NewService(
 
 MySQL uses relational table structure with JSON data stored using JSON type.
 
-For complete table definitions, see [session/mysql/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql)
+For complete table definitions, see [session/mysql/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql)
 
 ### Database Migration
 
@@ -1319,7 +1319,7 @@ Suitable for production environments and massive data scenarios, leveraging Clic
 ### Basic Configuration Example
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+import "github.com/aqcool/cool-agent-go/session/clickhouse"
 
 // Default configuration (minimal)
 sessionService, err := clickhouse.NewService(
@@ -1348,8 +1348,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
-    sessionch "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/storage/clickhouse"
+    sessionch "github.com/aqcool/cool-agent-go/session/clickhouse"
 )
 
 // Register ClickHouse instance
@@ -1469,7 +1469,7 @@ COMMENT 'User states table';
 - **GetSessionHook**: Intercept/modify/filter sessions after they are read. Useful for removing tagged events or dynamically augmenting the returned session state.
 - **Chain-of-responsibility**: Hooks call `next()` to continue; returning early short-circuits later hooks, and errors bubble up.
 - **Backend parity**: Memory, SQLite, Redis, MySQL, and PostgreSQL share the same hook interface—inject hook slices when constructing the service.
-- **Example**: See `examples/session/hook` ([code](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook))
+- **Example**: See `examples/session/hook` ([code](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook))
 
 ### Direct Use of Session Service API
 
@@ -1562,9 +1562,9 @@ In some scenarios, you may want to directly append events to a session without i
 import (
     "context"
     "github.com/google/uuid"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 // Get or create session
@@ -1694,7 +1694,7 @@ When you later use `Runner.Run()` with the same session:
 
 All appended events become part of the conversation history and are available to the model in subsequent interactions.
 
-**Example**: See `examples/session/appendevent` ([code](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/appendevent))
+**Example**: See `examples/session/appendevent` ([code](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/appendevent))
 
 ## Session Summarization
 
@@ -1720,8 +1720,8 @@ Create a summarizer with an LLM model and configure trigger conditions:
 ```go
 import (
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create LLM model for summarization.
@@ -1743,9 +1743,9 @@ Attach the summarizer to your session service (in-memory or Redis):
 ```go
 import (
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
-    "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/clickhouse"
 )
 
 // Option 1: In-memory session service with summarizer.
@@ -1778,8 +1778,8 @@ Once configured, the Runner automatically triggers summarization. You can also c
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // Create agent with summary injection enabled.
@@ -2002,8 +2002,8 @@ import (
     "fmt"
     "unicode/utf8"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // Set custom token counter (affects all CheckTokenThreshold evaluations)
@@ -2448,8 +2448,8 @@ sessionService, err := mysql.NewService(
 
 See the following examples for complete FilterKey usage scenarios:
 
-- [examples/session/hook](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook) - Hook basics
-- [examples/summary/filterkey](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/filterkey) - Summarizing by FilterKey, allowlists, and full-session cascade control
+- [examples/session/hook](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook) - Hook basics
+- [examples/summary/filterkey](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/filterkey) - Summarizing by FilterKey, allowlists, and full-session cascade control
 
 ### Performance Considerations
 
@@ -2469,12 +2469,12 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 func main() {
@@ -2527,7 +2527,7 @@ func main() {
 
 ## References
 
-- [Session example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
-- [Summary example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
+- [Session example](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
+- [Summary example](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
 
 By properly using session management, in combination with session summarization mechanisms, you can build stateful intelligent Agents that maintain conversation context while efficiently managing memory, providing users with continuous and personalized interaction experiences while ensuring the long-term sustainability of your system.

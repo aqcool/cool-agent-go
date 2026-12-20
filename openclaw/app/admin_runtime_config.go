@@ -19,8 +19,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/skillprofile"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/admin"
+	"github.com/aqcool/cool-agent-go/internal/skillprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/admin"
 )
 
 const (

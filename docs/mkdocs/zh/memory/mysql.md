@@ -5,7 +5,7 @@
 **适用场景**：生产环境、需要 ACID 保证、复杂查询
 
 ```go
-import memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
+import memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
 
 dsn := "user:password@tcp(localhost:3306)/dbname?parseTime=true"
 mysqlService, err := memorymysql.NewService(

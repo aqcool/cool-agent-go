@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/decision"
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/packages/respjson"
-	"trpc.group/trpc-go/trpc-agent-go/decision"
 )
 
 const jsonNumberPrefixes = "-0123456789"

@@ -23,16 +23,16 @@ import (
 	"path/filepath"
 	"strings"
 
-	util "trpc.group/trpc-go/trpc-agent-go/examples/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	openaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/model"
+	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 const (
 	defaultOutputDir      = "output/code_context_engine"
-	repoURL               = "https://github.com/trpc-group/trpc-agent-go"
-	repoName              = "trpc-agent-go"
+	repoURL               = "https://github.com/aqcool/cool-agent-go"
+	repoName              = "cool-agent-go"
 	repoBranch            = "main"
 	augmentServerURL      = "https://api.augmentcode.com/mcp"
 	augmentToolName       = "augment_code_search"
@@ -196,7 +196,7 @@ func defaultCases() []comparisonCase {
 		{
 			Name:        "multi_agent_session_isolation",
 			Description: "Ask how sub-agents share or isolate session state / message history in a multi-agent setup.",
-			Prompt:      "In trpc-agent-go's multi-agent system, when a coordinator LLMAgent calls a sub-agent via AgentTool or via WithSubAgents, how is session state isolated between them? Please explain: (1) whether they share the same session by default, (2) what the MessageFilterMode values (FullContext / RequestContext / IsolatedRequest / IsolatedInvocation) mean and when each should be used, (3) how GraphAgent's WithSubgraphIsolatedMessages differs from LLMAgent.WithMessageFilterMode(IsolatedInvocation) especially for multi-turn tool calling, and (4) how skill state keys are scoped between coordinator and sub-agent. Cite exact function / option names and file paths.",
+			Prompt:      "In cool-agent-go's multi-agent system, when a coordinator LLMAgent calls a sub-agent via AgentTool or via WithSubAgents, how is session state isolated between them? Please explain: (1) whether they share the same session by default, (2) what the MessageFilterMode values (FullContext / RequestContext / IsolatedRequest / IsolatedInvocation) mean and when each should be used, (3) how GraphAgent's WithSubgraphIsolatedMessages differs from LLMAgent.WithMessageFilterMode(IsolatedInvocation) especially for multi-turn tool calling, and (4) how skill state keys are scoped between coordinator and sub-agent. Cite exact function / option names and file paths.",
 		},
 	}
 }

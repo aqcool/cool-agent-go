@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation"
 )
 
 var (

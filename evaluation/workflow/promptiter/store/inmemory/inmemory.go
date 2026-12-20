@@ -17,8 +17,8 @@ import (
 	"os"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 type inMemoryStore struct {

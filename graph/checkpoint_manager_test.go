@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
 	_ "github.com/mattn/go-sqlite3"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

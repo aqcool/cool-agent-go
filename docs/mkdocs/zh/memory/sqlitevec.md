@@ -13,8 +13,8 @@ import (
     "database/sql"
 
     _ "github.com/mattn/go-sqlite3"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    memorysqlitevec "trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    memorysqlitevec "github.com/aqcool/cool-agent-go/memory/sqlitevec"
 )
 
 db, err := sql.Open("sqlite3", "file:memories_vec.db?_busy_timeout=5000")

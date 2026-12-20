@@ -14,8 +14,8 @@ import (
 	"database/sql"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 // SQL templates for table creation (PostgreSQL with pgvector syntax).

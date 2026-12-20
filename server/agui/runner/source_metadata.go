@@ -13,10 +13,10 @@ import (
 	"context"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	agentevent "trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	agentevent "github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/source"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 func (r *runner) attachToolResultInputSourceMetadata(

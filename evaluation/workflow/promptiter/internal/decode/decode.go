@@ -15,7 +15,7 @@ import (
 	"reflect"
 	"strings"
 
-	irunner "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/runner"
+	irunner "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/runner"
 )
 
 // DecodeOutputJSON decodes one runner output into one typed JSON payload.

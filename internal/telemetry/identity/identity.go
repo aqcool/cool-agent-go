@@ -7,7 +7,7 @@
 //
 //
 
-// Package identity provides the OpenTelemetry identity of trpc-agent-go.
+// Package identity provides the OpenTelemetry identity of cool-agent-go.
 package identity
 
 import (
@@ -15,12 +15,12 @@ import (
 	"strings"
 )
 
-const rootModulePath = "trpc.group/trpc-go/trpc-agent-go"
+const rootModulePath = "github.com/aqcool/cool-agent-go"
 
 var instrumentVersion = ModuleVersion(rootModulePath)
 
 // InstrumentationVersion returns the version that identifies the
-// trpc-agent-go instrumentation scope. It is empty when the build does not
+// cool-agent-go instrumentation scope. It is empty when the build does not
 // contain enough information to identify the framework revision reliably.
 func InstrumentationVersion() string {
 	return instrumentVersion

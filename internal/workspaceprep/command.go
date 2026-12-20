@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 // CommandSpec describes a one-shot bootstrap command to execute during

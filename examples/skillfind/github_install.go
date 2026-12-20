@@ -25,9 +25,9 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const (
@@ -43,7 +43,7 @@ const (
 	githubAPIBaseURL = "https://api.github.com"
 	githubWebBaseURL = "https://github.com"
 
-	githubUserAgent = "trpc-agent-go-skillfind/1.0"
+	githubUserAgent = "cool-agent-go-skillfind/1.0"
 
 	skillFileName = "SKILL.md"
 

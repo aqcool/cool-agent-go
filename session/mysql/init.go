@@ -16,9 +16,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/go-sql-driver/mysql"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 // SQL templates for table creation (MySQL syntax)

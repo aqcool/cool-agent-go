@@ -1,6 +1,6 @@
 # Default AG-UI Server
 
-This example exposes a minimal AG-UI SSE endpoint backed by the `tRPC-Agent-Go` runner. 
+This example exposes a minimal AG-UI SSE endpoint backed by the `Cool Agent Go` runner.
 
 It is intended to be used alongside the [Copilotkit client](../../client/copilotkit/).
 
@@ -34,7 +34,7 @@ server, err := agui.New(
 When enabled, translated AG-UI events carry a compact `rawEvent` object.
 Typical fields include:
 
-- `eventId`: the original `trpc-agent-go` event identifier
+- `eventId`: the original `cool-agent-go` event identifier
 - `author`: the agent that emitted the original event
 - `invocationId`: the concrete invocation that produced the event
 - `parentInvocationId`: the parent invocation when the event came from a

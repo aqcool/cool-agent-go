@@ -1,14 +1,16 @@
-# tRPC-Agent-Go: Empowering Go Developers to Build Intelligent AI Applications
+# Cool Agent Go: Empowering Go Developers to Build Intelligent AI Applications
 
 ## 1. Project Introduction
 
-The tRPC team previously open-sourced the A2A development framework [tRPC-A2A-Go](https://github.com/trpc-group/trpc-a2a-go) and MCP development framework [tRPC-MCP-Go](https://github.com/trpc-group/trpc-mcp-go). Especially tRPC-A2A-Go has gained many users and contributors both domestically and internationally. Now we are launching the [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) development framework to complete the Go language AI ecosystem development framework.
+Cool Agent Go is an independently maintained distribution of [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go). Use it to run agents, call tools, manage sessions, and search knowledge bases in Go services.
 
-Most mainstream Agent frameworks (AutoGen, CrewAI, Agno, ADK, etc.) are Python-based, while Go has natural advantages in microservices, concurrency, and deployment. Go also has large-scale applications within Tencent, and there are relatively few Agent frameworks based on Go in the industry. Most are orchestrated workflow frameworks, lacking true "decentralized, collaborative, emergent" autonomous multi-Agent capabilities. tRPC-Agent-Go directly leverages Go's high concurrency and tRPC ecosystem to bring LLM reasoning, negotiation, and adaptability to Go scenarios, meeting complex business requirements for both "intelligence + performance".
+```bash
+go get github.com/aqcool/cool-agent-go@main
+```
 
 ## 2. Architecture Design
 
-tRPC-Agent-Go adopts a modular architecture design, consisting of multiple core components that are all pluggable. Component communication is decoupled through an event-driven mechanism, supporting callback insertion for custom logic:
+Cool Agent Go adopts a modular architecture design, consisting of multiple core components that are all pluggable. Component communication is decoupled through an event-driven mechanism, supporting callback insertion for custom logic:
 
 - Agent: Core execution unit, responsible for processing user input and generating responses
 - Runner: Agent executor, responsible for managing execution flow and connecting Session/Memory Service capabilities
@@ -65,12 +67,12 @@ import (
 	"fmt"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -166,8 +168,8 @@ events, _ := runner.Run(ctx, userID, sessionID, message)
 
 Thanks to Tencent internal businesses such as Tencent Yuanbao, Tencent Video, Tencent News, IMA, QQ Music, and other businesses for their support. Business scenario refinement is the best validation for the framework.
 
-Thanks to excellent open-source frameworks like ADK, Agno, CrewAI, AutoGen, etc., for their inspiration, providing ideas for tRPC-Agent-Go development.
+Thanks to excellent open-source frameworks like ADK, Agno, CrewAI, AutoGen, etc., for their inspiration, providing ideas for Cool Agent Go development.
 
 ## 6. Project Address
 
-GitHub: [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go)
+GitHub: [Cool Agent Go](https://github.com/aqcool/cool-agent-go)

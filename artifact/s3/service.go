@@ -20,10 +20,10 @@ import (
 	"strconv"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	iartifact "trpc.group/trpc-go/trpc-agent-go/internal/artifact"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	s3storage "trpc.group/trpc-go/trpc-agent-go/storage/s3"
+	"github.com/aqcool/cool-agent-go/artifact"
+	iartifact "github.com/aqcool/cool-agent-go/internal/artifact"
+	"github.com/aqcool/cool-agent-go/log"
+	s3storage "github.com/aqcool/cool-agent-go/storage/s3"
 )
 
 // defaultContentType is the fallback MIME type for artifacts without one.

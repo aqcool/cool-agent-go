@@ -11,10 +11,10 @@ package summary
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonmap"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/internal/jsonmap"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 type cacheSafeForkRequestContextKey struct{}

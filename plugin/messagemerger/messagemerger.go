@@ -14,8 +14,8 @@ package messagemerger
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
 )
 
 // messageMergerPlugin merges consecutive system, user, and assistant messages before a

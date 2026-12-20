@@ -18,7 +18,7 @@ import (
 	"strings"
 	"sync"
 
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/chroma"
+	storage "github.com/aqcool/cool-agent-go/storage/chroma"
 )
 
 type memRecord struct {

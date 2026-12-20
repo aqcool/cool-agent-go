@@ -177,8 +177,8 @@ build_release() {
     CGO_ENABLED=1 GOOS="$goos" GOARCH="$goarch" \
       "$go_bin" build -trimpath \
       -ldflags "\
--X trpc.group/trpc-go/trpc-agent-go/openclaw/internal/buildinfo.ReleaseVersion=${version} \
--X trpc.group/trpc-go/trpc-agent-go/openclaw/internal/buildinfo.SourceCommit=${commit}" \
+-X github.com/aqcool/cool-agent-go/openclaw/internal/buildinfo.ReleaseVersion=${version} \
+-X github.com/aqcool/cool-agent-go/openclaw/internal/buildinfo.SourceCommit=${commit}" \
       -o "${stage_dir}/bin/${BINARY_NAME}" \
       ./cmd/openclaw
   )

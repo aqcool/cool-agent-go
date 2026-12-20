@@ -9,7 +9,7 @@
 
 package text
 
-import clength "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/length"
+import clength "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/length"
 
 type options struct {
 	ignore          bool

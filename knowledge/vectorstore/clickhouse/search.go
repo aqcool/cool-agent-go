@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // defaultBatchSize is the page size used when GetMetadata has Limit=-1.

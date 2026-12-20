@@ -2,15 +2,15 @@
 
 A2UI (Agent to UI) enables an agent to return structured UI events that clients can render directly instead of only natural language. When a product expects an agent to output menus, forms, buttons, cards, and other UI elements, and then continue the reasoning loop after the user interacts with them, plain-text replies alone cannot reliably carry UI structure, action context, and state updates. A clear protocol is therefore needed across model output, server-side streaming, and frontend rendering.
 
-`tRPC-Agent-Go` ships with out-of-the-box A2UI support. It uses `planner/a2ui` to inject A2UI protocol constraints and schemas into the model during planning, and `server/agui/translator/a2ui` to translate AG-UI text streams into A2UI `RAW` events. It continues to reuse the AG-UI server, SSE transport, and session capabilities so the server can generate UI dynamically, the frontend can send `userAction` events back, and the full Agent-to-UI loop stays intact.
+`Cool Agent Go` ships with out-of-the-box A2UI support. It uses `planner/a2ui` to inject A2UI protocol constraints and schemas into the model during planning, and `server/agui/translator/a2ui` to translate AG-UI text streams into A2UI `RAW` events. It continues to reuse the AG-UI server, SSE transport, and session capabilities so the server can generate UI dynamically, the frontend can send `userAction` events back, and the full Agent-to-UI loop stays intact.
 
 It is important to understand that A2UI is built on top of AG-UI. It constrains the message payload rather than the transport layer. Requests still use AG-UI's `RunAgentInput`, and responses still use the AG-UI event stream. The only difference is that the text content inside the stream is constrained to A2UI JSONL and then translated by the A2UI Translator into `RAW` events that the frontend can consume.
 
 ## Getting Started
 
-This section walks through a minimal example to help you quickly understand how to integrate A2UI with `tRPC-Agent-Go`.
+This section walks through a minimal example to help you quickly understand how to integrate A2UI with `Cool Agent Go`.
 
-This example is based on the A2UI demo in this repository. The complete code example is available at [examples/a2ui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/server/default), and the frontend demo is available at [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client).
+This example is based on the A2UI demo in this repository. The complete code example is available at [examples/a2ui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/server/default), and the frontend demo is available at [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client).
 
 ### Prerequisites
 
@@ -36,13 +36,13 @@ This snippet builds a minimal A2UI agent. The key is attaching the A2UI Planner 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newAgent(modelName string, stream bool) agent.Agent {
@@ -106,13 +106,13 @@ This snippet exposes an A2UI endpoint through the AG-UI service. The key is wrap
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 agent := newAgent(*modelName, *isStream)
@@ -374,7 +374,7 @@ The default Client-to-Server message types are listed below:
 | `userAction` | Sends a user-triggered component action back to the server | `name`, `surfaceId`, `sourceComponentId`, `timestamp`, `context` |
 | `error` | Reports a client-side error back to the server | The structure is open and has no fixed required fields |
 
-If you want to understand A2UI concepts and message semantics in more detail, refer directly to the official documentation. Because the current `tRPC-Agent-Go` implementation uses `a2ui/v0.8` message semantics and schemas by default, we recommend consulting the v0.8 specification first.
+If you want to understand A2UI concepts and message semantics in more detail, refer directly to the official documentation. Because the current `Cool Agent Go` implementation uses `a2ui/v0.8` message semantics and schemas by default, we recommend consulting the v0.8 specification first.
 
 - Protocol and background: [What is A2UI?](https://a2ui.org/introduction/what-is-a2ui/), [Core Concepts](https://a2ui.org/concepts/overview/)
 - Message flow and message types: [Data Flow](https://a2ui.org/concepts/data-flow/), [Message Reference](https://a2ui.org/reference/messages/), [A2UI v0.8 Protocol](https://a2ui.org/specification/v0.8-a2ui/)
@@ -389,9 +389,9 @@ The integration point for the A2UI Planner is attaching `planner/a2ui` to an age
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
 )
 
 agent := llmagent.New(
@@ -432,9 +432,9 @@ Example:
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/planner/a2ui"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/planner/a2ui"
 )
 
 plannerInstance := a2ui.New(
@@ -458,10 +458,10 @@ The A2UI Translator wraps the default AG-UI Translator and converts text message
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
 )
 
 innerTranslatorFactory := translator.NewFactory()
@@ -493,8 +493,8 @@ If you want to keep certain non-text AG-UI events in the A2UI stream, you can cu
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	a2uitranslator "trpc.group/trpc-go/trpc-agent-go/server/agui/translator/a2ui"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	a2uitranslator "github.com/aqcool/cool-agent-go/server/agui/translator/a2ui"
 )
 
 a2uiTranslatorFactory := a2uitranslator.NewFactory(
@@ -715,7 +715,7 @@ When writing output, keep the following rules in mind:
 - If you are building a form with the standard Catalog, single-select controls can usually be expressed with `MultipleChoice` plus `maxAllowedSelections: 1`. If you need true dropdowns or other custom components, extend the catalog with a custom definition.
 - Do not mix explanatory text, Markdown, code fences, or extra fields at the top level.
 
-If you use the sample frontend in this repository, it directly consumes these `RAW` events and renders `surfaceUpdate`, `dataModelUpdate`, and `deleteSurface` into visible UI and interaction behavior. The full sample frontend code is available at [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client).
+If you use the sample frontend in this repository, it directly consumes these `RAW` events and renders `surfaceUpdate`, `dataModelUpdate`, and `deleteSurface` into visible UI and interaction behavior. The full sample frontend code is available at [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client).
 
 ### Combine with AG-UI capabilities
 
@@ -732,7 +732,7 @@ For full AG-UI usage details, see the [AG-UI Guide](./agui/index.md). For the ge
 
 ### SBTI Personality Test
 
-The complete example is available at [examples/a2ui/server/sbti](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/server/sbti), and the frontend example is available at [examples/a2ui/client](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/a2ui/client).
+The complete example is available at [examples/a2ui/server/sbti](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/server/sbti), and the frontend example is available at [examples/a2ui/client](https://github.com/aqcool/cool-agent-go/tree/main/examples/a2ui/client).
 
 Quiz page:
 

@@ -8,7 +8,7 @@
 //
 
 // Package main provides a standalone demo showcasing how to wire the
-// trpc-agent-go orchestration layer with an LLM agent that exposes two simple tools:
+// cool-agent-go orchestration layer with an LLM agent that exposes two simple tools:
 // a calculator and a time query. It starts an HTTP server compatible with OpenAI API
 // for manual testing.
 //
@@ -38,13 +38,13 @@ import (
 	"flag"
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	openaiserver "trpc.group/trpc-go/trpc-agent-go/server/openai"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	openaiserver "github.com/aqcool/cool-agent-go/server/openai"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const defaultListenAddr = ":8080"

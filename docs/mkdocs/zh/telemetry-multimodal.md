@@ -2,7 +2,7 @@
 
 ## 消息属性
 
-tRPC-Agent-Go 会上报两组消息属性：
+Cool Agent Go 会上报两组消息属性：
 
 - `gen_ai.input.messages` 和 `gen_ai.output.messages` 是废弃的兼容字段。它们的 payload 形状保持不变，用于兼容已有遥测消费方。
 - `gen_ai.input.messages.otel` 和 `gen_ai.output.messages.otel` 是推荐给新接入方使用的字段。它们使用 OpenTelemetry 对齐的 `role` + `parts` 结构。

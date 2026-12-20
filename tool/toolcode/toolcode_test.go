@@ -15,9 +15,9 @@ import (
 	"strings"
 	"testing"
 
+	bridge "github.com/aqcool/cool-agent-go/codeexecutor/codeact"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	bridge "trpc.group/trpc-go/trpc-agent-go/codeexecutor/codeact"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 type addTool struct{}

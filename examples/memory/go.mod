@@ -1,36 +1,39 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/memory
+module github.com/aqcool/cool-agent-go/examples/memory
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/memory/mysql => ../../memory/mysql
-	trpc.group/trpc-go/trpc-agent-go/memory/mysqlvec => ../../memory/mysqlvec
-	trpc.group/trpc-go/trpc-agent-go/memory/pgvector => ../../memory/pgvector
-	trpc.group/trpc-go/trpc-agent-go/memory/postgres => ../../memory/postgres
-	trpc.group/trpc-go/trpc-agent-go/memory/redis => ../../memory/redis
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlite => ../../memory/sqlite
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec => ../../memory/sqlitevec
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../../storage/mysql
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../storage/postgres
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/memory/mysql => ../../memory/mysql
+	github.com/aqcool/cool-agent-go/memory/mysqlvec => ../../memory/mysqlvec
+	github.com/aqcool/cool-agent-go/memory/pgvector => ../../memory/pgvector
+	github.com/aqcool/cool-agent-go/memory/postgres => ../../memory/postgres
+	github.com/aqcool/cool-agent-go/memory/redis => ../../memory/redis
+	github.com/aqcool/cool-agent-go/memory/sqlite => ../../memory/sqlite
+	github.com/aqcool/cool-agent-go/memory/sqlitevec => ../../memory/sqlitevec
+	github.com/aqcool/cool-agent-go/storage/mysql => ../../storage/mysql
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../storage/postgres
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/memory/mysql v1.1.1
+	github.com/aqcool/cool-agent-go/memory/mysqlvec v1.1.1
+	github.com/aqcool/cool-agent-go/memory/pgvector v1.1.1
+	github.com/aqcool/cool-agent-go/memory/postgres v1.1.1
+	github.com/aqcool/cool-agent-go/memory/redis v1.1.1
+	github.com/aqcool/cool-agent-go/memory/sqlite v1.1.1
+	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.1.1
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/mattn/go-sqlite3 v1.14.32
 	github.com/ncruces/go-sqlite3 v0.32.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/memory/mysql v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/mysqlvec v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/pgvector v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/postgres v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/redis v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlite v1.1.1
-	trpc.group/trpc-go/trpc-agent-go/memory/sqlitevec v1.1.1
 )
 
 require (
 	filippo.io/edwards25519 v1.1.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v1.8.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.1.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/bufbuild/protocompile v0.14.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
@@ -82,7 +85,6 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v1.8.1 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v1.1.1 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v0.2.0 // indirect
 )
+
+replace github.com/aqcool/cool-agent-go/storage/redis => ../../storage/redis

@@ -17,10 +17,10 @@ import (
 	"github.com/cloudernative/dify-sdk-go"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // DifyEventConverter defines an interface for converting Dify response to Event.

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 const (

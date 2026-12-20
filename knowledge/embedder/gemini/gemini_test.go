@@ -19,8 +19,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"google.golang.org/genai"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
 )
 
 // TestEmbedderInterface verifies that our Embedder implements the interface.

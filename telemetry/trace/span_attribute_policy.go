@@ -9,8 +9,8 @@
 package trace
 
 import (
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 // SpanOperation identifies the telemetry operation scope for attribute rules.

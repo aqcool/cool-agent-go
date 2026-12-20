@@ -3,7 +3,7 @@
 ADK A2A Agent Server with Code Execution
 
 This example demonstrates an ADK A2A agent with code execution capabilities,
-which can be called by trpc-agent-go's a2aagent client.
+which can be called by cool-agent-go's a2aagent client.
 """
 
 import os
@@ -230,7 +230,7 @@ if __name__ == "__main__":
     print(f"  • Code Execution: Python")
     print(f"  • Tools: current_time")
     print("=" * 60)
-    print("\n🚀 Server ready for trpc-agent-go connections")
+    print("\n🚀 Server ready for cool-agent-go connections")
     print("Press Ctrl+C to stop\n")
 
     # Run the server

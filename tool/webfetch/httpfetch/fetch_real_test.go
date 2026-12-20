@@ -13,8 +13,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch"
 )
 
 func TestWebFetch_1(t *testing.T) {

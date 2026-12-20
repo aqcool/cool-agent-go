@@ -15,12 +15,12 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/protocol"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // A2AMessageToAgentMessage defines an interface for converting A2A protocol messages to Agent messages.
@@ -685,7 +685,7 @@ func (c *defaultEventToA2AMessage) convertCodeExecutionToA2AStreamingMessage(
 // model.ContentPart values.
 //
 // Content type resolution order (highest to lowest priority):
-//  1. Part.Metadata["content_type"] — set explicitly by trpc-agent-go clients
+//  1. Part.Metadata["content_type"] — set explicitly by cool-agent-go clients
 //  2. MediaType or common format value — "image/*"/"png" → ContentTypeImage,
 //     "audio/*"/"mp3" → ContentTypeAudio
 //  3. Part.Filename — legacy fallback for older clients that used name="image"/"audio"
@@ -758,7 +758,7 @@ func convertFilePart(filePart *protocol.Part) []model.ContentPart {
 // resolveFilePartContentType determines the logical content type of a file Part.
 //
 // Priority:
-//  1. Metadata["content_type"] (set by trpc-agent-go clients, unambiguous)
+//  1. Metadata["content_type"] (set by cool-agent-go clients, unambiguous)
 //  2. MediaType or common format value ("image/*", "audio/*", "png", "mp3")
 //  3. Filename field (legacy: older clients used name="image"/"audio" as a type hint)
 func resolveFilePartContentType(filePart *protocol.Part) string {

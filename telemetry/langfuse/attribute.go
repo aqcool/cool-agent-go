@@ -12,7 +12,7 @@ package langfuse
 import (
 	"encoding/json"
 
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 )
 
 // Langfuse-Trace attributes

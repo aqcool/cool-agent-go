@@ -31,7 +31,7 @@ cd examples/graph
 go run ./concurrency_race
 ```
 
-This example does not depend on any LLM or external service; it only requires that `trpc-agent-go1` builds successfully.
+This example does not depend on any LLM or external service; it only requires that `cool-agent-go1` builds successfully.
 
 ## Interpreting the output
 

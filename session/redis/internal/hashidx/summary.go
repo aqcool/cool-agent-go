@@ -16,9 +16,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
 )
 
 // =============================================================================

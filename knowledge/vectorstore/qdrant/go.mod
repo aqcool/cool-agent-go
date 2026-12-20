@@ -1,21 +1,21 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/qdrant
+module github.com/aqcool/cool-agent-go/knowledge/vectorstore/qdrant
 
 go 1.24.0
 
 toolchain go1.24.5
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/qdrant => ../../../storage/qdrant
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/qdrant => ../../../storage/qdrant
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/qdrant v1.1.2-0.20260108033914-7a20241f1ad5
 	github.com/google/uuid v1.6.0
 	github.com/qdrant/go-client v1.16.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.79.3
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/qdrant v1.1.2-0.20260108033914-7a20241f1ad5
 )
 
 require (

@@ -21,8 +21,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	pluginpkg "trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	pluginpkg "github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 func TestServiceOptionsAndLifecycleEdges(t *testing.T) {

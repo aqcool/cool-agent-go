@@ -1,34 +1,34 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/session
+module github.com/aqcool/cool-agent-go/examples/session
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/session/clickhouse => ../../session/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/session/mongodb => ../../session/mongodb
-	trpc.group/trpc-go/trpc-agent-go/session/mysql => ../../session/mysql
-	trpc.group/trpc-go/trpc-agent-go/session/pgvector => ../../session/pgvector
-	trpc.group/trpc-go/trpc-agent-go/session/postgres => ../../session/postgres
-	trpc.group/trpc-go/trpc-agent-go/session/redis => ../../session/redis
-	trpc.group/trpc-go/trpc-agent-go/session/sqlite => ../../session/sqlite
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse => ../../storage/clickhouse
-	trpc.group/trpc-go/trpc-agent-go/storage/mongodb => ../../storage/mongodb
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../../storage/mysql
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../storage/postgres
-	trpc.group/trpc-go/trpc-agent-go/storage/redis => ../../storage/redis
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/session/clickhouse => ../../session/clickhouse
+	github.com/aqcool/cool-agent-go/session/mongodb => ../../session/mongodb
+	github.com/aqcool/cool-agent-go/session/mysql => ../../session/mysql
+	github.com/aqcool/cool-agent-go/session/pgvector => ../../session/pgvector
+	github.com/aqcool/cool-agent-go/session/postgres => ../../session/postgres
+	github.com/aqcool/cool-agent-go/session/redis => ../../session/redis
+	github.com/aqcool/cool-agent-go/session/sqlite => ../../session/sqlite
+	github.com/aqcool/cool-agent-go/storage/clickhouse => ../../storage/clickhouse
+	github.com/aqcool/cool-agent-go/storage/mongodb => ../../storage/mongodb
+	github.com/aqcool/cool-agent-go/storage/mysql => ../../storage/mysql
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../storage/postgres
+	github.com/aqcool/cool-agent-go/storage/redis => ../../storage/redis
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/session/clickhouse v0.0.0-20260107012516-0827a2e089f0
+	github.com/aqcool/cool-agent-go/session/mongodb v0.0.0-20260622021948-09c728f1fb37
+	github.com/aqcool/cool-agent-go/session/mysql v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/session/pgvector v0.0.0-20260309081241-6c87b2171837
+	github.com/aqcool/cool-agent-go/session/postgres v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/session/redis v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/session/sqlite v0.0.0-20251126064502-c8c2594d2519
 	github.com/google/uuid v1.6.0
 	github.com/mattn/go-sqlite3 v1.14.32
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/session/clickhouse v0.0.0-20260107012516-0827a2e089f0
-	trpc.group/trpc-go/trpc-agent-go/session/mongodb v0.0.0-20260622021948-09c728f1fb37
-	trpc.group/trpc-go/trpc-agent-go/session/mysql v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/session/pgvector v0.0.0-20260309081241-6c87b2171837
-	trpc.group/trpc-go/trpc-agent-go/session/postgres v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/session/redis v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/session/sqlite v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (
@@ -36,6 +36,11 @@ require (
 	github.com/ClickHouse/ch-go v0.65.1 // indirect
 	github.com/ClickHouse/clickhouse-go/v2 v2.34.0 // indirect
 	github.com/andybalholm/brotli v1.2.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5 // indirect
+	github.com/aqcool/cool-agent-go/storage/mongodb v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v0.5.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.6.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v0.0.3 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -96,9 +101,4 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/clickhouse v1.1.2-0.20260108033914-7a20241f1ad5 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/mongodb v1.12.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v0.5.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v1.6.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v0.0.3 // indirect
 )

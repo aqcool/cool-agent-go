@@ -1,6 +1,6 @@
 # Token Usage Tracker Demo
 
-This example demonstrates how to track token usage for each conversation turn in `trpc-agent-go`.
+This example demonstrates how to track token usage for each conversation turn in `cool-agent-go`.
 
 ## Features
 

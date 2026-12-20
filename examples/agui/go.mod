@@ -1,28 +1,30 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/agui
+module github.com/aqcool/cool-agent-go/examples/agui
 
 go 1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/server/agui => ../../server/agui
-	trpc.group/trpc-go/trpc-agent-go/session/postgres => ../../session/postgres
-	trpc.group/trpc-go/trpc-agent-go/session/redis => ../../session/redis
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres => ../../storage/postgres
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/server/agui => ../../server/agui
+	github.com/aqcool/cool-agent-go/session/postgres => ../../session/postgres
+	github.com/aqcool/cool-agent-go/session/redis => ../../session/redis
+	github.com/aqcool/cool-agent-go/storage/postgres => ../../storage/postgres
 )
 
 require (
 	github.com/ag-ui-protocol/ag-ui/sdks/community/go v0.0.0-20260514093510-e9e910b230b9
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/server/agui v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/session/postgres v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go/session/redis v0.0.0-20251126064502-c8c2594d2519
 	github.com/google/uuid v1.6.0
 	github.com/sirupsen/logrus v1.9.3
 	go.opentelemetry.io/otel v1.40.0
 	go.opentelemetry.io/otel/trace v1.40.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/server/agui v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/session/postgres v0.0.0-20251126064502-c8c2594d2519
-	trpc.group/trpc-go/trpc-agent-go/session/redis v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (
+	github.com/aqcool/cool-agent-go/storage/postgres v0.8.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v0.0.3 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -76,6 +78,6 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/postgres v0.8.0 // indirect
-	trpc.group/trpc-go/trpc-agent-go/storage/redis v0.0.3 // indirect
 )
+
+replace github.com/aqcool/cool-agent-go/storage/redis => ../../storage/redis

@@ -11,8 +11,8 @@
 package statecopy
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonmap"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/jsonmap"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Message returns a deep copy of message.

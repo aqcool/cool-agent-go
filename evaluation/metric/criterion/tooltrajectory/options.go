@@ -10,8 +10,8 @@
 package tooltrajectory
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
 )
 
 // defaultToolTrajectoryStrategy is used when no user strategy is supplied.

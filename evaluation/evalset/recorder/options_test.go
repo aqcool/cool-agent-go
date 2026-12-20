@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset/inmemory"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/inmemory"
 )
 
 func TestRecorder_OptionValidation(t *testing.T) {

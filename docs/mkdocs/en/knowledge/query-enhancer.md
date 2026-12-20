@@ -1,6 +1,6 @@
 # Query Enhancer
 
-> **Example Code**: [examples/knowledge/query-enhancer](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/query-enhancer)
+> **Example Code**: [examples/knowledge/query-enhancer](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/query-enhancer)
 
 Query Enhancer rewrites and optimizes user queries before retrieval, improving search quality in multi-turn conversations. It is injected via `knowledge.WithQueryEnhancer`.
 
@@ -34,7 +34,7 @@ In short: **if retrieval quality already meets your needs in an Agentic RAG setu
 ## Inject into Knowledge
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 kb := knowledge.New(
     knowledge.WithQueryEnhancer(enhancer),
@@ -50,8 +50,8 @@ Uses a language model to rewrite queries based on conversation history, resolvin
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-    openaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/knowledge/query"
+    openaimodel "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 llm := openaimodel.New("deepseek-v4-flash")
@@ -80,7 +80,7 @@ Output ONLY the rewritten query.
 Returns the original query unchanged. This is the default behavior when no enhancer is configured.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/query"
+import "github.com/aqcool/cool-agent-go/knowledge/query"
 
 enhancer := query.NewPassthroughEnhancer()
 ```

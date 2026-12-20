@@ -1,6 +1,6 @@
 # A2A Agent Example
 
-This example demonstrates the Agent-to-Agent (A2A) communication functionality in trpc-agent-go, showing how to create and communicate with remote agents using the A2A protocol.
+This example demonstrates the Agent-to-Agent (A2A) communication functionality in cool-agent-go, showing how to create and communicate with remote agents using the A2A protocol.
 
 For the A2A protocol v1.0 adapters, see the [v1 example](v1).
 

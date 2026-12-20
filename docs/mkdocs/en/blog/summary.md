@@ -1,8 +1,8 @@
-# tRPC-Agent-Go Summary: Context Management Design and Evaluation for Long-Running Agents
+# Cool Agent Go Summary: Context Management Design and Evaluation for Long-Running Agents
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) is a Go framework for autonomous multi-Agent systems. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge integration, and observability.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go) is a Go framework for autonomous multi-Agent systems. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge integration, and observability.
 >
-> This article focuses on Session Summary in tRPC-Agent-Go. Summary is not just a way to make history shorter. It separates long-running Agent context into state summary, original events, recent raw context, and on-demand retrieval, so applications can balance cost, latency, and factual recoverability. If this project is useful to you, a GitHub star and community feedback are welcome.
+> This article focuses on Session Summary in Cool Agent Go. Summary is not just a way to make history shorter. It separates long-running Agent context into state summary, original events, recent raw context, and on-demand retrieval, so applications can balance cost, latency, and factual recoverability. If this project is useful to you, a GitHub star and community feedback are welcome.
 
 ![Summary comic: from growing history to on-demand evidence](../../assets/img/blog/summary/en/comic_banner_en.jpg)
 
@@ -24,7 +24,7 @@ This article follows three steps:
 
 First, it explains why long-running Agents encounter context pressure. Long context windows, sliding windows, periodic summaries, and vector retrieval each solve part of the problem, but each has clear limits when used alone.
 
-Second, it describes the design of tRPC-Agent-Go Summary. Summary stores the current state, events remain the source of truth, recent turns stay raw, and retrieval can recover old evidence when needed.
+Second, it describes the design of Cool Agent Go Summary. Summary stores the current state, events remain the source of truth, recent turns stay raw, and retrieval can recover old evidence when needed.
 
 Third, it uses LongMemEval to validate the boundary: pure summary keeps prompts tiny, but easily loses low-frequency facts; summary plus on-demand retrieval can keep prompts small while recovering early details.
 
@@ -123,17 +123,17 @@ A better long-task design is layered:
 
 > Compress old history, keep recent state raw, preserve original facts for retrieval, and leave cross-session stable information to long-term memory.
 
-This is where tRPC-Agent-Go Summary fits. Summary is not an isolated summarization function. It works with sessions, events, prompt assembly, and retrieval to form one context-management layer.
+This is where Cool Agent Go Summary fits. Summary is not an isolated summarization function. It works with sessions, events, prompt assembly, and retrieval to form one context-management layer.
 
-## 3. The tRPC-Agent-Go Summary Design
+## 3. The Cool Agent Go Summary Design
 
-tRPC-Agent-Go first introduced session summary in [trpc-group/trpc-agent-go#256](https://github.com/trpc-group/trpc-agent-go/pull/256). The design discussions repeatedly returned to a few core questions: whether summary should become the new history source, whether original events should remain, where a summary stops, how the next prompt should be assembled, and whether async summary creates races.
+Cool Agent Go first introduced session summary in [trpc-group/trpc-agent-go#256](https://github.com/trpc-group/trpc-agent-go/pull/256). The design discussions repeatedly returned to a few core questions: whether summary should become the new history source, whether original events should remain, where a summary stops, how the next prompt should be assembled, and whether async summary creates races.
 
 The resulting design is:
 
 > Summary is a compressed view of the current session. Events remain the source of truth. The next prompt uses summary plus events after the boundary.
 
-![tRPC-Agent-Go Summary context architecture](../../assets/img/blog/summary/en/context_layers_en.png)
+![Cool Agent Go Summary context architecture](../../assets/img/blog/summary/en/context_layers_en.png)
 
 The design can be understood in five parts:
 
@@ -174,7 +174,7 @@ The second key decision is that summary must know exactly where it stops.
 
 A summary only covers history before some point. After it is generated, the user may send more messages and tools may return more results. If the next prompt uses only summary, those real deltas are lost.
 
-tRPC-Agent-Go records that cutoff in `SummaryBoundary`:
+Cool Agent Go records that cutoff in `SummaryBoundary`:
 
 ```go
 type SummaryBoundary struct {
@@ -205,13 +205,13 @@ The boundary also evolved from time-only to event-ID anchored. Multiple events m
 
 The third key decision is visibility scope.
 
-tRPC-Agent-Go already has `branch`, which records the Agent execution path. It is useful for multi-Agent calls, sub-tasks, and graph execution: which Agent produced an event, which path it belongs to, and how parent-child calls relate.
+Cool Agent Go already has `branch`, which records the Agent execution path. It is useful for multi-Agent calls, sub-tasks, and graph execution: which Agent produced an event, which path it belongs to, and how parent-child calls relate.
 
 But `branch` is an internal runtime trace, not always the right business dimension for summary. A parent Agent may want to summarize child-Agent results together. A product may want a summary from an application view, page view, message type, or conversation segment. Binding summary scope directly to Agent execution topology would be too restrictive.
 
 Summary also needs the range it summarizes to align with what the next model request can see. A mismatch is subtle: the summary text may be correct, but it describes a scope different from the events that enter the next prompt.
 
-For that reason, tRPC-Agent-Go introduces `filterKey` to describe which events participate in a summary from a business-visibility perspective. New events prefer `FilterKey`; older events without it can fall back to `Branch` for compatibility.
+For that reason, Cool Agent Go introduces `filterKey` to describe which events participate in a summary from a business-visibility perspective. New events prefer `FilterKey`; older events without it can fall back to `Branch` for compatibility.
 
 For summary, `filterKey` has three roles:
 
@@ -290,7 +290,7 @@ Many summary-quality problems are input-quality problems.
 
 Tool results may be very long, sensitive, repetitive, or noisy. Sending them directly to the summary model wastes cost and can pollute the summary.
 
-tRPC-Agent-Go provides several extension points:
+Cool Agent Go provides several extension points:
 
 - `WithToolCallFormatter`: controls how tool calls enter summary input.
 - `WithToolResultFormatter`: controls how tool results enter summary input.
@@ -809,7 +809,7 @@ Compact summary has Exact Match `0.0143`, which shows that summary cannot carry 
 
 If summary became the new history source and original events were deleted, there would be no `session_search`, no `session_load`, and no way to inspect hidden facts.
 
-tRPC-Agent-Go therefore stores summary separately and keeps events persistent.
+Cool Agent Go therefore stores summary separately and keeps events persistent.
 
 ### 7.2 Keep Recent Events Raw
 
@@ -1024,7 +1024,7 @@ They can cooperate, but the boundary should be clear:
 
 ## 9. Final Boundaries
 
-tRPC-Agent-Go Summary is not just about making history shorter. It protects several boundaries.
+Cool Agent Go Summary is not just about making history shorter. It protects several boundaries.
 
 First, summary must not burn raw text. Even a good summary cannot reliably preserve every name, date, number, and one-off preference. Original events must remain for audit, debugging, and on-demand retrieval.
 
@@ -1036,7 +1036,7 @@ Fourth, summary and long-term memory should not be conflated. Summary is a worki
 
 With those boundaries, summary becomes part of long-task context management rather than a token-saving switch.
 
-tRPC-Agent-Go splits long conversations into separate information channels: summary stores recoverable state, recent raw events preserve interaction details, events store original facts, on-demand retrieval recovers hidden history when needed, and long-term memory handles cross-session stable information.
+Cool Agent Go splits long conversations into separate information channels: summary stores recoverable state, recent raw events preserve interaction details, events store original facts, on-demand retrieval recovers hidden history when needed, and long-term memory handles cross-session stable information.
 
 The layered design is more complex than sending all history to the model, but it gives each part a separate tuning surface: summary prompt, recent-retention policy, tool-result entry governance, on-demand retrieval, and long-term memory can each evolve independently.
 
@@ -1046,7 +1046,7 @@ The engineering rule is:
 
 > Summary owns current state, events own original facts, retrieval owns on-demand evidence, and long-term memory owns cross-session durable information.
 
-That is the reason tRPC-Agent-Go implements session summary this way. Reducing input tokens is one result; the more important result is giving state, facts, and evidence their own places in a long-running Agent system.
+That is the reason Cool Agent Go implements session summary this way. Reducing input tokens is one result; the more important result is giving state, facts, and evidence their own places in a long-running Agent system.
 
 ## References
 
@@ -1059,12 +1059,12 @@ That is the reason tRPC-Agent-Go implements session summary this way. Reducing i
 - Instruction Hierarchy: [Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208)
 - Claude Code prompt caching: [Lessons from building Claude Code: Prompt caching is everything](https://claude.com/blog/lessons-from-building-claude-code-prompt-caching-is-everything)
 - DeepSeek API: [Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing)
-- tRPC-Agent-Go repository: [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
-- tRPC-Agent-Go PR: [session: add cache-safe summary forking](https://github.com/trpc-group/trpc-agent-go/pull/1932)
+- Cool Agent Go repository: [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
+- Cool Agent Go PR: [session: add cache-safe summary forking](https://github.com/trpc-group/trpc-agent-go/pull/1932)
 - Summary Benchmark: [trpc-agent-go-benchmark/summary](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/summary)
 - Summary documentation: [Session Summary](../session/summary.md)
-- Summary examples: [examples/summary](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
+- Summary examples: [examples/summary](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
 
 ## Usage and Feedback
 
-To learn more, see the [tRPC-Agent-Go documentation](https://trpc-group.github.io/trpc-agent-go/) and the [GitHub repository](https://github.com/trpc-group/trpc-agent-go). Summary thresholds, prompt structure, and retrieval configuration are all best tuned against real long-running Agent workloads.
+To learn more, see the [Cool Agent Go documentation](../index.md) and the [GitHub repository](https://github.com/aqcool/cool-agent-go). Summary thresholds, prompt structure, and retrieval configuration are all best tuned against real long-running Agent workloads.

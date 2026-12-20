@@ -1,6 +1,6 @@
 # Model Batch Example
 
-This example demonstrates how to use the OpenAI Batch API with the OpenAI-like model implementation in trpc-agent-go framework.
+This example demonstrates how to use the OpenAI Batch API with the OpenAI-like model implementation in cool-agent-go framework.
 
 ## Prerequisites
 
@@ -164,8 +164,8 @@ The example demonstrates the batch API usage:
 ```go
 import (
     openaisdk "github.com/openai/openai-go"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create a new model instance

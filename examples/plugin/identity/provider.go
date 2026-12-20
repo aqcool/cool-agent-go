@@ -13,7 +13,7 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/plugin/identity"
+	"github.com/aqcool/cool-agent-go/plugin/identity"
 )
 
 // newDemoProvider returns an identity.Provider that fabricates a user

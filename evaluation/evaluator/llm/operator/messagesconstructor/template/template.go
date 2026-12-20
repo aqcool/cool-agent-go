@@ -16,16 +16,16 @@ import (
 	"fmt"
 	"strings"
 
-	agenttrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/internal/content"
-	operatorregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/registry"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/jsonpath"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metricllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/prompt"
+	agenttrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor/internal/content"
+	operatorregistry "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/jsonpath"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metricllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/prompt"
 )
 
 type templateMessagesConstructor struct {

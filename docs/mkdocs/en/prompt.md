@@ -20,7 +20,7 @@ For session-state placeholders that are expanded automatically inside
 Create a `prompt.Text` and call `Render` with `prompt.Vars`:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/prompt"
+import "github.com/aqcool/cool-agent-go/prompt"
 
 tmpl := prompt.Text{
     Template: "You are a {{role}} assistant. Focus on {topic}.",
@@ -172,9 +172,9 @@ the template and call `SetInstruction` before invoking the runner.
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/prompt"
-    promptlangfuse "trpc.group/trpc-go/trpc-agent-go/prompt/provider/langfuse"
-    lfconfig "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+    "github.com/aqcool/cool-agent-go/prompt"
+    promptlangfuse "github.com/aqcool/cool-agent-go/prompt/provider/langfuse"
+    lfconfig "github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 client := promptlangfuse.NewClient(lfconfig.FromEnv())

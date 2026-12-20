@@ -8,7 +8,7 @@
 
 package providerdata
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // ProjectionToolReconciler retains execution names for unchanged native call
 // identities when a callback edits the native payload. The adapter defines the

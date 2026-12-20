@@ -21,7 +21,7 @@ import (
 	"github.com/bufbuild/protocompile/reporter"
 	"google.golang.org/protobuf/types/descriptorpb"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/codeast"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
 // Parser parses proto files into internal codeast results.

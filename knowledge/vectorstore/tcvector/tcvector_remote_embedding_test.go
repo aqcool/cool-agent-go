@@ -13,9 +13,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // setupRemoteEmbeddingVectorStore creates a VectorStore with remote embedding enabled for testing.

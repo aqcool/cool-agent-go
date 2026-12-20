@@ -10,9 +10,9 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	demotool "trpc.group/trpc-go/trpc-agent-go/examples/agui/server/externaltool/llmagent/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	demotool "github.com/aqcool/cool-agent-go/examples/agui/server/externaltool/llmagent/tool"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const agentInstruction = `You are a verification assistant for a mixed internal/external tool demo.

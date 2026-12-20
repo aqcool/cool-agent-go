@@ -14,8 +14,8 @@ import (
 	"errors"
 	"fmt"
 
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	agenttool "github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const internalLookupName = "internal_lookup"

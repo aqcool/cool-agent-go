@@ -9,9 +9,9 @@
 package extractor
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/internal/updatepolicy"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/internal/updatepolicy"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // UpdatePolicy controls how the built-in extractor handles potential updates.

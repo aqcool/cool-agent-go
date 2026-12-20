@@ -13,7 +13,7 @@ import (
 
 	openaigo "github.com/openai/openai-go"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (

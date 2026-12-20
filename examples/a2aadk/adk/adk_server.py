@@ -3,7 +3,7 @@
 ADK A2A Agent Server Example
 
 This example demonstrates how to create an A2A agent server using ADK Python,
-which can be called by trpc-agent-go's a2aagent client.
+which can be called by cool-agent-go's a2aagent client.
 
 """
 
@@ -206,7 +206,7 @@ if __name__ == "__main__":
     print(f"  • Streaming: Enabled")
     print(f"  • Tools: calculator, current_time")
     print("=" * 60)
-    print("\n🚀 Server ready for trpc-agent-go connections")
+    print("\n🚀 Server ready for cool-agent-go connections")
     print("Press Ctrl+C to stop\n")
 
     # Run the server

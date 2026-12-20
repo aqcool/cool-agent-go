@@ -1,6 +1,6 @@
-# 从对话到执行：tRPC-Agent-Go Code Executor 如何为 Agent 构建可控运行环境
+# 从对话到执行：Cool Agent Go Code Executor 如何为 Agent 构建可控运行环境
 
-> 本文聚焦 tRPC-Agent-Go 的 Code Executor：它不是简单地把模型输出的代码块跑一下，而是把 Agent 的文件、命令、workspace、执行后端和安全边界组织成一条可描述、可替换、可治理的执行链路。
+> 本文聚焦 Cool Agent Go 的 Code Executor：它不是简单地把模型输出的代码块跑一下，而是把 Agent 的文件、命令、workspace、执行后端和安全边界组织成一条可描述、可替换、可治理的执行链路。
 
 大模型应用从 Chat 走向 Agent 后，模型生成的内容开始进入工具调用、文件处理和代码执行链路。此时，框架面对的不再只是 prompt 和 response 的组织问题，还要管理执行环境、文件流转、后端差异和安全边界。
 
@@ -8,7 +8,7 @@
 
 对一个生产级 Agent 框架来说，代码执行至少涉及三件事：执行上下文如何组织，文件和产物如何流转；执行后端如何抽象，才能同时接入本地、容器、Jupyter、远程沙箱和本地 OS 级沙箱；安全边界如何落地，才能约束命令可访问的目录、环境变量和网络。
 
-tRPC-Agent-Go 的 Code Executor 设计，正是围绕这条执行链路展开的。本文会沿着这条链路展开：先从 Agent 代码执行的风险说起，再看 Code Executor、Workspace、Engine，以及 local、container、jupyter、e2b、sandbox 五类执行后端的设计取舍，最后落到后端选型建议和参考资料。
+Cool Agent Go 的 Code Executor 设计，正是围绕这条执行链路展开的。本文会沿着这条链路展开：先从 Agent 代码执行的风险说起，再看 Code Executor、Workspace、Engine，以及 local、container、jupyter、e2b、sandbox 五类执行后端的设计取舍，最后落到后端选型建议和参考资料。
 
 ## 一、从文本生成到代码执行
 
@@ -51,7 +51,7 @@ model/tool intent
 
 ## 二、Code Executor 的核心：从代码块到执行链路
 
-tRPC-Agent-Go 的 `codeexecutor.CodeExecutor` 对外看起来很简单：
+Cool Agent Go 的 `codeexecutor.CodeExecutor` 对外看起来很简单：
 
 ```go
 type CodeExecutor interface {
@@ -95,7 +95,7 @@ agent := llmagent.New(
 )
 ```
 
-这样做会保留 Code Executor 作为工具和 workspace 的运行时能力，同时关闭最终回复扫描。这也是理解 tRPC-Agent-Go Code Executor 的关键：它承担的是执行链路的运行时能力，不只是代码块处理。
+这样做会保留 Code Executor 作为工具和 workspace 的运行时能力，同时关闭最终回复扫描。这也是理解 Cool Agent Go Code Executor 的关键：它承担的是执行链路的运行时能力，不只是代码块处理。
 
 为了支撑这些路径，框架必须先把“执行”放进一个稳定上下文里，再用统一接口接入不同后端。这就是 Workspace 与 Engine 要解决的问题。
 
@@ -109,7 +109,7 @@ agent := llmagent.New(
 
 这时，Workspace 就不再是一个临时目录，而是 Agent 执行过程中的状态容器和文件边界。
 
-tRPC-Agent-Go 的 workspace 约定了几个关键目录：`work/inputs/` 放执行前准备好的输入文件，例如用户上传文件或 artifact 引用物化后的文件；`work/` 是主要工作目录，用来保存中间文件、脚本和分析过程数据；`out/` 放最终结果，方便后续读取或保存为产物；`runs/` 则用于保存日志、辅助文件和单次运行的过程数据。
+Cool Agent Go 的 workspace 约定了几个关键目录：`work/inputs/` 放执行前准备好的输入文件，例如用户上传文件或 artifact 引用物化后的文件；`work/` 是主要工作目录，用来保存中间文件、脚本和分析过程数据；`out/` 放最终结果，方便后续读取或保存为产物；`runs/` 则用于保存日志、辅助文件和单次运行的过程数据。
 
 这个目录约定有两个价值。
 
@@ -130,7 +130,7 @@ tRPC-Agent-Go 的 workspace 约定了几个关键目录：`work/inputs/` 放执�
 
 有了 Workspace，还需要回答另一个问题：这个 workspace 到底由谁管理，文件怎么进去，程序由谁运行？这三件事在一次任务里经常同时出现，但它们的变化原因不同。把生命周期、文件系统和程序运行拆开，才能让不同后端复用同一套上层工具链。
 
-tRPC-Agent-Go 把这部分拆成了三层接口：
+Cool Agent Go 把这部分拆成了三层接口：
 
 ```go
 type WorkspaceManager interface {
@@ -249,7 +249,7 @@ Code Executor 是执行体系；sandbox 是其中一种更强调安全边界的�
 
 ### 1. 文件系统：哪些可读，哪些可写，哪些禁止访问
 
-tRPC-Agent-Go sandbox 的权限模型围绕 `PermissionProfile` 展开。它把文件系统策略和网络策略放在同一个 profile 里，避免调用方组合出自相矛盾的策略。
+Cool Agent Go sandbox 的权限模型围绕 `PermissionProfile` 展开。它把文件系统策略和网络策略放在同一个 profile 里，避免调用方组合出自相矛盾的策略。
 
 `ReadOnlyProfile` 表示宿主根文件系统只读、网络受限，适合只需要读取环境、尽量不写文件的任务。`WorkspaceWriteProfile` 是默认 managed profile：根文件系统只读，workspace 及其工作目录可写，网络受限，适合大多数本地 sandbox 执行。`DangerFullAccessProfile` 会显式禁用 sandbox 并开启网络，只适合完全可信、确实需要完整宿主权限的特殊任务。`ExternalSandboxProfile` 则表示隔离由外部系统提供，例如外部容器、远程平台或上层系统。
 
@@ -301,7 +301,7 @@ sandbox runtime 有 `ShellEnvironmentPolicy`，用于控制宿主环境变量的
 
 ### 4. 进程与系统能力：用 OS 原语约束子进程
 
-在 Linux 上，tRPC-Agent-Go sandbox 使用 bubblewrap 构造执行环境。典型参数包括：
+在 Linux 上，Cool Agent Go sandbox 使用 bubblewrap 构造执行环境。典型参数包括：
 
 ```text
 --die-with-parent
@@ -346,7 +346,7 @@ Code Executor 的设计有几个容易被忽略的工程取舍。
 
 本地开发需要快速反馈，`local` 很方便；生产服务可能已有容器平台，`container` 更自然；数据分析需要 kernel 状态，`jupyter` 更合适；云端执行可以交给 `e2b`；本地高约束场景才适合 `sandbox`。
 
-如果框架直接绑定某一个 sandbox，就会牺牲部署灵活性。tRPC-Agent-Go 选择的是更底层的抽象：把 workspace、文件系统和程序运行抽象出来，让不同后端接入同一套上层工具链。
+如果框架直接绑定某一个 sandbox，就会牺牲部署灵活性。Cool Agent Go 选择的是更底层的抽象：把 workspace、文件系统和程序运行抽象出来，让不同后端接入同一套上层工具链。
 
 ### 取舍二：能力必须显式声明
 
@@ -419,7 +419,7 @@ llmagent.WithEnableCodeExecutionResponseProcessor(false)
 
 在 Agent 框架里，Code Executor 的本质是把模型执行副作用系统化。Workspace 管理文件和状态，Engine 抽象不同执行后端，Capabilities 暴露能力差异，`workspace_exec` 和 `workspaceio` 把执行能力接入模型工具调用与业务回调。
 
-所以，tRPC-Agent-Go 的 Code Executor 可以用一句话概括：
+所以，Cool Agent Go 的 Code Executor 可以用一句话概括：
 
 > 它把 Agent 从文本生成推进到可控执行，同时把执行产生的副作用纳入一套边界可描述、后端可替换、策略可管控的运行时体系。
 
@@ -427,11 +427,11 @@ Sandbox 是 Code Executor 安全边界的重要落点，但它并不等同于 Co
 
 ## 八、参考资料
 
-- [tRPC-Agent-Go GitHub 仓库](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go CodeExecutor 中文文档](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/codeexecutor.md)
-- [tRPC-Agent-Go codeexecutor 源码目录](https://github.com/trpc-group/trpc-agent-go/tree/main/codeexecutor)
-- [tRPC-Agent-Go workspace_exec 工具源码目录](https://github.com/trpc-group/trpc-agent-go/tree/main/tool/workspaceexec)
-- [tRPC-Agent-Go sandbox 后端文档](https://github.com/trpc-group/trpc-agent-go/blob/main/codeexecutor/sandbox/docs/README.md)
+- [Cool Agent Go GitHub 仓库](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go CodeExecutor 中文文档](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/codeexecutor.md)
+- [Cool Agent Go codeexecutor 源码目录](https://github.com/aqcool/cool-agent-go/tree/main/codeexecutor)
+- [Cool Agent Go workspace_exec 工具源码目录](https://github.com/aqcool/cool-agent-go/tree/main/tool/workspaceexec)
+- [Cool Agent Go sandbox 后端文档](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/sandbox/docs/README.md)
 - [Claude Code: Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
 - [Anthropic Engineering: Making Claude Code more secure and autonomous with sandboxing](https://www.anthropic.com/engineering/claude-code-sandboxing)
 - [OpenAI Developers: Codex sandboxing concepts](https://developers.openai.com/codex/concepts/sandboxing)

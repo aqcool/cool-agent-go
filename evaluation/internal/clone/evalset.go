@@ -10,10 +10,10 @@
 package clone
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/toolmock"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/toolmock"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // CloneEvalSet clones an eval set and all nested eval cases.

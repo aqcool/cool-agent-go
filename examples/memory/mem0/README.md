@@ -158,8 +158,8 @@ The core wiring in Go looks like this:
 
 ```go
 import (
-    memorymem0 "trpc.group/trpc-go/trpc-agent-go/memory/mem0"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    memorymem0 "github.com/aqcool/cool-agent-go/memory/mem0"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 1. Create the mem0 service.

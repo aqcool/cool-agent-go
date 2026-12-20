@@ -13,12 +13,12 @@ import (
 	"context"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/aggregator"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
+	"github.com/aqcool/cool-agent-go/session"
 	"go.opentelemetry.io/otel/trace"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 const (
@@ -323,7 +323,7 @@ func WithReasoningContentEnabled(enabled bool) Option {
 }
 
 // WithEventSourceMetadataEnabled controls whether AG-UI events carry source
-// metadata in rawEvent. Translated events use the original trpc-agent-go event,
+// metadata in rawEvent. Translated events use the original cool-agent-go event,
 // and message snapshots include request forwardedProps under rawEvent.runs when
 // present.
 func WithEventSourceMetadataEnabled(enabled bool) Option {

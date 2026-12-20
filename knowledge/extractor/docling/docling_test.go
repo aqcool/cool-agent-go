@@ -21,7 +21,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 )
 
 func newMockServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {

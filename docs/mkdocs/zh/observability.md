@@ -2,7 +2,7 @@
 
 ## 概述
 
-tRPC-Agent-Go 框架内置了全面的可观测（Observability）功能，基于 OpenTelemetry 标准协议，为 Agent 应用提供了强大的可观测性能力。
+Cool Agent Go 框架内置了全面的可观测（Observability）功能，基于 OpenTelemetry 标准协议，为 Agent 应用提供了强大的可观测性能力。
 通过可观测功能，开发者可以实现对 Agent 运行状态的全方位监控，包括链路追踪、性能指标收集和日志记录等。
 
 ### 🎯 核心特性
@@ -19,7 +19,7 @@ Chat span 将包含 token 计数的 `Usage` 视为快照。若后续快照（包
 
 ### Langfuse 集成
 
-Langfuse 是专为 LLM 应用设计的可观测平台，支持通过 OpenTelemetry 协议采集链路追踪数据。tRPC-Agent-Go 可通过 OpenTelemetry 协议将 Trace 数据导出到 Langfuse。
+Langfuse 是专为 LLM 应用设计的可观测平台，支持通过 OpenTelemetry 协议采集链路追踪数据。Cool Agent Go 可通过 OpenTelemetry 协议将 Trace 数据导出到 Langfuse。
 
 #### 1. 部署 Langfuse
 
@@ -40,7 +40,7 @@ import (
 	"context"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse"
 )
 
 func main() {
@@ -56,7 +56,7 @@ func main() {
 	}()
 ```
 
-完整示例可参考 [examples/telemetry/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry/langfuse)。
+完整示例可参考 [examples/telemetry/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry/langfuse)。
 
 注意：`LANGFUSE_HOST` 会直接传给 OpenTelemetry 的 `otlptracehttp.WithEndpoint`，因此不能包含 `http://` 或 `https://`。协议由 `LANGFUSE_INSECURE` 控制，路径固定为 `/api/public/otel/v1/traces`。
 
@@ -102,7 +102,7 @@ OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://localhost:3000/api/public/otel/v1/tra
 
 ### Jaeger、Prometheus 等开源监控平台
 
-可以参考 [examples/telemetry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry) 的代码示例。
+可以参考 [examples/telemetry](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry) 的代码示例。
 
 ```go
 package main
@@ -111,8 +111,8 @@ import (
     "context"
     "log"
     
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -163,9 +163,9 @@ import (
     "fmt"
     "time"
     
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
-    "trpc.group/trpc-go/trpc-agent-go/log"
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
+    "github.com/aqcool/cool-agent-go/log"
 
     "go.opentelemetry.io/otel/attribute"
     "go.opentelemetry.io/otel/metric"
@@ -302,7 +302,7 @@ chat span 会标记为错误；父级 `workflow` span 也可能记录向上传�
 ### 配置入口
 
 ```go
-import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 
 // Langfuse：保留 *.otel（含 multimodal parts）。可 Drop 废弃的 legacy messages。
 // chat/generation span 上不要把 .otel、legacy messages 和 llm_request/llm_response 全部 Drop，否则 Input/Output 可能为空。
@@ -391,6 +391,6 @@ func setupCustomExporter() error {
 ## 参考资源
 
 - [OpenTelemetry 官方文档](https://opentelemetry.io/docs/)
-- [tRPC-Agent-Go Telemetry 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry)
+- [Cool Agent Go Telemetry 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry)
 
 通过合理使用可观测功能，你可以建立完善的 Agent 应用监控体系，及时发现和解决问题，持续优化系统性能。

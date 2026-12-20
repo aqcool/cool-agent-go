@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/openai/openai-go/option"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
 )
 
 // TestEmbedderInterface verifies that our Embedder implements the interface.

@@ -19,18 +19,18 @@ import (
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
 	aguitypes "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	agentevent "github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/model"
+	trunner "github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/multimodal"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/source"
+	"github.com/aqcool/cool-agent-go/server/agui/internal/steerext"
+	aguitool "github.com/aqcool/cool-agent-go/server/agui/internal/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	agentevent "trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	trunner "trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/multimodal"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/internal/steerext"
-	aguitool "trpc.group/trpc-go/trpc-agent-go/server/agui/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func newTranslatorForTest(t *testing.T, opts ...Option) Translator {

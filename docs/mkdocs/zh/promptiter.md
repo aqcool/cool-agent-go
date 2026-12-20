@@ -2,7 +2,7 @@
 
 当 Agent 的提示词承载业务规则，版本风险不只来自显性失败，也来自改写后的行为漂移。一次手工改写可能修复某个失败样本，也可能降低其他场景的输出质量。训练集分数提升无法证明候选版本可被接受，验证集评估结果和接受策略共同形成候选版本的接受判定。PromptIter 将训练集、验证集、结构快照与执行轨迹组织为可复现的提示词迭代流程，并把每轮候选版本、分数、补丁和停止原因沉淀为结果快照。
 
-tRPC-Agent-Go 框架在 Evaluation 的评估能力基础上提供 PromptIter，用于把 Agent 提示词优化从人工改写推进为受评估约束的自动化迭代流程。PromptIter 以训练集、验证集和评估指标为核心，将训练集暴露出的失败信号沿执行轨迹做反向传播归因，再通过文本梯度聚合和优化补丁生成形成候选提示词，并由验证集评估与接受策略决定候选提示词是否进入后续轮次。每次运行都会沉淀候选提示词、验证结果、接受判定和停止原因，使不同提示词版本可以在既定评估标准下被比较、审查和追踪，支持同步运行、异步运行、HTTP 迭代服务和多节点迭代。
+Cool Agent Go 框架在 Evaluation 的评估能力基础上提供 PromptIter，用于把 Agent 提示词优化从人工改写推进为受评估约束的自动化迭代流程。PromptIter 以训练集、验证集和评估指标为核心，将训练集暴露出的失败信号沿执行轨迹做反向传播归因，再通过文本梯度聚合和优化补丁生成形成候选提示词，并由验证集评估与接受策略决定候选提示词是否进入后续轮次。每次运行都会沉淀候选提示词、验证结果、接受判定和停止原因，使不同提示词版本可以在既定评估标准下被比较、审查和追踪，支持同步运行、异步运行、HTTP 迭代服务和多节点迭代。
 
 ## 背景
 
@@ -29,18 +29,18 @@ PromptIter 通过独立环节分别处理上述风险。Evaluation 提供可复�
 
 上述方法说明，提示词优化可以围绕评估反馈、候选生成和指标验证形成自动化流程。但从业务落地看，ProTeGi 主要面向单段提示词搜索，难以直接适用于多节点 Agent 场景。TextGrad 提供通用文本变量优化抽象，但评估资产管理、候选版本验收和运行结果追踪等工程化实现仍需自行实现。DSPy 需要按其模块和签名重新组织语言模型调用流程，对已有 Agent 工程存在较高迁移成本。
 
-tRPC-Agent-Go 通过 PromptIter 将这类优化流程落到已有 Agent 工程中，将训练集评估反馈、反向传播归因、文本梯度聚合、优化补丁生成、候选提示词构造、验证集接受判定和结果追踪组织成闭环。
+Cool Agent Go 通过 PromptIter 将这类优化流程落到已有 Agent 工程中，将训练集评估反馈、反向传播归因、文本梯度聚合、优化补丁生成、候选提示词构造、验证集接受判定和结果追踪组织成闭环。
 
 ## 快速开始
 
-本节用 `examples/evaluation/promptiter/syncrun` 说明提示词同步迭代的最小接入方式。完整示例见 [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun)。
+本节用 `examples/evaluation/promptiter/syncrun` 说明提示词同步迭代的最小接入方式。完整示例见 [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun)。
 
 示例代码覆盖以下接入方式。
 
-- [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun) 演示提示词同步迭代。
-- [examples/evaluation/promptiter/asyncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/asyncrun) 演示提示词异步迭代。
-- [examples/evaluation/promptiter/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/server) 演示提示词迭代 HTTP 接入。
-- [examples/evaluation/promptiter/multinode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/multinode) 演示多节点提示词迭代。
+- [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun) 演示提示词同步迭代。
+- [examples/evaluation/promptiter/asyncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/asyncrun) 演示提示词异步迭代。
+- [examples/evaluation/promptiter/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/server) 演示提示词迭代 HTTP 接入。
+- [examples/evaluation/promptiter/multinode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/multinode) 演示多节点提示词迭代。
 
 ### 环境准备
 
@@ -69,10 +69,10 @@ export OPENAI_BASE_URL="https://api.openai.com/v1"
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // newCandidateAgent 创建待测 Agent。
@@ -109,14 +109,14 @@ candidateRunner := runner.NewRunner("promptiter-nba-commentary-candidate", candi
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // 使用 LLM Judge 类指标时，需要提供裁判 Runner。
@@ -230,11 +230,11 @@ data/
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // backwarderRunner 调用模型完成反向传播归因。
@@ -280,8 +280,8 @@ if err != nil {
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // targetScore 是本次运行的目标验证集分数。
@@ -444,7 +444,7 @@ PromptIter 复用 Evaluation 的评估资产和执行能力。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // EvalSetInput 指定一次训练集或验证集输入。
@@ -514,7 +514,7 @@ for _, surface := range snapshot.Surfaces {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // llmagent.New 创建待测 Agent。
@@ -536,10 +536,10 @@ llmagent.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/graph"
 )
 
 // newGraphAgent 创建包含 fan-out、fan-in 和条件边的 Graph Agent。
@@ -669,8 +669,8 @@ Evaluation 的指标结果包含 `Details.Reason` 字段，用于记录该指标
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // train 指定产生优化信号的训练集，并补充业务侧已知的问题原因。
@@ -707,9 +707,9 @@ train := []engine.EvalSetInput{
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	atrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Backwarder 执行单个步骤上的反向传播归因。
@@ -795,7 +795,7 @@ type Propagation struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 
@@ -807,8 +807,8 @@ func New(ctx context.Context, runner runner.Runner, opt ...Option) (Backwarder, 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // backwarderRunner 调用模型完成反向传播归因。
@@ -822,8 +822,8 @@ backwarderInstance, err := backwarder.New(ctx, backwarderRunner)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option 配置默认 Backwarder 实现。
@@ -859,8 +859,8 @@ func WithSessionIDSupplier(supplier SessionIDSupplier) Option
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Aggregator 聚合同一 surface 上的多条文本梯度。
@@ -924,7 +924,7 @@ type AggregatedSurfaceGradient struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 
@@ -936,8 +936,8 @@ func New(ctx context.Context, runner runner.Runner, opt ...Option) (Aggregator, 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // aggregatorRunner 调用模型完成文本梯度聚合。
@@ -951,8 +951,8 @@ aggregatorInstance, err := aggregator.New(ctx, aggregatorRunner)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option 配置默认 Aggregator 实现。
@@ -988,8 +988,8 @@ func WithSessionIDSupplier(supplier SessionIDSupplier) Option
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // Optimizer 根据聚合文本梯度生成候选补丁。
@@ -1035,7 +1035,7 @@ type SurfacePatch struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 
@@ -1047,8 +1047,8 @@ func New(ctx context.Context, runner runner.Runner, opt ...Option) (Optimizer, e
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // optimizerRunner 调用模型完成优化补丁生成。
@@ -1062,8 +1062,8 @@ optimizerInstance, err := optimizer.New(ctx, optimizerRunner)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // Option 配置默认 Optimizer 实现。
@@ -1099,7 +1099,7 @@ func WithSessionIDSupplier(supplier SessionIDSupplier) Option
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 
@@ -1166,8 +1166,8 @@ type StopPolicy struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // RunRequest 描述一次 PromptIter 运行的全部输入。
@@ -1291,7 +1291,7 @@ type OptimizerOptions struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
 )
 
 // RunResult 保存一次 PromptIter 运行的状态和历史结果。
@@ -1359,7 +1359,7 @@ type RoundResult struct {
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 // Engine 提供提示词同步迭代能力。
@@ -1375,12 +1375,12 @@ type Engine interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
 )
 
 // New 创建默认 Engine 实现。
@@ -1415,7 +1415,7 @@ func WithObserver(observer Observer) Option
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 
@@ -1453,7 +1453,7 @@ if err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 
@@ -1489,7 +1489,7 @@ result, err := engineInstance.Run(ctx, request, engine.WithObserver(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // Manager 管理异步 PromptIter 运行。
@@ -1509,7 +1509,7 @@ type Manager interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 
@@ -1521,7 +1521,7 @@ func New(appName string, engine engine.Engine, opts ...Option) (Manager, error)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 
@@ -1555,8 +1555,8 @@ if err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 // Option 配置默认 Manager 实现。
@@ -1597,7 +1597,7 @@ type RunResultSlimming struct {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // Store 持久化异步 PromptIter 运行的 RunResult。
@@ -1619,7 +1619,7 @@ type Store interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 
@@ -1631,7 +1631,7 @@ func New() store.Store
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store/inmemory"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store/inmemory"
 )
 
 
@@ -1645,7 +1645,7 @@ store := inmemory.New()
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store"
 )
 
 
@@ -1657,7 +1657,7 @@ func New(opts ...Option) (store.Store, error)
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/store/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/store/mysql"
 )
 
 
@@ -1689,7 +1689,7 @@ CREATE UNIQUE INDEX uniq_promptiter_runs_app_run ON promptiter_runs(app_name, ru
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 
@@ -1748,7 +1748,7 @@ func (s *Server) Handler() http.Handler
 import (
 	"net/http"
 
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 const addr = ":8080"
@@ -1776,7 +1776,7 @@ if err := http.ListenAndServe(addr, serverInstance.Handler()); err != nil {
 import (
 	"net/http"
 
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 const addr = ":8080"
@@ -1804,8 +1804,8 @@ if err := http.ListenAndServe(addr, serverInstance.Handler()); err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // Option 配置 PromptIter HTTP 服务。
@@ -1853,8 +1853,8 @@ HTTP 服务默认注册下列路由，`{appName}` 对应 `WithAppName` 指定的
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 // RunRequest 表示一次 PromptIter 运行请求。
@@ -1880,21 +1880,21 @@ type GetStructureResponse struct {
 
 ### 同步迭代
 
-同步迭代通过 `Engine.Run` 在当前进程内完成，适合本地调试、脚本任务和阻塞等待结果的接入方式。关键步骤是创建待测 Runner、裁判 Runner、`AgentEvaluator`、三个 PromptIter 工作组件和 `Engine`，再提交 `RunRequest`。完整代码见 [examples/evaluation/promptiter/syncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/syncrun)。
+同步迭代通过 `Engine.Run` 在当前进程内完成，适合本地调试、脚本任务和阻塞等待结果的接入方式。关键步骤是创建待测 Runner、裁判 Runner、`AgentEvaluator`、三个 PromptIter 工作组件和 `Engine`，再提交 `RunRequest`。完整代码见 [examples/evaluation/promptiter/syncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/syncrun)。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // candidateAgent 是本次迭代的待测 Agent。
@@ -2062,22 +2062,22 @@ if err != nil {
 
 ### 异步迭代
 
-异步迭代通过 `Manager` 管理 `Engine.Run` 的后台执行，适合调用方提交运行请求后再查询结果的接入方式。接入时仍需先完成待测 Agent、`AgentEvaluator` 和三个 PromptIter 工作组件的组装，再用这些依赖创建 `Engine` 和 `Manager`。完整代码见 [examples/evaluation/promptiter/asyncrun](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/asyncrun)。
+异步迭代通过 `Manager` 管理 `Engine.Run` 的后台执行，适合调用方提交运行请求后再查询结果的接入方式。接入时仍需先完成待测 Agent、`AgentEvaluator` 和三个 PromptIter 工作组件的组装，再用这些依赖创建 `Engine` 和 `Manager`。完整代码见 [examples/evaluation/promptiter/asyncrun](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/asyncrun)。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
-	evalsetlocal "trpc.group/trpc-go/trpc-agent-go/evaluation/evalset/local"
-	metriclocal "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/local"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultlocal "github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
+	evalsetlocal "github.com/aqcool/cool-agent-go/evaluation/evalset/local"
+	metriclocal "github.com/aqcool/cool-agent-go/evaluation/metric/local"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // candidateAgent 是本次迭代的待测 Agent。
@@ -2250,7 +2250,7 @@ if err != nil {
 
 ### HTTP 迭代服务
 
-HTTP 服务把结构查询、同步迭代和异步迭代暴露为远程接口，适合控制台页面、任务系统或其他后端服务调用。HTTP 层接收 `Engine` 和可选 `Manager`，并将请求转为本地 `Describe`、`Run`、`Start`、`Get` 和 `Cancel` 调用。完整代码见 [examples/evaluation/promptiter/server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/server)。
+HTTP 服务把结构查询、同步迭代和异步迭代暴露为远程接口，适合控制台页面、任务系统或其他后端服务调用。HTTP 层接收 `Engine` 和可选 `Manager`，并将请求转为本地 `Describe`、`Run`、`Start`、`Get` 和 `Cancel` 调用。完整代码见 [examples/evaluation/promptiter/server](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/server)。
 
 需要结构查询和同步迭代时，先按同步迭代接入方式创建 `Engine`，再配置 `WithAppName` 和 `WithEngine`。
 
@@ -2258,8 +2258,8 @@ HTTP 服务把结构查询、同步迭代和异步迭代暴露为远程接口，
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 // engineInstance 绑定待测 Agent、评估器和三个 PromptIter 工作组件。
@@ -2298,9 +2298,9 @@ if err := http.ListenAndServe(":8080", serverInstance.Handler()); err != nil {
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
-	spromptiter "trpc.group/trpc-go/trpc-agent-go/server/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
+	spromptiter "github.com/aqcool/cool-agent-go/server/promptiter"
 )
 
 // engineInstance 绑定待测 Agent、评估器和三个 PromptIter 工作组件。
@@ -2356,17 +2356,17 @@ if err := http.ListenAndServe(":8080", serverInstance.Handler()); err != nil {
 
 ### 多节点迭代
 
-多节点迭代适用于待测对象是 Graph Agent，且多个子 Agent 提示词共同影响最终输出的场景。普通函数节点参与执行流程，但不导出可迭代提示词。通过 `AddAgentNode` 挂载的子 Agent 会导出各自的 `instruction surface`，这些 ID 可作为迭代目标写入 `RunRequest.TargetSurfaceIDs`。`multinode` 的完整代码见 [examples/evaluation/promptiter/multinode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/multinode)。
+多节点迭代适用于待测对象是 Graph Agent，且多个子 Agent 提示词共同影响最终输出的场景。普通函数节点参与执行流程，但不导出可迭代提示词。通过 `AddAgentNode` 挂载的子 Agent 会导出各自的 `instruction surface`，这些 ID 可作为迭代目标写入 `RunRequest.TargetSurfaceIDs`。`multinode` 的完整代码见 [examples/evaluation/promptiter/multinode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/multinode)。
 
 `multinode` 构造了一个体育战报 Graph Agent。流程先由 `prepare_game_input` 分发输入，分别生成标题、亮点和数据角度，三路结果在 `join_recap_parts` 汇聚后进入正文生成，再交给编辑润色节点生成最终结果。下面代码展示 Graph Agent 的节点关系和待测 Runner 创建过程。分支输入输出映射属于 Graph Agent 的业务逻辑，完整源码中已处理。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // subAgents 是 Graph Agent 中可被 PromptIter 迭代的子 Agent。
@@ -2453,9 +2453,9 @@ candidateRunner := runner.NewRunner(candidateAppName, candidateAgent)
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/manager"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/manager"
 )
 
 // targetSurfaceIDs 指定本次允许迭代的多个 AgentNode 的 instruction。
@@ -2522,13 +2522,13 @@ if err != nil {
 
 远程推理迭代适用于 PromptIter 与待测 Agent 分开部署的场景。运行 PromptIter 的进程负责评估、优化和接受判定，远端 Agent 服务负责执行待测 Agent。接入远程推理时，`AgentEvaluator` 使用远程 Runner 作为待测 Runner，`Engine` 使用远端结构快照创建。远端 Agent 服务接入见 [tRPC-Agent API 服务](trpcagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](runner.md#远程-trpc-agent-runner)。
 
-完整示例见 [examples/evaluation/promptiter/remote](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/remote)。
+完整示例见 [examples/evaluation/promptiter/remote](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/remote)。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 candidateRunner, err := trpcagentrunner.New(
@@ -2573,16 +2573,16 @@ if err != nil {
 
 ### 工具描述迭代
 
-工具描述也是提示词的一部分，工具描述迭代优化的是工具声明中的 `Description`。待测对象带有静态工具时，结构快照会为每个工具声明导出一个 `tool surface`，运行时通过 `RunRequest.TargetSurfaceIDs` 选择要迭代的工具描述。`tooldesc` 的完整示例代码见 [examples/evaluation/promptiter/tooldesc](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/promptiter/tooldesc)。
+工具描述也是提示词的一部分，工具描述迭代优化的是工具声明中的 `Description`。待测对象带有静态工具时，结构快照会为每个工具声明导出一个 `tool surface`，运行时通过 `RunRequest.TargetSurfaceIDs` 选择要迭代的工具描述。`tooldesc` 的完整示例代码见 [examples/evaluation/promptiter/tooldesc](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/tooldesc)。
 
 `tooldesc` 构造了一个带本地函数工具 `lookup_record` 的 LLMAgent。下面代码展示待测 Agent 的工具声明和 Runner 创建过程。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 travelLookupTool := function.NewFunctionTool(
@@ -2604,8 +2604,8 @@ candidateRunner := runner.NewRunner(candidateAppName, candidateAgent)
 
 ```go
 import (
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 targetSurfaceID := astructure.SurfaceID(

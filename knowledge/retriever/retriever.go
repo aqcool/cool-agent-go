@@ -13,9 +13,9 @@ package retriever
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 )
 
 // Retriever defines the interface for retrieving relevant documents based on queries.

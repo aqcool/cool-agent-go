@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // NamedToolSet wraps a ToolSet to qualify tool names with the ToolSet name by

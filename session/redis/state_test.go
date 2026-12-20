@@ -14,9 +14,9 @@ import (
 	"testing"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestRedisService_ListAppStates(t *testing.T) {

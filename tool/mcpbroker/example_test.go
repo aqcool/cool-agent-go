@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	mcpcfg "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	mcpcfg "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 func ExampleNew() {

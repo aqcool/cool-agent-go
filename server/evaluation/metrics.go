@@ -15,7 +15,7 @@ import (
 	"os"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {

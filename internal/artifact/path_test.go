@@ -12,7 +12,7 @@ package artifact
 import (
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/artifact"
 )
 
 func TestFileHasUserNamespace(t *testing.T) {

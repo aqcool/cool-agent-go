@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/tool/webfetch/geminifetch
+module github.com/aqcool/cool-agent-go/examples/tool/webfetch/geminifetch
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../..
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/geminifetch => ../../../../tool/webfetch/geminifetch
+	github.com/aqcool/cool-agent-go => ../../../..
+	github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch => ../../../../tool/webfetch/geminifetch
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/geminifetch v0.8.1-0.20251222024650-ea147adf3d21
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch v0.8.1-0.20251222024650-ea147adf3d21
 )
 
 require (

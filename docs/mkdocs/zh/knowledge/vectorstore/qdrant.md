@@ -1,6 +1,6 @@
 # Qdrant
 
-> **示例代码**: [examples/knowledge/vectorstores/qdrant](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/qdrant)
+> **存储实现**: [knowledge/vectorstore/qdrant](https://github.com/aqcool/cool-agent-go/tree/main/knowledge/vectorstore/qdrant)
 
 [Qdrant](https://qdrant.tech/) 是一个高性能向量数据库，具有高级过滤功能，支持云端和本地部署。
 
@@ -8,8 +8,8 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorqdrant "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/qdrant"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorqdrant "github.com/aqcool/cool-agent-go/knowledge/vectorstore/qdrant"
 )
 
 // 本地 Qdrant 实例（默认：localhost:6334）

@@ -1,8 +1,8 @@
-# tRPC-Agent-Go Dify 集成指南
+# Cool Agent Go Dify 集成指南
 
 ## 概述
 
-tRPC-Agent-Go 提供了与 [Dify](https://dify.ai/) 平台的完整集成方案，通过 `DifyAgent` 组件，开发者可以轻松调用 Dify 平台上的工作流（Workflow）和聊天流（Chatflow），将 Dify 强大的 AI 能力无缝集成到 tRPC-Agent-Go 应用中。
+Cool Agent Go 提供了与 [Dify](https://dify.ai/) 平台的完整集成方案，通过 `DifyAgent` 组件，开发者可以轻松调用 Dify 平台上的工作流（Workflow）和聊天流（Chatflow），将 Dify 强大的 AI 能力无缝集成到 Cool Agent Go 应用中。
 
 ### 什么是 Dify？
 
@@ -11,7 +11,7 @@ Dify 是一个开源的 LLM 应用开发平台，提供了可视化的 AI 工作
 ### 核心能力
 
 - **统一接口**: 像使用普通 Agent 一样使用 Dify 服务，无需了解 Dify API 细节
-- **协议转换**: 自动处理 tRPC-Agent-Go 消息格式与 Dify API 的转换
+- **协议转换**: 自动处理 Cool Agent Go 消息格式与 Dify API 的转换
 - **流式支持**: 支持流式和非流式两种响应模式，实现实时交互
 - **状态传递**: 支持将会话状态传递给 Dify 工作流
 - **自定义扩展**: 支持自定义请求和响应转换器
@@ -20,10 +20,10 @@ Dify 是一个开源的 LLM 应用开发平台，提供了可视化的 AI 工作
 
 ### 概念介绍
 
-`DifyAgent` 是 tRPC-Agent-Go 提供的特殊 Agent 实现，它将请求转发给 Dify 平台的工作流或聊天流服务。从使用者角度看，`DifyAgent` 就像一个普通的 Agent，但实际上它是 Dify 服务的本地代理。
+`DifyAgent` 是 Cool Agent Go 提供的特殊 Agent 实现，它将请求转发给 Dify 平台的工作流或聊天流服务。从使用者角度看，`DifyAgent` 就像一个普通的 Agent，但实际上它是 Dify 服务的本地代理。
 
 **简单理解**：
-- 我有一个 Dify 工作流/聊天流 → 通过 DifyAgent 在 tRPC-Agent-Go 中调用
+- 我有一个 Dify 工作流/聊天流 → 通过 DifyAgent 在 Cool Agent Go 中调用
 - 像使用本地 Agent 一样使用 Dify 的 AI 能力
 
 ### 核心特性
@@ -52,7 +52,7 @@ Dify 是一个开源的 LLM 应用开发平台，提供了可视化的 AI 工作
 
 2. **安装依赖**:
    ```bash
-   go get trpc.group/trpc-go/trpc-agent-go
+   go get github.com/aqcool/cool-agent-go/agent/dify@main
    go get github.com/cloudernative/dify-sdk-go
    ```
 
@@ -70,11 +70,11 @@ import (
 	"time"
 
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/difyagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -140,11 +140,11 @@ import (
 	"time"
 
 	"github.com/cloudernative/dify-sdk-go"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/difyagent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/difyagent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -549,5 +549,5 @@ func (c *MyConverter) ConvertToDifyRequest(...) (*dify.ChatMessageRequest, error
 
 - [Dify 官方文档](https://docs.dify.ai/)
 - [Dify SDK Go](https://github.com/cloudernative/dify-sdk-go)
-- [tRPC-Agent-Go 文档](https://github.com/trpc-group/trpc-agent-go/blob/main/README.zh_CN.md)
+- [Cool Agent Go 文档](https://github.com/aqcool/cool-agent-go/blob/main/README.zh_CN.md)
 - [A2A v1.0 集成指南](./a2a_v1.md)

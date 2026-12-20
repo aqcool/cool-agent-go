@@ -8,7 +8,7 @@
 
 package template
 
-import operatorregistry "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/registry"
+import operatorregistry "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/registry"
 
 type options struct {
 	operatorRegistry operatorregistry.Registry

@@ -19,13 +19,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/memory"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/session"
+	storage "github.com/aqcool/cool-agent-go/storage/postgres"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/lib/pq"
 	"github.com/pgvector/pgvector-go"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 var _ memory.Service = (*Service)(nil)

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Model module is the large language model abstraction layer of the tRPC-Agent-Go framework, providing a unified LLM interface design that currently supports OpenAI-compatible and Anthropic-compatible API calls. Through standardized interface design, developers can flexibly switch between different model providers, achieving seamless model integration and invocation. This module has been verified to be compatible with most OpenAI-like interfaces both inside and outside the company.
+The Model module is the large language model abstraction layer of the Cool Agent Go framework, providing a unified LLM interface design that currently supports OpenAI-compatible and Anthropic-compatible API calls. Through standardized interface design, developers can flexibly switch between different model providers, achieving seamless model integration and invocation. This module has been verified to be compatible with most OpenAI-like interfaces both inside and outside the company.
 
 The Model module has the following core features:
 
@@ -18,11 +18,11 @@ The Model module has the following core features:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 func main() {
@@ -64,7 +64,7 @@ func main() {
 }
 ```
 
-Example code is located at [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
+Example code is located at [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
 
 ### Preserving tools during call-limit finalization
 
@@ -383,7 +383,7 @@ export OPENAI_BASE_URL="https://api.openai.com" # Optional configuration, defaul
 #### Code Method
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 m := openai.New(
     "gpt-4o",
@@ -399,8 +399,8 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func main() {
@@ -816,8 +816,8 @@ after the last usage update can clear the result.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func latestNonZeroUsage(current, delta model.Usage) model.Usage {
@@ -858,7 +858,7 @@ import (
     "context"
 
     openai "github.com/openai/openai-go"
-    oaimodel "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    oaimodel "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 model := oaimodel.New("deepseek-v4-flash",
@@ -897,9 +897,9 @@ request body field should vary per `runner.Run(...)` call, for example
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func runOnce(ctx context.Context, r runner.Runner, cacheKey string) error {
@@ -959,8 +959,8 @@ Set the model directly by passing a model instance to `SetModel`:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create Agent.
@@ -989,9 +989,9 @@ Pre-register multiple models with `WithModels`, then switch by name using `SetMo
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create multiple model instances.
@@ -1054,8 +1054,8 @@ Use `agent.WithModel` to specify a model instance for a single request:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Use a specific model for this request only.
@@ -1175,11 +1175,11 @@ You can set streaming per request using `agent.WithStream(true)` or
 **Model-specific Prompts (LLMAgent)**:
 
 - Use `llmagent.WithModelInstructions` / `llmagent.WithModelGlobalInstructions` to override prompts by `model.Info().Name` when the Agent switches models; it falls back to the Agent defaults when no mapping exists.
-- For a runnable example, see [examples/model/promptmap](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/promptmap).
+- For a runnable example, see [examples/model/promptmap](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/promptmap).
 
 ##### Usage Example
 
-For a complete interactive example, see [examples/model/switch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/switch), which demonstrates both agent-level and per-request switching approaches.
+For a complete interactive example, see [examples/model/switch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/switch), which demonstrates both agent-level and per-request switching approaches.
 
 #### 3. Batch Processing (Batch API)
 
@@ -1200,8 +1200,8 @@ Batch API is an asynchronous batch processing technique for efficiently handling
 ```go
 import (
     openaisdk "github.com/openai/openai-go"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create model instance.
@@ -1375,7 +1375,7 @@ Key design:
 
 ##### Usage Example
 
-For a complete interactive example, see [examples/model/batch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/batch).
+For a complete interactive example, see [examples/model/batch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/batch).
 
 #### 4. Retry Mechanism
 
@@ -1412,7 +1412,7 @@ Important notes:
 import (
     "time"
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Create model instance with retry configuration.
@@ -1527,7 +1527,7 @@ Key design:
 
 ##### Usage Example
 
-For a complete interactive example, see [examples/model/retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/retry).
+For a complete interactive example, see [examples/model/retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/retry).
 
 #### 5. Custom HTTP Headers
 
@@ -1550,7 +1550,7 @@ All methods affect streaming too because the same client is used for
 ##### 1. Using openai.WithHeaders for headers
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 llm := openai.New("deepseek-v4-flash",
     openai.WithHeaders(map[string]string{
@@ -1589,7 +1589,7 @@ by the underlying OpenAI client.
 ```go
 import (
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 llm := openai.New("deepseek-v4-flash",
@@ -1598,7 +1598,7 @@ llm := openai.New("deepseek-v4-flash",
         openaiopt.WithHeader("X-Custom-Header", "custom-value"),
         openaiopt.WithHeader("X-Request-ID", "req-123"),
         // You can also set User-Agent or vendor-specific headers
-        openaiopt.WithHeader("User-Agent", "trpc-agent-go/1.0"),
+        openaiopt.WithHeader("User-Agent", "cool-agent-go/1.0"),
     ),
 )
 ```
@@ -1656,8 +1656,8 @@ import (
     "strings"
 
     openaiopt "github.com/openai/openai-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const streamContentType = "text/event-stream"
@@ -1773,7 +1773,7 @@ Therefore, `WithApproxRunesPerToken(1.5)` means approximately `1.5` characters p
 **Usage:**
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // Use default configuration (English scenario)
 counter := model.NewSimpleTokenCounter()
@@ -1823,7 +1823,7 @@ If `SimpleTokenCounter`'s rough estimation doesn't meet your requirements, you c
 import (
     "context"
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 type MyCustomCounter struct{}
@@ -1886,8 +1886,8 @@ llm := openai.New("deepseek-v4-flash",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 1. Create a counter optimized for Chinese
@@ -1932,7 +1932,7 @@ disabled. Session summaries and context compaction are configured separately.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // Enable token tailoring with automatic configuration
@@ -2128,7 +2128,7 @@ The framework currently supports the following Variants:
 **Usage Example**：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 // Use the Hunyuan platform
 model := openai.New("hunyuan-model",
@@ -2160,7 +2160,7 @@ model = openai.New("MiniMax-M3",
 **Message content handling differences**：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // For the Hunyuan platform, the file ID is placed in extraFields instead of content parts
 message := model.Message{
@@ -2193,7 +2193,7 @@ export MINIMAX_API_KEY="your-api-key"
 ```
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 // DeepSeek
 model := openai.New("deepseek-v4-flash",
@@ -2345,10 +2345,10 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 func main() {
@@ -2391,9 +2391,9 @@ func main() {
 }
 ```
 
-Runner creates an in-memory session when none is supplied and closes that session in `Close`. The examples pass an explicit in-memory session with the same process lifetime. Local tools are wired in [`examples/openairesponses/tools/main.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/openairesponses/tools/main.go).
+Runner creates an in-memory session when none is supplied and closes that session in `Close`. The examples pass an explicit in-memory session with the same process lifetime. Local tools are wired in [`examples/openairesponses/tools/main.go`](https://github.com/aqcool/cool-agent-go/blob/main/examples/openairesponses/tools/main.go).
 
-[`examples/openairesponses`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses) is its own Go 1.25 module. `-model` defaults to `gpt-5`, and `-streaming` defaults to `true`.
+[`examples/openairesponses`](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses) is its own Go 1.25 module. `-model` defaults to `gpt-5`, and `-streaming` defaults to `true`.
 
 ```bash
 cd examples/openairesponses
@@ -2418,8 +2418,8 @@ with that tool call. Text-only results retain their string format,
 and ordinary JSON text is not reinterpreted as image blocks. Use raw bytes with
 `AddImageData` or a URL/data URL with `AddImageURL`.
 
-See the [ReadImage example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses#readimage-tool)
-and [tool image documentation](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#images-returned-by-local-tools).
+See the [ReadImage example](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses#readimage-tool)
+and [tool image documentation](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#images-returned-by-local-tools).
 The selected model and gateway must support images in function outputs.
 
 ### Callbacks and model history
@@ -2441,7 +2441,7 @@ unchanged.
 `BeforeModel` edits the current request's history copy; `BeforeTool` edits only
 current execution and does not rewrite native history. Redacting display fields
 alone leaves the original text in ProviderData. Keep the record when resuming an
-unfinished tool round. See the [adapter README](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#editing-native-output)
+unfinished tool round. See the [adapter README](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#editing-native-output)
 for a complete SDK-based callback and model wrapper requirements.
 
 ### Switching models and resuming tools
@@ -2491,7 +2491,7 @@ which tools are deferred. Deferred tools stay registered, filtered, and
 executed by the agent; only what the model sees up front changes.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/deferred"
+import "github.com/aqcool/cool-agent-go/tool/deferred"
 
 // Hosted search: the API searches the deferred definitions in the request.
 llm := responses.New("gpt-5.4", responses.WithHostedToolSearch())
@@ -2512,7 +2512,7 @@ deferred tools by model-facing name, namespace, and tool description. By
 default it returns up to five matching entries.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
+import "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
 
 llm := responses.New("gpt-5.4", responses.WithClientToolSearch(toolsearch.NewKeyword()))
 ```
@@ -2525,7 +2525,7 @@ import (
     "context"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
+    "github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
 )
 
 search := responses.WithClientToolSearch(
@@ -2603,7 +2603,7 @@ values, and `billing` can be used in the registration above:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 type staticToolSet struct {
@@ -2629,9 +2629,9 @@ billing := staticToolSet{
 `namespace.description` and the client search candidate's `NamespaceDescription`.
 
 `go run ./toolsearch -mode server` and `go run ./toolsearch -mode client` in
-[`examples/openairesponses`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/openairesponses)
+[`examples/openairesponses`](https://github.com/aqcool/cool-agent-go/tree/main/examples/openairesponses)
 demonstrate both modes. The full contract and its unverified boundaries are in
-the [adapter README](https://github.com/trpc-group/trpc-agent-go/tree/main/model/openai/sdkv3/responses#tool-search).
+the [adapter README](https://github.com/aqcool/cool-agent-go/tree/main/model/openai/sdkv3/responses#tool-search).
 
 ### Notes
 
@@ -2642,14 +2642,14 @@ the [adapter README](https://github.com/trpc-group/trpc-agent-go/tree/main/model
 - Function calls run through the framework's tool executor rather than OpenAI-hosted tools. `Runner` waits for a successful completion. Without one, the stream fails and no partial calls run. Streaming examples display assistant text deltas, calls from the completed `Message.ToolCalls`, and results from committed tool messages.
 - For non-empty terminal output, the adapter prefers a valid, ordered `output_item.done` sequence containing a function call if it accounts for all terminal items other than `function_call` in order. Otherwise it uses valid terminal output. Each selected call must be complete, but not every preview needs a done event. With A done, B only streamed as an argument delta, and terminal `[A, B]`, only A runs. With done `[A, B]` and terminal `[B, C]`, A and B run with their done arguments. The adapter never merges the two lists. With empty terminal output, all observed slots must have done items.
 - An unknown tool gets a not-found result under its original `call_id`, not a substitute from the terminal. A selected client search runs through the configured handler even if the terminal omits it. Without a handler, a streamed search alongside a registered ordinary function gets an empty `tool_search_output` and the function can still run. When tools are disabled, the search fails without invoking the handler.
-- History, callbacks, summaries, compatibility, recovery, module versioning, and release requirements are specified in the [Responses adapter README](https://github.com/trpc-group/trpc-agent-go/blob/main/model/openai/sdkv3/responses/README.md).
+- History, callbacks, summaries, compatibility, recovery, module versioning, and release requirements are specified in the [Responses adapter README](https://github.com/aqcool/cool-agent-go/blob/main/model/openai/sdkv3/responses/README.md).
 
 ## Decision models
 
 Use `decision.Decider` to evaluate shared evidence with named predicate, choice,
 or score questions. The same request can run through OpenAI Decisions or
 System One (Jev and compatible Laya servers). See the
-[decision model guide](https://github.com/trpc-group/trpc-agent-go/tree/main/decision)
+[decision model guide](https://github.com/aqcool/cool-agent-go/tree/main/decision)
 for backend configuration and a runnable example.
 
 ## Anthropic Model
@@ -2668,7 +2668,7 @@ export ANTHROPIC_BASE_URL="https://api.anthropic.com" # Optional configuration, 
 #### Code Method
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+import "github.com/aqcool/cool-agent-go/model/anthropic"
 
 m := anthropic.New(
     "claude-sonnet-4-0",
@@ -2681,8 +2681,8 @@ m := anthropic.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2729,8 +2729,8 @@ func main() {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2813,8 +2813,8 @@ import (
     "context"
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 func main() {
@@ -2857,7 +2857,7 @@ func main() {
 ```go
 import (
     anthropicsdk "github.com/anthropics/anthropic-sdk-go"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 model := anthropic.New(
@@ -2899,8 +2899,8 @@ Set the model directly by passing a model instance to `SetModel`:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // Create Agent.
@@ -2929,9 +2929,9 @@ Pre-register multiple models with `WithModels`, then switch by name using `SetMo
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // Create multiple model instances.
@@ -2994,8 +2994,8 @@ Use `agent.WithModel` to specify a model instance for a single request:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // Use a specific model for this request only.
@@ -3108,11 +3108,11 @@ eventChan, err := runner.Run(ctx, userID, sessionID, visionMessage,
 **Model-specific Prompts (LLMAgent)**:
 
 - Use `llmagent.WithModelInstructions` / `llmagent.WithModelGlobalInstructions` to override prompts by `model.Info().Name` when the Agent switches models; it falls back to the Agent defaults when no mapping exists.
-- For a runnable example, see [examples/model/promptmap](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/promptmap).
+- For a runnable example, see [examples/model/promptmap](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/promptmap).
 
 ##### Usage Example
 
-For a complete interactive example, see [examples/model/switch](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/switch), which demonstrates both agent-level and per-request switching approaches.
+For a complete interactive example, see [examples/model/switch](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/switch), which demonstrates both agent-level and per-request switching approaches.
 
 #### 3. Custom HTTP Headers
 
@@ -3129,7 +3129,7 @@ All methods affect streaming requests, as they use the same underlying client.
 ##### 1. Using anthropic.WithHeaders for headers
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+import "github.com/aqcool/cool-agent-go/model/anthropic"
 
 llm := anthropic.New("claude-sonnet-4-0",
     anthropic.WithHeaders(map[string]string{
@@ -3146,7 +3146,7 @@ By using `WithAnthropicClientOptions` combined with `anthropicopt.WithHeader` or
 ```go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 llm := anthropic.New("claude-sonnet-4-0",
@@ -3155,7 +3155,7 @@ llm := anthropic.New("claude-sonnet-4-0",
         anthropicopt.WithHeader("X-Custom-Header", "custom-value"),
         anthropicopt.WithHeader("X-Request-ID", "req-123"),
         // You can also set User-Agent or vendor-specific headers
-        anthropicopt.WithHeader("User-Agent", "trpc-agent-go/1.0"),
+        anthropicopt.WithHeader("User-Agent", "cool-agent-go/1.0"),
     ),
 )
 ```
@@ -3165,7 +3165,7 @@ If you need to set headers conditionally (e.g., only for certain paths or depend
 ````go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 	llm := anthropic.New("claude-sonnet-4-0",
@@ -3196,7 +3196,7 @@ For injecting headers at the HTTP transport layer, ideal for scenarios requiring
 ```go
 import (
     anthropicopt "github.com/anthropics/anthropic-sdk-go/option"
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 type headerRoundTripper struct{ base http.RoundTripper }
@@ -3228,7 +3228,7 @@ Anthropic models also support Token Tailoring functionality, designed to automat
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/anthropic"
+    "github.com/aqcool/cool-agent-go/model/anthropic"
 )
 
 // Enable token tailoring with automatic configuration
@@ -3307,8 +3307,8 @@ The Provider supports the following `Option`:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/provider"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/provider"
 )
 
 providerName := "openai"        // provider supports openai and anthropic.
@@ -3333,8 +3333,8 @@ For advanced users who need to fine-tune token allocation strategy, you can use 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/provider"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/provider"
 )
 
 // Custom token tailoring budget parameters for all providers
@@ -3353,7 +3353,7 @@ modelInstance, err := provider.Model(
 )
 ```
 
-Full code can be found in [examples/provider](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/provider).
+Full code can be found in [examples/provider](https://github.com/aqcool/cool-agent-go/tree/main/examples/provider).
 
 ### Registering a Custom Provider
 
@@ -3362,7 +3362,7 @@ The framework supports registering custom providers to integrate other large mod
 Using `provider.Register`, you can define a method to create custom model instances based on the options.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/provider"
+import "github.com/aqcool/cool-agent-go/model/provider"
 
 provider.Register("custom-provider", func(opts *provider.Options) (model.Model, error) {
     return newCustomModel(opts.ModelName, WithAPIKey(opts.APIKey)), nil
@@ -3379,8 +3379,8 @@ customModel, err := provider.Model("custom-provider", "custom-model")
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/failover"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/failover"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 primary := openai.New(
@@ -3400,7 +3400,7 @@ if err != nil {
 }
 ```
 
-`failover.New(...)` returns a regular `model.Model`, so it can be passed directly to places that accept `model.Model`, such as `llmagent.WithModel(...)`. For a complete example, see [examples/model/failover](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/failover).
+`failover.New(...)` returns a regular `model.Model`, so it can be passed directly to places that accept `model.Model`, such as `llmagent.WithModel(...)`. For a complete example, see [examples/model/failover](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/failover).
 
 **Switching Rules**:
 
@@ -3417,8 +3417,8 @@ if err != nil {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/hedge"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/hedge"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 primary := openai.New(
@@ -3439,7 +3439,7 @@ if err != nil {
 }
 ```
 
-`hedge.New(...)` also returns a regular `model.Model`, so it can be passed directly to places that accept `model.Model`, such as `llmagent.WithModel(...)`. This quick start uses the package default delay. Use `WithDelay(...)` or `WithDelays(...)` when you need explicit launch scheduling. If the hedge wrapper is used with context-threshold summary or token tailoring and the candidates have different or unknown context windows, set a stable wrapper window with `hedge.WithContextWindow(...)`; otherwise the wrapper reports the shared candidate window only when all candidates expose the same positive value. For a complete example, see [examples/model/hedge](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/hedge).
+`hedge.New(...)` also returns a regular `model.Model`, so it can be passed directly to places that accept `model.Model`, such as `llmagent.WithModel(...)`. This quick start uses the package default delay. Use `WithDelay(...)` or `WithDelays(...)` when you need explicit launch scheduling. If the hedge wrapper is used with context-threshold summary or token tailoring and the candidates have different or unknown context windows, set a stable wrapper window with `hedge.WithContextWindow(...)`; otherwise the wrapper reports the shared candidate window only when all candidates expose the same positive value. For a complete example, see [examples/model/hedge](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/hedge).
 
 **Scheduling And Commit Rules**:
 
@@ -3532,4 +3532,4 @@ Notes:
 - When both are configured, `agent.WithModelSelector(...)` takes precedence over `llmagent.WithModelSelector(...)`.
 - If selector returns `nil, nil`, the model is not switched and the current `inv.Model` is kept; returning an error terminates the current LLM call.
 
-For a complete example, see [examples/model/selector](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/model/selector).
+For a complete example, see [examples/model/selector](https://github.com/aqcool/cool-agent-go/tree/main/examples/model/selector).

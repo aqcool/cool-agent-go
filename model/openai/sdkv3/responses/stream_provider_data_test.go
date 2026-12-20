@@ -18,9 +18,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 func TestStreamProviderDataUsesDoneReasoningCiphertext(t *testing.T) {

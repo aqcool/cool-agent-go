@@ -5,7 +5,7 @@ running `go build`, use the public install script:
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -49,13 +49,13 @@ Examples:
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --profile stdin-sqlite
 ```
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --profile telegram
 ```
 
@@ -63,7 +63,7 @@ Install a pinned version:
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- --version v0.0.1
 ```
 
@@ -87,7 +87,7 @@ Custom install paths:
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash -s -- \
       --bin-dir "$HOME/bin" \
       --config-dir "$HOME/.config/openclaw" \
@@ -127,7 +127,7 @@ openclaw
 ## Notes
 
 - The install script resolves published releases from
-  `trpc-group/trpc-agent-go` and downloads the matching
+  `aqcool/cool-agent-go` and downloads the matching
   `openclaw-v<version>-<os>-<arch>.tar.gz` archive for the current
   machine.
 - The installer prints the exact commands to update the current shell and

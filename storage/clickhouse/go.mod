@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/clickhouse
+module github.com/aqcool/cool-agent-go/storage/clickhouse
 
 go 1.22.0
 

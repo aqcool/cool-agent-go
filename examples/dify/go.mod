@@ -1,11 +1,11 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/dify
+module github.com/aqcool/cool-agent-go/examples/dify
 
 go 1.21
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/agent/dify v0.8.0
 	github.com/cloudernative/dify-sdk-go v1.0.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/agent/dify v0.8.0
 )
 
 require (
@@ -36,6 +36,6 @@ require (
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb // indirect
 )
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
-replace trpc.group/trpc-go/trpc-agent-go/agent/dify => ../../agent/dify
+replace github.com/aqcool/cool-agent-go/agent/dify => ../../agent/dify

@@ -18,7 +18,7 @@ import (
 
 	"connectrpc.com/connect"
 
-	processrpc "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	processrpc "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
 )
 
 // Process is a handle to a started or connected envd process. A Process is

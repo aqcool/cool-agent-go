@@ -19,15 +19,15 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent"
+	unsafereview "github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent/review"
+	"github.com/aqcool/cool-agent-go/runner"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent"
-	unsafereview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent/review"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
 )
 
 const (

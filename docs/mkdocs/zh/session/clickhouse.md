@@ -70,7 +70,7 @@ ClickHouse 存储适用于生产环境和海量数据场景，利用 ClickHouse 
 ## 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+import "github.com/aqcool/cool-agent-go/session/clickhouse"
 
 // 默认配置（最简）
 sessionService, err := clickhouse.NewService(
@@ -82,8 +82,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
-    sessionch "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/storage/clickhouse"
+    sessionch "github.com/aqcool/cool-agent-go/session/clickhouse"
 )
 
 // 注册 ClickHouse 实例

@@ -16,16 +16,16 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/aggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/backwarder"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/runner"
 	"golang.org/x/sync/errgroup"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/aggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/backwarder"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 // Engine orchestrates a complete PromptIter lifecycle across evaluation, optimization, acceptance, and stop decisions.

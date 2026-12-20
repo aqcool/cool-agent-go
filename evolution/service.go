@@ -12,7 +12,7 @@ package evolution
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // service is the default Service implementation backed by an async worker.

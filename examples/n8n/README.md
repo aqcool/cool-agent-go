@@ -1,6 +1,6 @@
 # n8n Agent Examples
 
-Examples demonstrating how to use the n8n agent with trpc-agent-go.
+Examples demonstrating how to use the n8n agent with cool-agent-go.
 
 ## Prerequisites
 

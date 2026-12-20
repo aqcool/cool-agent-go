@@ -14,10 +14,10 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	itransform "github.com/aqcool/cool-agent-go/knowledge/internal/transform"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	itransform "trpc.group/trpc-go/trpc-agent-go/knowledge/internal/transform"
 )
 
 // MockTransformer is a mock implementation of Transformer interface

@@ -12,8 +12,8 @@ package local
 import (
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
 )
 
 func (s *local) resolveInferenceOptions(opt ...service.Option) (*service.Options, error) {

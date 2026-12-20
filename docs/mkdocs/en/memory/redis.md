@@ -6,7 +6,7 @@ For common Agent integration, extraction modes, and tool configuration, see
 **Use case**: Production, high concurrency, distributed deployment
 
 ```go
-import memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
+import memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
 
 redisService, err := memoryredis.NewService(
     memoryredis.WithRedisClientURL("redis://localhost:6379"),

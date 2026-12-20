@@ -18,10 +18,10 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	imemory "trpc.group/trpc-go/trpc-agent-go/memory/internal/memory"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/memory"
+	imemory "github.com/aqcool/cool-agent-go/memory/internal/memory"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 var _ memory.Service = (*Service)(nil)
@@ -63,7 +63,7 @@ type Service struct {
 //
 // Construction performs ChromaDB REST preflight and collection requests. ChromaDB must
 // run separately, either locally, remotely, or in Chroma Cloud. Embeddings are generated
-// by the configured tRPC-Agent-Go embedder rather than a server-side embedding function.
+// by the configured Cool Agent Go embedder rather than a server-side embedding function.
 func NewService(options ...ServiceOpt) (*Service, error) {
 	opts := defaultServiceOpts()
 	for _, option := range options {

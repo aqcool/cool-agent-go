@@ -1,19 +1,19 @@
-module trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/elasticsearch
+module github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch
 
 go 1.23
 
 toolchain go1.24.10
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../../
-	trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch => ../../../storage/elasticsearch
+	github.com/aqcool/cool-agent-go => ../../../
+	github.com/aqcool/cool-agent-go/storage/elasticsearch => ../../../storage/elasticsearch
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v0.2.0
 	github.com/elastic/go-elasticsearch/v9 v9.1.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch v0.2.0
 )
 
 require (

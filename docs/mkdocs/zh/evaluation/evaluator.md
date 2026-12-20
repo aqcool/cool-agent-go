@@ -8,11 +8,11 @@ Evaluator 接口定义如下。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // Evaluator 表示评估器接口
@@ -111,7 +111,7 @@ Evaluator 的输出包含整体结果与逐轮明细。整体分数通常由逐�
 ]
 ```
 
-完整示例参见 [examples/evaluation/tooltrajectory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/tooltrajectory)。
+完整示例参见 [examples/evaluation/tooltrajectory](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/tooltrajectory)。
 
 ## 最终响应评估器
 
@@ -150,11 +150,11 @@ LLM Judge 类评估器实现 `LLMEvaluator` 接口，该接口在 `evaluator.Eva
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/responsescorer"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/invocationsaggregator"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/messagesconstructor"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/responsescorer"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/operator/samplesaggregator"
 )
 
 // LLMEvaluator 定义 LLM 评估器接口
@@ -175,9 +175,9 @@ type LLMEvaluator interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessagesConstructor 负责构造裁判输入
@@ -219,9 +219,9 @@ type StructuredOutputMessagesConstructor interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ResponseScorer 负责从裁判输出提取分数
@@ -248,8 +248,8 @@ type ResponseScorer interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // SamplesAggregator 负责聚合同一轮的多个样本
@@ -270,8 +270,8 @@ type SamplesAggregator interface {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // InvocationsAggregator 负责聚合多轮结果
@@ -294,8 +294,8 @@ LLM Judge 类评估器默认通过 `criterion.llmJudge.judgeModel` 直连裁判�
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 judgeRunner := runner.NewRunner("judge-app", newJudgeAgent())
@@ -315,9 +315,9 @@ LLM Judge 类评估器支持通过 `Option` 注入不同算子实现，用于在
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	llmfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	llmfinalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 type minSamplesAggregator struct{}
@@ -375,7 +375,7 @@ LLM 最终响应评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/finalresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/finalresponse)。
+完整示例参见 [examples/evaluation/llm/finalresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/finalresponse)。
 
 ### LLM 幻觉评估器
 
@@ -412,7 +412,7 @@ LLM 幻觉评估器对应的指标名称为 `llm_hallucinations`，属于 LLM Ju
 ]
 ```
 
-如果已经在代码中通过 `evaluation.WithJudgeRunner(...)` 注入裁判 Runner，则可以像完整示例那样将指标文件中的 `llmJudge` 保持为空对象。完整示例参见 [examples/evaluation/llm/hallucination](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/hallucination)。该示例同时提供正常场景与 `-force-hallucination` 故意失败场景，便于本地验证评估通过与失败两条链路。
+如果已经在代码中通过 `evaluation.WithJudgeRunner(...)` 注入裁判 Runner，则可以像完整示例那样将指标文件中的 `llmJudge` 保持为空对象。完整示例参见 [examples/evaluation/llm/hallucination](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/hallucination)。该示例同时提供正常场景与 `-force-hallucination` 故意失败场景，便于本地验证评估通过与失败两条链路。
 
 ### LLM 成对比较评估器
 
@@ -608,7 +608,7 @@ agentEvaluator, err := evaluation.New(
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/template](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/template)。该示例同时演示了 `single_score` 与 `rubric_scores` 两种模板评估指标。
+完整示例参见 [examples/evaluation/llm/template](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/template)。该示例同时演示了 `single_score` 与 `rubric_scores` 两种模板评估指标。
 
 如果裁判 prompt 需要引用 agent 执行过程中的某个 trace step 输出，可以按下面方式绑定变量。该类 metric 依赖 execution trace，评估时需要传入 `agent.WithExecutionTraceEnabled(true)`。
 
@@ -685,7 +685,7 @@ agentEvaluator, err := evaluation.New(
 ]
 ```
 
-完整 trace 模板示例参见 [examples/evaluation/llm/templatetrace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/templatetrace)。该示例演示了如何开启 execution trace，并通过 `source.selector.nodeID` 将模板变量绑定到指定 trace step 的输入或输出。
+完整 trace 模板示例参见 [examples/evaluation/llm/templatetrace](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/templatetrace)。该示例演示了如何开启 execution trace，并通过 `source.selector.nodeID` 将模板变量绑定到指定 trace step 的输入或输出。
 
 ### LLM 细则批判评估器
 
@@ -848,7 +848,7 @@ LLM 细则响应评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/rubricresponse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/rubricresponse)。
+完整示例参见 [examples/evaluation/llm/rubricresponse](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/rubricresponse)。
 
 ### LLM 细则知识库召回评估器
 
@@ -895,7 +895,7 @@ LLM 细则知识库召回评估指标配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/llm/knowledgerecall](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llm/knowledgerecall)。
+完整示例参见 [examples/evaluation/llm/knowledgerecall](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llm/knowledgerecall)。
 
 ## 评估器注册中心
 
@@ -915,8 +915,8 @@ Registry 用于管理评估器注册关系，评估执行会用 `metricName` 从
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
 )
 
 reg := registry.New()
@@ -962,4 +962,4 @@ agentEvaluator, err := evaluation.New(
 )
 ```
 
-完整可运行示例参见 [examples/evaluation/metricextension](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/metricextension)。
+完整可运行示例参见 [examples/evaluation/metricextension](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/metricextension)。

@@ -67,7 +67,7 @@ func WithReasoningContentEnabled(enabled bool) Option {
 }
 
 // WithEventSourceMetadataEnabled controls whether the translator attaches
-// source metadata from the original trpc-agent-go event to each translated
+// source metadata from the original cool-agent-go event to each translated
 // AG-UI event via the AG-UI event's rawEvent field.
 func WithEventSourceMetadataEnabled(enabled bool) Option {
 	return func(o *options) {

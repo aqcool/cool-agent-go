@@ -17,15 +17,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	reposource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	ctool "trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	ctool "github.com/aqcool/cool-agent-go/tool"
 )
 
 type captureKnowledge struct {

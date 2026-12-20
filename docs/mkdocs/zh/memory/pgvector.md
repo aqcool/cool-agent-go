@@ -15,8 +15,8 @@ postgres://<user>:<password>@db.example.com:5432/dbname?sslmode=verify-full&sslr
 import (
     "os"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    memorypgvector "trpc.group/trpc-go/trpc-agent-go/memory/pgvector"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    memorypgvector "github.com/aqcool/cool-agent-go/memory/pgvector"
 )
 
 embedder := openaiembedder.New(openaiembedder.WithModel("text-embedding-3-small"))
@@ -86,7 +86,7 @@ CREATE TABLE public.memories (
 
 `WithSkipDBInit(true)` 会跳过扩展、表、索引、触发器函数、触发器和全文字段回填。
 启动 service 前必须预先完成这些 DDL；请以
-[`memory/pgvector/init.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/pgvector/init.go)
+[`memory/pgvector/init.go`](https://github.com/aqcool/cool-agent-go/blob/main/memory/pgvector/init.go)
 为准，并同步自定义的 HNSW 参数。
 
 **资源清理**：使用完毕后需调用 `Close()` 方法释放数据库连接：

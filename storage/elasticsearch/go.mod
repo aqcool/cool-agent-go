@@ -1,15 +1,15 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch
+module github.com/aqcool/cool-agent-go/storage/elasticsearch
 
 go 1.23
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../
+replace github.com/aqcool/cool-agent-go => ../../
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/elastic/go-elasticsearch/v7 v7.17.10
 	github.com/elastic/go-elasticsearch/v8 v8.19.0
 	github.com/elastic/go-elasticsearch/v9 v9.1.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

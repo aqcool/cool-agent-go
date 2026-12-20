@@ -14,9 +14,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/memory/internal/updatepolicy"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/memory/internal/updatepolicy"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestExtractorUpdatePolicy_DefaultsToMergeSimilar(t *testing.T) {

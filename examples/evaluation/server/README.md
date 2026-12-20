@@ -41,7 +41,7 @@ examples/evaluation/server/data/
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/server
+cd cool-agent-go/examples/evaluation/server
 go run . \
   -addr ":8080" \
   -base-path "/evaluation" \

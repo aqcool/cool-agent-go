@@ -19,16 +19,16 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memextractor "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	meminmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	redisstorage "trpc.group/trpc-go/trpc-agent-go/storage/redis"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/memory"
+	memextractor "github.com/aqcool/cool-agent-go/memory/extractor"
+	meminmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	redisstorage "github.com/aqcool/cool-agent-go/storage/redis"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func summaryTestMessageEvent() event.Event {

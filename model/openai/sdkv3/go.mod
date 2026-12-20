@@ -1,13 +1,13 @@
-module trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3
+module github.com/aqcool/cool-agent-go/model/openai/sdkv3
 
 go 1.25.0
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../..
+replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
 	github.com/openai/openai-go/v3 v3.74.0
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
 )
 
 require (

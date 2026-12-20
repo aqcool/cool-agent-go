@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/jsonrepair"
+	"github.com/aqcool/cool-agent-go/internal/jsonrepair"
 )
 
 // decodeOnce unmarshals the first JSON value from raw, ignoring trailing content.

@@ -13,11 +13,11 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/flow/toolsnapshot"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/flow/toolsnapshot"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 // mockTool implements tool.Tool for testing.

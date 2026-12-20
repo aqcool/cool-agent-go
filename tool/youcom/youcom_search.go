@@ -22,8 +22,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Default configuration constants.
@@ -33,7 +33,7 @@ const (
 	// https://you.com/docs/api-reference/search/v1-search).
 	defaultBaseURL = "https://ydc-index.io/v1/search"
 	// defaultUserAgent is the default user agent for HTTP requests.
-	defaultUserAgent = "trpc-agent-go-youcom/1.0"
+	defaultUserAgent = "cool-agent-go-youcom/1.0"
 	// defaultTimeout is the default timeout for HTTP requests.
 	defaultTimeout = 30 * time.Second
 	// maxResults is the maximum number of search results to return.

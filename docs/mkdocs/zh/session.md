@@ -2,7 +2,7 @@
 
 ## 概述
 
-tRPC-Agent-Go 框架提供了强大的会话（Session）管理功能，用于维护 Agent 与用户交互过程中的对话历史和上下文信息。通过自动持久化对话记录、智能摘要压缩和灵活的存储后端，会话管理为构建有状态的智能 Agent 提供了完整的基础设施。
+Cool Agent Go 框架提供了强大的会话（Session）管理功能，用于维护 Agent 与用户交互过程中的对话历史和上下文信息。通过自动持久化对话记录、智能摘要压缩和灵活的存储后端，会话管理为构建有状态的智能 Agent 提供了完整的基础设施。
 
 ### 定位
 
@@ -25,7 +25,7 @@ Session 用于管理当前会话的上下文，隔离维度为 `<appName, userID
 
 ### 集成到 Runner
 
-tRPC-Agent-Go 的会话管理通过 `runner.WithSessionService` 集成到 Runner 中，Runner 会自动处理会话的创建、加载、更新和持久化。
+Cool Agent Go 的会话管理通过 `runner.WithSessionService` 集成到 Runner 中，Runner 会自动处理会话的创建、加载、更新和持久化。
 
 **支持的存储后端：** 内存（Memory）、SQLite、Redis、PostgreSQL、MySQL、ClickHouse
 
@@ -41,12 +41,12 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary" // 可选：启用摘要功能时需要
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary" // 可选：启用摘要功能时需要
 )
 
 func main() {
@@ -195,8 +195,8 @@ func main() {
 ```go
 import (
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 // 1. 创建摘要器
@@ -260,8 +260,8 @@ summarizer := summary.NewSummarizer(
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 callbacks := model.NewCallbacks().
@@ -418,7 +418,7 @@ sessionService := inmemory.NewSessionService(
 
 ## 存储后端对比
 
-tRPC-Agent-Go 提供六种会话存储后端，满足不同场景需求：
+Cool Agent Go 提供六种会话存储后端，满足不同场景需求：
 
 | 存储类型   | 适用场景           |
 | ---------- | ------------------ |
@@ -448,7 +448,7 @@ tRPC-Agent-Go 提供六种会话存储后端，满足不同场景需求：
 ### 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+import "github.com/aqcool/cool-agent-go/session/inmemory"
 
 // 默认配置（开发环境）
 sessionService := inmemory.NewSessionService()
@@ -477,8 +477,8 @@ sessionService := inmemory.NewSessionService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 创建摘要器
@@ -518,7 +518,7 @@ import (
     "time"
 
     _ "github.com/mattn/go-sqlite3"
-    sessionsqlite "trpc.group/trpc-go/trpc-agent-go/session/sqlite"
+    sessionsqlite "github.com/aqcool/cool-agent-go/session/sqlite"
 )
 
 db, err := sql.Open("sqlite3", "file:sessions.db?_busy_timeout=5000")
@@ -595,7 +595,7 @@ defer sessionService.Close()
 > Session 的操作由 Runner 执行，发生在 Agent 的 `Run()` 调用前后。而 Agent 的 root span 是在 `agent.Run()` 内部创建的，Session span 不会自动挂载到 Agent span 下。因此，如果需要在 Langfuse 等可观测平台中看到完整的 Session span 链路，需要在调用 `runner.Run()` 之前手动创建一个 root span：
 >
 > ```go
-> import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+> import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 >
 > // Create a root span before runner.Run(), so that session spans
 > // (create_session, get_session, append_event, etc.) become children
@@ -615,7 +615,7 @@ defer sessionService.Close()
 ### 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // 使用 URL 创建（推荐）
 sessionService, err := redis.NewService(
@@ -646,8 +646,8 @@ sessionService, err := redis.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/storage"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 // 注册 Redis 实例
@@ -858,7 +858,7 @@ sessionService, err := redis.NewService(
 ### 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+import "github.com/aqcool/cool-agent-go/session/postgres"
 
 // 默认配置（最简）
 sessionService, err := postgres.NewService(
@@ -894,8 +894,8 @@ sessionService, err := postgres.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
+    sessionpg "github.com/aqcool/cool-agent-go/session/postgres"
 )
 
 // 注册 PostgreSQL 实例
@@ -1006,7 +1006,7 @@ sessionService, err := postgres.NewService(
 ### 存储结构
 
 
-完整的表定义请参考 [session/postgres/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/postgres/schema.sql)
+完整的表定义请参考 [session/postgres/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/postgres/schema.sql)
 
 ## MySQL 存储
 
@@ -1048,7 +1048,7 @@ sessionService, err := postgres.NewService(
 ### 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+import "github.com/aqcool/cool-agent-go/session/mysql"
 
 // 默认配置（最简）
 sessionService, err := mysql.NewService(
@@ -1088,8 +1088,8 @@ sessionService, err := mysql.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-    sessionmysql "trpc.group/trpc-go/trpc-agent-go/session/mysql"
+    "github.com/aqcool/cool-agent-go/storage/mysql"
+    sessionmysql "github.com/aqcool/cool-agent-go/session/mysql"
 )
 
 // 注册 MySQL 实例
@@ -1176,7 +1176,7 @@ sessionService, err := mysql.NewService(
 ### 存储结构
 
 
-完整的表定义请参考 [session/mysql/schema.sql](https://github.com/trpc-group/trpc-agent-go/blob/main/session/mysql/schema.sql)
+完整的表定义请参考 [session/mysql/schema.sql](https://github.com/aqcool/cool-agent-go/blob/main/session/mysql/schema.sql)
 
 ### 版本升级
 
@@ -1315,7 +1315,7 @@ SHOW INDEX FROM session_summaries WHERE Key_name = 'idx_session_summaries_unique
 ### 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+import "github.com/aqcool/cool-agent-go/session/clickhouse"
 
 // 默认配置（最简）
 sessionService, err := clickhouse.NewService(
@@ -1327,8 +1327,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
-    sessionch "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/storage/clickhouse"
+    sessionch "github.com/aqcool/cool-agent-go/session/clickhouse"
 )
 
 // 注册 ClickHouse 实例
@@ -1448,7 +1448,7 @@ COMMENT 'User states table';
 - **GetSessionHook**：会话读取后的拦截/修改/过滤。可用来剔除带特定标签的事件，或动态补充返回的 Session 状态。
 - **责任链执行**：Hook 通过 `next()` 形成链式调用，可提前返回以短路后续逻辑，错误会向上传递。
 - **跨后端一致**：内存、SQLite、Redis、MySQL、PostgreSQL 实现已统一接入 Hook，构造服务时注入 Hook 切片即可。
-- **示例**：见 `examples/session/hook`（[代码](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook)）
+- **示例**：见 `examples/session/hook`（[代码](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook)）
 
 ### 直接使用 Session Service API
 
@@ -1541,9 +1541,9 @@ sess, err := sessionService.GetSession(ctx, key,
 import (
     "context"
     "github.com/google/uuid"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 // 获取或创建会话
@@ -1670,7 +1670,7 @@ if err := sessionService.AppendEvent(ctx, sess, evt); err != nil {
 
 所有已追加的事件都会成为对话历史的一部分，并在后续交互中可供模型使用。
 
-**示例**：见 `examples/session/appendevent`（[代码](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/appendevent)）
+**示例**：见 `examples/session/appendevent`（[代码](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/appendevent)）
 
 ## 会话摘要
 
@@ -1697,8 +1697,8 @@ if err := sessionService.AppendEvent(ctx, sess, evt); err != nil {
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 // 创建用于摘要的 LLM 模型
@@ -1723,8 +1723,8 @@ summarizer := summary.NewSummarizer(
 ```go
 import (
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 // 内存存储（开发/测试）
@@ -1774,8 +1774,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 创建 Agent（配置摘要注入行为）
@@ -2096,8 +2096,8 @@ import (
     "fmt"
     "unicode/utf8"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 // 设置自定义 token 计数器（影响该进程中的所有 CheckTokenThreshold 评估）
@@ -2503,8 +2503,8 @@ sessionService, err := mysql.NewService(
 
 参考以下示例查看完整的 FilterKey 使用场景：
 
-- [examples/session/hook](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook) - Hook 基础用法
-- [examples/summary/filterkey](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary/filterkey) - 按 FilterKey 生成摘要、allowlist 控制与全量摘要级联开关
+- [examples/session/hook](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook) - Hook 基础用法
+- [examples/summary/filterkey](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary/filterkey) - 按 FilterKey 生成摘要、allowlist 控制与全量摘要级联开关
 
 ### 性能考虑
 
@@ -2524,12 +2524,12 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 func main() {
@@ -2582,7 +2582,7 @@ func main() {
 
 ## 参考资源
 
-- [会话示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
-- [摘要示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
+- [会话示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
+- [摘要示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
 
 通过合理使用会话管理功能，结合会话摘要机制，你可以构建有状态的智能 Agent，在保持对话上下文的同时高效管理内存，为用户提供连续、个性化的交互体验，同时确保系统长期运行的可持续性。

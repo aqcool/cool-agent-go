@@ -22,12 +22,12 @@ import (
 	"github.com/elastic/go-elasticsearch/v9/typedapi/types/enums/densevectorsimilarity"
 	"github.com/elastic/go-elasticsearch/v9/typedapi/types/enums/dynamicmapping"
 
-	istorage "trpc.group/trpc-go/trpc-agent-go/internal/storage/elasticsearch"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/elasticsearch"
+	istorage "github.com/aqcool/cool-agent-go/internal/storage/elasticsearch"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
+	storage "github.com/aqcool/cool-agent-go/storage/elasticsearch"
 )
 
 var _ vectorstore.VectorStore = (*VectorStore)(nil)

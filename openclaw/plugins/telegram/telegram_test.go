@@ -20,10 +20,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/gwclient"
-	tgch "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/channel/telegram"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/gwclient"
+	tgch "github.com/aqcool/cool-agent-go/openclaw/internal/channel/telegram"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

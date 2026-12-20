@@ -16,9 +16,9 @@ import (
 	"runtime"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/optimizer"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/optimizer"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
 )
 
 // OptimizerOptions configures optimizer-stage execution behavior.

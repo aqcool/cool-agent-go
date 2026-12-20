@@ -20,11 +20,11 @@ import (
 
 	"go.uber.org/zap"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	acpserver "trpc.group/trpc-go/trpc-agent-go/server/acp"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/runner"
+	acpserver "github.com/aqcool/cool-agent-go/server/acp"
 )
 
 func main() {
@@ -56,7 +56,7 @@ func run() error {
 
 	server, err := acpserver.New(
 		r,
-		acpserver.WithImplementation("trpc-agent-go-acp-mcp-example", "1.0.0"),
+		acpserver.WithImplementation("cool-agent-go-acp-mcp-example", "1.0.0"),
 	)
 	if err != nil {
 		return err

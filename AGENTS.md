@@ -2,13 +2,13 @@
 
 ## Project overview
 
-tRPC-Agent-Go is a Go multi-module framework for building AI agent systems. It
+Cool Agent Go is a Go multi-module framework for building AI agent systems. It
 is not a standalone application and does not have a single root `main.go`.
 
 The root module path is:
 
 ```text
-trpc.group/trpc-go/trpc-agent-go
+github.com/aqcool/cool-agent-go
 ```
 
 The root module requires Go 1.21. Some independent modules, including modules

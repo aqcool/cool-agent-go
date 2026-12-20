@@ -16,8 +16,8 @@ package deferred
 import (
 	"context"
 
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Option configures deferred loading for Tool or ToolSet. Nil options are ignored.

@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/sandbox"
-	"trpc.group/trpc-go/trpc-agent-go/internal/coderuntime/sandboxpython"
+	"github.com/aqcool/cool-agent-go/codeexecutor/sandbox"
+	"github.com/aqcool/cool-agent-go/internal/coderuntime/sandboxpython"
 )
 
 const sandboxGuestStderrLimit = 1 << 20

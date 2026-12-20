@@ -19,7 +19,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 const (

@@ -13,7 +13,7 @@ import (
 	"context"
 	"sync/atomic"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 )
 
 // requestCounter records how many embedding requests a load issued and how

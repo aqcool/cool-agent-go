@@ -17,13 +17,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision/systemone"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/decisions"
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/decision"
-	"trpc.group/trpc-go/trpc-agent-go/decision/systemone"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/decisions"
 )
 
 func TestDecideAcrossBackends(t *testing.T) {

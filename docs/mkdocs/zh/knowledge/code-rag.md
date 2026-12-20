@@ -2,9 +2,9 @@
 
 > **Beta 阶段**：Code RAG（仓库源 + AST 解析 + `code_search` / `code_graph_*` 检索工具）目前处于 Beta，API 与行为可能调整。
 
-> **示例代码**: [code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine) · [graphrag](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/graphrag) · [ast](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/ast)
+> **示例代码**: [code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine) · [graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag) · [ast](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/ast)
 
-trpc-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代码仓库解析成带结构的语义单元，存进向量库（可选图库），让 Agent 像查文档一样检索代码，而不是在原始文本里 grep。
+cool-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代码仓库解析成带结构的语义单元，存进向量库（可选图库），让 Agent 像查文档一样检索代码，而不是在原始文本里 grep。
 
 ## 能力概览
 
@@ -35,9 +35,9 @@ trpc-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    reposource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
 )
 
 repoSrc := reposource.New(
@@ -93,9 +93,9 @@ Proto reader 默认注册，无需额外导入。
 
 仓库源当前推荐暴露的是“仓库语义”相关配置：
 
-- [`WithFileExtensions`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) 控制扫描哪些文件后缀
-- [`WithSkipDirs`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些目录名
-- [`WithSkipSuffixes`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些文件后缀
+- [`WithFileExtensions`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制扫描哪些文件后缀
+- [`WithSkipDirs`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些目录名
+- [`WithSkipSuffixes`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些文件后缀
 - `Repository.Subdir` 控制某个仓库只扫描部分目录
 
 例如只扫描仓库内 `server/` 目录下的 Go 与 Markdown：
@@ -185,7 +185,7 @@ trpc_ast_language: go
 
 ## 代码检索
 
-> **示例代码**: [examples/knowledge/features/code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine)
+> **示例代码**: [examples/knowledge/features/code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine)
 
 仓库源把代码 ingest 成 AST 语义实体后，Agent 通过 knowledge tool 来检索这些实体。框架提供两类代码检索工具：
 
@@ -198,7 +198,7 @@ trpc_ast_language: go
 
 ### code_search：AST 语义代码检索
 
-[`NewCodeSearchTool`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/tool/codesearchtool.go) 基于普通向量库（无需图数据库）创建一个面向代码的检索工具，默认工具名 `code_search`。它在通用搜索之上做了三件代码专用的事：
+[`NewCodeSearchTool`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/tool/codesearchtool.go) 基于普通向量库（无需图数据库）创建一个面向代码的检索工具，默认工具名 `code_search`。它在通用搜索之上做了三件代码专用的事：
 
 - **暴露 AST 元数据维度**：Agent 可按 `trpc_ast_repo_name` / `trpc_ast_scope` / `trpc_ast_type` / `trpc_ast_full_name` / `trpc_ast_package` / `trpc_ast_file_path` 等字段精确过滤。
 - **支持字面检索**：embedding 文本只来自结构化语义字段（name / signature / comment 等），不含具体代码逻辑；查精确报错串、SQL、HTTP 路径、具体 API 调用时，用 `content` + `like` 在原文里匹配，而不是只靠语义 query。
@@ -208,21 +208,21 @@ trpc_ast_language: go
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // 1. 仓库源（写上 Description，code_search 会把它放进工具说明）
 repoSrc := repo.New(
     repo.WithRepository(repo.Repository{
-        URL:         "https://github.com/trpc-group/trpc-agent-go",
+        URL:         "https://github.com/aqcool/cool-agent-go",
         Branch:      "main",
-        RepoName:    "trpc-agent-go",
+        RepoName:    "cool-agent-go",
         Description: "tRPC agent framework for Go.",
     }),
     repo.WithFileExtensions([]string{".go", ".md"}),
@@ -267,11 +267,11 @@ ag := llmagent.New(
 
 #### 通过 MCP 复用
 
-`code_search` 是标准 `CallableTool`，可以直接包成一个 MCP server，让 Cursor、Augment 或另一个 trpc-agent-go runner 共用同一套 AST 代码检索能力。完整示例（本地 Agent 直连 + MCP server + 与 Augment 对比）见 [examples/knowledge/features/code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine)。
+`code_search` 是标准 `CallableTool`，可以直接包成一个 MCP server，让 Cursor、Augment 或另一个 cool-agent-go runner 共用同一套 AST 代码检索能力。完整示例（本地 Agent 直连 + MCP server + 与 Augment 对比）见 [examples/knowledge/features/code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine)。
 
 ### code_graph_*：代码图谱检索（GraphRAG，进阶）
 
-> **示例代码**: [examples/knowledge/features/graphrag](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/graphrag)
+> **示例代码**: [examples/knowledge/features/graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag)
 
 除了向量化检索（embedding + vector store），仓库源还支持以图谱的方式存储代码结构关系。AST reader 在解析时会提取实体之间的边关系，结合图数据库（Apache AGE）实现结构化的代码导航。
 
@@ -294,13 +294,13 @@ ag := llmagent.New(
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    agegraphstore "trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore/age"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
+    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
+    "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 // 1. 配置仓库源

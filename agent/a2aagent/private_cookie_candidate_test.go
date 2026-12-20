@@ -20,13 +20,13 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 	"trpc.group/trpc-go/trpc-a2a-go/protocol"
 	"trpc.group/trpc-go/trpc-a2a-go/server"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
 )
 
 func TestA2AAgent_CandidateCookieRotationIsPrivateAndCommitsWinner(t *testing.T) {

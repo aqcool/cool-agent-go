@@ -28,8 +28,8 @@ import (
 	"github.com/google/uuid"
 	archive "github.com/moby/go-archive"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 const (

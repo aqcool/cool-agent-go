@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
 )
 
 func TestMilvusFilterConverter_Convert(t *testing.T) {

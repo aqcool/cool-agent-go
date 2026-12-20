@@ -16,7 +16,7 @@ import (
 	"io"
 	"strconv"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type toolRound struct {

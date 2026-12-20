@@ -12,7 +12,7 @@ package hashidx
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 const hashidxVersionPrefix = "hashidx"

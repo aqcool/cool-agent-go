@@ -1,6 +1,6 @@
 ---
 name: "❓ Question"
-description: Ask questions about trpc-agent-go
+description: Ask questions about cool-agent-go
 title: ''
 labels: ["type/question"]
 assignees: ''

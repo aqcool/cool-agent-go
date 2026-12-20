@@ -1,8 +1,8 @@
 # OpenAI SDK v3 model module
 
-This independent module contains tRPC-Agent-Go adapters for the OpenAI Go
+This independent module contains Cool Agent Go adapters for the OpenAI Go
 SDK v3 generation. Its module path is
-`trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3`, and it requires Go 1.25.
+`github.com/aqcool/cool-agent-go/model/openai/sdkv3`, and it requires Go 1.25.
 The module provides the [Responses adapter](responses/README.md) for conversation
 and the [Decisions adapter](../../../decision/README.md) for classification and scoring.
 For Chat Completions, continue using `model/openai` and `openai.New`.

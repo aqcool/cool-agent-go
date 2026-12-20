@@ -20,9 +20,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	ocdeps "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/deps"
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/telegram"
+	ocdeps "github.com/aqcool/cool-agent-go/openclaw/internal/deps"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/telegram"
 )
 
 func TestRunInspect_DefaultIsPlugins(t *testing.T) {

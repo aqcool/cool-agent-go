@@ -2,7 +2,7 @@
 
 ## Overview
 
-The tRPC-Agent-Go framework provides powerful session management capabilities for maintaining conversation history and context during Agent-user interactions. With automatic persistence of conversation records, intelligent summary compression, and flexible storage backends, session management provides a complete infrastructure for building stateful intelligent Agents.
+The Cool Agent Go framework provides powerful session management capabilities for maintaining conversation history and context during Agent-user interactions. With automatic persistence of conversation records, intelligent summary compression, and flexible storage backends, session management provides a complete infrastructure for building stateful intelligent Agents.
 
 ### Purpose
 
@@ -27,7 +27,7 @@ Within the same conversation, it enables natural continuity between turns, preve
 
 ### Integration with Runner
 
-Session management in tRPC-Agent-Go is integrated into the Runner via `runner.WithSessionService`. The Runner automatically handles session creation, loading, updating, and persistence.
+Session management in Cool Agent Go is integrated into the Runner via `runner.WithSessionService`. The Runner automatically handles session creation, loading, updating, and persistence.
 
 **Supported Persistence Modes:** [Noop](noop.md) (no persistence), Memory, SQLite, Redis, PostgreSQL, PGVector, MySQL, ClickHouse, MongoDB
 
@@ -45,12 +45,12 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/summary"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/session/summary"
 )
 
 func main() {
@@ -181,8 +181,8 @@ Session content externalization is **disabled by default**. Enable it explicitly
 
 ```go
 import (
-    artifactinmemory "trpc.group/trpc-go/trpc-agent-go/artifact/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/session/externalization"
+    artifactinmemory "github.com/aqcool/cool-agent-go/artifact/inmemory"
+    "github.com/aqcool/cool-agent-go/session/externalization"
 )
 
 artifactService := artifactinmemory.NewService()
@@ -393,7 +393,7 @@ TTL is only refreshed on **write operations** (e.g., CreateSession, AppendEvent,
 
 ## Storage Backend Comparison
 
-tRPC-Agent-Go provides a no-persistence mode and eight session storage backends for different scenarios:
+Cool Agent Go provides a no-persistence mode and eight session storage backends for different scenarios:
 
 | Storage Type | Use Case | Persistence | Distributed | Complex Queries |
 | --- | --- | --- | --- | --- |
@@ -560,9 +560,9 @@ In some scenarios, you may need to append events to a session directly without c
 import (
     "context"
     "github.com/google/uuid"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 sessionKey := session.Key{
@@ -682,7 +682,7 @@ When you subsequently use `Runner.Run()` on the same session:
 
 All appended events become part of the conversation history and are available to the model in subsequent interactions.
 
-**Example**: See `examples/session/appendevent` ([code](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/appendevent))
+**Example**: See `examples/session/appendevent` ([code](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/appendevent))
 
 ## Track Events
 
@@ -781,7 +781,7 @@ See [PGVector Session](pgvector.md) for configuration details, indexing behavior
 
 ## References
 
-- [Session Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
-- [Noop + RunWithMessages Example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runwithmessages)
-- [Summary Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/summary)
-- [Hook Examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/session/hook)
+- [Session Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
+- [Noop + RunWithMessages Example](https://github.com/aqcool/cool-agent-go/tree/main/examples/runwithmessages)
+- [Summary Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/summary)
+- [Hook Examples](https://github.com/aqcool/cool-agent-go/tree/main/examples/session/hook)

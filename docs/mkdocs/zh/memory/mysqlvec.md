@@ -15,8 +15,8 @@ MySQL Vector 将记忆存储在 MySQL 中，通过 embedding 向量提供语义�
 - **支持原生 VECTOR 的 MySQL 9.x**：使用数据库侧相似度搜索
 
 ```go
-import memorymysqlvec "trpc.group/trpc-go/trpc-agent-go/memory/mysqlvec"
-import openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
+import memorymysqlvec "github.com/aqcool/cool-agent-go/memory/mysqlvec"
+import openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 
 embedder := openaiembedder.New(openaiembedder.WithModel("text-embedding-3-small"))
 
@@ -49,7 +49,7 @@ if err != nil {
 使用 `WithSkipDBInit(true)` 时，必须在启动前预建表。service 仍会探测原生
 `VECTOR` 支持，因此探测成功时 `embedding` 列必须是
 `VECTOR(<配置的维度>)`，否则必须是 `BLOB`。原生和降级路径的权威 DDL 请以
-[`memory/mysqlvec/init.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/mysqlvec/init.go)
+[`memory/mysqlvec/init.go`](https://github.com/aqcool/cool-agent-go/blob/main/memory/mysqlvec/init.go)
 为准。
 
 **注意**：需要 MySQL 5.7.8+（JSON 列类型）。服务会探测原生 `VECTOR`

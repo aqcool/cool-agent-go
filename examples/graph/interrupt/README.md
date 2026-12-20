@@ -44,7 +44,7 @@ The example implements an interactive command-line application that:
 ## Prerequisites
 
 - Go 1.21 or later
-- tRPC-Agent-Go framework
+- Cool Agent Go framework
 
 ## Usage
 

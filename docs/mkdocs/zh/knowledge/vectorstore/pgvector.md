@@ -1,6 +1,6 @@
 # PGVector（PostgreSQL + pgvector）
 
-> **示例代码**: [examples/knowledge/vectorstores/postgres](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/postgres)
+> **示例代码**: [examples/knowledge/vectorstores/postgres](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/postgres)
 
 PGVector 是基于 PostgreSQL + pgvector 扩展的向量存储实现，支持混合检索（向量相似度 + 文本相关性）。
 
@@ -8,8 +8,8 @@ PGVector 是基于 PostgreSQL + pgvector 扩展的向量存储实现，支持混
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorpgvector "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorpgvector "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
 )
 
 // PostgreSQL + pgvector
@@ -62,7 +62,7 @@ pgVS, err := vectorpgvector.New(
 复用已在 `storage/postgres` 中注册的 PostgreSQL 实例，适合多个组件共享同一数据库连接的场景。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
+import "github.com/aqcool/cool-agent-go/storage/postgres"
 
 // Step 1: Register instance
 postgres.RegisterPostgresInstance("my-postgres",

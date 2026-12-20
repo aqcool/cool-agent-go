@@ -1,6 +1,6 @@
 # Prompt Cache Example
 
-This example demonstrates how tRPC-Agent-Go optimizes costs using prompt caching.
+This example demonstrates how Cool Agent Go optimizes costs using prompt caching.
 
 ## What is Prompt Caching?
 
@@ -230,6 +230,6 @@ With 50% cache hit rate:
 
 ## Learn More
 
-- [tRPC-Agent-Go Documentation](../../README.md#prompt-caching)
+- [Cool Agent Go Documentation](../../README.md#prompt-caching)
 - [Anthropic Prompt Caching](https://docs.anthropic.com/en/docs/prompt-caching)
 - [OpenAI Prompt Caching](https://platform.openai.com/docs/guides/prompt-caching)

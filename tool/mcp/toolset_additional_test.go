@@ -23,7 +23,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 	mcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -526,8 +526,8 @@ func TestNewMCPToolSet_DefaultClientInfo(t *testing.T) {
 	toolset := NewMCPToolSet(config)
 
 	// Verify default client info was set
-	if toolset.config.connectionConfig.ClientInfo.Name != "trpc-agent-go" {
-		t.Errorf("Expected default client info name 'trpc-agent-go', got %q",
+	if toolset.config.connectionConfig.ClientInfo.Name != "cool-agent-go" {
+		t.Errorf("Expected default client info name 'cool-agent-go', got %q",
 			toolset.config.connectionConfig.ClientInfo.Name)
 	}
 

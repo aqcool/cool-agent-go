@@ -22,8 +22,8 @@
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -39,9 +39,9 @@ server, err := agui.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 userIDResolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -82,7 +82,7 @@ curl -N -X POST http://localhost:8080/history \
   }'
 ```
 
-完整的示例可参考 [examples/agui/messagessnapshot](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/messagessnapshot)。
+完整的示例可参考 [examples/agui/messagessnapshot](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/messagessnapshot)。
 
 ## Session 存储与事件聚合
 
@@ -105,10 +105,10 @@ curl -N -X POST http://localhost:8080/history \
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/aggregator"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/aggregator"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -189,7 +189,7 @@ server, err := agui.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(
@@ -259,8 +259,8 @@ server, err := agui.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := inmemory.NewSessionService()
@@ -276,7 +276,7 @@ server, err := agui.New(
 )
 ```
 
-完整示例可参考 [examples/agui/server/follow](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/follow)，前端可参考 [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)。
+完整示例可参考 [examples/agui/server/follow](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/follow)，前端可参考 [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)。
 
 ## 尽力加载历史
 
@@ -286,7 +286,7 @@ server, err := agui.New(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(

@@ -14,9 +14,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	workflowpromptiter "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	workflowpromptiter "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 )
 
 func TestSlimRunResultReturnsOriginalForEmptyInputs(t *testing.T) {

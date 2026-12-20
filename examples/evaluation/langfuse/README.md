@@ -8,7 +8,7 @@ The flow is:
 2. The official `server/evaluation/langfuse` handler fetches the dataset from Langfuse.
 3. The example-specific case builder converts dataset items into `EvalCase` definitions.
 4. The handler loads metrics using the Langfuse dataset ID as the eval set ID.
-5. `trpc-agent-go` executes inference and evaluation locally with a real LLM agent, a real judge runner, and local tools.
+5. `cool-agent-go` executes inference and evaluation locally with a real LLM agent, a real judge runner, and local tools.
 6. The handler writes traces, dataset run items, case-level scores, and run-level aggregate scores back to Langfuse.
 
 The example keeps the Langfuse protocol handling inside the official server package and only leaves dataset-item parsing plus the real demo agent setup in the example itself.
@@ -138,7 +138,7 @@ If `userId` or `traceTags` are missing from the payload, the handler falls back 
 ## Run The Example Server
 
 ```bash
-cd trpc-agent-go/examples/evaluation/langfuse
+cd cool-agent-go/examples/evaluation/langfuse
 LANGFUSE_HOST=127.0.0.1:3000 \
 LANGFUSE_INSECURE=true \
 LANGFUSE_PUBLIC_KEY=pk-lf-... \

@@ -20,7 +20,7 @@ import (
 	"log"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/codeinterpreter"
+	"github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/codeinterpreter"
 )
 
 var (

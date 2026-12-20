@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 // ProcessSpec describes a full-duplex sandbox process. Input is written through

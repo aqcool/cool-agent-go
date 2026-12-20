@@ -43,8 +43,8 @@ import (
 
 	cos "github.com/tencentyun/cos-go-sdk-v5"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	iartifact "trpc.group/trpc-go/trpc-agent-go/internal/artifact"
+	"github.com/aqcool/cool-agent-go/artifact"
+	iartifact "github.com/aqcool/cool-agent-go/internal/artifact"
 )
 
 // Service is a Tencent Cloud Object Storage implementation of the artifact service.

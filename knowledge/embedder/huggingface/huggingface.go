@@ -38,11 +38,11 @@ import (
 	"fmt"
 	"net/http"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	iembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/internal/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	iembedder "github.com/aqcool/cool-agent-go/knowledge/internal/embedder"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 // Verify that Embedder implements the embedder.Embedder interface.

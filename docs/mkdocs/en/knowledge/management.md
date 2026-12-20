@@ -1,6 +1,6 @@
 # Knowledge Base Management
 
-> **Example Code**: [examples/knowledge/features/management](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/management)
+> **Example Code**: [examples/knowledge/features/management](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/management)
 
 The Knowledge system provides powerful knowledge base management functionality, supporting dynamic source management and intelligent sync mechanisms.
 
@@ -16,7 +16,7 @@ By default, `WithEnableSourceSync` is `false`, and Knowledge uses **append-only 
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 kb := knowledge.New(
@@ -46,7 +46,7 @@ if err := kb.Load(ctx); err != nil {
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 kb := knowledge.New(
@@ -93,8 +93,8 @@ With sync mode enabled, the following operations trigger sync validation:
 >
 > ```go
 > import (
->     "trpc.group/trpc-go/trpc-agent-go/knowledge"
->     "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+>     "github.com/aqcool/cool-agent-go/knowledge"
+>     "github.com/aqcool/cool-agent-go/knowledge/source"
 > )
 >
 > // ❌ Dangerous: Empty Source configuration will delete all existing documents!
@@ -124,7 +124,7 @@ Knowledge supports runtime dynamic management of knowledge sources, ensuring vec
 import (
     "log"
 
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // Add new knowledge source - data will sync with configured sources
@@ -153,7 +153,7 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // Show all document information

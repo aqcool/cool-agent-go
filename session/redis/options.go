@@ -12,8 +12,8 @@ package redis
 import (
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/summary"
 )
 
 const (

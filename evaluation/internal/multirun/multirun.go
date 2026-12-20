@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	istatus "trpc.group/trpc-go/trpc-agent-go/evaluation/internal/status"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	istatus "github.com/aqcool/cool-agent-go/evaluation/internal/status"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
 )
 
 // SummarizeMultiRun populates EvalSetResult.Summary based on the current EvalCaseResults.

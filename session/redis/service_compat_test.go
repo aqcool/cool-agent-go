@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/hashidx"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/zset"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/hashidx"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/zset"
 )
 
 // --- Helper: seed old zset data directly (simulates pre-existing v1 data) ---

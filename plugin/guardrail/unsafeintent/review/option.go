@@ -11,8 +11,8 @@ package review
 import (
 	"context"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 const (

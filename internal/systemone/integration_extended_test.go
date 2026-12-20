@@ -16,7 +16,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 // TestIntegrationJevExtended checks inputs that some compatible gateways reject.

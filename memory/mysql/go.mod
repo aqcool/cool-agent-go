@@ -1,18 +1,18 @@
-module trpc.group/trpc-go/trpc-agent-go/memory/mysql
+module github.com/aqcool/cool-agent-go/memory/mysql
 
 go 1.21.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../..
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql => ../../storage/mysql
+	github.com/aqcool/cool-agent-go => ../..
+	github.com/aqcool/cool-agent-go/storage/mysql => ../../storage/mysql
 )
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/storage/mysql v0.0.0-20251126064502-c8c2594d2519
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/stretchr/testify v1.11.1
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/storage/mysql v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (

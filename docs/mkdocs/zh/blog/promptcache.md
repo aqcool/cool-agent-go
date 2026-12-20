@@ -1,6 +1,6 @@
-# 降低 Agent Token 成本：tRPC-Agent-Go 的 Prompt Cache 工程实践
+# 降低 Agent Token 成本：Cool Agent Go 的 Prompt Cache 工程实践
 
-> 本文聚焦 Prompt Cache：它不是框架在本地保存模型 KV，而是模型服务侧对稳定 prompt prefix 的复用能力。tRPC-Agent-Go 的工程实践，是把 Agent 请求尽量组织成“稳定前缀 + 动态后缀”，从而提升缓存命中概率，降低可复用输入 tokens 的成本。
+> 本文聚焦 Prompt Cache：它不是框架在本地保存模型 KV，而是模型服务侧对稳定 prompt prefix 的复用能力。Cool Agent Go 的工程实践，是把 Agent 请求尽量组织成“稳定前缀 + 动态后缀”，从而提升缓存命中概率，降低可复用输入 tokens 的成本。
 
 大模型应用进入 Agent 阶段后，一个很直观的变化是：每次请求变长了。
 
@@ -10,7 +10,7 @@
 
 - Prompt Cache 对 Agent 为什么有响应速度和 token 成本价值。
 - OpenAI-compatible API 里的 `cached_tokens`、`prompt_cache_key` 应该如何理解。
-- tRPC-Agent-Go 如何在 system、tools、Skills、summary、time、post-tool prompt 等位置减少缓存破坏。
+- Cool Agent Go 如何在 system、tools、Skills、summary、time、post-tool prompt 等位置减少缓存破坏。
 - 哪些 option 推荐使用，哪些动态能力需要谨慎配置。
 
 文中的配置和实验主要使用 OpenAI-compatible API 作为示例口径；Anthropic 的显式 `cache_control` 机制放在附录中作为对照。OpenAI-compatible API 指的是兼容 OpenAI Chat Completions 等请求/响应协议形态的模型服务接口。它可以是 OpenAI 官方接口，也可以是其他模型厂商提供的兼容接口；但“兼容 OpenAI 协议”不等于“所有服务方都支持完全相同的 Prompt Cache 能力”。`cached_tokens`、`prompt_cache_key`、缓存门槛、TTL 和计费规则，都应以具体服务方文档为准。
@@ -81,11 +81,11 @@ Tool call / ReAct 场景会进一步放大这一点。一条用户请求可能�
 system / instruction 被 summary、精确时间、RAG 片段、临时用户状态频繁改写
 ```
 
-tRPC-Agent-Go 的 Prompt Cache 相关优化，正是围绕这个结构展开。
+Cool Agent Go 的 Prompt Cache 相关优化，正是围绕这个结构展开。
 
-## 四、tRPC-Agent-Go 如何组织缓存友好的请求
+## 四、Cool Agent Go 如何组织缓存友好的请求
 
-tRPC-Agent-Go 不在本地保存模型 KV，也不替代服务方的 Prompt Cache。它做的是请求组织：尽量让稳定内容更早、更稳定地进入请求，让动态内容靠后，并减少工具和上下文顺序的随机变化。
+Cool Agent Go 不在本地保存模型 KV，也不替代服务方的 Prompt Cache。它做的是请求组织：尽量让稳定内容更早、更稳定地进入请求，让动态内容靠后，并减少工具和上下文顺序的随机变化。
 
 进入框架实现前，先约定三个容易混用的概念：
 
@@ -150,7 +150,7 @@ llm := openai.New("your-model",
 
 **缓存风险**：Tool schema 是 Agent 请求里常见的大块静态内容，也常常是可缓存前缀的重要组成部分。工具列表顺序不稳定、动态工具过滤结果频繁变化、底层 map 迭代顺序随机，都会让 tools prefix 难以复用。
 
-**框架处理**：tRPC-Agent-Go 做了两层稳定化。第一层在 flow 层，框架会缓存一次 Invocation 内最终可见的工具列表；即使底层 ToolSet 是动态的，一次 Invocation 生命周期内发给模型的工具集合也尽量保持稳定。对于经过过滤的工具，框架会按工具名排序，避免 Go map 迭代顺序带来的随机变化破坏前缀。第二层在 OpenAI-compatible adapter，工具转换时会先抽取 tool names 并排序，再按稳定顺序转换成 OpenAI-compatible `tools` 参数。
+**框架处理**：Cool Agent Go 做了两层稳定化。第一层在 flow 层，框架会缓存一次 Invocation 内最终可见的工具列表；即使底层 ToolSet 是动态的，一次 Invocation 生命周期内发给模型的工具集合也尽量保持稳定。对于经过过滤的工具，框架会按工具名排序，避免 Go map 迭代顺序带来的随机变化破坏前缀。第二层在 OpenAI-compatible adapter，工具转换时会先抽取 tool names 并排序，再按稳定顺序转换成 OpenAI-compatible `tools` 参数。
 
 **使用建议**：工具顺序框架会尽量稳定，但工具集合本身仍由应用决定。动态工具过滤、`WithRefreshToolSetsOnRun(true)`、动态 MCP tool list 都应谨慎使用；如果确实需要动态工具面，建议按场景分桶，并让同一类请求看到稳定工具集合。
 
@@ -158,7 +158,7 @@ llm := openai.New("your-model",
 
 **缓存风险**：Tool call 之后，模型会看到 `role=tool` 的工具结果。为了让工具调用后的回复更自然，框架通常会补一段 post-tool guidance，提醒模型基于工具结果直接回答，不暴露“我调用了某某工具”这类过程描述。如果等请求已经出现 tool result 之后，才把 post-tool prompt append 到 system message，那么第一轮工具结果后的模型请求会在很靠前的位置新增一段 system prompt 内容，导致后面的稳定 history、tool result 等内容失去前缀复用机会。
 
-**框架处理**：tRPC-Agent-Go 把这段逻辑改成稳定注入：只要 Agent 有潜在 tool surface，默认 post-tool guidance 会从第一次模型请求起进入 system message；后续 ReAct / tool-loop 轮次不会再因为第一次出现 tool result 才改写 request prefix。纯文本 Agent 没有工具面时，框架不会为了这个能力额外创建 system message，避免无工具场景增加不必要前缀。
+**框架处理**：Cool Agent Go 把这段逻辑改成稳定注入：只要 Agent 有潜在 tool surface，默认 post-tool guidance 会从第一次模型请求起进入 system message；后续 ReAct / tool-loop 轮次不会再因为第一次出现 tool result 才改写 request prefix。纯文本 Agent 没有工具面时，框架不会为了这个能力额外创建 system message，避免无工具场景增加不必要前缀。
 
 **使用建议**：用户仍然可以通过 `llmagent.WithPostToolPrompt("...")` 自定义这段稳定指导，或通过 `llmagent.WithEnablePostToolPrompt(false)` 关闭。自定义 prompt 应按 Agent 或版本保持稳定，不要按请求动态生成；如果确实需要把“本次工具结果后的临时要求”传给模型，更适合放到 tool result 或靠后的 user/history 消息里。
 
@@ -166,7 +166,7 @@ llm := openai.New("your-model",
 
 **缓存风险**：Skills 是 Agent 能力扩展的重要来源，但已加载的 Skill body 或 selected docs 往往随任务变化。如果这些内容每轮都追加到 system message，request prefix 就会频繁变化。
 
-**框架处理**：tRPC-Agent-Go 提供了 `llmagent.WithSkillsLoadedContentInToolResults(true)`。开启后，已加载 Skill 内容会尽量追加到对应的 `skill_load` / `skill_select_docs` tool result，而不是追加到 system message。Skills tool result processor 会按稳定顺序处理已加载 Skills，优先把内容物化到匹配的 tool result；只有找不到匹配 tool result 时，才回退到 system message。
+**框架处理**：Cool Agent Go 提供了 `llmagent.WithSkillsLoadedContentInToolResults(true)`。开启后，已加载 Skill 内容会尽量追加到对应的 `skill_load` / `skill_select_docs` tool result，而不是追加到 system message。Skills tool result processor 会按稳定顺序处理已加载 Skills，优先把内容物化到匹配的 tool result；只有找不到匹配 tool result 时，才回退到 system message。
 
 **使用建议**：这不是减少上下文，而是把动态上下文放到更合适的位置，减少对 request prefix 的污染。Skill 内容随任务变化时，建议开启该选项，并配合 `WithSkillLoadMode(...)`、`WithMaxLoadedSkills(...)` 控制驻留时长和数量：
 
@@ -183,7 +183,7 @@ agent := llmagent.New(
 
 **缓存风险**：长会话 Agent 通常需要 summary 或 compaction。这里容易混在一起的有两件事：一是“生成 summary 那次请求”如何组织，二是“summary 已经生成后”如何注入后续普通对话请求。生成 summary 时，如果完全换一套独立 prompt 重新发送会话内容，就很难复用父会话已经建立起来的缓存前缀。
 
-**框架处理**：tRPC-Agent-Go 提供了可选的 cache-safe summary forking 模式。生成 summary 的请求可以克隆父会话的模型请求，并只在尾部追加一条 compaction user message。
+**框架处理**：Cool Agent Go 提供了可选的 cache-safe summary forking 模式。生成 summary 的请求可以克隆父会话的模型请求，并只在尾部追加一条 compaction user message。
 
 可以把它理解成：
 
@@ -224,7 +224,7 @@ summarizer := summary.NewSummarizer(
 
 对比 Codex 和 Claude Code 的做法，可以看到它们都没有把“当前时分秒”当成稳定 prompt 的一部分：它们更偏向把运行环境信息控制在日期、时区这类粗粒度信息上，让高频变化的 clock time 不进入稳定前缀。
 
-**框架处理**：tRPC-Agent-Go 沿用已有的 `WithAddCurrentTime` 入口，但调整默认语义：默认只注入日期级 system context，把它当成“今天是哪一天”这种相对稳定的环境信息。在工具可用时，如果模型需要精确到时分秒的当前时间，可以通过内置的 `environment_context_current_time` 工具按需获取。遗留的 `WithOutputSchema` 会禁用所有工具，包括这个精确时间工具；如果同时需要结构化输出和精确时间工具，应使用 `WithStructuredOutputJSONSchema` 或 `WithStructuredOutputJSON`。
+**框架处理**：Cool Agent Go 沿用已有的 `WithAddCurrentTime` 入口，但调整默认语义：默认只注入日期级 system context，把它当成“今天是哪一天”这种相对稳定的环境信息。在工具可用时，如果模型需要精确到时分秒的当前时间，可以通过内置的 `environment_context_current_time` 工具按需获取。遗留的 `WithOutputSchema` 会禁用所有工具，包括这个精确时间工具；如果同时需要结构化输出和精确时间工具，应使用 `WithStructuredOutputJSONSchema` 或 `WithStructuredOutputJSON`。
 
 ```go
 agent := llmagent.New(
@@ -237,7 +237,7 @@ agent := llmagent.New(
 
 ## 五、用户能配置和观测什么
 
-Prompt Cache 的命中发生在模型服务侧，但用户仍然可以通过 tRPC-Agent-Go 控制请求形状、透传服务方参数，并观测命中效果。
+Prompt Cache 的命中发生在模型服务侧，但用户仍然可以通过 Cool Agent Go 控制请求形状、透传服务方参数，并观测命中效果。
 
 ### 配置缓存友好的请求形状
 
@@ -383,7 +383,7 @@ prompt := usage.PromptTokens
 hitRate := float64(cached) / float64(prompt)
 ```
 
-tRPC-Agent-Go 的 provider-agnostic usage 结构定义在 `model` 包中，其中包括：
+Cool Agent Go 的 provider-agnostic usage 结构定义在 `model` 包中，其中包括：
 
 - `model.Usage.PromptTokens`
 - `model.Usage.PromptTokensDetails.CachedTokens`
@@ -454,7 +454,7 @@ if err := json.Unmarshal(data, &replacement); err != nil {
 #### 流式 Usage 排障
 
 在流式请求中，OpenAI-compatible 服务通常会在最后发送一个只包含 usage
-的 chunk。tRPC-Agent-Go 会消费该 chunk，并把累计结果放入最终
+的 chunk。Cool Agent Go 会消费该 chunk，并把累计结果放入最终
 `model.Response`。
 
 如果原始流中 `cached_tokens` 非零，但最终响应中变成零，应检查模型是否配置了
@@ -484,7 +484,7 @@ overall_hit_rate = total_cached_tokens / total_prompt_tokens
 
 ## 六、实验结果与复现方式
 
-tRPC-Agent-Go 主仓库中的 benchmark 说明已经把 benchmark suites 迁移到独立的 [trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark) 仓库，其中 `anthropic_skills`、`summary` 等 suite 覆盖了 token usage、prompt cache、summary 等评测方向。对本文这类机制说明，主仓库的 `examples/promptcache/openai` 示例更适合作为轻量复现实验；如果要单独观察当前时间上下文对 Prompt Cache 的影响，可以参考 `examples/promptcache/timeprocessor`，它对比了 baseline、date-only、full-datetime 和 precise-tool 四种模式。
+Cool Agent Go 主仓库中的 benchmark 说明已经把 benchmark suites 迁移到独立的 [trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark) 仓库，其中 `anthropic_skills`、`summary` 等 suite 覆盖了 token usage、prompt cache、summary 等评测方向。对本文这类机制说明，主仓库的 `examples/promptcache/openai` 示例更适合作为轻量复现实验；如果要单独观察当前时间上下文对 Prompt Cache 的影响，可以参考 `examples/promptcache/timeprocessor`，它对比了 baseline、date-only、full-datetime 和 precise-tool 四种模式。
 
 下面是一组 provider-neutral 的示例运行结果，用来说明是否传入 `prompt_cache_key` 的观测方式：
 
@@ -575,7 +575,7 @@ OpenAI-compatible API 的典型形态是自动 prefix cache：服务端根据请
 
 Anthropic API 则提供显式 `cache_control` breakpoint。[Anthropic Prompt Caching 文档](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)说明，缓存会引用从 `tools`、`system` 到 `messages` 中被 `cache_control` 标记块为止的完整 prompt；静态内容应放在前面，并在可复用内容末尾设置 breakpoint。
 
-tRPC-Agent-Go 的 Anthropic adapter 提供了三个对应选项：
+Cool Agent Go 的 Anthropic adapter 提供了三个对应选项：
 
 - `anthropic.WithCacheSystemPrompt(true)`
 - `anthropic.WithCacheTools(true)`
@@ -601,8 +601,8 @@ tRPC-Agent-Go 的 Anthropic adapter 提供了三个对应选项：
 - [Anthropic Prompt Caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
 - [Anthropic Prompt Caching Cookbook](https://github.com/anthropics/claude-cookbooks/blob/main/misc/prompt_caching.ipynb)
 - [DeepSeek API introduces Context Caching on Disk](https://api-docs.deepseek.com/news/news0802)
-- tRPC-Agent-Go benchmark 说明：[trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark)
-- [tRPC-Agent-Go 源码](https://github.com/trpc-group/trpc-agent-go) 包引用：
+- Cool Agent Go benchmark 说明：[trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark)
+- [Cool Agent Go 源码](https://github.com/aqcool/cool-agent-go) 包引用：
   - `agent/llmagent`：LLM Agent 选项、request processors 组装、Skills 相关配置。
   - `agent`：Run options 与 request-level extra fields。
   - `internal/flow/processor`：instruction、content、post-tool、time、Skills tool result 等 request processors。

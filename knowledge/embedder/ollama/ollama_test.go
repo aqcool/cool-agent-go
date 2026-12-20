@@ -22,7 +22,7 @@ import (
 
 	"github.com/ollama/ollama/api"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 )
 
 // TestEmbedderInterface verifies that our Embedder implements the interface.

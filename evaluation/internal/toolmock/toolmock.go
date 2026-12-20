@@ -17,14 +17,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	toolmockschema "github.com/aqcool/cool-agent-go/evaluation/toolmock"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	toolmockschema "trpc.group/trpc-go/trpc-agent-go/evaluation/toolmock"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const pluginName = "evaluation_tool_mock"

@@ -1,6 +1,6 @@
 # Tool 工具使用文档
 
-Tool 工具系统是 tRPC-Agent-Go 框架的核心组件，为 Agent 提供了与外部服务和功能交互的能力。框架支持多种工具类型，包括函数工具和基于 MCP（Model Context Protocol）标准的外部工具集成。
+Tool 工具系统是 Cool Agent Go 框架的核心组件，为 Agent 提供了与外部服务和功能交互的能力。框架支持多种工具类型，包括函数工具和基于 MCP（Model Context Protocol）标准的外部工具集成。
 
 ## 概述
 
@@ -176,7 +176,7 @@ Function Tools 通过 Go 函数直接实现工具逻辑，是最简单直接的�
 ### 基本用法
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/function"
+import "github.com/aqcool/cool-agent-go/tool/function"
 
 // 1. 定义工具函数
 func calculator(ctx context.Context, req struct {
@@ -515,8 +515,8 @@ Chat Completions 请使用纯文本工具结果。默认流程中的图文混合
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 type ReadImageArgs struct {
@@ -579,8 +579,8 @@ Function Tool 对普通返回值使用 JSON，对 `model.ToolResultContent` 使�
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
-    "trpc.group/trpc-go/trpc-agent-go/tool/resultformat"
+    "github.com/aqcool/cool-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/tool/resultformat"
 )
 
 bashTool := function.NewFunctionTool(
@@ -641,7 +641,7 @@ Formatter 返回的文本会直接写入默认工具结果消息，可以在格�
 `tool/function` 之外的工具实现只要暴露同名方法，就按同样的规则和同样的支持范围参与。
 
 完整可运行示例见
-[examples/toolresultformat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/toolresultformat)。
+[examples/toolresultformat](https://github.com/aqcool/cool-agent-go/tree/main/examples/toolresultformat)。
 
 ## 内置工具类型
 
@@ -725,7 +725,7 @@ agent := llmagent.New(
 
 可运行示例：
 
-- [examples/llmagent_tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/llmagent_tool_call_retry)
+- [examples/llmagent_tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/llmagent_tool_call_retry)
 
 ### 在 Graph 中启用
 
@@ -739,7 +739,7 @@ sg.AddToolsNode(
 
 可运行示例：
 
-- [examples/graph/tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/tool_call_retry)
+- [examples/graph/tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/tool_call_retry)
 
 ### DuckDuckGo 搜索工具
 
@@ -748,7 +748,7 @@ DuckDuckGo 工具基于 DuckDuckGo Instant Answer API，提供事实性、百科
 #### 基础用法
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
+import "github.com/aqcool/cool-agent-go/tool/duckduckgo"
 
 // 创建 DuckDuckGo 搜索工具
 searchTool := duckduckgo.NewTool()
@@ -765,7 +765,7 @@ searchAgent := llmagent.New("search-assistant",
 import (
     "net/http"
     "time"
-    "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
+    "github.com/aqcool/cool-agent-go/tool/duckduckgo"
 )
 
 // 自定义配置
@@ -805,9 +805,9 @@ searchTool := duckduckgo.NewTool(
 ```go
 import (
 	"log"
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/claudecode"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/claudecode"
 )
 
 toolSet, err := claudecode.NewToolSet(
@@ -855,9 +855,9 @@ Todo 工具为 Agent 提供一份结构化、可跨轮持久化的任务清单�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/todo"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 todoTool := todo.New()
@@ -877,9 +877,9 @@ agent := llmagent.New("todo-assistant",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/extension/todoenforcer"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/todo"
+    "github.com/aqcool/cool-agent-go/agent/extension/todoenforcer"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool/todo"
 )
 
 agent := llmagent.New("todo-assistant",
@@ -950,7 +950,7 @@ todoTool := todo.New(
 )
 ```
 
-基础工具的完整可运行示例（包含多轮暂停/续接场景与 ASCII 渲染器）见 [`examples/todo/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/todo)。带强制完成对照的示例见 [`examples/todoenforcer/`](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/todoenforcer)。
+基础工具的完整可运行示例（包含多轮暂停/续接场景与 ASCII 渲染器）见 [`examples/todo/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/todo)。带强制完成对照的示例见 [`examples/todoenforcer/`](https://github.com/aqcool/cool-agent-go/tree/main/examples/todoenforcer)。
 
 ## MCP Tools 协议工具
 
@@ -966,7 +966,7 @@ MCP（Model Context Protocol）是一个开放协议，标准化了应用程序�
 ### 基本用法
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+import "github.com/aqcool/cool-agent-go/tool/mcp"
 
 // 创建 MCP 工具集（以 STDIO 为例）
 mcpToolSet := mcp.NewMCPToolSet(
@@ -1002,8 +1002,8 @@ ToolSet）挂到 `LLMAgent` 上时，框架会用 `NamedToolSet` 包装它。默
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // githubToolSet 是任意 Name() 返回 "github" 的 tool.ToolSet 实现。
@@ -1174,7 +1174,7 @@ if err := mcpToolSet.Init(ctx); err != nil {
 ```go
 import (
     tmcp "trpc.group/trpc-go/trpc-mcp-go"
-    toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 mcpToolSet := toolmcp.NewMCPToolSet(
@@ -1237,10 +1237,10 @@ sseToolSet := mcp.NewMCPToolSet(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // 1. 创建 MCP 工具集（可以是 STDIO、SSE 或 Streamable HTTP）
@@ -1341,9 +1341,9 @@ agent := llmagent.New(
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcpbroker"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/tool/mcpbroker"
 )
 
 broker := mcpbroker.New(
@@ -1624,10 +1624,10 @@ AgentTool 允许把一个现有的 Agent 以工具的形式暴露给上层 Agent
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
 )
 
 // 1) 定义一个可复用的子 Agent（可配置为流式）
@@ -2001,11 +2001,11 @@ Agent，模型会看到两条不同路径：`transfer_to_agent` 和普通 AgentT
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
-    "trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/tool/duckduckgo"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // 创建函数工具
@@ -2067,8 +2067,8 @@ MCP 工具集支持在创建时过滤工具。推荐使用统一的 `tool.Filter
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/mcp"
 )
 
 // ✅ 推荐：使用统一的过滤接口
@@ -2121,10 +2121,10 @@ toolSet := mcp.NewMCPToolSet(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 ag := llmagent.New("assistant",
@@ -2177,7 +2177,7 @@ r := runner.NewRunner("app", ag, runner.WithPlugins(ts))
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
 )
 
 ts := toolsearch.New(
@@ -2246,9 +2246,9 @@ ts := toolsearch.New(presetTools,
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/plugin/toolsearch"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 semanticIndex, err := toolsearch.NewSemanticToolIndex(
@@ -2270,7 +2270,7 @@ ts := toolsearch.New(presetTools,
 启用语义搜索后，每轮 `tool_search` 产生的 embedding token usage 会累计到 context 中，可用于埋点与成本分析：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/plugin/toolsearch"
+import "github.com/aqcool/cool-agent-go/plugin/toolsearch"
 
 if usage, ok := toolsearch.ToolSearchUsageFromContext(ctx); ok && usage != nil {
     // usage.PromptTokens / usage.CompletionTokens / usage.TotalTokens
@@ -2313,7 +2313,7 @@ if usage, ok := toolsearch.ToolSearchUsageFromContext(ctx); ok && usage != nil {
 使用黑名单方式排除不需要的工具：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool"
+import "github.com/aqcool/cool-agent-go/tool"
 
 // 排除 text_tool，其他工具都可用
 filter := tool.NewExcludeToolNamesFilter("text_tool", "dangerous_tool")
@@ -2831,11 +2831,11 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -2927,4 +2927,4 @@ go run main.go -model="deepseek-v4-flash"
 
 ## 总结
 
-Tool 工具系统为 tRPC-Agent-Go 提供了丰富的扩展能力，支持函数工具、DuckDuckGo 搜索工具和 MCP 协议工具。
+Tool 工具系统为 Cool Agent Go 提供了丰富的扩展能力，支持函数工具、DuckDuckGo 搜索工具和 MCP 协议工具。

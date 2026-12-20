@@ -294,7 +294,7 @@ counter := model.NewSimpleTokenCounter()
 Accurate token counting using OpenAI's tokenizer:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/tiktoken"
+import "github.com/aqcool/cool-agent-go/model/tiktoken"
 
 // Create tiktoken counter
 tkCounter, err := tiktoken.New("gpt-4o")
@@ -356,8 +356,8 @@ You can also use the `provider` package for unified model instantiation:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/provider"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/provider"
 )
 
 // Simple mode with provider

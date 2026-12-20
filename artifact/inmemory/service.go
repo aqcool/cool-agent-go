@@ -17,8 +17,8 @@ import (
 	"strings"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	iartifact "trpc.group/trpc-go/trpc-agent-go/internal/artifact"
+	"github.com/aqcool/cool-agent-go/artifact"
+	iartifact "github.com/aqcool/cool-agent-go/internal/artifact"
 )
 
 // Service is an in-memory implementation of the artifact service.

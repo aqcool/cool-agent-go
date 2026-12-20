@@ -26,17 +26,17 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/loader"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker"
+	"github.com/aqcool/cool-agent-go/knowledge/reranker/topk"
+	"github.com/aqcool/cool-agent-go/knowledge/retriever"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/log"
 	"github.com/panjf2000/ants/v2"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/internal/loader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/topk"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/retriever"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	"trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 // defaultSizeBuckets defines size boundaries (bytes) used for document

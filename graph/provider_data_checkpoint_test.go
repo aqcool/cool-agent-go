@@ -21,10 +21,10 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	gr "trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	gr "github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestNativeProviderDataSurvivesSQLiteCheckpointResume(t *testing.T) {

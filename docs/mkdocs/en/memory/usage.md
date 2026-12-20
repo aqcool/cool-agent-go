@@ -10,10 +10,10 @@ Use a **three-step approach** to integrate the Memory Service with an Agent:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // Step 1: Create memory service
@@ -47,10 +47,10 @@ and ChromaDB.
 import (
     "os"
 
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
-    memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
+    memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
 )
 
 // In-memory implementation for development and testing.
@@ -226,11 +226,11 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    toolmemory "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    toolmemory "github.com/aqcool/cool-agent-go/memory/tool"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // A custom clear tool with real logic using the invocation context.
@@ -366,10 +366,10 @@ The more you share with me, the better I'll be able to remember and help you in 
 
 ### Code Example
 
-For full code, see [examples/memory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory).
+For full code, see [examples/memory](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory).
 The excerpt below is intentionally limited to InMemory, Redis, MySQL, and
 PostgreSQL. The runnable example uses the shared
-[`NewMemoryServiceByType`](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/memory/util.go)
+[`NewMemoryServiceByType`](https://github.com/aqcool/cool-agent-go/blob/main/examples/memory/util.go)
 factory for all nine built-in backends, including MySQLVec and pgvector.
 
 ```go
@@ -382,16 +382,16 @@ import (
     "os"
     "strconv"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
-    memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
+    memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {

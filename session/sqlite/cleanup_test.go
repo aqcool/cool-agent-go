@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestSessionSQLite_CleanupExpiredData_Soft(t *testing.T) {

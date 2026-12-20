@@ -8,7 +8,7 @@
 
 即使前端 SSE 连接断开，后端也会继续执行直到正常结束（或被取消/超时）。默认情况下单次请求最多执行 1h，可通过 `agui.WithTimeout(d)` 调整，设置为 `0` 表示不设置超时；实际生效的超时时间取请求上下文超时时间与 `agui.WithTimeout(d)` 的较小值。
 
-完整代码示例参见 [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default)。
+完整代码示例参见 [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default)。
 
 ## 请求体 RunAgentInput
 
@@ -174,10 +174,10 @@ Hook 接收当前 `RunAgentInput`，可以返回原请求体、原位修改后�
 ```go
 import (
 	"github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 hook := func(ctx context.Context, input *adapter.RunAgentInput) (*adapter.RunAgentInput, error) {
@@ -220,10 +220,10 @@ server, _ := agui.New(run, agui.WithAGUIRunnerOptions(aguirunner.WithRunAgentInp
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -254,9 +254,9 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithUserIDRe
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -281,7 +281,7 @@ server, _ := agui.New(
 
 ## 自定义 `RunOptionResolver`
 
-`RunOptionResolver` 用于为本次 Agent 运行补充 [`agent.RunOption`](https://github.com/trpc-group/trpc-agent-go/blob/main/agent/invocation.go)。它会在每次请求处理时执行，返回的选项只作用于当前这次运行。AG-UI runner 会在自定义 resolver 返回后，继续把请求里的 `input.Tools` 映射为调用方执行的工具。
+`RunOptionResolver` 用于为本次 Agent 运行补充 [`agent.RunOption`](https://github.com/aqcool/cool-agent-go/blob/main/agent/invocation.go)。它会在每次请求处理时执行，返回的选项只作用于当前这次运行。AG-UI runner 会在自定义 resolver 返回后，继续把请求里的 `input.Tools` 映射为调用方执行的工具。
 
 不要通过 `RunOptionResolver` 返回 `agent.WithAppName` 配置 AG-UI 会话归属。AG-UI 的 `AppName` 应由 `agui.WithAppName` 或 `agui.WithAppNameResolver` 提供；当解析出的 `AppName` 非空时，它会覆盖 `RunOptionResolver` 中设置的 `agent.WithAppName`。
 
@@ -290,11 +290,11 @@ import (
 	"context"
 	"errors"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(_ context.Context, input *adapter.RunAgentInput) ([]agent.RunOption, error) {
@@ -331,9 +331,9 @@ LLMAgent 可以在 `Instruction` 或 `SystemPrompt` 中通过 `{runtime:key}` �
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 stateResolver := func(_ context.Context, input *adapter.RunAgentInput) (map[string]any, error) {
@@ -355,14 +355,14 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithStateRes
 
 AG-UI 会在 `RUN_STARTED` 发送后创建本次运行的 `Run`，把它绑定到执行 `ctx`，再启动 `RunHook` 并调用底层 Runner。Hook 中可以直接使用参数里的 `run`；Agent、Tool 或其他沿 `ctx` 执行的业务代码，可以通过 `aguirunner.RunFromContext(ctx)` 取出同一个 `Run`。通过 `run.Emit(ctx, event)` 发送的事件会写入本次请求的 SSE 流；如果配置了 `SessionService`，这些事件也会写入 AG-UI 历史，可通过 [消息快照路由](history.md) 恢复。它们不会写入普通会话事件，因此不会成为后续模型上下文。
 
-下面示例演示一个后台报告任务每 100ms 推送一次生成进度。完整示例可参考 [examples/agui/server/runhook](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/runhook)；如果需要在 GraphAgent 节点中主动上报进度，可参考 [examples/agui/server/graph_progress](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/graph_progress)。
+下面示例演示一个后台报告任务每 100ms 推送一次生成进度。完整示例可参考 [examples/agui/server/runhook](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/runhook)；如果需要在 GraphAgent 节点中主动上报进度，可参考 [examples/agui/server/graph_progress](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/graph_progress)。
 
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 const reportEventName = "background.report.status"
@@ -425,12 +425,12 @@ func emitReportStatus(ctx context.Context, progress int) error {
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type customTranslator struct {
@@ -486,7 +486,7 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslat
 
 ![agui-react](../../assets/img/agui/agui-react.png)
 
-完整的代码示例可以参考 [examples/agui/server/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/react)。
+完整的代码示例可以参考 [examples/agui/server/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/react)。
 
 ## 事件翻译回调
 
@@ -499,10 +499,10 @@ server, _ := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslat
 ```go
 import (
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui"
-	aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/server/agui"
+	aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 callbacks := translator.NewCallbacks().
@@ -519,7 +519,7 @@ callbacks := translator.NewCallbacks().
 server, err := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTranslateCallbacks(callbacks)))
 ```
 
-与 Langfuse 可观测平台结合的完整示例可参考 [examples/agui/server/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/langfuse)。
+与 Langfuse 可观测平台结合的完整示例可参考 [examples/agui/server/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/langfuse)。
 
 ## 连接断开处理
 
@@ -528,7 +528,7 @@ server, err := agui.New(runner, agui.WithAGUIRunnerOptions(aguirunner.WithTransl
 如果希望请求上下文结束时同步取消后端运行，可以开启 `agui.WithCancelOnContextDoneEnabled(true)`。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -542,7 +542,7 @@ server, err := agui.New(
 某些网关、负载均衡或浏览器会关闭长时间没有数据写入的 SSE 连接。如果 Agent 运行期间可能长时间没有事件输出，可以开启 SSE 心跳。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -559,9 +559,9 @@ server, err := agui.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/service"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+	"github.com/aqcool/cool-agent-go/server/agui/service"
 )
 
 type customService struct {
@@ -608,7 +608,7 @@ REASONING_END
 框架默认不输出 reasoning content。创建 Server 时开启 `agui.WithReasoningContentEnabled(true)` 后，Translator 会将模型返回的 reasoning content 转换为 `REASONING_*` 事件。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -626,8 +626,8 @@ server, err := agui.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 llm := openai.New(
@@ -671,7 +671,7 @@ RUN_STARTED
 
 实时对话路由会把每个 `TOOL_CALL_ARGS` 分片发送给前端；如果配置了 `SessionService`，写入会话前会对相邻且相同 `toolCallId` 的 `TOOL_CALL_ARGS` 做聚合。消息快照路由用于恢复累计后的工具调用参数，不保留实时分片的数量和边界。
 
-完整示例可参考 [examples/agui/server/toolcall_delta](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/toolcall_delta)。
+完整示例可参考 [examples/agui/server/toolcall_delta](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/toolcall_delta)。
 
 ## 流式工具执行结果
 
@@ -682,7 +682,7 @@ RUN_STARTED
 开启 `agui.WithStreamingToolResultActivityEnabled(true)` 后，流式中间结果会改写为 Activity 事件，`activityType` 为 `tool.result.stream`；工具结束时，前端仍会收到一条最终的 `TOOL_CALL_RESULT`。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -761,7 +761,7 @@ RUN_STARTED
 
 消息快照路由不会保存这些流式中间结果 Activity 事件。通过消息快照路由恢复历史时，每次工具调用只保留一条最终 `tool` 消息，内容与实时对话路由中的最终 `TOOL_CALL_RESULT` 一致。
 
-完整示例可参考 [examples/agui/server/streamtool](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/streamtool)。
+完整示例可参考 [examples/agui/server/streamtool](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/streamtool)。
 
 ## 事件来源元数据
 
@@ -877,19 +877,19 @@ server, err := agui.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(run)
 ```
 
 默认情况下，AG-UI runner 会把 AG-UI `input.Tools` 转成只有声明的
-trpc-agent-go 工具，通过 `WithExternalTools` 暴露给模型，并把执行权交给调用方。如果动态声明与服务端已有工具同名，服务端已有工具优先，动态声明不会覆盖或拦截已有工具。
+cool-agent-go 工具，通过 `WithExternalTools` 暴露给模型，并把执行权交给调用方。如果动态声明与服务端已有工具同名，服务端已有工具优先，动态声明不会覆盖或拦截已有工具。
 
 使用 `WithRunOptionResolver` 时仍然会保留这段自动映射；自定义
 resolver 只需要返回业务额外需要的 run options。
 
-完整 LLMAgent 示例：服务端可参考 [examples/agui/server/externaltool/llmagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/llmagent)，前端客户端可参考 [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)。
+完整 LLMAgent 示例：服务端可参考 [examples/agui/server/externaltool/llmagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/llmagent)，前端客户端可参考 [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)。
 
 LLMAgent 请求示例：
 
@@ -1021,12 +1021,12 @@ GraphAgent 事件流示例：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguiadapter "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguiadapter "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 func externalToolNode(ctx context.Context, state graph.State) (any, error) {
@@ -1080,7 +1080,7 @@ server, err := agui.New(
 
 其中 `graphResumeInput` 负责读取 `forwardedProps.lineage_id` 与 `forwardedProps.checkpoint_id`，并把尾部连续的 `role=tool` message 转换为 `ResumeMap`。
 
-完整示例服务端可参考 [examples/agui/server/externaltool/graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/graphagent)，前端实现可参考 [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)。
+完整示例服务端可参考 [examples/agui/server/externaltool/graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/graphagent)，前端实现可参考 [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)。
 
 #### AgentNode 子 LLMAgent 外部工具
 
@@ -1128,7 +1128,7 @@ func mapExternalToolMessage(state graph.State) graph.State {
 
 其中 `storeResearchResult` 负责把子 Agent 返回的工具调用写入父图 state，`mapExternalToolMessage` 负责在恢复后把普通节点生成的工具消息投影为 `graph.StateKeyAgentInputMessage`。
 
-完整示例可参考 [examples/agui/server/externaltool/agentnode_llmagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_llmagent)。
+完整示例可参考 [examples/agui/server/externaltool/agentnode_llmagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_llmagent)。
 
 #### AgentNode 子 GraphAgent 中断
 
@@ -1178,7 +1178,7 @@ server, err := agui.New(
 
 如果需要在前端观察子图自己的中断 activity，可以关闭 `TopLevelOnly`。
 
-完整示例可参考 [examples/agui/server/externaltool/agentnode_graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_graphagent)。
+完整示例可参考 [examples/agui/server/externaltool/agentnode_graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_graphagent)。
 
 #### AgentTool 子 GraphAgent 中断
 
@@ -1230,7 +1230,7 @@ server, err := agui.New(
 
 如果前端还需要观察内层 graph 事件，可以在构造 AgentTool 时开启 `agenttool.WithStreamInner(true)`；如果只消费父图的 `graph.node.interrupt` activity，默认配置即可。
 
-完整示例可参考 [examples/agui/server/externaltool/agenttool_graphagent_graphagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agenttool_graphagent_graphagent)。如果外层先通过 AgentNode 产生 handoff 工具调用，再由父图选择 AgentTool 执行，可参考 [examples/agui/server/externaltool/agentnode_handoff_agenttool](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/externaltool/agentnode_handoff_agenttool)。
+完整示例可参考 [examples/agui/server/externaltool/agenttool_graphagent_graphagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agenttool_graphagent_graphagent)。如果外层先通过 AgentNode 产生 handoff 工具调用，再由父图选择 AgentTool 执行，可参考 [examples/agui/server/externaltool/agentnode_handoff_agenttool](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/externaltool/agentnode_handoff_agenttool)。
 
 ### AG-UI `role=tool` 输入处理
 
@@ -1244,7 +1244,7 @@ server, err := agui.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 server, err := agui.New(
@@ -1264,7 +1264,7 @@ server, err := agui.New(
 节点生命周期事件用于表示 graph 节点的执行阶段。创建 AG-UI Server 时通过 `agui.WithGraphNodeLifecycleActivityEnabled(true)` 开启：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1344,7 +1344,7 @@ server, err := agui.New(
 中断状态事件用于表示 graph 执行暂停和恢复，通过 `agui.WithGraphNodeInterruptActivityEnabled(true)` 开启：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1408,7 +1408,7 @@ server, err := agui.New(
 如果使用多级 GraphAgent，子图中断会向上冒泡，事件流中默认可能出现多条 `graph.node.interrupt`。如果前端只希望保留用于恢复的最外层中断，可额外开启 `agui.WithGraphNodeInterruptActivityTopLevelOnly(true)`：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
 	runner,
@@ -1417,7 +1417,7 @@ server, err := agui.New(
 )
 ```
 
-完整示例可参考 [examples/agui/server/graph](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/graph)，前端渲染与审批交互可参考 [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)。
+完整示例可参考 [examples/agui/server/graph](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/graph)，前端渲染与审批交互可参考 [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)。
 
 ## 可观测平台上报
 
@@ -1428,10 +1428,10 @@ server, err := agui.New(
 ```go
 import (
     "go.opentelemetry.io/otel/attribute"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/agent"
 )
 
 runOptionResolver := func(ctx context.Context, input *adapter.RunAgentInput) ([]agent.RunOption, error) {
@@ -1461,7 +1461,7 @@ server, err := agui.New(
 
 输出侧可以在事件翻译回调 `AfterTranslate` 中累积文本事件，并在输出结束后写入 `trace.output`。这样前端流式事件与后端 trace 可以按同一次运行对齐，便于在可观测平台中同时查看输入和最终输出。
 
-与 Langfuse 可观测平台的结合示例可参考 [examples/agui/server/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/langfuse)。
+与 Langfuse 可观测平台的结合示例可参考 [examples/agui/server/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/langfuse)。
 
 ## 并发消息流
 
@@ -1493,7 +1493,7 @@ RUN_STARTED
 如果前端支持按 `messageId` 维护多条同时打开的消息流，可以开启并发消息流：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/server/agui"
+import "github.com/aqcool/cool-agent-go/server/agui"
 
 server, err := agui.New(
     runner,
@@ -1568,6 +1568,6 @@ RUN_STARTED
    - 当捕捉到 `open_report_document` 工具事件时：创建文档面板，并将其后的文本消息内容写入该文档面板；
    - 当捕捉到 `close_report_document` 工具事件时：关闭文档面板（或将其标记为生成完成）。
 
-实际效果如下图所示，完整示例可参考 [examples/agui/server/report](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/report)，前端实现可参考 [examples/agui/client/tdesign-chat](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/tdesign-chat)。
+实际效果如下图所示，完整示例可参考 [examples/agui/server/report](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/report)，前端实现可参考 [examples/agui/client/tdesign-chat](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/tdesign-chat)。
 
 ![report](../../assets/gif/agui/report.gif)

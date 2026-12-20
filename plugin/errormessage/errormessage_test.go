@@ -17,12 +17,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/errorcontent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	rootplugin "trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/errormessage"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/errorcontent"
+	"github.com/aqcool/cool-agent-go/model"
+	rootplugin "github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/plugin/errormessage"
 )
 
 func newPluginManager(t *testing.T, p rootplugin.Plugin) *rootplugin.Manager {

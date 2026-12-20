@@ -173,7 +173,7 @@ ON DUPLICATE KEY UPDATE
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/mysql
+cd cool-agent-go/examples/evaluation/mysql
 go run . \
   -dsn "user:password@tcp(localhost:3306)/trpc_evaluation?parseTime=true&charset=utf8mb4" \
   -table-prefix "evaluation_example" \

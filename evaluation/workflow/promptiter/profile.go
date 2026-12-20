@@ -9,7 +9,7 @@
 // Package promptiter defines shared domain models used by the PromptIter workflow.
 package promptiter
 
-import astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+import astructure "github.com/aqcool/cool-agent-go/agent/structure"
 
 // Profile represents a candidate set of overrides applied on top of a baseline snapshot.
 type Profile struct {

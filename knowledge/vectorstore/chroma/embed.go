@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"math"
 
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/chroma"
+	storage "github.com/aqcool/cool-agent-go/storage/chroma"
 )
 
 // SparseVector is a Chroma sparse embedding. Indices and Values must have the

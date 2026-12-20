@@ -11,8 +11,8 @@ package toolcallid
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const canonicalToolCallIDPrefix = "trpc-agent-go-toolcall"

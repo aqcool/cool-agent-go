@@ -24,17 +24,17 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	localexec "trpc.group/trpc-go/trpc-agent-go/codeexecutor/local"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/programsession"
-	"trpc.group/trpc-go/trpc-agent-go/internal/skillstage"
-	"trpc.group/trpc-go/trpc-agent-go/internal/workspaceprep"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	toolskill "trpc.group/trpc-go/trpc-agent-go/tool/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	localexec "github.com/aqcool/cool-agent-go/codeexecutor/local"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/programsession"
+	"github.com/aqcool/cool-agent-go/internal/skillstage"
+	"github.com/aqcool/cool-agent-go/internal/workspaceprep"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/skill"
+	toolskill "github.com/aqcool/cool-agent-go/tool/skill"
 )
 
 const (

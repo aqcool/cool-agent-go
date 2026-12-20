@@ -2,7 +2,7 @@
 
 ## Message Attributes
 
-tRPC-Agent-Go emits two message attribute families:
+Cool Agent Go emits two message attribute families:
 
 - `gen_ai.input.messages` and `gen_ai.output.messages` are deprecated compatibility fields. Their payload shape is kept unchanged for existing telemetry consumers.
 - `gen_ai.input.messages.otel` and `gen_ai.output.messages.otel` are the recommended fields for new integrations. Their payload follows an OpenTelemetry-aligned `role` plus `parts` schema.

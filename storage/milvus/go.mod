@@ -1,4 +1,4 @@
-module trpc.group/trpc-go/trpc-agent-go/storage/milvus
+module github.com/aqcool/cool-agent-go/storage/milvus
 
 go 1.24.6
 

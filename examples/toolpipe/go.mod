@@ -1,20 +1,20 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/toolpipe
+module github.com/aqcool/cool-agent-go/examples/toolpipe
 
 go 1.23.0
 
 toolchain go1.24.4
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/agent/extension/toolpipe => ../../agent/extension/toolpipe
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch => ../../tool/webfetch/httpfetch
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/agent/extension/toolpipe => ../../agent/extension/toolpipe
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch => ../../tool/webfetch/httpfetch
 )
 
 require (
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/agent/extension/toolpipe v0.0.0
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v0.0.0
 	github.com/openai/openai-go v1.12.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/agent/extension/toolpipe v0.0.0
-	trpc.group/trpc-go/trpc-agent-go/tool/webfetch/httpfetch v0.0.0
 )
 
 require (

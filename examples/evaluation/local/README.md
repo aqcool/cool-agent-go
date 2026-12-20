@@ -27,7 +27,7 @@ The example supports the following environment variables:
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/local
+cd cool-agent-go/examples/evaluation/local
 go run . \
   -model "deepseek-v4-flash" \
   -data-dir "./data" \

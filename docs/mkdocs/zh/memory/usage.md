@@ -10,10 +10,10 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 步骤 1：创建记忆服务
@@ -45,10 +45,10 @@ appRunner := runner.NewRunner(
 import (
     "os"
 
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
-    memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
+    memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
 )
 
 // 1. 内存存储（开发/测试）
@@ -197,18 +197,18 @@ result 保持不变。
 提示：在 Auto 模式下，`Tools()` 默认暴露 `memory_search`；`memory_load` 在启用后可暴露，
 其他已启用工具需配合 `WithAutoMemoryExposedTools()` 显式暴露。像 `memory_clear` 这类危险操作通常更适合由业务侧直接控制。
 
-你可以用自定义实现覆盖默认工具。参考 [memory/tool/tool.go](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/tool/tool.go) 了解如何实现自定义工具：
+你可以用自定义实现覆盖默认工具。参考 [memory/tool/tool.go](https://github.com/aqcool/cool-agent-go/blob/main/memory/tool/tool.go) 了解如何实现自定义工具：
 
 ```go
 import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    toolmemory "trpc.group/trpc-go/trpc-agent-go/memory/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    toolmemory "github.com/aqcool/cool-agent-go/memory/tool"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // 自定义清空工具，使用调用上下文中的 MemoryService 与会话信息。
@@ -348,10 +348,10 @@ Available tools: memory_add, memory_update, memory_search, memory_load
 
 ### 代码示例
 
-完整代码请参考 [examples/memory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory)。
+完整代码请参考 [examples/memory](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory)。
 下面的片段有意只保留 InMemory、Redis、MySQL 和 PostgreSQL；可运行示例通过
 共享的
-[`NewMemoryServiceByType`](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/memory/util.go)
+[`NewMemoryServiceByType`](https://github.com/aqcool/cool-agent-go/blob/main/examples/memory/util.go)
 工厂支持全部 9 个内置后端，包括 MySQLVec 和 pgvector。
 
 ```go
@@ -364,16 +364,16 @@ import (
     "os"
     "strconv"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    memoryredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
-    memorymysql "trpc.group/trpc-go/trpc-agent-go/memory/mysql"
-    memorypostgres "trpc.group/trpc-go/trpc-agent-go/memory/postgres"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    memoryredis "github.com/aqcool/cool-agent-go/memory/redis"
+    memorymysql "github.com/aqcool/cool-agent-go/memory/mysql"
+    memorypostgres "github.com/aqcool/cool-agent-go/memory/postgres"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {

@@ -9,7 +9,7 @@
 
 package evalresult
 
-import "trpc.group/trpc-go/trpc-agent-go/evaluation/status"
+import "github.com/aqcool/cool-agent-go/evaluation/status"
 
 // EvalSetResultSummary summarizes a multi-run eval set result for easier inspection.
 type EvalSetResultSummary struct {

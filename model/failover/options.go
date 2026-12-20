@@ -9,7 +9,7 @@
 
 package failover
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 type options struct {
 	candidates []model.Model

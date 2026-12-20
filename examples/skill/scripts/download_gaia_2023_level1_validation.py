@@ -62,7 +62,7 @@ def _hf_token() -> str:
 
 
 def _http_get_json(url: str, token: Optional[str] = None) -> Any:
-    headers = {"User-Agent": "trpc-agent-go/examples-skill"}
+    headers = {"User-Agent": "cool-agent-go/examples-skill"}
     if token:
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(url, headers=headers)
@@ -86,7 +86,7 @@ def _http_download(url: str, dst: Path, token: str, force: bool) -> None:
     if dst.exists() and not force and dst.stat().st_size > 0:
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
-    headers = {"User-Agent": "trpc-agent-go/examples-skill"}
+    headers = {"User-Agent": "cool-agent-go/examples-skill"}
     headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(url, headers=headers)
     try:

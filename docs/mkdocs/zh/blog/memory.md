@@ -1,10 +1,10 @@
-# tRPC-Agent-Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
+# Cool Agent Go Memory：Agent 记忆的形成、取回与外部记忆平台接入
 
-导语：Memory 的存储方式和平台能力各不相同，业务往往很难一开始就确定最合适的方案。通过 tRPC-Agent-Go，可以在保留现有 Agent 运行流程的前提下，直接使用原生 Memory 和多种存储后端，也可以轻松接入 TencentDB Agent Memory、Mem0 等外部平台。
+导语：Memory 的存储方式和平台能力各不相同，业务往往很难一开始就确定最合适的方案。通过 Cool Agent Go，可以在保留现有 Agent 运行流程的前提下，直接使用原生 Memory 和多种存储后端，也可以轻松接入 TencentDB Agent Memory、Mem0 等外部平台。
 
-> tRPC-Agent-Go 是 tRPC-Go 团队推出的面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力，并与 tRPC-Go 深度结合以复用其服务治理能力。
+> Cool Agent Go 是 tRPC-Go 团队推出的面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力，并与 tRPC-Go 深度结合以复用其服务治理能力。
 >
-> 仓库托管在 [GitHub](https://github.com/trpc-group/trpc-agent-go)。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目。
+> 仓库托管在 [GitHub](https://github.com/aqcool/cool-agent-go)。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目。
 
 Memory 在业务 Agent 创建的初期往往不太显眼，这是因为用户刚刚说过的话还留在当前上下文里，工具返回的结果也能直接用于后续处理。即使没有专门接入 Memory，Agent 在同一个 Session 中通常也能沿着前面的内容继续工作。
 
@@ -12,33 +12,33 @@ Memory 在业务 Agent 创建的初期往往不太显眼，这是因为用户刚
 
 ![memory-nine-grid-v3.png](../../assets/img/blog/memory/memory-nine-grid-v3.png)
 
-*图 1：当前会话能继续，并不代表新的 Session 仍能使用已经确认的信息。业务可以选择 tRPC-Agent-Go 原生 Memory，也可以把记忆加工交给外部平台。*
+*图 1：当前会话能继续，并不代表新的 Session 仍能使用已经确认的信息。业务可以选择 Cool Agent Go 原生 Memory，也可以把记忆加工交给外部平台。*
 
-在跨 Session 保存的基础上，tRPC-Agent-Go 原生 Memory 增加了 Preserve History 和 Assistant Episode。Preserve History 会在信息发生变化时保留历史记录，只把没有冲突的补充合并到原 Entry。Assistant Episode 则把 Agent 先前给出的结果保存为带有对话背景的场景记忆。
+在跨 Session 保存的基础上，Cool Agent Go 原生 Memory 增加了 Preserve History 和 Assistant Episode。Preserve History 会在信息发生变化时保留历史记录，只把没有冲突的补充合并到原 Entry。Assistant Episode 则把 Agent 先前给出的结果保存为带有对话背景的场景记忆。
 
-在 tRPC-Agent-Go 中，给 Runner 配置一个 Memory Service，就能为现有业务 Agent 开启原生 Memory，自动提取和召回方式也可以继续通过 Option 调整。此外，tRPC-Agent-Go 支持轻松接入外部记忆平台，不需要重写业务主流程，只要把平台适配器注册给 Runner，再按需加入 Reader、Tool 或 Plugin，接入 TencentDB Agent Memory、Mem0 等记忆平台。
+在 Cool Agent Go 中，给 Runner 配置一个 Memory Service，就能为现有业务 Agent 开启原生 Memory，自动提取和召回方式也可以继续通过 Option 调整。此外，Cool Agent Go 支持轻松接入外部记忆平台，不需要重写业务主流程，只要把平台适配器注册给 Runner，再按需加入 Reader、Tool 或 Plugin，接入 TencentDB Agent Memory、Mem0 等记忆平台。
 
-如果希望快速接入 tRPC-Agent-Go 的 Memory，可以直接快进到第三章，或者参考[tRPC-Agent-Go Memory 接入示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory)快速体验。
+如果希望快速接入 Cool Agent Go 的 Memory，可以直接快进到第三章，或者参考[Cool Agent Go Memory 接入示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory)快速体验。
 
-## 一、tRPC-Agent-Go 的记忆能力与工作原理
+## 一、Cool Agent Go 的记忆能力与工作原理
 
 ### 1.1 Agent 需要哪几种长期记忆
 
 在设计 Agent 的长期记忆时，业界常常参考人类记忆的分类，把需要长期保存的内容分为事实记忆、场景记忆和程序记忆，[LangGraph 的记忆分类说明](https://docs.langchain.com/oss/python/concepts/memory) 也采用了这种划分。
 
-事实记忆（Semantic Memory）保存相对稳定的用户信息、偏好和背景，在 tRPC-Agent-Go 中对应 Fact。比如，用户明确要求数据库迁移必须提供回滚脚本，这条要求就可以提取成 Fact。以后用户发起新的迁移任务时，Agent 仍然能够找到这条已经确认的要求。
+事实记忆（Semantic Memory）保存相对稳定的用户信息、偏好和背景，在 Cool Agent Go 中对应 Fact。比如，用户明确要求数据库迁移必须提供回滚脚本，这条要求就可以提取成 Fact。以后用户发起新的迁移任务时，Agent 仍然能够找到这条已经确认的要求。
 
 场景记忆（Episodic Memory）保存某一次具体经历，在框架中对应 Episode。继续以迁移审核为例，如果某次提交因为缺少回滚脚本而被退回，Episode 可以记录当时发生了什么、谁参与了处理，以及最后怎样解决。后续再问那次审核为什么没有通过，Agent 就能根据这段经历回答。为了保留这些背景，Episode 除了正文，还可以记录事件时间、参与者和地点。
 
 程序记忆（Procedural Memory）保存的是以后可以照着执行的方法。例如，Agent 可以从迁移审核的经验中整理出一套检查步骤，说明先检查什么、缺少回滚脚本时怎样处理，以及哪些条件满足后才能提交。这样的记忆能够指导下一次操作，因此更适合保存为可复用的 Skill。
 
-tRPC-Agent-Go 将这三类记忆交给不同的能力处理。原生 `memory.Service` 负责 Fact 和 Episode，程序记忆则通过 [Skill](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/skill.md)  和 [Evolution](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/evolution.md) 配合实现。Skill 保存方法的适用条件、操作步骤和注意事项。开启 Evolution 后，框架会在后台分析历史执行，从中提炼可复用的 Skill。技能发布以后，Agent 就可以按需加载，用其中的步骤处理相似任务。
+Cool Agent Go 将这三类记忆交给不同的能力处理。原生 `memory.Service` 负责 Fact 和 Episode，程序记忆则通过 [Skill](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/skill.md)  和 [Evolution](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/evolution.md) 配合实现。Skill 保存方法的适用条件、操作步骤和注意事项。开启 Evolution 后，框架会在后台分析历史执行，从中提炼可复用的 Skill。技能发布以后，Agent 就可以按需加载，用其中的步骤处理相似任务。
 
 本文接下来介绍的框架原生 Memory，主要指由 `memory.Service` 管理的事实记忆和场景记忆。
 
 ### 1.2 为什么需要长期 Memory
 
-理解业务 Agent 为什么需要长期 Memory，可以先看 Session 已经解决了什么。在 tRPC-Agent-Go 中，一次业务请求通常从 `Runner.Run` 开始。Runner 会根据 App、User 和 Session 三层标识找到当前会话，随后由 Session Service 保存用户消息、Assistant 回复、工具调用和状态变化。下一次请求继续使用相同的 Session ID 时，Runner 会恢复这些内容，所以 Agent 能够沿着前面的对话继续工作。
+理解业务 Agent 为什么需要长期 Memory，可以先看 Session 已经解决了什么。在 Cool Agent Go 中，一次业务请求通常从 `Runner.Run` 开始。Runner 会根据 App、User 和 Session 三层标识找到当前会话，随后由 Session Service 保存用户消息、Assistant 回复、工具调用和状态变化。下一次请求继续使用相同的 Session ID 时，Runner 会恢复这些内容，所以 Agent 能够沿着前面的对话继续工作。
 
 Session ID 同时也划定了这段上下文的边界。用户换用新的 Session ID 后，Runner 会进入另一段会话。原来的消息并没有消失，它们仍然保存在 Session Service 中，只是不会自动出现在新会话的模型请求里。因此，Agent 在当前 Session 中记得一条规则，只能说明这条规则还在会话上下文中。等到新的 Session 仍然需要使用它时，才需要长期 Memory 参与。
 
@@ -46,7 +46,7 @@ Session 保存的是一段会话的完整现场，其中既有消息，也有工
 
 ### 1.3 Memory 适合保存什么
 
-长期 Memory 负责从会话中整理出以后仍然有用的信息，再把它带到新的 Session。比如，用户已经确认数据库迁移必须提供回滚脚本，这条要求不只服务于当前对话，下一次审核仍然可能用到，因此适合保存为长期 Entry。tRPC-Agent-Go 原生 Memory 使用 `memory.UserKey{AppName, UserID}` 管理这些 Entry。它的作用域不包含 Session ID，所以同一用户创建新的 Session 后，仍然可以按当前问题找回此前形成的记忆。
+长期 Memory 负责从会话中整理出以后仍然有用的信息，再把它带到新的 Session。比如，用户已经确认数据库迁移必须提供回滚脚本，这条要求不只服务于当前对话，下一次审核仍然可能用到，因此适合保存为长期 Entry。Cool Agent Go 原生 Memory 使用 `memory.UserKey{AppName, UserID}` 管理这些 Entry。它的作用域不包含 Session ID，所以同一用户创建新的 Session 后，仍然可以按当前问题找回此前形成的记忆。
 
 Memory 保存的是从对话中提取出来的长期信息，并不负责原样保留整段交流。如果内容只用于继续当前任务，Session 已经能够保存消息、工具事件和运行状态。它比 Memory 更完整地保留了会话过程，但这些内容不会自动进入新的 Session。
 
@@ -293,10 +293,10 @@ Assistant Episode 默认关闭，因为它保存的是 Agent 生成的内容，�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 sessionService := sessioninmemory.NewSessionService()
@@ -337,10 +337,10 @@ for event := range events {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 memoryService := memoryinmemory.NewMemoryService()
@@ -379,7 +379,7 @@ defer appRunner.Close()
 | MySQLVec、pgvector | 复用已有数据库做语义检索 | 通过 Embedder 生成向量，可融合关键词结果 |
 | ChromaDB | 使用独立向量服务 | 通过向量检索取得相关 Entry |
 
-向量后端需要在创建 Service 时传入 Embedder，并保证模型输出维度和索引维度一致。更换后端以后，Agent、Runner 和 `Runner.Run` 的接线可以继续保留。连接参数和完整配置见 [Auto Memory 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/auto)。
+向量后端需要在创建 Service 时传入 Embedder，并保证模型输出维度和索引维度一致。更换后端以后，Agent、Runner 和 `Runner.Run` 的接线可以继续保留。连接参数和完整配置见 [Auto Memory 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/auto)。
 
 存储位置确定以后，再决定谁来写入。上面的 Service 没有配置 Extractor，模型可以响应用户的记忆指令，调用 `memory_add` 保存信息。业务已经确认了一条规则时，也可以直接调用 `AddMemory`，在当前调用中检查写入结果。
 
@@ -387,8 +387,8 @@ defer appRunner.Close()
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/memory/extractor"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
 )
 
 memExtractor := extractor.NewExtractor(
@@ -465,12 +465,12 @@ sequenceDiagram
 
 | Memory 平台 | 适合接入的业务 | 常见使用场景 | 接入文档 |
 | --- | --- | --- | --- |
-| TencentDB Agent Memory | 团队研发、多成员或多 Agent 协作 | 复用历史任务中的背景、约束和处理经验，并结合团队资产 | [接入说明](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/memory/tencentdb.md) |
-| Mem0 | 个性化助手、内容创作、代码审核等需要跨 Session 记忆的业务 | 保存用户事实、偏好和项目约定，可根据数据边界选择 Platform 或 OSS | [接入说明](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/memory/mem0.md) |
+| TencentDB Agent Memory | 团队研发、多成员或多 Agent 协作 | 复用历史任务中的背景、约束和处理经验，并结合团队资产 | [接入说明](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/memory/tencentdb.md) |
+| Mem0 | 个性化助手、内容创作、代码审核等需要跨 Session 记忆的业务 | 保存用户事实、偏好和项目约定，可根据数据边界选择 Platform 或 OSS | [接入说明](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/memory/mem0.md) |
 
 ## 总结
 
-Agent 长期记忆已经成为 Agent 重要的通用能力。通过 tRPC-Agent-Go 的 Memory 服务，业务可以轻松接入原生 Memory，也可以根据需要切换到外部记忆平台。
+Agent 长期记忆已经成为 Agent 重要的通用能力。通过 Cool Agent Go 的 Memory 服务，业务可以轻松接入原生 Memory，也可以根据需要切换到外部记忆平台。
 
 当业务 Agent 开始承担跨 Session 的任务时，需要先分清哪些内容值得成为长期记忆。当前会话继续由 Session 保存，精确状态留在 State，需要在后续任务中反复使用的信息再交给 Memory。多数业务可以先给 Runner 配置原生 `memory.Service`，然后按需调整提取策略、存储后端、更新策略等，Agent 原来的调用方式不用改变。
 
@@ -478,19 +478,19 @@ Agent 长期记忆已经成为 Agent 重要的通用能力。通过 tRPC-Agent-G
 
 ## 参考资料
 
-- [tRPC-Agent-Go Memory 使用文档](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/memory/index.md)
+- [Cool Agent Go Memory 使用文档](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/memory/index.md)
 - [TencentDB Agent Memory GitHub 仓库](https://github.com/TencentCloud/TencentDB-Agent-Memory)
 - [Mem0 Platform 与 Open Source 对比](https://docs.mem0.ai/platform/platform-vs-oss)
 - [Mem0 OSS V3 迁移说明](https://docs.mem0.ai/migration/oss-v2-to-v3)
 - [Mem0 Platform V3 迁移说明](https://docs.mem0.ai/migration/platform-v2-to-v3)
-- [tRPC-Agent-Go 官方仓库](https://github.com/trpc-group/trpc-agent-go)
-- [tRPC-Agent-Go Memory Benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/memory)
+- [Cool Agent Go 官方仓库](https://github.com/aqcool/cool-agent-go)
+- [Cool Agent Go Memory Benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/memory)
 - [LongMemEval Benchmark](https://arxiv.org/abs/2410.10813)
 - [LongMemEval 数据集与评测说明](https://github.com/xiaowu0162/LongMemEval)
 - [LoCoMo Benchmark](https://arxiv.org/abs/2402.17753)
 - [LoCoMo 数据集与评测说明](https://github.com/snap-research/locomo)
-- [tRPC-Agent-Go 官方文档](https://github.com/trpc-group/trpc-agent-go/tree/main/docs/mkdocs)
+- [Cool Agent Go 官方文档](https://github.com/aqcool/cool-agent-go/tree/main/docs/mkdocs)
 
 ## 使用与交流
 
-欢迎使用 tRPC-Agent-Go。如需详细的使用文档和示例，请访问[官方文档](https://github.com/trpc-group/trpc-agent-go/tree/main/docs/mkdocs)和[Memory 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory)。
+欢迎使用 Cool Agent Go。如需详细的使用文档和示例，请访问[官方文档](https://github.com/aqcool/cool-agent-go/tree/main/docs/mkdocs)和[Memory 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory)。

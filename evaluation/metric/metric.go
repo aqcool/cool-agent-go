@@ -13,7 +13,7 @@ package metric
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
 )
 
 // EvalMetric represents a metric used to evaluate a particular aspect of an eval case.

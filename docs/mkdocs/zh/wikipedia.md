@@ -2,7 +2,7 @@
 
 ## 概述
 
-trpc-agent-go 的 Wikipedia 搜索工具,提供详细的文章信息和元数据。
+cool-agent-go 的 Wikipedia 搜索工具,提供详细的文章信息和元数据。
 
 ## 功能特性
 
@@ -14,7 +14,7 @@ trpc-agent-go 的 Wikipedia 搜索工具,提供详细的文章信息和元数据
 ## 安装
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
+import "github.com/aqcool/cool-agent-go/tool/wikipedia"
 ```
 
 ## 快速开始
@@ -30,7 +30,7 @@ if err != nil {
 }
 ```
 
-- 可参考样例： `trpc-agent-go/examples/wiki/main.go`
+- 可参考样例： `cool-agent-go/examples/wiki/main.go`
 
 ## 配置选项
 
@@ -173,10 +173,10 @@ import (
     "context"
     "fmt"
     
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/wikipedia"
 )
 
 func main() {
@@ -308,15 +308,15 @@ LLM 生成自然语言回答
 
 ## 许可证
 
-此工具是 trpc-agent-go 框架的一部分,采用 Apache License Version 2.0 许可。
+此工具是 cool-agent-go 框架的一部分,采用 Apache License Version 2.0 许可。
 
 ## 贡献
 
-有关贡献指南,请参阅主 trpc-agent-go 仓库。
+有关贡献指南,请参阅主 cool-agent-go 仓库。
 
 ## 相关资源
 
-- [trpc-agent-go 文档](https://trpc.group/trpc-go/trpc-agent-go)
+- [cool-agent-go 文档](https://github.com/aqcool/cool-agent-go)
 - [Wikipedia API 文档](https://www.mediawiki.org/wiki/API:Main_page)
 - [示例代码](../examples/wiki/)
 

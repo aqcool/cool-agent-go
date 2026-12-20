@@ -1,10 +1,10 @@
-# tRPC-Agent-Go: Quickly Build AG-UI-Based Agent Services
+# Cool Agent Go: Quickly Build AG-UI-Based Agent Services
 
-> When bringing AI Agents into production, a key end-to-end challenge is how to connect the reasoning process with the user interface while keeping the protocol layer extensible. The AG-UI protocol provides a lightweight and open solution, and tRPC-Agent-Go delivers a complete engineering practice for it. This article starts with an overview of the AG-UI protocol, moves on to a minimal integration practice, then breaks down the core modules and explains highly customizable usage patterns to help you quickly connect Agents to the AG-UI protocol and bridge the last mile between Agents and users.
+> When bringing AI Agents into production, a key end-to-end challenge is how to connect the reasoning process with the user interface while keeping the protocol layer extensible. The AG-UI protocol provides a lightweight and open solution, and Cool Agent Go delivers a complete engineering practice for it. This article starts with an overview of the AG-UI protocol, moves on to a minimal integration practice, then breaks down the core modules and explains highly customizable usage patterns to help you quickly connect Agents to the AG-UI protocol and bridge the last mile between Agents and users.
 
 ## Introduction
 
-[tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-Agent framework for Go, with capabilities including tool calling, session/memory/artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability. The growth of [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) depends on everyone's support. You are welcome to Star the project and join the community in building it together.
+[Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-Agent framework for Go, with capabilities including tool calling, session/memory/artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, and observability. The growth of [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) depends on everyone's support. You are welcome to Star the project and join the community in building it together.
 
 Next, this article starts with an overview of the AG-UI protocol, moves on to a minimal integration practice, then breaks down the core modules and explains highly customizable usage patterns to help you quickly connect Agents to the AG-UI protocol and bridge the last mile between Agents and users.
 
@@ -105,12 +105,12 @@ The following example builds an Agent with a calculator tool.
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func newAgent() agent.Agent {
@@ -185,9 +185,9 @@ The AG-UI service exposes a standard HTTP Handler. The integration process mainl
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/log"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/log"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
 )
 
 agent := newAgent()
@@ -206,11 +206,11 @@ if err := http.ListenAndServe("127.0.0.1:8080", server.Handler()); err != nil {
 }
 ```
 
-At this point, we have developed the Agent and started the AG-UI service. The complete code is available in [examples/agui/server/default](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/default).
+At this point, we have developed the Agent and started the AG-UI service. The complete code is available in [examples/agui/server/default](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/default).
 
 ### CopilotKit Joint Debugging
 
-When developing the frontend with CopilotKit, users can interact with the Agent in the frontend after setting the backend AG-UI service address. The complete code is available in [examples/agui/client/copilotkit](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/client/copilotkit).
+When developing the frontend with CopilotKit, users can interact with the Agent in the frontend after setting the backend AG-UI service address. The complete code is available in [examples/agui/client/copilotkit](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/client/copilotkit).
 
 !video[agui.mp4](152728)
 
@@ -218,7 +218,7 @@ When developing the frontend with CopilotKit, users can interact with the Agent 
 
 ### Overall Design
 
-In tRPC-Agent-Go, AG‑UI mainly consists of the following modules.
+In Cool Agent Go, AG‑UI mainly consists of the following modules.
 
 1. Adapter: Defines the structure of the frontend request body `RunAgentInput`.
 2. Translator: Translates internal events into AG‑UI events.
@@ -248,7 +248,7 @@ This sequence diagram shows the default SSE path of AG‑UI: the frontend sends 
 
 ### Adapter
 
-The frontend request body is defined in [server/agui/adapter](https://github.com/trpc-group/trpc-agent-go/blob/main/server/agui/adapter/adapter.go). The core structure is as follows.
+The frontend request body is defined in [server/agui/adapter](https://github.com/aqcool/cool-agent-go/blob/main/server/agui/adapter/adapter.go). The core structure is as follows.
 
 ```go
 import "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/types"
@@ -275,7 +275,7 @@ The Translator interface provides the `Translate` method, which translates inter
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    agentevent "trpc.group/trpc-go/trpc-agent-go/event"
+    agentevent "github.com/aqcool/cool-agent-go/event"
 )
 
 type Translator interface {
@@ -299,7 +299,7 @@ The AG-UI Runner wraps the framework Runner. It receives the frontend request bo
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 type Runner interface {
@@ -329,10 +329,10 @@ The AG-UI protocol does not mandate a communication protocol. The framework uses
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/service"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/service"
 )
 
 type wsService struct {
@@ -366,12 +366,12 @@ The default `translator.New` translates internal events into the standard event 
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 type customTranslator struct {
@@ -416,7 +416,7 @@ For example, when using React Planner, if you want to apply different custom eve
 
 !video[react2.mp4](153393)
 
-The complete code example is available in [examples/agui/server/react](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/agui/server/react).
+The complete code example is available in [examples/agui/server/react](https://github.com/aqcool/cool-agent-go/tree/main/examples/agui/server/react).
 
 ### Custom `UserIDResolver`
 
@@ -424,10 +424,10 @@ By default, all requests are assigned to the fixed `"user"` user ID. You can cus
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 resolver := func(ctx context.Context, input *adapter.RunAgentInput) (string, error) {
@@ -463,10 +463,10 @@ Usage example:
 ```go
 import (
     aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/translator"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/server/agui/translator"
 )
 
 callbacks := translator.NewCallbacks().
@@ -497,10 +497,10 @@ When the AG-UI frontend request body `RunAgentInput` cannot fully meet user requ
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui"
-    "trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
-    aguirunner "trpc.group/trpc-go/trpc-agent-go/server/agui/runner"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/server/agui"
+    "github.com/aqcool/cool-agent-go/server/agui/adapter"
+    aguirunner "github.com/aqcool/cool-agent-go/server/agui/runner"
 )
 
 hook := func(ctx context.Context, input *adapter.RunAgentInput) (*adapter.RunAgentInput, error) {
@@ -540,17 +540,17 @@ Key points:
 
 ## Summary
 
-The AG-UI protocol abstracts the interaction between users and Agents into a unified event protocol, and tRPC-Agent-Go provides a complete engineering practice for it, with clear paths from minimal integration to customized extensions. Through this article's overview of the AG-UI protocol, integration examples, core module breakdown, and usage guide, you can quickly integrate the AG-UI protocol into existing projects and build a stable, observable Agent frontend-backend path with a streaming experience.
+The AG-UI protocol abstracts the interaction between users and Agents into a unified event protocol, and Cool Agent Go provides a complete engineering practice for it, with clear paths from minimal integration to customized extensions. Through this article's overview of the AG-UI protocol, integration examples, core module breakdown, and usage guide, you can quickly integrate the AG-UI protocol into existing projects and build a stable, observable Agent frontend-backend path with a streaming experience.
 
 ## References
 
-- [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go)
 - [AG-UI official repository](https://github.com/ag-ui-protocol/ag-ui)
 
 ## Usage and Communication
 
-You are welcome to use the tRPC-Agent-Go framework. For detailed documentation and examples, please visit the [tRPC-Agent-Go repository](https://github.com/trpc-group/trpc-agent-go).
+You are welcome to use the Cool Agent Go framework. For detailed documentation and examples, please visit the [Cool Agent Go repository](https://github.com/aqcool/cool-agent-go).
 
-The growth of [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) depends on everyone's support. You are welcome to Star the project and join the community in building it together.
+The growth of [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) depends on everyone's support. You are welcome to Star the project and join the community in building it together.
 
 You are welcome to discuss framework usage experience, share best practices, and suggest improvements through GitHub Issues. Let's work together to advance Go in the field of AI Agents.

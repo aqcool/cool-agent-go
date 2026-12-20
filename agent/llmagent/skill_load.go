@@ -14,8 +14,8 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 const preparedSkillRepositoryStateKey = "__trpc_agent_internal_prepared_skill_repository__"

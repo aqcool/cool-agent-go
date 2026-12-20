@@ -70,7 +70,7 @@ ClickHouse storage is suitable for production environments and massive data scen
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+import "github.com/aqcool/cool-agent-go/session/clickhouse"
 
 sessionService, err := clickhouse.NewService(
     clickhouse.WithClickHouseDSN("clickhouse://default:password@localhost:9000/default"),
@@ -81,8 +81,8 @@ sessionService, err := clickhouse.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
-    sessionch "trpc.group/trpc-go/trpc-agent-go/session/clickhouse"
+    "github.com/aqcool/cool-agent-go/storage/clickhouse"
+    sessionch "github.com/aqcool/cool-agent-go/session/clickhouse"
 )
 
 clickhouse.RegisterClickHouseInstance("my-clickhouse",

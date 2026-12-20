@@ -19,13 +19,13 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	idocument "github.com/aqcool/cool-agent-go/knowledge/document/internal/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	itransform "github.com/aqcool/cool-agent-go/knowledge/internal/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 	"github.com/gonfva/docxlib"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	idocument "trpc.group/trpc-go/trpc-agent-go/knowledge/document/internal/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	itransform "trpc.group/trpc-go/trpc-agent-go/knowledge/internal/transform"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
 )
 
 var (

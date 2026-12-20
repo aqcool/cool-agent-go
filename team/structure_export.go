@@ -12,10 +12,10 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	istructure "trpc.group/trpc-go/trpc-agent-go/internal/structure"
-	"trpc.group/trpc-go/trpc-agent-go/internal/teamtrace"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/structure"
+	istructure "github.com/aqcool/cool-agent-go/internal/structure"
+	"github.com/aqcool/cool-agent-go/internal/teamtrace"
 )
 
 // Export exports the static structure of the team.

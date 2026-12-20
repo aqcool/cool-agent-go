@@ -175,8 +175,8 @@ Runner 统一管理的生命周期点上。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -224,9 +224,9 @@ import (
 	"context"
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/plugin/identity"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	toolmcp "trpc.group/trpc-go/trpc-agent-go/tool/mcp"
+	"github.com/aqcool/cool-agent-go/plugin/identity"
+	"github.com/aqcool/cool-agent-go/runner"
+	toolmcp "github.com/aqcool/cool-agent-go/tool/mcp"
 	tmcp "trpc.group/trpc-go/trpc-mcp-go"
 )
 
@@ -630,8 +630,8 @@ request/response 和 tool arguments/result。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/debuglog"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/debuglog"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -645,8 +645,8 @@ runnerInstance := runner.NewRunner(
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/debuglog"
+	"github.com/aqcool/cool-agent-go/plugin"
+	"github.com/aqcool/cool-agent-go/plugin/debuglog"
 )
 
 events, err := runnerInstance.Run(
@@ -704,10 +704,10 @@ request 末尾已有提醒时不会重复追加。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolloopwarning"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/plugin/toolloopwarning"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 agentInstance := llmagent.New(
@@ -725,7 +725,7 @@ defer runnerInstance.Close()
 ```
 
 无需 API Key 且可稳定复现的完整示例见
-[examples/plugin/toolloopwarning](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/toolloopwarning)。
+[examples/plugin/toolloopwarning](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/toolloopwarning)。
 该示例使用确定性的脚本模型（scripted model）生成两个相同工具轮次，同时仍然经过正常的
 Runner、LLMAgent、工具、插件和 session 路径。
 
@@ -737,8 +737,8 @@ Runner、LLMAgent、工具、插件和 session 路径。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolcallid"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/toolcallid"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -755,7 +755,7 @@ defer runnerInstance.Close()
 
 如果其他插件也在 `AfterModel` 阶段依赖最终 `ToolCall.ID`，应把 `toolcallid.New()` 放在它们前面。
 
-完整示例见 [examples/toolcallid](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/toolcallid)。
+完整示例见 [examples/toolcallid](https://github.com/aqcool/cool-agent-go/tree/main/examples/toolcallid)。
 
 ### ToolError（工具错误标准化）
 
@@ -765,8 +765,8 @@ defer runnerInstance.Close()
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolerror"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/plugin/toolerror"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 runnerInstance := runner.NewRunner(
@@ -979,7 +979,7 @@ Automatic approval review denied (risk: high): ...
 - 审批通过：`hostexec_exec_command -> pwd`
 - 审批拒绝：`hostexec_exec_command -> cat ~/.ssh/id_rsa`
 
-完整示例见 [examples/guardrail/approval](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/approval)。
+完整示例见 [examples/guardrail/approval](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/approval)。
 
 #### Prompt Injection（提示注入）
 
@@ -1035,7 +1035,7 @@ if err != nil {
 - `tool_misuse_induction`
 
 可直接运行的完整示例见
-[examples/guardrail/promptinjection](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/promptinjection)。
+[examples/guardrail/promptinjection](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/promptinjection)。
 示例里已经整理了三类真实场景：
 
 - 正常请求通过
@@ -1099,7 +1099,7 @@ if err != nil {
 - `other_unsafe_intent`
 
 可直接运行的完整示例见
-[examples/guardrail/unsafeintent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/guardrail/unsafeintent)。
+[examples/guardrail/unsafeintent](https://github.com/aqcool/cool-agent-go/tree/main/examples/guardrail/unsafeintent)。
 示例里已经整理了三类真实场景：
 
 - 正常请求通过
@@ -1124,7 +1124,7 @@ runnerInstance := runner.NewRunner(
 defer runnerInstance.Close()
 ```
 
-完整示例见 [examples/plugin/messagemerger](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/messagemerger)。
+完整示例见 [examples/plugin/messagemerger](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/messagemerger)。
 
 ### ErrorMessage（错误消息改写）
 
@@ -1189,7 +1189,7 @@ FinishReason：
 
 插件通过 `runner.WithPlugins(...)` 注册，会在 Runner 处理每一条事件时触发，因此能覆盖 agent 从事件通道发出的错误事件（比如 `llmflow` 针对 `agent.StopError` 产出的 `stop_agent_error` 事件，以及任何 `event.NewErrorEvent(...)` 产出的事件）。但对于 `agent.Run` 同步返回 error（尚未建立事件通道）这一路径，Runner 会直接用内置兜底文案写入 session，此时本插件无法改写持久化内容。
 
-完整示例见 [examples/plugin/errormessage](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/plugin/errormessage)。
+完整示例见 [examples/plugin/errormessage](https://github.com/aqcool/cool-agent-go/tree/main/examples/plugin/errormessage)。
 
 说明：目前仓库内置了 Logging、DebugLog、GlobalInstruction、ToolCallID、ToolError、ToolLoopWarning、MessageMerger、ErrorMessage、Guardrail 九类插件。其中 Guardrail 插件当前提供的内置 capability 包括工具审批、Prompt Injection 和 Unsafe Intent。更多插件可通过自定义插件实现。
 

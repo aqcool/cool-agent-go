@@ -7,7 +7,7 @@
 //
 //
 
-// Package trace provides distributed tracing functionality for the trpc-agent-go framework.
+// Package trace provides distributed tracing functionality for the cool-agent-go framework.
 // It integrates with OpenTelemetry to provide comprehensive tracing capabilities.
 package trace
 
@@ -29,8 +29,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
 )
 
 // TracerProvider is the global tracer TracerProvider for telemetry.
@@ -44,7 +44,7 @@ var Tracer trace.Tracer = instrumentationTracer(TracerProvider)
 //
 // The service.name resource attribute uses the OpenTelemetry SDK default unless
 // explicitly configured. Other service resource attributes are omitted by
-// default. The instrumentation scope identifies trpc-agent-go and uses its Go
+// default. The instrumentation scope identifies cool-agent-go and uses its Go
 // build version or revision when available.
 //
 // OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT (default: "https://localhost:4317")

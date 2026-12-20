@@ -1,10 +1,10 @@
-# tRPC-Agent-Go LLM Verifier：AI Agent 高质量稳定性提升方法
+# Cool Agent Go LLM Verifier：AI Agent 高质量稳定性提升方法
 
-> 当 Agent 进入在线调用链路，质量风险不只来自显性失败，也来自 LLM 概率生成带来的结果波动。同一类请求有时能够给出正确答案，但偶尔遗漏关键事实、工具调用偏离预期或未满足输出约束。tRPC-Agent-Go 通过在线 Best-of-N 为同一请求生成多份候选，LLM Verifier 调用裁判模型成对比较候选，并根据质量标签位置的 logprobs 产出比较分数，最终将最高质量候选作为运行结果返回。在 GAIA benchmark 中，LLM Verifier 正确率相比基线提升了 11.32%。
+> 当 Agent 进入在线调用链路，质量风险不只来自显性失败，也来自 LLM 概率生成带来的结果波动。同一类请求有时能够给出正确答案，但偶尔遗漏关键事实、工具调用偏离预期或未满足输出约束。Cool Agent Go 通过在线 Best-of-N 为同一请求生成多份候选，LLM Verifier 调用裁判模型成对比较候选，并根据质量标签位置的 logprobs 产出比较分数，最终将最高质量候选作为运行结果返回。在 GAIA benchmark 中，LLM Verifier 正确率相比基线提升了 11.32%。
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力，并与 tRPC-Go 生态深度结合以复用其服务治理能力。tRPC-Agent-Go 的成长离不开大家的支持，欢迎 Star 项目。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) 是面向 Go 语言的自主式多 Agent 框架，具有工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力，并与 tRPC-Go 生态深度结合以复用其服务治理能力。Cool Agent Go 的成长离不开大家的支持，欢迎 Star 项目。
 
-tRPC-Agent-Go 在 Evaluation 的评估能力基础上提供 LLM Verifier，并在 Runner 层通过 `runner/bestofn` 支持在线 Best-of-N，使评估结果可以参与在线 Agent 的质量优化。开发者可以让同一请求生成多份候选，再由裁判模型成对比较候选质量，根据比较分数选择最高质量结果并沿用 Runner 调用链路返回。
+Cool Agent Go 在 Evaluation 的评估能力基础上提供 LLM Verifier，并在 Runner 层通过 `runner/bestofn` 支持在线 Best-of-N，使评估结果可以参与在线 Agent 的质量优化。开发者可以让同一请求生成多份候选，再由裁判模型成对比较候选质量，根据比较分数选择最高质量结果并沿用 Runner 调用链路返回。
 
 ![overview.png](../../assets/img/blog/llmverifier/overview.png)
 
@@ -14,7 +14,7 @@ tRPC-Agent-Go 在 Evaluation 的评估能力基础上提供 LLM Verifier，并�
 
 Best-of-N 的目标是为同一请求运行多次，并从多份候选中选出最高质量结果，但候选生成之后，需要可靠的自动选择机制。规则检查适合拦截显性失败和格式错误，但无法判断两份可用答案哪一份更好；普通 LLM Judge 对单个候选分别打分，遇到质量接近的长回答时容易给出相同档位，难以稳定排序。
 
-LLM Verifier 面向多候选选择，让裁判模型比较两份候选，并读取质量标签位置的 logprobs，把裁判倾向转换为比较分数。tRPC-Agent-Go 在 Runner 层通过 `runner/bestofn` 组织候选生成和结果选择，并通过 Evaluation 指标完成成对裁判，把最高质量的候选结果返回给调用方。
+LLM Verifier 面向多候选选择，让裁判模型比较两份候选，并读取质量标签位置的 logprobs，把裁判倾向转换为比较分数。Cool Agent Go 在 Runner 层通过 `runner/bestofn` 组织候选生成和结果选择，并通过 Evaluation 指标完成成对裁判，把最高质量的候选结果返回给调用方。
 
 ## LLM Verifier 解析
 
@@ -64,7 +64,7 @@ LLM-as-a-Verifier 在 Terminal-Bench 2.0 和 SWE-Bench Verified 这两个评测�
 
 ## 快速开始
 
-本节用 [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier) 说明 LLM Verifier 的最小接入方式。这个示例会让在线 Agent 针对同一个 prompt 生成多份候选，再用裁判 Agent 对候选做成对比较，最终只向调用方返回被选中的最高质量回答。
+本节用 [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier) 说明 LLM Verifier 的最小接入方式。这个示例会让在线 Agent 针对同一个 prompt 生成多份候选，再用裁判 Agent 对候选做成对比较，最终只向调用方返回被选中的最高质量回答。
 
 ### 环境准备
 
@@ -83,9 +83,9 @@ export OPENAI_BASE_URL="https://api.openai.com/v1"
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 candidate := llmagent.New(
@@ -106,9 +106,9 @@ candidate := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 logprobs := true
@@ -134,9 +134,9 @@ judger := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-    criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    "github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+    criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
 )
 
 llmVerifierMetric := &metric.EvalMetric{
@@ -194,9 +194,9 @@ llmVerifierMetric := &metric.EvalMetric{
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 // judgeRunner 负责运行裁判 Agent。
@@ -299,9 +299,9 @@ LLM Verifier 的核心是让裁判模型成对比较候选回答，并用质量�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
-    "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-    criterionllm "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
+    "github.com/aqcool/cool-agent-go/evaluation/metric"
+    "github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+    criterionllm "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
 )
 
 llmVerifierMetric := &metric.EvalMetric{
@@ -378,8 +378,8 @@ Candidate A 的标签位置最高概率是 `B`，备选标签包括 `C` 和 `A`�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/runner/bestofn"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/runner/bestofn"
 )
 
 bestOfNOpt, err := bestofn.NewRunnerOption(
@@ -447,24 +447,24 @@ GAIA 2023 Level 1 验证集共 53 个任务。2026-06-15 的一组结果如下�
 
 ## 总结
 
-本文介绍了 tRPC-Agent-Go 的 LLM Verifier 能力，给出了从最小示例到在线 Best-of-N 接入的使用路径。LLM Verifier 以裁判模型、评估细则和 logprobs 打分为核心，将多份候选回答转化为可比较的质量分数；`runner/bestofn` 在 Runner 层组织候选生成、成对裁判和结果选择，并把最高质量候选作为运行结果返回。
+本文介绍了 Cool Agent Go 的 LLM Verifier 能力，给出了从最小示例到在线 Best-of-N 接入的使用路径。LLM Verifier 以裁判模型、评估细则和 logprobs 打分为核心，将多份候选回答转化为可比较的质量分数；`runner/bestofn` 在 Runner 层组织候选生成、成对裁判和结果选择，并把最高质量候选作为运行结果返回。
 
-tRPC-Agent-Go 将 Evaluation 的评估结果引入在线 Agent 运行链路，使评估可以参与候选选择和质量优化。接入时需要确认裁判模型支持 logprobs，并根据任务目标设计评估细则 rubric；对于工具调用成本较高、外部副作用较强或无法安全重放的运行形态，应谨慎开启多候选选择。将关键任务接入 LLM Verifier，可以在增加可控推理成本的前提下，提升 Agent 最终回答的高质量稳定性。
+Cool Agent Go 将 Evaluation 的评估结果引入在线 Agent 运行链路，使评估可以参与候选选择和质量优化。接入时需要确认裁判模型支持 logprobs，并根据任务目标设计评估细则 rubric；对于工具调用成本较高、外部副作用较强或无法安全重放的运行形态，应谨慎开启多候选选择。将关键任务接入 LLM Verifier，可以在增加可控推理成本的前提下，提升 Agent 最终回答的高质量稳定性。
 
 ## 参考资料
 
-- [tRPC-Agent-Go Runner: 在线 Best-of-N 候选选择](../runner.md)
-- [tRPC-Agent-Go Evaluation: LLM Verifier](../evaluation/methods.md#llm-verifier)
-- [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier)
+- [Cool Agent Go Runner: 在线 Best-of-N 候选选择](../runner.md)
+- [Cool Agent Go Evaluation: LLM Verifier](../evaluation/methods.md#llm-verifier)
+- [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier)
 - [tRPC-Agent-Go-Benchmark：GAIA](https://github.com/trpc-group/trpc-agent-go-benchmark/tree/main/gaia)
 - [LLM-as-a-Verifier](https://llm-as-a-verifier.notion.site/)
 
 **代码仓库**：
 
-- [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)
 
 ## 使用与交流
 
-欢迎大家使用 tRPC-Agent-Go 框架！如需详细的使用文档和示例，请访问 [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)。
+欢迎大家使用 Cool Agent Go 框架！如需详细的使用文档和示例，请访问 [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)。
 
 欢迎通过 GitHub Issues 讨论框架使用经验、分享最佳实践、提出改进建议。让我们一起推动 Go 语言在 AI Agent 领域的发展！

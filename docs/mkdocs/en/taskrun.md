@@ -24,7 +24,7 @@ serializing arbitrary Go objects.
 
 ## agenttool.NewTool, transfer_to_agent, and taskrun
 
-tRPC-Agent-Go has three common ways to delegate work to another agent. They
+Cool Agent Go has three common ways to delegate work to another agent. They
 all let another agent participate, but they do not mean the same thing.
 
 | Mechanism | Use it when | Waits for a result | Has a manageable run id |

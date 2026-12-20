@@ -16,9 +16,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/delivery"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/delivery"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
 )
 
 const deliveryExtensionKey = "openclaw:delivery_target:v1"

@@ -1,6 +1,6 @@
 # 知识库管理
 
-> **示例代码**: [examples/knowledge/features/management](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/management)
+> **示例代码**: [examples/knowledge/features/management](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/management)
 
 Knowledge 系统提供了强大的知识库管理功能，支持动态源管理和智能同步机制。
 
@@ -16,7 +16,7 @@ Knowledge 提供两种加载模式：**默认模式（不启用同步）** 和 *
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 kb := knowledge.New(
@@ -46,7 +46,7 @@ if err := kb.Load(ctx); err != nil {
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 kb := knowledge.New(
@@ -94,8 +94,8 @@ if err := kb.Load(ctx); err != nil {
 >
 > ```go
 > import (
->     "trpc.group/trpc-go/trpc-agent-go/knowledge"
->     "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+>     "github.com/aqcool/cool-agent-go/knowledge"
+>     "github.com/aqcool/cool-agent-go/knowledge/source"
 > )
 >
 > // ❌ 危险：空 Source 配置会导致所有现有文档被删除！
@@ -125,7 +125,7 @@ Knowledge 支持运行时动态管理知识源，确保向量存储中的数据�
 import (
     "log"
 
-    filesource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/file"
+    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 // 添加新的知识源 - 数据将与配置的源保持同步
@@ -154,7 +154,7 @@ import (
     "fmt"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // 显示所有文档信息

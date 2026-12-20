@@ -12,9 +12,9 @@ import (
 	"context"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	langfuseeval "trpc.group/trpc-go/trpc-agent-go/server/evaluation/langfuse"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/model"
+	langfuseeval "github.com/aqcool/cool-agent-go/server/evaluation/langfuse"
 )
 
 func buildCaseSpec(_ context.Context, item *langfuseeval.DatasetItem) (*langfuseeval.CaseSpec, error) {

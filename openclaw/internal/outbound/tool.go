@@ -19,9 +19,9 @@ import (
 	"sort"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (

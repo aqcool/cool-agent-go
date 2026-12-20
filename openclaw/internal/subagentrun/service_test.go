@@ -22,14 +22,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	coretaskrun "trpc.group/trpc-go/trpc-agent-go/agent/taskrun"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/gitworktree"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/outbound"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
-	openclawsubagent "trpc.group/trpc-go/trpc-agent-go/openclaw/subagent"
+	"github.com/aqcool/cool-agent-go/agent"
+	coretaskrun "github.com/aqcool/cool-agent-go/agent/taskrun"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/gitworktree"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/outbound"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
+	openclawsubagent "github.com/aqcool/cool-agent-go/openclaw/subagent"
 )
 
 const (

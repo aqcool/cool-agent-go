@@ -2,7 +2,7 @@
 
 # 类 OpenClaw 实现（Telegram + HTTP Gateway）
 
-本目录是一个基于 `trpc-agent-go` 构建的小型可运行二进制文件，实现了类 OpenClaw 架构：
+本目录是一个基于 `cool-agent-go` 构建的小型可运行二进制文件，实现了类 OpenClaw 架构：
 
 - 一个长期运行的 **gateway** 进程（HTTP 端点）。
 - 一个可选的 **A2A** 接口，可作为子 agent / 沙箱入口。
@@ -23,7 +23,7 @@
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -384,7 +384,7 @@ go run ./cmd/openclaw -config ./openclaw.yaml
   ```
 
   表名建议使用 `trpc_agent_go` 这类安全标识符，不要直接用
-  `trpc-agent-go` 这样的原始名字。
+  `cool-agent-go` 这样的原始名字。
 - 示例 Telegram 配置已经把原生 `browser` 工具接到了本地默认
   browser-server 地址。当 `server_url` 指向
   `http://127.0.0.1:19790` 时，`go run ./cmd/openclaw` 会先探活该地址，
@@ -412,7 +412,7 @@ go run ./cmd/openclaw -config ./openclaw.yaml
 
 OpenClaw 可以在 HTTP gateway 旁边原生发布 A2A 接口。
 当你需要把一个带完整 skills / 二进制环境的 OpenClaw 沙箱挂到
-另一个 `trpc-agent-go` 主脑下面时，这就是推荐做法。
+另一个 `cool-agent-go` 主脑下面时，这就是推荐做法。
 
 YAML：
 
@@ -1315,13 +1315,13 @@ go run ./cmd/openclaw \
 
 ## 扩展 OpenClaw（自定义通道 / 内部技能）
 
-OpenClaw 设计上刻意保持小巧且"组合优先"：它将现有的 `trpc-agent-go`
+OpenClaw 设计上刻意保持小巧且"组合优先"：它将现有的 `cool-agent-go`
 构建模块组合在一起，而不是隐藏在庞大的框架后面。
 
 它提供：
 
 - 可运行的二进制文件：`go run ./cmd/openclaw`
-- 可导入的库：`trpc.group/trpc-go/trpc-agent-go/openclaw/app`
+- 可导入的库：`github.com/aqcool/cool-agent-go/openclaw/app`
 
 对于企业/内部定制，推荐的模式是在另一个仓库中构建你自己的"发行版二进制文件"：
 
@@ -1393,7 +1393,7 @@ OpenClaw 支持以下扩展点：
 
 ## Session 和 Memory
 
-OpenClaw 使用 `trpc-agent-go` session 按 `session_id`（从 DM 与群组/话题派生）
+OpenClaw 使用 `cool-agent-go` session 按 `session_id`（从 DM 与群组/话题派生）
 存储对话历史。
 
 session 服务默认为内存模式，因此进程退出时 session 历史会被清除。
@@ -1434,7 +1434,7 @@ go run ./cmd/openclaw \
 
 ### SQL 后端（MySQL/Postgres/ClickHouse/PGVector）
 
-OpenClaw 还支持 `trpc-agent-go` 中已实现的 SQL 后端：
+OpenClaw 还支持 `cool-agent-go` 中已实现的 SQL 后端：
 
 - Session：`mysql`、`postgres`、`clickhouse`
 - Memory：`mysql`、`postgres`、`pgvector`（通过 Postgres 的向量搜索）

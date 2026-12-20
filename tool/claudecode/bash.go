@@ -17,9 +17,9 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 func newBashTool(runtime *runtime) (tool.Tool, error) {
@@ -85,7 +85,7 @@ func bashTimeout(timeout *int) int {
 
 func runBackgroundCommand(runtime *runtime, command string) (bashOutput, error) {
 	taskID := uuid.NewString()
-	outputDir := filepath.Join(os.TempDir(), "trpc-agent-go-claudecode")
+	outputDir := filepath.Join(os.TempDir(), "cool-agent-go-claudecode")
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return bashOutput{}, err
 	}

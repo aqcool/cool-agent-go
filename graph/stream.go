@@ -14,7 +14,7 @@ import (
 	"context"
 	"io"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 // OpenStreamWriter opens an invocation-scoped stream writer by name.

@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 func printSnapshot(snapshot *structure.Snapshot) {

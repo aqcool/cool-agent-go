@@ -15,11 +15,11 @@ Session 交给 ingestor；ingestor 只选择尚未摄取且非空的 user/assist
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memorymem0 "trpc.group/trpc-go/trpc-agent-go/memory/mem0"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memorymem0 "github.com/aqcool/cool-agent-go/memory/mem0"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 mem0Svc, err := memorymem0.NewService(
@@ -125,8 +125,8 @@ import (
     "context"
     "time"
 
-    memorymem0 "trpc.group/trpc-go/trpc-agent-go/memory/mem0"
-    "trpc.group/trpc-go/trpc-agent-go/session"
+    memorymem0 "github.com/aqcool/cool-agent-go/memory/mem0"
+    "github.com/aqcool/cool-agent-go/session"
 )
 
 func newProceduralMemoryService() (*memorymem0.Service, error) {

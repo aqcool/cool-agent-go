@@ -14,7 +14,7 @@ import (
 	"errors"
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // DeleteByFilter deletes documents according to the supplied options.

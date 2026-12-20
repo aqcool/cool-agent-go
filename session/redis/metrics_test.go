@@ -14,12 +14,12 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
+	ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
-	ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
 )
 
 // resetOperationCounters resets the package-level sync.Once and counters

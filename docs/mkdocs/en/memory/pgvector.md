@@ -16,8 +16,8 @@ postgres://<user>:<password>@db.example.com:5432/dbname?sslmode=verify-full&sslr
 import (
     "os"
 
-    openaiembedder "trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/openai"
-    memorypgvector "trpc.group/trpc-go/trpc-agent-go/memory/pgvector"
+    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
+    memorypgvector "github.com/aqcool/cool-agent-go/memory/pgvector"
 )
 
 embedder := openaiembedder.New(openaiembedder.WithModel("text-embedding-3-small"))
@@ -89,7 +89,7 @@ CREATE TABLE public.memories (
 `WithSkipDBInit(true)` skips the extension, table, indexes, trigger function,
 trigger, and full-text backfill. Provision all of them before starting the
 service; use
-[`memory/pgvector/init.go`](https://github.com/trpc-group/trpc-agent-go/blob/main/memory/pgvector/init.go)
+[`memory/pgvector/init.go`](https://github.com/aqcool/cool-agent-go/blob/main/memory/pgvector/init.go)
 as the authoritative DDL, including custom HNSW parameters.
 
 **Resource cleanup**: Call `Close()` method to release database connection:

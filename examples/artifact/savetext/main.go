@@ -14,8 +14,8 @@ import (
 	"flag"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 func main() {
@@ -23,7 +23,7 @@ func main() {
 	modelName := flag.String("model", "deepseek-v4-flash", "Model name to use")
 	flag.Parse()
 	a := newLogQueryAgent("log_app", "log_agent", *modelName)
-	// Ensure runner resources are cleaned up (trpc-agent-go >= v0.5.0)
+	// Ensure runner resources are cleaned up (cool-agent-go >= v0.5.0)
 	defer a.runner.Close()
 	userMessage := []string{
 		"Calculate 123 + 456 * 789",

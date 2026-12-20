@@ -25,8 +25,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	ci "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/codeinterpreter"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	ci "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/codeinterpreter"
 )
 
 func TestOptions(t *testing.T) {

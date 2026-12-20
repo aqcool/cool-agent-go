@@ -166,7 +166,7 @@ type Server struct {
 embedding text:
 {
   "comment": "Server is a tRPC server.\nOne process, one server. A server may offer one or more services.",
-  "file_path": "/tmp/trpc-agent-go-repo-483441217/server/server.go",
+  "file_path": "/tmp/cool-agent-go-repo-483441217/server/server.go",
   "full_name": "trpc.group/trpc-go/trpc-go/server.Server",
   "id": "trpc.group/trpc-go/trpc-go/server.Server",
   "name": "Server",
@@ -185,10 +185,10 @@ trpc_agent_go_file_name: server.go
 trpc_agent_go_file_path: server/server.go
 trpc_agent_go_file_size: 3973
 trpc_agent_go_modified_at: 2026-04-13 07:10:51.28049578 +0000 UTC
-trpc_agent_go_repo_path: /tmp/trpc-agent-go-repo-483441217
+trpc_agent_go_repo_path: /tmp/cool-agent-go-repo-483441217
 trpc_agent_go_source: repo
 trpc_agent_go_source_name: AST Multi-language Repository
-trpc_agent_go_uri: file:///tmp/trpc-agent-go-repo-483441217/server/server.go
+trpc_agent_go_uri: file:///tmp/cool-agent-go-repo-483441217/server/server.go
 trpc_ast_comment: Server is a tRPC server.
 One process, one server. A server may offer one or more services.
 trpc_ast_file_path: server/server.go

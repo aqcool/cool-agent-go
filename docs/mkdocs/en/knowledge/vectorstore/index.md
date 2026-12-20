@@ -1,12 +1,12 @@
 # Vector Store
 
-> **Example Code**: [examples/knowledge/vectorstores](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores)
+> **Example Code**: [examples/knowledge/vectorstores](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores)
 
 Vector store is the core component of the Knowledge system, responsible for storing and retrieving vector representations of documents.
 
 ## Supported Vector Stores
 
-trpc-agent-go supports multiple vector store implementations:
+cool-agent-go supports multiple vector store implementations:
 
 | Vector Store | Description |
 |--------------|-------------|

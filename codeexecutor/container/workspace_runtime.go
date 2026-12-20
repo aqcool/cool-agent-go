@@ -25,14 +25,14 @@ import (
 	"strings"
 	"time"
 
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 	tcontainer "github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/pkg/stdcopy"
 	archive "github.com/moby/go-archive"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 const (

@@ -12,7 +12,7 @@ package knowledge
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
 )
 
 // GraphKnowledge is a knowledge base with graph-native query capabilities.

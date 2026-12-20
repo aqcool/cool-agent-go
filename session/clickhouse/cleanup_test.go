@@ -16,8 +16,8 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 	"github.com/stretchr/testify/assert"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
 )
 
 func TestService_Cleanup_SoftDeleteExpired(t *testing.T) {

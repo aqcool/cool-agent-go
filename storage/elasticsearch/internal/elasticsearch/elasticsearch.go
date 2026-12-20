@@ -11,7 +11,7 @@
 package elasticsearch
 
 import (
-	ielasticsearch "trpc.group/trpc-go/trpc-agent-go/internal/storage/elasticsearch"
+	ielasticsearch "github.com/aqcool/cool-agent-go/internal/storage/elasticsearch"
 )
 
 // Client is the Elasticsearch client interface.

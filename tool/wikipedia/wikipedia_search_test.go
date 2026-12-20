@@ -23,7 +23,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool/wikipedia/internal/client"
+	"github.com/aqcool/cool-agent-go/tool/wikipedia/internal/client"
 )
 
 func TestWikiSearchTool_Search_Success(t *testing.T) {

@@ -1,10 +1,10 @@
 # MCP Tool Example
 
-This example demonstrates how trpc-agent-go supports MCP (Model-Client-Protocol) tools, showcasing both STDIO, SSE, and Streamable HTTP implementations for building intelligent AI assistants.
+This example demonstrates how cool-agent-go supports MCP (Model-Client-Protocol) tools, showcasing both STDIO, SSE, and Streamable HTTP implementations for building intelligent AI assistants.
 
 ## What are MCP Tools?
 
-The trpc-agent-go framework provides built-in support for MCP tools with these key capabilities:
+The cool-agent-go framework provides built-in support for MCP tools with these key capabilities:
 
 - **🔄 Multiple Tool Types**: Native support for Function tools, STDIO MCP tools, SSE MCP tools, and Streamable HTTP tools
 - **🌊 Streaming Responses**: Real-time character-by-character response generation
@@ -129,7 +129,7 @@ sseToolSet := mcp.NewMCPToolSet(
         ServerURL: "http://localhost:8080/sse", // SSE server URL
         Timeout:   10 * time.Second,
         Headers: map[string]string{             // Optional headers
-            "User-Agent": "trpc-agent-go/1.0.0",
+            "User-Agent": "cool-agent-go/1.0.0",
         },
     },
     mcp.WithToolFilterFunc(tool.NewIncludeToolNamesFilter("sse_recipe", "sse_health_tip")),
@@ -144,7 +144,7 @@ sseToolSet := mcp.NewMCPToolSet(
         }),
         // other mcp options.
         // tmcp.WithHTTPHeaders(http.Header{
-        //     "User-Agent": []string{"trpc-agent-go/1.0.0"},
+        //     "User-Agent": []string{"cool-agent-go/1.0.0"},
         // }),
     ),
 )
@@ -173,7 +173,7 @@ streamableToolSet := mcp.NewMCPToolSet(
         tmcp.WithSimpleRetry(3),
         // other mcp options.
         // tmcp.WithHTTPHeaders(http.Header{
-        //     "User-Agent": []string{"trpc-agent-go/1.0.0"},
+        //     "User-Agent": []string{"cool-agent-go/1.0.0"},
         // }),
     ),
 )
@@ -203,7 +203,7 @@ llmAgent := llmagent.New(
 
 ## Retry Mechanism for Network Tools
 
-The trpc-agent-go framework provides automatic retry functionality for MCP tools to handle temporary network failures. This feature is available for network-based transports (Streamable HTTP and SSE), but not for STDIO transport due to its process-based nature.
+The cool-agent-go framework provides automatic retry functionality for MCP tools to handle temporary network failures. This feature is available for network-based transports (Streamable HTTP and SSE), but not for STDIO transport due to its process-based nature.
 
 ### Simple Retry Configuration
 
@@ -264,7 +264,7 @@ import (
 
 ## Session Reconnection for MCP Tools
 
-The trpc-agent-go framework provides automatic session reconnection to handle server restarts and session expiration. When enabled, the session manager automatically recreates the MCP session when detecting connection failures.
+The cool-agent-go framework provides automatic session reconnection to handle server restarts and session expiration. When enabled, the session manager automatically recreates the MCP session when detecting connection failures.
 
 **Per-Operation Strategy**: Each tool call gets independent reconnection attempts. If one call exhausts its attempts, the next call starts fresh with full attempts again.
 

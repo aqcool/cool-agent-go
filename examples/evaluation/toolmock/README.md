@@ -34,7 +34,7 @@ data/
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/toolmock
+cd cool-agent-go/examples/evaluation/toolmock
 OPENAI_API_KEY=sk-... go run . \
   -data-dir "./data" \
   -output-dir "./output" \

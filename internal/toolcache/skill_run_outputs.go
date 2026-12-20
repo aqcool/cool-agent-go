@@ -19,8 +19,8 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 const stateKeySkillRunOutputFiles = "tool:skill_run:output_files"

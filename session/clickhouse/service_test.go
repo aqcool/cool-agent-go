@@ -17,9 +17,9 @@ import (
 	"time"
 
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"github.com/aqcool/cool-agent-go/session"
+	storage "github.com/aqcool/cool-agent-go/storage/clickhouse"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/clickhouse"
 )
 
 func TestNewService(t *testing.T) {

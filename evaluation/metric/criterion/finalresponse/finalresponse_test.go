@@ -14,14 +14,14 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	criterionlength "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/length"
+	criterionrouge "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/rouge"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	criterionxml "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/xml"
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	criterionlength "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/length"
-	criterionrouge "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/rouge"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	criterionxml "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/xml"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 // TestFinalResponseCriterion_JSONRoundTrip verifies JSON marshal and unmarshal behavior for the criterion.

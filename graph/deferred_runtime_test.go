@@ -15,17 +15,17 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	checkpointinmemory "github.com/aqcool/cool-agent-go/graph/checkpoint/inmemory"
+	"github.com/aqcool/cool-agent-go/internal/agenttoolgraph"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
+	agenttool "github.com/aqcool/cool-agent-go/tool/agent"
+	"github.com/aqcool/cool-agent-go/tool/deferred"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	checkpointinmemory "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/inmemory"
-	"trpc.group/trpc-go/trpc-agent-go/internal/agenttoolgraph"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
-	"trpc.group/trpc-go/trpc-agent-go/tool/deferred"
 )
 
 func TestDeferredAgentToolGraphInterruptResume(t *testing.T) {

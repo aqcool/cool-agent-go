@@ -1,6 +1,6 @@
 # Memory (In-Memory Vector Store)
 
-> **Example Code**: [examples/knowledge/vectorstores/inmemory](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/inmemory)
+> **Example Code**: [examples/knowledge/features/batch-embedding](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding)
 
 In-memory vector store is the simplest implementation, suitable for development testing and small-scale data scenarios.
 
@@ -8,8 +8,8 @@ In-memory vector store is the simplest implementation, suitable for development 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectorinmemory "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/inmemory"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
 
 memVS := vectorinmemory.New()

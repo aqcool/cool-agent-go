@@ -21,10 +21,10 @@ import (
 	"text/tabwriter"
 	"time"
 
-	tgch "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/channel/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/pairing"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	tgch "github.com/aqcool/cool-agent-go/openclaw/internal/channel/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/pairing"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const (

@@ -1,6 +1,6 @@
 # ChromaDB
 
-> **示例代码**: [examples/knowledge/vectorstores/chroma](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/chroma)
+> **示例代码**: [examples/knowledge/vectorstores/chroma](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/chroma)
 
 [Chroma](https://docs.trychroma.com/) 是一个开源向量数据库。`knowledge/vectorstore/chroma` 通过 Chroma v2 REST API 实现 `vectorstore.VectorStore`，要求 Chroma 1.5.3 或更高版本。
 
@@ -10,8 +10,8 @@
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    chroma "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/chroma"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    chroma "github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma"
 )
 
 chromaVS, err := chroma.New(ctx,

@@ -11,7 +11,7 @@
 package barrier
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 // StateKeyBarrier is the invocation state key used by internal barrier flag.

@@ -81,7 +81,7 @@ state and append history in one transaction.
 ## Basic Configuration
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/mongodb"
+import "github.com/aqcool/cool-agent-go/session/mongodb"
 
 sessionService, err := mongodb.NewService(
     mongodb.WithMongoClientURI("mongodb://user:password@localhost:27017/?replicaSet=rs0"),
@@ -93,8 +93,8 @@ sessionService, err := mongodb.NewService(
 
 ```go
 import (
-    storagemongodb "trpc.group/trpc-go/trpc-agent-go/storage/mongodb"
-    sessionmongodb "trpc.group/trpc-go/trpc-agent-go/session/mongodb"
+    storagemongodb "github.com/aqcool/cool-agent-go/storage/mongodb"
+    sessionmongodb "github.com/aqcool/cool-agent-go/session/mongodb"
 )
 
 storagemongodb.RegisterMongoDBInstance("my-mongodb-instance",

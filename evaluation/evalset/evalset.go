@@ -13,7 +13,7 @@ package evalset
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
 )
 
 // EvalSet represents a collection of evaluation cases.

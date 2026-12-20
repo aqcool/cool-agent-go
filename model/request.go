@@ -16,8 +16,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/structuredoutput"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/internal/structuredoutput"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 // Role represents the role of a message author.
@@ -511,7 +511,7 @@ type GenerationConfig struct {
 	// expose it (e.g. DeepSeek v4 via the "thinking" object, Claude / Gemini
 	// via the OpenAI-compatible API).
 	//
-	// When left nil, trpc-agent-go does NOT emit any thinking-toggle field
+	// When left nil, cool-agent-go does NOT emit any thinking-toggle field
 	// in the outgoing request, so the provider's server-side default takes
 	// effect (DeepSeek v4 defaults to "enabled"). Set to *true / *false to
 	// force a specific behavior. Anthropic adaptive-thinking models map *true

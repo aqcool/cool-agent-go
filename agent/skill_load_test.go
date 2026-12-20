@@ -14,7 +14,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 func TestWithSkillLoadsCopiesInputAndCloneDoesNotInherit(t *testing.T) {

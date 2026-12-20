@@ -13,7 +13,7 @@ package sqlitevec
 import (
 	"fmt"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
 )
 
 const (

@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
+	"github.com/aqcool/cool-agent-go/artifact"
 )
 
 // FileHasUserNamespace checks if the filename has a user namespace.

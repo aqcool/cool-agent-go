@@ -12,7 +12,7 @@ package agent
 import (
 	"encoding/json"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 type handoffTool struct {

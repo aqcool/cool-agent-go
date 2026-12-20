@@ -17,7 +17,7 @@ import (
 	"strings"
 	"testing"
 
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/chroma"
+	storage "github.com/aqcool/cool-agent-go/storage/chroma"
 )
 
 func testOptions(opts ...Option) options {

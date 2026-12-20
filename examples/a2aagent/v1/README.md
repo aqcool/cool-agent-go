@@ -6,7 +6,7 @@ server adapter. It includes two client cases:
 - `client` uses the Agent adapter for session-aware chat.
 - `taskclient` uses the A2A client directly to exercise retained Task APIs.
 
-The server creates a trpc-agent-go Runner with an in-memory session service,
+The server creates a cool-agent-go Runner with an in-memory session service,
 then exposes it through `WithRunner` and an explicit Agent Card. Requests with
 the same user and session ID share conversation context even though the default
 A2A task manager retains Tasks only for the lifetime of each request. Pass

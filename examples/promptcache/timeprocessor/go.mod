@@ -1,10 +1,10 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/promptcache/timeprocessor
+module github.com/aqcool/cool-agent-go/examples/promptcache/timeprocessor
 
 go 1.24.6
 
-replace trpc.group/trpc-go/trpc-agent-go => ../../../
+replace github.com/aqcool/cool-agent-go => ../../../
 
-require trpc.group/trpc-go/trpc-agent-go v1.13.0
+require github.com/aqcool/cool-agent-go v1.13.0
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect

@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 )
 
 func strPtr(s string) *string { return &s }

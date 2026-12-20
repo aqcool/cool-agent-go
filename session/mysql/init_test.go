@@ -17,11 +17,11 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	agentlog "github.com/aqcool/cool-agent-go/log"
 	"github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	agentlog "trpc.group/trpc-go/trpc-agent-go/log"
 )
 
 func datetimePrecisionForType(dataType string) any {

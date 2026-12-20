@@ -17,7 +17,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 func TestReplyFileCandidates_RecognizesExplicitPaths(t *testing.T) {

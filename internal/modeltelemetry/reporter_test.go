@@ -20,13 +20,13 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	semconvmetrics "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/metrics"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
-	telemetrytrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/agent"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	semconvmetrics "github.com/aqcool/cool-agent-go/telemetry/semconv/metrics"
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
+	telemetrytrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 type testModel struct {

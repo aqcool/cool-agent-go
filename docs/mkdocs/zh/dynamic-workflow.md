@@ -62,11 +62,11 @@ Agent。
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/dynamicworkflow"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/dynamicworkflow"
 )
 
 // 根 Agent 和 workflow 内的子 Agent 可以共用同一个模型实例。
@@ -140,7 +140,7 @@ root := llmagent.New(
 可以通过 `skill_load` 的 `docs` 或 `include_all_docs` 请求；应保持概览简短，避免无关请求
 承担完整参考资料的 context 成本。
 
-[Dynamic Workflow 与 Skills 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/skills)
+[Dynamic Workflow 与 Skills 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/skills)
 同时展示了一个带代码形状的有界循环和一个只有流程文字的并行分析配方。workflow
 仍然是面向当前请求生成的：Skill 贡献可复用的判断和约束，模型负责适配角色、输入、
 标准和输出。
@@ -499,7 +499,7 @@ OS sandbox 仍然运行在宿主机上，并会开放启动 Python 所需的平�
 `Runtime`。
 
 可运行代码见
-[Sandbox Dynamic Workflow 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/sandbox)：
+[Sandbox Dynamic Workflow 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/sandbox)：
 生成的 workflow 在 managed sandbox 中运行，子 Agent 工具与事件仍留在 Go 框架内。
 
 生成的 workflow 代码应该调用宿主工具，而不是直接调用 HTTP API。认证、授权、
@@ -516,7 +516,7 @@ OS sandbox 仍然运行在宿主机上，并会开放启动 Python 所需的平�
 默认不要向同一个根 Agent 同时暴露 `execute_tool_code` 和 `run_workflow`。
 两者都是代码编排路径，同时暴露会增加模型选择难度。
 
-完整可运行代码见 [Dynamic Workflow 基础示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/basic)。
+完整可运行代码见 [Dynamic Workflow 基础示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/basic)。
 
 ## 后续计划：文件化 workflow
 

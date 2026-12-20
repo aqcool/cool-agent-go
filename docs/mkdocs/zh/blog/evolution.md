@@ -1,10 +1,10 @@
-# tRPC-Agent-Go Evolution：Agent 自进化的在线学习、离线优化与评测
+# Cool Agent Go Evolution：Agent 自进化的在线学习、离线优化与评测
 
-当 Agent 从“把这一次做完”走向“下一次做得更好”，系统还需要保存做事的方法：工具怎样组合、失败怎样恢复、结果怎样验收。Evolution 把执行过程整理成 Skill，再通过评测、审批、发布和回滚，让后续任务可以复用这些方法。本文从 Hermes Agent 的程序性记忆出发，介绍 tRPC-Agent-Go 在线学习与离线优化的原理、接入方式，以及 SkillCraft Benchmark 如何判断一个候选应该被接受还是拒绝。
+当 Agent 从“把这一次做完”走向“下一次做得更好”，系统还需要保存做事的方法：工具怎样组合、失败怎样恢复、结果怎样验收。Evolution 把执行过程整理成 Skill，再通过评测、审批、发布和回滚，让后续任务可以复用这些方法。本文从 Hermes Agent 的程序性记忆出发，介绍 Cool Agent Go 在线学习与离线优化的原理、接入方式，以及 SkillCraft Benchmark 如何判断一个候选应该被接受还是拒绝。
 
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go) 是面向 Go 语言的开源 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。欢迎在 GitHub 上 Star、试用并参与共建。
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go) 是面向 Go 语言的开源 Agent 框架，提供工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。欢迎在 GitHub 上 Star、试用并参与共建。
 >
-> 版本要求：本文使用的 Evolution API 需要 tRPC-Agent-Go **v1.11.0 及以上版本**。
+> 版本要求：本文使用的 Evolution API 需要 Cool Agent Go **v1.11.0 及以上版本**。
 
 ![Evolution 漫画：从一次执行到下一次复用](../../assets/img/blog/evolution/comic_banner.png)
 
@@ -14,11 +14,11 @@
 
 这正是 Agent 自进化要解决的问题：从一次执行中找出稳定、可复用的部分，整理成后续任务能够主动加载的 Skill。否则，Session 一旦结束，这次试错得到的方法就很难再被利用。这里被创建和修改的始终是 Skill，线上模型的权重不会随任务执行而改变。
 
-tRPC-Agent-Go Evolution 为此提供了两种方式。在线学习在真实任务结束后异步检查本次执行，找出用户纠错、错误恢复和多步工具调用中值得保存的方法；离线优化使用一组可重复执行的样本，反复改写并比较一份既定 Skill，最后再用预留样本独立评测。两种方式产生的候选都可以进入后续的自动检查、人工审批、发布和回滚流程。
+Cool Agent Go Evolution 为此提供了两种方式。在线学习在真实任务结束后异步检查本次执行，找出用户纠错、错误恢复和多步工具调用中值得保存的方法；离线优化使用一组可重复执行的样本，反复改写并比较一份既定 Skill，最后再用预留样本独立评测。两种方式产生的候选都可以进入后续的自动检查、人工审批、发布和回滚流程。
 
 配套的 [trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark) 分三步检查效果：产生了 Skill，后续任务是否真的更好？在开发数据上得分更高的候选，在未见样本上是否仍然有效？通过独立评测以后，放回完整 Evolution 运行流程，收益是否依然存在？
 
-全文先用 Hermes Agent 解释程序性记忆，再依次介绍 tRPC-Agent-Go 的在线学习、离线优化、接入方式和 SkillCraft Benchmark。核心结论是：
+全文先用 Hermes Agent 解释程序性记忆，再依次介绍 Cool Agent Go 的在线学习、离线优化、接入方式和 SkillCraft Benchmark。核心结论是：
 
 > Agent 自进化把执行过程中学到的方法写成 Skill，再根据检查和评测结果决定是否供后续任务使用。
 
@@ -36,13 +36,13 @@ tRPC-Agent-Go Evolution 为此提供了两种方式。在线学习在真实任�
 | Session Search | 过去对话和工具执行的原始证据 | “上次错误的原文是什么？” |
 | Skill | 一类任务的稳定流程、工具顺序和避坑方法 | “再遇到这类任务，应该怎样完成？” |
 
-这里的 Session Search 指 Hermes 查询历史会话和工具调用记录的能力；本文后面讨论 tRPC-Agent-Go 时，重点放在 Memory 与 Skill 的区别。
+这里的 Session Search 指 Hermes 查询历史会话和工具调用记录的能力；本文后面讨论 Cool Agent Go 时，重点放在 Memory 与 Skill 的区别。
 
 假如 Agent 把那次天气任务原样写进 Memory，未来找回来的只是一段故事：当时查了北京、上海和深圳，用了哪些参数，遇到了哪次超时。Skill 要做的事情更难一些。它要去掉城市名、临时路径和偶然数字，只留下可以迁移到其他任务的结构：先完成地理编码，再按统一时区取数；个别城市失败时局部重试，不要整批重跑；生成报告前检查城市集合是否完整。
 
 这种“知道怎样做”的记忆，在认知科学里常被称为 procedural memory，也就是程序性记忆。系统应该优先保证保存下来的方法准确、可复用，而不是不断增加原始对话记录。
 
-Hermes 的 Skill 还采用 progressive disclosure，也就是“渐进式披露”。模型一开始只看到 Skill 的索引和简介；判断某条 Skill 与当前任务有关后，再用 `skill_view(name)` 加载完整正文；正文如果引用了额外材料，再继续读取具体 reference。这样既不会把整个 Skill 库塞进每轮 prompt，也不会因为节省上下文而让 Agent 完全看不到已有经验。tRPC-Agent-Go 的 `skill_load` 采用的也是同一类思路：先让 Agent 知道有哪些能力，需要时再读正文。
+Hermes 的 Skill 还采用 progressive disclosure，也就是“渐进式披露”。模型一开始只看到 Skill 的索引和简介；判断某条 Skill 与当前任务有关后，再用 `skill_view(name)` 加载完整正文；正文如果引用了额外材料，再继续读取具体 reference。这样既不会把整个 Skill 库塞进每轮 prompt，也不会因为节省上下文而让 Agent 完全看不到已有经验。Cool Agent Go 的 `skill_load` 采用的也是同一类思路：先让 Agent 知道有哪些能力，需要时再读正文。
 
 有了可读的 Skill，还要回答谁来写。Hermes 允许前台 Agent 在复杂任务完成后直接调用 `skill_manage`，保存刚刚走通的流程；如果实际加载的 Skill 过时或缺少关键步骤，也可以当场修改。这种方式能够利用完整的任务上下文，但写 Skill 会消耗当前任务的 token 和时间，而且前台 Agent 未必每次都会主动执行。
 
@@ -62,17 +62,17 @@ flowchart LR
 
 Hermes 的做法可以概括为：Agent 完成任务后，把可复用的方法整理成程序性记忆。不过，Hermes 更偏个人或单机运行环境；把同样的做法放进服务端框架，还要处理更多问题。多个应用和用户是否共享 Skill？自动 Reviewer 能不能覆盖人工维护的 Skill？失败任务产生的候选是否允许发布？两个 Reviewer 同时创建近义 Skill 怎么办？谁负责批准、记录和回滚？
 
-tRPC-Agent-Go 在设计 Evolution 时，也重新思考过“程序性记忆应该存在哪里”。早期方案还没有独立的 Evolution Service；沿着经典记忆分类，这条链路曾尝试在语义记忆和情景记忆之外，把任务方法作为第三类 Memory 保存。概念上很顺：既然“用户偏好什么”和“过去发生过什么”可以成为数据库里的一条记忆，那么“这类任务应该怎样做”似乎也可以。
+Cool Agent Go 在设计 Evolution 时，也重新思考过“程序性记忆应该存在哪里”。早期方案还没有独立的 Evolution Service；沿着经典记忆分类，这条链路曾尝试在语义记忆和情景记忆之外，把任务方法作为第三类 Memory 保存。概念上很顺：既然“用户偏好什么”和“过去发生过什么”可以成为数据库里的一条记忆，那么“这类任务应该怎样做”似乎也可以。
 
-接入应用以后，Memory 记录与 Skill 文档的差异显现出来。Memory 适合保存可以独立查询的数据库记录，方法却往往是一份有顺序、有适用条件、有结果检查和失败处理的完整说明；把它拆成若干记录，容易丢掉步骤之间的关系，整段保存又会变成一条过长的事实。Skill 更适合保存这种方法：它是一份可读、可编辑、可按需加载，也能引用补充材料的文档。因此，tRPC-Agent-Go 改为用 Skill 保存程序性记忆。Evolution Service 负责从执行记录生成 Skill，并完成评测、发布和回滚。
+接入应用以后，Memory 记录与 Skill 文档的差异显现出来。Memory 适合保存可以独立查询的数据库记录，方法却往往是一份有顺序、有适用条件、有结果检查和失败处理的完整说明；把它拆成若干记录，容易丢掉步骤之间的关系，整段保存又会变成一条过长的事实。Skill 更适合保存这种方法：它是一份可读、可编辑、可按需加载，也能引用补充材料的文档。因此，Cool Agent Go 改为用 Skill 保存程序性记忆。Evolution Service 负责从执行记录生成 Skill，并完成评测、发布和回滚。
 
-tRPC-Agent-Go Evolution 明确定义了 Skill 的生成、检查、审批、发布和回滚流程，不再只靠 prompt 要求 Agent 自觉执行。
+Cool Agent Go Evolution 明确定义了 Skill 的生成、检查、审批、发布和回滚流程，不再只靠 prompt 要求 Agent 自觉执行。
 
 ---
 
 ## 二、Evolution 创建和修改的是 Skill
 
-“自进化”这个词容易引起误解，所以先说明范围。**tRPC-Agent-Go Evolution 管理模型之外的 Skill，不修改模型权重。** Session 继续保存当前任务的上下文，Memory 继续保存跨会话事实，Summary 继续压缩长对话；Evolution 负责创建、优化、发布和回滚 Skill。
+“自进化”这个词容易引起误解，所以先说明范围。**Cool Agent Go Evolution 管理模型之外的 Skill，不修改模型权重。** Session 继续保存当前任务的上下文，Memory 继续保存跨会话事实，Summary 继续压缩长对话；Evolution 负责创建、优化、发布和回滚 Skill。
 
 | 能力 | 保存什么 | 在什么时候发挥作用 |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ Holdout 之所以能检验未见任务，是因为它此前没有参与任何修
 
 ### GEPA 如何一步步改进 Skill
 
-tRPC-Agent-Go 的内置离线优化借鉴了 [GEPA（Genetic-Pareto）](https://arxiv.org/abs/2507.19457) 的思路。可以把它理解成反复进行的小步试改：从已有版本中选一份作为本轮起点，只改其中一处，再用任务得分判断这次修改是否值得保留。实验开始时，系统先把初始 Skill 放进候选池；这里的候选池，就是目前保留下来、后续仍可能继续修改的版本集合。
+Cool Agent Go 的内置离线优化借鉴了 [GEPA（Genetic-Pareto）](https://arxiv.org/abs/2507.19457) 的思路。可以把它理解成反复进行的小步试改：从已有版本中选一份作为本轮起点，只改其中一处，再用任务得分判断这次修改是否值得保留。实验开始时，系统先把初始 Skill 放进候选池；这里的候选池，就是目前保留下来、后续仍可能继续修改的版本集合。
 
 ```mermaid
 flowchart TB
@@ -254,11 +254,11 @@ flowchart TB
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/evolution"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/skill"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/evolution"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/skill"
 )
 
 func main() {
@@ -594,7 +594,7 @@ flowchart LR
 
 ## 八、写在最后：让后续任务复用经过验证的方法
 
-Hermes Agent 和 tRPC-Agent-Go 都尝试在任务结束后保存可复用的方法。Hermes 展示了个人 Agent 怎样积累程序性记忆；tRPC-Agent-Go 进一步处理服务端需要面对的问题，包括用户和应用隔离、候选评测、人工审批、版本发布和回滚。
+Hermes Agent 和 Cool Agent Go 都尝试在任务结束后保存可复用的方法。Hermes 展示了个人 Agent 怎样积累程序性记忆；Cool Agent Go 进一步处理服务端需要面对的问题，包括用户和应用隔离、候选评测、人工审批、版本发布和回滚。
 
 在线学习和离线优化解决不同问题，可以单独使用，也可以组合。在线学习从真实任务中发现个性化需求、少见错误和用户纠正，但单次执行不足以证明一种方法普遍有效；离线优化可以在相同任务和评分规则下反复比较版本，但无法完整复制生产中的任务顺序和运行时波动。接入方可以通过版本、Gate 和审批流程检查候选，并控制它何时可以供 Agent 使用。
 
@@ -609,12 +609,12 @@ SkillCraft 的两轮实验给出了同一个提醒：写出一份看起来更好
 - Hermes Agent：[github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
 - Hermes Skills：[Skills — procedural memory](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)
 - Hermes Skill Curator：[Skill Curator](https://hermes-agent.nousresearch.com/docs/user-guide/features/curator)
-- tRPC-Agent-Go：[github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
-- Evolution 源码：[trpc-agent-go/evolution](https://github.com/trpc-group/trpc-agent-go/tree/main/evolution)
-- Offline Optimizer 源码：[trpc-agent-go/evolution/optimization](https://github.com/trpc-group/trpc-agent-go/tree/main/evolution/optimization)
+- Cool Agent Go：[github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
+- Evolution 源码：[cool-agent-go/evolution](https://github.com/aqcool/cool-agent-go/tree/main/evolution)
+- Offline Optimizer 源码：[cool-agent-go/evolution/optimization](https://github.com/aqcool/cool-agent-go/tree/main/evolution/optimization)
 - GEPA 论文：[GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457)
-- Evolution 示例：[trpc-agent-go/examples/evolution](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evolution)
-- Evolution 使用文档：[Evolution（Agent 自学习）](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/evolution.md)
+- Evolution 示例：[cool-agent-go/examples/evolution](https://github.com/aqcool/cool-agent-go/tree/main/examples/evolution)
+- Evolution 使用文档：[Evolution（Agent 自学习）](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/evolution.md)
 - Benchmark 仓库：[github.com/trpc-group/trpc-agent-go-benchmark](https://github.com/trpc-group/trpc-agent-go-benchmark)
 - 在线 SkillCraft 报告：[基于 SkillCraft 基准的 Agent 自进化评估](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/REPORT.zh_CN.md)
 - 离线优化报告：[基于 SkillCraft 的反思式技能优化评估](https://github.com/trpc-group/trpc-agent-go-benchmark/blob/main/skillcraft/results/gepa_reflective_optimization/REPORT.zh_CN.md)

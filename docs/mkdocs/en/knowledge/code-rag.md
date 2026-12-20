@@ -2,9 +2,9 @@
 
 > **Beta**: Code RAG (repo source + AST parsing + the `code_search` / `code_graph_*` retrieval tools) is currently in Beta; its API and behavior may change.
 
-> **Example Code**: [code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine) · [graphrag](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/graphrag) · [ast](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/sources/ast)
+> **Example Code**: [code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine) · [graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag) · [ast](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/ast)
 
-trpc-agent-go provides a set of **code knowledge base (Code RAG)** capabilities: it parses a code repository into structured semantic units, stores them in a vector store (optionally a graph store), and lets an agent query code the way it queries docs — instead of grepping raw text.
+cool-agent-go provides a set of **code knowledge base (Code RAG)** capabilities: it parses a code repository into structured semantic units, stores them in a vector store (optionally a graph store), and lets an agent query code the way it queries docs — instead of grepping raw text.
 
 ## Capabilities
 
@@ -35,9 +35,9 @@ The repo source is the data entry point of a code knowledge base: it owns the fr
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    reposource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
 )
 
 repoSrc := reposource.New(
@@ -91,9 +91,9 @@ That is, if both `Commit` and `Branch` are provided, `Commit` is checked out.
 
 ### Scan Scope Control
 
-- [`WithFileExtensions`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file extensions are scanned
-- [`WithSkipDirs`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) — controls which directory names are skipped
-- [`WithSkipSuffixes`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file suffixes are skipped
+- [`WithFileExtensions`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file extensions are scanned
+- [`WithSkipDirs`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which directory names are skipped
+- [`WithSkipSuffixes`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file suffixes are skipped
 - `Repository.Subdir` — restricts scanning to a subdirectory within the repository
 
 Example: scan only Go and Markdown files under `server/`:
@@ -178,7 +178,7 @@ For Python files, chunking follows the same approach at Class / Function / Metho
 
 ## Code Retrieval
 
-> **Example Code**: [examples/knowledge/features/code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine)
+> **Example Code**: [examples/knowledge/features/code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine)
 
 Once the repo source has ingested code into AST semantic entities, an agent retrieves those entities through knowledge tools. The framework ships two kinds of code retrieval tools:
 
@@ -191,7 +191,7 @@ For most "where is this code / who implements X / where does this error come fro
 
 ### code_search: AST-aware Semantic Code Search
 
-[`NewCodeSearchTool`](https://github.com/trpc-group/trpc-agent-go/blob/main/knowledge/tool/codesearchtool.go) builds a code-oriented search tool on top of a plain vector store (no graph database required), with the default tool name `code_search`. On top of generic search it adds three code-specific behaviors:
+[`NewCodeSearchTool`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/tool/codesearchtool.go) builds a code-oriented search tool on top of a plain vector store (no graph database required), with the default tool name `code_search`. On top of generic search it adds three code-specific behaviors:
 
 - **Exposes AST metadata dimensions**: the agent can filter precisely on fields such as `trpc_ast_repo_name` / `trpc_ast_scope` / `trpc_ast_type` / `trpc_ast_full_name` / `trpc_ast_package` / `trpc_ast_file_path`.
 - **Supports literal search**: embedding text is built only from structured semantic fields (name / signature / comment, etc.) and does NOT contain the concrete code body. For exact error strings, SQL, HTTP paths, or specific API calls, match against `content` with `like` instead of relying on the semantic query alone.
@@ -201,21 +201,21 @@ For most "where is this code / who implements X / where does this error come fro
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    "github.com/aqcool/cool-agent-go/knowledge/source"
+    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // 1. Repo source (set Description — code_search puts it into the tool description)
 repoSrc := repo.New(
     repo.WithRepository(repo.Repository{
-        URL:         "https://github.com/trpc-group/trpc-agent-go",
+        URL:         "https://github.com/aqcool/cool-agent-go",
         Branch:      "main",
-        RepoName:    "trpc-agent-go",
+        RepoName:    "cool-agent-go",
         Description: "tRPC agent framework for Go.",
     }),
     repo.WithFileExtensions([]string{".go", ".md"}),
@@ -260,11 +260,11 @@ ag := llmagent.New(
 
 #### Reuse via MCP
 
-`code_search` is a standard `CallableTool`, so it can be wrapped into an MCP server to let Cursor, Augment, or another trpc-agent-go runner share the exact same AST code search pipeline. See the full example (local agent direct call + MCP server + Augment comparison) at [examples/knowledge/features/code_context_engine](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/code_context_engine).
+`code_search` is a standard `CallableTool`, so it can be wrapped into an MCP server to let Cursor, Augment, or another cool-agent-go runner share the exact same AST code search pipeline. See the full example (local agent direct call + MCP server + Augment comparison) at [examples/knowledge/features/code_context_engine](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine).
 
 ### code_graph_*: Code Graph Retrieval (GraphRAG, Advanced)
 
-> **Example Code**: [examples/knowledge/features/graphrag](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/features/graphrag)
+> **Example Code**: [examples/knowledge/features/graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag)
 
 Beyond vector retrieval (embedding + vector store), the repo source also supports storing structural code relationships as a graph. AST readers extract edges between entities during parsing. Combined with a graph database (Apache AGE), this enables structural code navigation.
 
@@ -287,13 +287,13 @@ Beyond vector retrieval (embedding + vector store), the repo source also support
 
 ```go
 import (
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang"
-    _ "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    agegraphstore "trpc.group/trpc-go/trpc-agent-go/knowledge/graphstore/age"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/source/repo"
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/pgvector"
-    knowledgetool "trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
+    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
+    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
+    "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
+    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 )
 
 // 1. Configure repo source

@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"runtime/debug"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/service"
-	"trpc.group/trpc-go/trpc-agent-go/log"
+	"github.com/aqcool/cool-agent-go/evaluation/service"
+	"github.com/aqcool/cool-agent-go/log"
 )
 
 func wrapCallbackError(point string, idx int, name string, err error) error {

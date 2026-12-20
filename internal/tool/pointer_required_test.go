@@ -14,8 +14,8 @@ import (
 	"reflect"
 	"testing"
 
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
 	"github.com/stretchr/testify/require"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
 )
 
 // Regression: when the request type is a pointer, required fields from the

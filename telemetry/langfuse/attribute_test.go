@@ -12,8 +12,8 @@ package langfuse
 import (
 	"testing"
 
+	semconvtrace "github.com/aqcool/cool-agent-go/telemetry/semconv/trace"
 	"github.com/stretchr/testify/assert"
-	semconvtrace "trpc.group/trpc-go/trpc-agent-go/telemetry/semconv/trace"
 )
 
 func TestConstants(t *testing.T) {

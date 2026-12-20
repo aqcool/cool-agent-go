@@ -8,7 +8,7 @@
 
 package manager
 
-import "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/engine"
+import "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
 
 func slimRunResult(result *engine.RunResult, slimming engine.RunResultSlimming) *engine.RunResult {
 	if result == nil || runResultSlimmingIsZero(slimming) {

@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 // UpdateSessionState updates the session-level state directly (HashIdx).

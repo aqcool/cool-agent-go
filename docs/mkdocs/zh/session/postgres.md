@@ -75,7 +75,7 @@ PostgreSQL 存储适用于生产环境和需要复杂查询的应用，提供关
 ## 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+import "github.com/aqcool/cool-agent-go/session/postgres"
 
 // 默认配置（最简）
 sessionService, err := postgres.NewService(
@@ -110,8 +110,8 @@ sessionService, err := postgres.NewService(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/storage/postgres"
-    sessionpg "trpc.group/trpc-go/trpc-agent-go/session/postgres"
+    "github.com/aqcool/cool-agent-go/storage/postgres"
+    sessionpg "github.com/aqcool/cool-agent-go/session/postgres"
 )
 
 // 注册 PostgreSQL 实例
@@ -352,7 +352,7 @@ ON user_states(expires_at)
 WHERE expires_at IS NOT NULL;
 ```
 
-完整的表定义请参考 [session/postgres/init.go](https://github.com/trpc-group/trpc-agent-go/blob/main/session/postgres/init.go)
+完整的表定义请参考 [session/postgres/init.go](https://github.com/aqcool/cool-agent-go/blob/main/session/postgres/init.go)
 
 ## 使用场景
 

@@ -63,7 +63,7 @@ ToolPipe 使用三个 callback（BeforeModel + BeforeTool + AfterTool）实现�
 ## 使用方式
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/extension/toolpipe"
+import "github.com/aqcool/cool-agent-go/agent/extension/toolpipe"
 
 agent := llmagent.New("researcher",
     llmagent.WithTools([]tool.Tool{webFetchTool, mcpSearchTool}),

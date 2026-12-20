@@ -7,16 +7,16 @@
 //
 //
 
-// Package knowledge provides the main knowledge management interface for trpc-agent-go.
+// Package knowledge provides the main knowledge management interface for cool-agent-go.
 package knowledge
 
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/query"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/query"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
 // Knowledge is the main interface for knowledge management operations.

@@ -1,6 +1,6 @@
 # tRPC-Agent API Server
 
-This example exposes a local `tRPC-Agent-Go` agent through the `server/trpcagent` HTTP server.
+This example exposes a local `Cool Agent Go` agent through the `server/trpcagent` HTTP server.
 
 It registers one app named `calculator` and exposes:
 

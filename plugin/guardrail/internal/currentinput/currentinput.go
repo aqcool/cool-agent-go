@@ -13,8 +13,8 @@ import (
 	"context"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
+	"github.com/aqcool/cool-agent-go/model"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
 )
 
 // Request contains the latest user input plus supporting transcript evidence.

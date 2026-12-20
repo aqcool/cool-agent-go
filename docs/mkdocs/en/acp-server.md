@@ -87,8 +87,8 @@ import (
     "os"
     "os/signal"
 
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    acpserver "trpc.group/trpc-go/trpc-agent-go/server/acp"
+    "github.com/aqcool/cool-agent-go/runner"
+    acpserver "github.com/aqcool/cool-agent-go/server/acp"
 )
 
 ag := newAgent()
@@ -117,9 +117,9 @@ When `Serve` writes the JSON-RPC stream to standard output, framework logs must 
 
 For runnable examples, see:
 
-- [Basic ACP server](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver)
-- [Session-scoped stdio MCP](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver/mcp)
-- [ACP client file tools](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/acpserver/clientfiles)
+- [Basic ACP server](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver)
+- [Session-scoped stdio MCP](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver/mcp)
+- [ACP client file tools](https://github.com/aqcool/cool-agent-go/tree/main/examples/acpserver/clientfiles)
 
 ## Core Concepts
 
@@ -130,7 +130,7 @@ For runnable examples, see:
 | Option | Default | Description |
 | --- | --- | --- |
 | `WithUserID` | `acp` | Runner user ID shared by sessions on this server. |
-| `WithImplementation` | `trpc-agent-go` and `dev` | Agent name and version returned during ACP initialization. |
+| `WithImplementation` | `cool-agent-go` and `dev` | Agent name and version returned during ACP initialization. |
 | `WithRunOptions` | None | Static Runner options applied to every prompt. |
 | `WithRunOptionsFunc` | None | Function that derives Runner options from the current ACP session. |
 | `WithReasoningContentEnabled` | `false` | Emit model reasoning as ACP thought updates. |

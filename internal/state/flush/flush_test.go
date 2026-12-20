@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
 )
 
 func TestInvokeFindsParentFlusher(t *testing.T) {

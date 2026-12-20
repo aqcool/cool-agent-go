@@ -17,8 +17,8 @@ import (
 	"os"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/clone"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/clone"
+	"github.com/aqcool/cool-agent-go/evaluation/metric"
 )
 
 // manager implements metric.Manager backed by in-memory.

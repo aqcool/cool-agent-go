@@ -11,7 +11,7 @@ The target surfaces are the five instruction surfaces of the multinode sports re
 
 ## Run
 
-The `servers/trpc-agent-go` directory provides the Go reference server. The `servers/adk-python` and `servers/langgraph` directories show how non-Go agents can participate by implementing the same `server/trpcagent` HTTP service.
+The `servers/cool-agent-go` directory provides the Go reference server. The `servers/adk-python` and `servers/langgraph` directories show how non-Go agents can participate by implementing the same `server/trpcagent` HTTP service.
 
 The Go server reuses the multinode sports recap candidate. The Python services expose the same stage instruction surfaces and run the same headline/highlights/stats-angle, writer, and editor flow through their own frameworks.
 
@@ -30,7 +30,7 @@ The default data directory is `./data`, and results are written to `./output`.
 
 The following runs use the sports recap data, the `deepseek-v3.2` candidate model, and the default PromptIter settings. The Go remote driver owns the iteration settings, so all candidate services use the same max-rounds, parallelism, and stop policy. Scores are model-dependent and should be treated as illustrative.
 
-### tRPC-Agent-Go
+### Cool Agent Go
 
 | Step | Train score | Validation score | Accepted | Delta | Stop reason |
 | --- | --- | --- | --- | --- | --- |

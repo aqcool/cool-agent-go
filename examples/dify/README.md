@@ -363,5 +363,5 @@ After running these examples:
 
 For issues specific to:
 - **Dify Integration**: Check Dify documentation
-- **trpc-agent-go**: Check the main repository documentation
-- **Examples**: Create issues in the trpc-agent-go repository
+- **cool-agent-go**: Check the main repository documentation
+- **Examples**: Create issues in the cool-agent-go repository

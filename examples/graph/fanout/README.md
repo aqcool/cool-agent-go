@@ -1,6 +1,6 @@
 # Parallel Fan-out Graph Example
 
-This example demonstrates **parallel fan-out execution** using the `trpc-agent-go` library. It shows how a single node can return multiple `[]*graph.Command` results that execute the same target node in parallel with different parameters, similar to LangGraph's "Send" functionality.
+This example demonstrates **parallel fan-out execution** using the `cool-agent-go` library. It shows how a single node can return multiple `[]*graph.Command` results that execute the same target node in parallel with different parameters, similar to LangGraph's "Send" functionality.
 
 ## Overview
 
@@ -120,7 +120,7 @@ schema := graph.MessagesStateSchema().
 
 ```bash
 # Navigate to the fanout example directory
-cd trpc-agent-go/examples/graph/fanout
+cd cool-agent-go/examples/graph/fanout
 
 # Run the fan-out example
 go run main.go

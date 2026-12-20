@@ -9,7 +9,7 @@
 
 package inference
 
-import "trpc.group/trpc-go/trpc-agent-go/runner"
+import "github.com/aqcool/cool-agent-go/runner"
 
 // ToolMockMode selects which tool mock entries apply to an inference run.
 type ToolMockMode string

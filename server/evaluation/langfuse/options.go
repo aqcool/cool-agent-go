@@ -13,8 +13,8 @@ import (
 	"net/http"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	lfconfig "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse/config"
+	"github.com/aqcool/cool-agent-go/agent"
+	lfconfig "github.com/aqcool/cool-agent-go/telemetry/langfuse/config"
 )
 
 const (

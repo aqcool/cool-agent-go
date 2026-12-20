@@ -1,6 +1,6 @@
 # Multi-Agent System
 
-The Multi-Agent System is one of the core features of the trpc-agent-go framework, allowing you to create complex systems composed of multiple specialized Agents. These Agents can collaborate in different ways to implement various application scenarios from simple to complex.
+The Multi-Agent System is one of the core features of the cool-agent-go framework, allowing you to create complex systems composed of multiple specialized Agents. These Agents can collaborate in different ways to implement various application scenarios from simple to complex.
 
 ## Overview
 
@@ -38,8 +38,8 @@ SubAgent is the core concept of the Multi-Agent System, implemented through the 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // Create SubAgent.
@@ -69,7 +69,7 @@ mainAgent := llmagent.New(
 
 ## Dynamic SubAgents and Agent Factories
 
-In trpc-agent-go, a SubAgent is not a different runtime type. It is still an
+In cool-agent-go, a SubAgent is not a different runtime type. It is still an
 ordinary `agent.Agent`. The word "SubAgent" only describes where the Agent is
 visible: it is listed under a parent Agent through `WithSubAgents`, so that the
 parent can delegate work to it.
@@ -242,9 +242,9 @@ Chain Agent uses SubAgents connected sequentially to form processing pipelines. 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 // Create SubAgent.
@@ -298,7 +298,7 @@ Parallel Agent uses SubAgents to process different aspects of the same input sim
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/parallelagent"
+    "github.com/aqcool/cool-agent-go/agent/parallelagent"
 )
 
 // Create SubAgent.
@@ -364,7 +364,7 @@ Cycle Agent uses SubAgents to run in iterative loops until specific conditions a
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/cycleagent"
+    "github.com/aqcool/cool-agent-go/agent/cycleagent"
 )
 
 // Create SubAgent.
@@ -513,10 +513,10 @@ Agent Tool is an important foundational function for building complex multi-agen
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Create specialized Agent.
@@ -692,10 +692,10 @@ Agent Transfer implements task delegation between Agents through the `transfer_t
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Create SubAgent.
@@ -740,8 +740,8 @@ import (
     "fmt"
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/a2aagent"
 )
 
 func refreshSubAgents(ctx context.Context, ag agent.Agent) error {
@@ -844,11 +844,11 @@ The clean solution is to make this routing **explicit** and **one-shot**:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 profileAgent := llmagent.New(
@@ -946,10 +946,10 @@ work:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent/builtin"
-    agenttool "trpc.group/trpc-go/trpc-agent-go/tool/agent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent/builtin"
+    agenttool "github.com/aqcool/cool-agent-go/tool/agent"
 )
 
 // Option 1: as a SubAgent, the model hands control over via transfer_to_agent.
@@ -1032,7 +1032,7 @@ All multi-agent examples require the following environment variables:
 
 ## Running Examples
 
-All example code is located at [examples](https://github.com/trpc-group/trpc-agent-go/tree/main/examples)
+All example code is located at [examples](https://github.com/aqcool/cool-agent-go/tree/main/examples)
 
 ### Core Collaboration Pattern Examples
 
@@ -1084,10 +1084,10 @@ go run main.go -model deepseek-v4-flash
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
 )
 
 // Create custom Agent.
@@ -1113,9 +1113,9 @@ chainAgent := chainagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Create custom tool.
@@ -1136,8 +1136,8 @@ agent := llmagent.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // Configure generation parameters.

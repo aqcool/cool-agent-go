@@ -32,10 +32,10 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	ci "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/codeinterpreter"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	ci "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/codeinterpreter"
+	"github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 // Compile-time check that workspaceRuntime satisfies the expected interfaces.

@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 // Embedding can satisfy the marker interface without defining a supported type.

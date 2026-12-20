@@ -10,9 +10,9 @@
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/model/hedge"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model/hedge"
+	"github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func newHedgeModel(config appConfig) (model.Model, error) {

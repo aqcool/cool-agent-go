@@ -11,7 +11,7 @@
 package repo
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 // Option represents a functional option for configuring repository sources.

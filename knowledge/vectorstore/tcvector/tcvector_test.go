@@ -20,11 +20,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	storage "github.com/aqcool/cool-agent-go/storage/tcvector"
 	tcvdbtext "github.com/tencent/vectordatabase-sdk-go/tcvdbtext"
 	"github.com/tencent/vectordatabase-sdk-go/tcvdbtext/encoder"
 	"github.com/tencent/vectordatabase-sdk-go/tcvectordb"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/tcvector"
 )
 
 // mockClient is a mock implementation of storage.ClientInterface for testing.

@@ -14,11 +14,11 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/searchfilter"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/tool"
 )
 
 const (
@@ -494,13 +494,13 @@ Do not blindly add many fields. Choose filters based on the user's intent:
 Examples:
 - Search for a concrete API call:
   {"filter": {"operator": "and", "value": [
-    {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "trpc-agent-go"},
+    {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "cool-agent-go"},
     {"field": "content", "operator": "like", "value": "%context.WithTimeout%"}
   ]}}
 
 - Search for a concrete error string:
   {"filter": {"operator": "and", "value": [
-    {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "trpc-agent-go"},
+    {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "cool-agent-go"},
     {"field": "content", "operator": "like", "value": "%connection refused%"}
   ]}}
 
@@ -549,7 +549,7 @@ To find AST symbols in a known file or package, use metadata.trpc_ast_file_path 
 3. Combined (recommended): query + filter for best recall and precision.
 4. Literal code text (error strings, logs, SQL, API calls): use content with like — embeddings do not cover raw code.
    Example: {"filter": {"operator": "and", "value": [
-     {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "trpc-agent-go"},
+     {"field": "metadata.trpc_ast_repo_name", "operator": "eq", "value": "cool-agent-go"},
      {"field": "content", "operator": "like", "value": "%context.WithTimeout%"}
    ]}}
 

@@ -15,18 +15,18 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	memextractor "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-	meminmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-	memredis "trpc.group/trpc-go/trpc-agent-go/memory/redis"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/conversation"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessioninmemory "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
-	sessionredis "trpc.group/trpc-go/trpc-agent-go/session/redis"
-	"trpc.group/trpc-go/trpc-agent-go/session/summary"
+	"github.com/aqcool/cool-agent-go/memory"
+	memextractor "github.com/aqcool/cool-agent-go/memory/extractor"
+	meminmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+	memredis "github.com/aqcool/cool-agent-go/memory/redis"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/openclaw/conversation"
+	"github.com/aqcool/cool-agent-go/session"
+	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
+	sessionredis "github.com/aqcool/cool-agent-go/session/redis"
+	"github.com/aqcool/cool-agent-go/session/summary"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func newSessionService(

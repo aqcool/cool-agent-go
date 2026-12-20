@@ -18,11 +18,11 @@ import (
 	"os"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/clone"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/clone"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 )
 
 var _ evalset.Manager = (*manager)(nil)

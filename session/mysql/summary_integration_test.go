@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/session"
 	drivermysql "github.com/go-sql-driver/mysql"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestSessionSummarySchemaCompatibilityIntegration(t *testing.T) {

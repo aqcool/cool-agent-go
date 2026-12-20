@@ -13,9 +13,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	cfinalresponse "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 	"github.com/stretchr/testify/assert"
-	cfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 func TestCriterionNewDefaults(t *testing.T) {

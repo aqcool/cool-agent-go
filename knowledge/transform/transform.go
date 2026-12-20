@@ -16,7 +16,7 @@
 //
 // Example usage:
 //
-//	import "trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+//	import "github.com/aqcool/cool-agent-go/knowledge/transform"
 //
 //	// Create transformers
 //	filter := transform.NewCharFilter("\n", "\t")
@@ -27,7 +27,7 @@
 package transform
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 // Transformer defines the interface for document transformers.

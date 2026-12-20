@@ -22,7 +22,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/sandbox"
+	"github.com/aqcool/cool-agent-go/codeexecutor/sandbox"
 )
 
 func TestSandboxRunnerRoutesToolCalls(t *testing.T) {

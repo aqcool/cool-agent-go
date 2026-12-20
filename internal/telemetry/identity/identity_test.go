@@ -89,7 +89,7 @@ func TestModuleVersionFromBuildInfo(t *testing.T) {
 				Deps: []*debug.Module{{
 					Path:    rootModulePath,
 					Version: "v0.6.0",
-					Replace: &debug.Module{Path: "../trpc-agent-go"},
+					Replace: &debug.Module{Path: "../cool-agent-go"},
 				}},
 			},
 		},

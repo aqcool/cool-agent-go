@@ -22,10 +22,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/skillprofile"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/runtimeprofile"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/internal/skillprofile"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/runtimeprofile"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 func TestMain(m *testing.M) {

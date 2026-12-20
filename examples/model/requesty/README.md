@@ -44,7 +44,7 @@ base URL and API key:
 import (
     "os"
 
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 llm := openai.New("openai/gpt-4o-mini",

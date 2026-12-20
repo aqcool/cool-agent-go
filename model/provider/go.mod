@@ -1,25 +1,24 @@
-module trpc.group/trpc-go/trpc-agent-go/model/provider
+module github.com/aqcool/cool-agent-go/model/provider
 
 go 1.24.1
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic => ../../model/anthropic
-	trpc.group/trpc-go/trpc-agent-go/model/gemini => ../../model/gemini
-	trpc.group/trpc-go/trpc-agent-go/model/hunyuan => ../../model/hunyuan
-	trpc.group/trpc-go/trpc-agent-go/model/ollama => ../../model/ollama
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/model/anthropic => ../../model/anthropic
+	github.com/aqcool/cool-agent-go/model/gemini => ../../model/gemini
+	github.com/aqcool/cool-agent-go/model/ollama => ../../model/ollama
 )
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0
+	github.com/aqcool/cool-agent-go/model/gemini v1.12.0
+	github.com/aqcool/cool-agent-go/model/ollama v1.12.0
 	github.com/ollama/ollama v0.17.1
 	github.com/openai/openai-go v1.12.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/genai v1.36.0
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/model/anthropic v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/model/gemini v1.12.0
-	trpc.group/trpc-go/trpc-agent-go/model/ollama v1.12.0
 )
 
 require (

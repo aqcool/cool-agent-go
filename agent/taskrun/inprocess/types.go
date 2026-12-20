@@ -18,7 +18,7 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent/taskrun"
+	"github.com/aqcool/cool-agent-go/agent/taskrun"
 )
 
 const (

@@ -15,8 +15,8 @@ import (
 	"reflect"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/util"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/internal/util"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (

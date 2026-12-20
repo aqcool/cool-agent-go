@@ -10,7 +10,7 @@
 // summary thresholds for filtered session branches.
 package summaryscope
 
-import "trpc.group/trpc-go/trpc-agent-go/session"
+import "github.com/aqcool/cool-agent-go/session"
 
 const serviceMetaScopeFilterKey = "summary:scope_filter_key"
 

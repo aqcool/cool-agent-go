@@ -9,7 +9,7 @@
 
 package messagemerger
 
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 func mergeConsecutiveMessages(
 	messages []model.Message,

@@ -13,7 +13,7 @@ import (
 	"errors"
 	"fmt"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 // Structure stores a PromptIter-compatible structure view for profile compilation.

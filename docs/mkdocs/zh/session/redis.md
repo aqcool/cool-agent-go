@@ -87,7 +87,7 @@ Redis 4.x 和 5.x 不支持 ACL 用户名。这些版本启用鉴权时应仅配
 > Session 的操作由 Runner 执行，发生在 Agent 的 `Run()` 调用前后。而 Agent 的 root span 是在 `agent.Run()` 内部创建的，Session span 不会自动挂载到 Agent span 下。因此，如果需要在 Langfuse 等可观测平台中看到完整的 Session span 链路，需要在调用 `runner.Run()` 之前手动创建一个 root span：
 >
 > ```go
-> import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+> import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 >
 > // Create a root span before runner.Run(), so that session spans
 > // (create_session, get_session, append_event, etc.) become children
@@ -108,7 +108,7 @@ Redis 4.x 和 5.x 不支持 ACL 用户名。这些版本启用鉴权时应仅配
 ## 基础配置示例
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/session/redis"
+import "github.com/aqcool/cool-agent-go/session/redis"
 
 // 通过 URL 创建（推荐）
 sessionService, err := redis.NewService(
@@ -139,8 +139,8 @@ sessionService, err := redis.NewService(
 
 ```go
 import (
-    redisstorage "trpc.group/trpc-go/trpc-agent-go/storage/redis"
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    redisstorage "github.com/aqcool/cool-agent-go/storage/redis"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 // 注册 Redis 实例

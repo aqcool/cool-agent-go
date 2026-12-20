@@ -13,7 +13,7 @@ package graphstore
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/graph"
 )
 
 // Store defines graph storage operations.

@@ -1,12 +1,12 @@
 # 向量存储 (VectorStore)
 
-> **示例代码**: [examples/knowledge/vectorstores](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores)
+> **示例代码**: [examples/knowledge/vectorstores](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores)
 
 向量存储是 Knowledge 系统的核心组件，负责存储和检索文档的向量表示。
 
 ## 支持的向量存储
 
-trpc-agent-go 支持多种向量存储实现：
+cool-agent-go 支持多种向量存储实现：
 
 | 向量存储 | 说明 |
 |---------|------|

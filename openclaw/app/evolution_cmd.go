@@ -22,8 +22,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 const subcmdEvolution = "evolution"

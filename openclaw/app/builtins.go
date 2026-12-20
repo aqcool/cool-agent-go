@@ -10,7 +10,7 @@
 
 package app
 
-import "trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+import "github.com/aqcool/cool-agent-go/openclaw/registry"
 
 func init() {
 	must(registry.RegisterModel(modeMock, newMockModel))

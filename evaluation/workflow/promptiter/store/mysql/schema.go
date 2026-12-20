@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 )
 
 const (

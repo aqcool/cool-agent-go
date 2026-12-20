@@ -15,10 +15,10 @@ import (
 	"strings"
 	"sync"
 
-	coreagent "trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	coreagent "github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // DefaultCapabilitySearchToolName is the default tool name exposed by

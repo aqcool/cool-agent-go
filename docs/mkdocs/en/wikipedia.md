@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Wikipedia Search Tool for trpc-agent-go provides detailed article information and metadata.
+The Wikipedia Search Tool for cool-agent-go provides detailed article information and metadata.
 
 ## Features
 
@@ -14,7 +14,7 @@ The Wikipedia Search Tool for trpc-agent-go provides detailed article informatio
 ## Installation
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
+import "github.com/aqcool/cool-agent-go/tool/wikipedia"
 ```
 
 ## Quick Start
@@ -30,7 +30,7 @@ if err != nil {
 }
 ```
 
-- See example: `trpc-agent-go/examples/wiki/main.go`
+- See example: `cool-agent-go/examples/wiki/main.go`
 
 ## Configuration Options
 
@@ -173,10 +173,10 @@ import (
     "context"
     "fmt"
     
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/wikipedia"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/wikipedia"
 )
 
 func main() {
@@ -308,15 +308,15 @@ Output: Extracted and summarized historical information
 
 ## License
 
-This tool is part of the trpc-agent-go framework and is licensed under the Apache License Version 2.0.
+This tool is part of the cool-agent-go framework and is licensed under the Apache License Version 2.0.
 
 ## Contributing
 
-For contribution guidelines, please refer to the main trpc-agent-go repository.
+For contribution guidelines, please refer to the main cool-agent-go repository.
 
 ## Related Resources
 
-- [trpc-agent-go Documentation](https://trpc.group/trpc-go/trpc-agent-go)
+- [cool-agent-go Documentation](https://github.com/aqcool/cool-agent-go)
 - [Wikipedia API Documentation](https://www.mediawiki.org/wiki/API:Main_page)
 - [Example Code](../examples/wiki/)
 

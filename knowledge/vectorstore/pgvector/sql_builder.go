@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/pgvector/pgvector-go"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // Common field list for SELECT clauses.

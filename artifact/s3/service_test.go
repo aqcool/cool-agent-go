@@ -20,8 +20,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"trpc.group/trpc-go/trpc-agent-go/artifact"
-	s3storage "trpc.group/trpc-go/trpc-agent-go/storage/s3"
+	"github.com/aqcool/cool-agent-go/artifact"
+	s3storage "github.com/aqcool/cool-agent-go/storage/s3"
 )
 
 // mockStorage is a mock implementation of the Client interface for testing.

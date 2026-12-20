@@ -15,8 +15,8 @@ Agent 围绕一个更大的目标持续推进，直到目标完成，或明确�
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/extension/goal"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/agent/extension/goal"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
 )
 
 ag := llmagent.New(

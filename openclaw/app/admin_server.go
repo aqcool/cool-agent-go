@@ -21,15 +21,15 @@ import (
 	"syscall"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/admin"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/channel"
-	ocbrowser "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/browser"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/cron"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/octool"
-	ocskills "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/skills"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/admin"
+	"github.com/aqcool/cool-agent-go/openclaw/channel"
+	ocbrowser "github.com/aqcool/cool-agent-go/openclaw/internal/browser"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/cron"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/octool"
+	ocskills "github.com/aqcool/cool-agent-go/openclaw/internal/skills"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 const adminAutoPortSearchSpan = 32

@@ -14,12 +14,12 @@ import (
 	"fmt"
 	"testing"
 
+	itool "github.com/aqcool/cool-agent-go/internal/tool"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/deferred"
+	"github.com/aqcool/cool-agent-go/tool/function"
 	"github.com/stretchr/testify/require"
-	itool "trpc.group/trpc-go/trpc-agent-go/internal/tool"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/deferred"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
 )
 
 type deferredPipeTool struct{ mockTool }

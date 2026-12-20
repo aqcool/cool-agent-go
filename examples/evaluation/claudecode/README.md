@@ -25,7 +25,7 @@ Notes:
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/claudecode
+cd cool-agent-go/examples/evaluation/claudecode
 
 go run . \
   -claude-bin "claude" \

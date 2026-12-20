@@ -13,7 +13,7 @@ import (
 	"net/http"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
 )
 
 func (s *Server) handleResults(w http.ResponseWriter, r *http.Request) {

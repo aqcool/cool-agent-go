@@ -16,13 +16,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionwindow "github.com/aqcool/cool-agent-go/session/internal/window"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/hashidx"
 	goredis "github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionwindow "trpc.group/trpc-go/trpc-agent-go/session/internal/window"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/hashidx"
 )
 
 func TestService_GetEventWindow(t *testing.T) {

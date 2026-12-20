@@ -1,17 +1,17 @@
-module trpc.group/trpc-go/trpc-agent-go/examples/codeexecution
+module github.com/aqcool/cool-agent-go/examples/codeexecution
 
 go 1.23.0
 
 replace (
-	trpc.group/trpc-go/trpc-agent-go => ../../
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/container => ../../codeexecutor/container
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter => ../../codeexecutor/jupyter
+	github.com/aqcool/cool-agent-go => ../../
+	github.com/aqcool/cool-agent-go/codeexecutor/container => ../../codeexecutor/container
+	github.com/aqcool/cool-agent-go/codeexecutor/jupyter => ../../codeexecutor/jupyter
 )
 
 require (
-	trpc.group/trpc-go/trpc-agent-go v1.13.0
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/container v0.0.0-20260325093248-5d0ece08e197
-	trpc.group/trpc-go/trpc-agent-go/codeexecutor/jupyter v0.0.0-20251126064502-c8c2594d2519
+	github.com/aqcool/cool-agent-go v1.13.0
+	github.com/aqcool/cool-agent-go/codeexecutor/container v0.0.0-20260325093248-5d0ece08e197
+	github.com/aqcool/cool-agent-go/codeexecutor/jupyter v0.0.0-20251126064502-c8c2594d2519
 )
 
 require (

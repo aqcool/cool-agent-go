@@ -100,7 +100,7 @@ var encoderConfig = zapcore.EncoderConfig{
 	EncodeCaller:   zapcore.ShortCallerEncoder,
 }
 
-// Logger defines the logging interface used throughout trpc-agent-go.
+// Logger defines the logging interface used throughout cool-agent-go.
 //
 // This interface matches trpc-a2a-go/log.Logger so that Default can be
 // assigned to log.Default without introducing a direct dependency on

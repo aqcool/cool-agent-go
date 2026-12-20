@@ -1,6 +1,6 @@
 # How to Contribute
 
-Thank you for your interest in contributing to tRPC-Agent-Go.
+Thank you for your interest in contributing to Cool Agent Go.
 
 We welcome bug fixes, features, tests, documentation, examples, design
 improvements, and other contributions. Please read this guide before submitting
@@ -34,7 +34,7 @@ maintainers for an update in the issue discussion.
 
 A bug report should answer the following questions:
 
-1. Which version of tRPC-Agent-Go are you using?
+1. Which version of Cool Agent Go are you using?
 2. Which operating system and processor architecture are you using?
 3. What did you do?
 4. What did you expect to happen?
@@ -117,7 +117,7 @@ The summary should:
 - begin with a lowercase letter;
 - describe the result rather than the implementation process;
 - be concise but meaningful without reading the diff; and
-- complete the sentence “This change modifies tRPC-Agent-Go to _____.”
+- complete the sentence “This change modifies Cool Agent Go to _____.”
 
 Use an ASCII colon followed by one space. A generic change type, issue number,
 tool name, or bracketed tag does not replace the affected package name.

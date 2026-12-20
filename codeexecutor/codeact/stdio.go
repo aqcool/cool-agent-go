@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/coderuntime/localpython"
+	"github.com/aqcool/cool-agent-go/internal/coderuntime/localpython"
 )
 
 //go:embed guest.py

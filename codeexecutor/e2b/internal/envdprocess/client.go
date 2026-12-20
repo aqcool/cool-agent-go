@@ -24,8 +24,8 @@ import (
 
 	"connectrpc.com/connect"
 
-	process "trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor/e2b/internal/envdprocess/spec/processconnect"
+	process "github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec"
+	"github.com/aqcool/cool-agent-go/codeexecutor/e2b/internal/envdprocess/spec/processconnect"
 )
 
 // Client runs non-interactive processes through the envd Process service.

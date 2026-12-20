@@ -15,9 +15,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/tool"
 	a2aprotocolserver "trpc.group/trpc-go/trpc-a2a-go/server"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 // mockCardTool is a minimal tool.Tool implementation for testing NewAgentCard.

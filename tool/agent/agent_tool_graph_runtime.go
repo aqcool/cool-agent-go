@@ -15,11 +15,11 @@ import (
 	"fmt"
 	"strings"
 
-	coreagent "trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	"trpc.group/trpc-go/trpc-agent-go/internal/agenttoolgraph"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	coreagent "github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	"github.com/aqcool/cool-agent-go/internal/agenttoolgraph"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 type parentInvocationGraphRuntime struct {

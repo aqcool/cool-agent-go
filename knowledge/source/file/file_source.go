@@ -18,14 +18,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/chunking"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/extractor"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/ocr"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	isource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/ocr"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	isource "github.com/aqcool/cool-agent-go/knowledge/source/internal/source"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 const (

@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/systemone"
+	"github.com/aqcool/cool-agent-go/internal/systemone"
 )
 
 type stateJSON struct {

@@ -43,7 +43,7 @@ go run -tags tesseract main.go
 go run -tags tesseract main.go -vectorstore pgvector
 
 # Custom query
-go run -tags tesseract main.go -query "What is trpc-agent-go?"
+go run -tags tesseract main.go -query "What is cool-agent-go?"
 ```
 
 ## Command-Line Options
@@ -51,7 +51,7 @@ go run -tags tesseract main.go -query "What is trpc-agent-go?"
 | Option | Description | Default |
 |--------|-------------|---------|
 | `-vectorstore` | Vector store type: inmemory\|pgvector\|tcvector\|elasticsearch | inmemory |
-| `-query` | Search query | "What is trpc-agent-go?" |
+| `-query` | Search query | "What is cool-agent-go?" |
 
 ## Example Output
 
@@ -83,7 +83,7 @@ Knowledge base loaded successfully in 5.2s
   OCR Engine: Tesseract
   Vector Store: inmemory
 
-🔍 Query: What is trpc-agent-go?
+🔍 Query: What is cool-agent-go?
 --------------------------------------------------
 Search completed in 120ms
 Found 3 results:
@@ -91,7 +91,7 @@ Found 3 results:
   #1 (Score: 0.8234)
     Source: trpc-agent-go.pdf
     Metadata: type=pdf, ocr_enabled=true
-    Content: trpc-agent-go is an AI agent framework...
+    Content: cool-agent-go is an AI agent framework...
 
 ✅ Done!
 ```

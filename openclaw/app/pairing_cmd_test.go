@@ -22,8 +22,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"
 
-	tgch "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/channel/telegram"
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	tgch "github.com/aqcool/cool-agent-go/openclaw/internal/channel/telegram"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 func TestRunPairing_ParseError(t *testing.T) {

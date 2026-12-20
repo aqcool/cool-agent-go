@@ -19,7 +19,7 @@ import (
 	"github.com/ollama/ollama/api"
 	openaisdk "github.com/openai/openai-go"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func long(s string) string { return s + ": " + repeat("lorem ipsum ", 40) }

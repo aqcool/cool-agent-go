@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"sort"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent"
 )
 
 type dagTaskResult struct {

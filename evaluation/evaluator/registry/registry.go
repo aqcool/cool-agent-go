@@ -17,17 +17,17 @@ import (
 	"sort"
 	"sync"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator"
-	finalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/finalresponse"
-	llmfinalresponse "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/finalresponse"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/hallucination"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/rubriccritic"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/rubricknowledgerecall"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/rubricreferencecritic"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/rubricresponse"
-	llmtemplate "trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/template"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/llm/verifierpairwise"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/tooltrajectory"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator"
+	finalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/finalresponse"
+	llmfinalresponse "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/finalresponse"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/hallucination"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/rubriccritic"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/rubricknowledgerecall"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/rubricreferencecritic"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/rubricresponse"
+	llmtemplate "github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/template"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/llm/verifierpairwise"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/tooltrajectory"
 )
 
 // Registry defines the interface for evaluators registry.

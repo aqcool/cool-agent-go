@@ -1,8 +1,8 @@
-# Putting Work in the Right Boundary: Multi-Agent Design in tRPC-Agent-Go
+# Putting Work in the Right Boundary: Multi-Agent Design in Cool Agent Go
 
-> A multi-agent design problem is rarely just "should we add more roles?" The more useful question is: why should this piece of work leave the current Agent boundary? Context, capability surface, control flow, lifecycle, output visibility, and runtime ownership lead to different tRPC-Agent-Go mechanisms.
+> A multi-agent design problem is rarely just "should we add more roles?" The more useful question is: why should this piece of work leave the current Agent boundary? Context, capability surface, control flow, lifecycle, output visibility, and runtime ownership lead to different Cool Agent Go mechanisms.
 >
-> [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. tRPC-Agent-Go grows with community support. Stars are welcome.
+> [Cool Agent Go](https://github.com/aqcool/cool-agent-go/) is an autonomous multi-Agent framework for Go. It provides tool calling, session and memory management, artifact management, multi-Agent collaboration, graph orchestration, knowledge bases, observability, and more. Cool Agent Go grows with community support. Stars are welcome.
 
 When teams integrate multi-Agent capabilities, the hard part is often not the concept. It is a set of concrete decisions:
 
@@ -34,7 +34,7 @@ So the first question should not be "how many Agents do we need?" It should be "
 
 ## 2. What an Agent Boundary Means
 
-In tRPC-Agent-Go, an Agent is best understood as a runtime boundary, not only as a prompt object. It decides who executes a piece of work, which instructions, messages, tools, skills, runtime state, and callbacks are assembled for this turn, and how events are written back to session and trace.
+In Cool Agent Go, an Agent is best understood as a runtime boundary, not only as a prompt object. It decides who executes a piece of work, which instructions, messages, tools, skills, runtime state, and callbacks are assembled for this turn, and how events are written back to session and trace.
 
 From the model-call perspective, the model sees the current `messages` and `tools`. `session`, `memory`, runtime state, artifacts, and traces are framework-side facts. Unless they are projected into `messages` or declared as `tools`, they do not directly affect the model call.
 
@@ -55,7 +55,7 @@ Use this table as the first decision pass. A real requirement may touch several 
 | Output and Observability | Process should be visible or auditable, but not necessarily in future prompts | What does the parent receive, what does the user see, and what enters later `messages`? | Hiding UI does not remove the need for information flow |
 | Runtime | Work must run under another model, executor, identity, or remote service | Is the boundary about capability, deployment, permission, team, or state ownership? | Do not split services only because the prompt sounds like a specialist |
 
-## 4. Reading tRPC-Agent-Go Mechanisms by Boundary
+## 4. Reading Cool Agent Go Mechanisms by Boundary
 
 The table below is a boundary index, not an API reference. It shows where the request goes, what context it carries, where the result returns, and who continues the current turn by default. If the default boundary does not match the product expectation, then look for options or external coordination.
 
@@ -77,7 +77,7 @@ Graph is easy to misread. Graph owns outer flow, state, and routing. Whether a n
 
 ## 5. First Separate Three Return Paths
 
-When another Agent participates, do not start with options. First ask how the request leaves, how the result returns, and who continues the turn. In tRPC-Agent-Go, most cases fit three paths.
+When another Agent participates, do not start with options. First ask how the request leaves, how the result returns, and who continues the turn. In Cool Agent Go, most cases fit three paths.
 
 | Path | Mechanisms | Default Mental Model |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ Once the boundary is clear, the API choice becomes much less ambiguous.
 
 ## References
 
-- [tRPC-Agent-Go GitHub](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go GitHub](https://github.com/aqcool/cool-agent-go)
 - [Multi-Agent documentation](../multiagent.md)
 - [Team documentation](../team.md)
 - [TaskRun documentation](../taskrun.md)

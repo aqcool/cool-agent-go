@@ -12,10 +12,10 @@ package app
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/delivery"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/gateway"
-	internaloutbound "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/outbound"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/openclaw/delivery"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/gateway"
+	internaloutbound "github.com/aqcool/cool-agent-go/openclaw/internal/outbound"
 )
 
 func buildDeliveryRunOptionResolver() gateway.RunOptionResolver {

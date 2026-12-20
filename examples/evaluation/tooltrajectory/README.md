@@ -34,7 +34,7 @@ data/
 ## Run
 
 ```bash
-cd trpc-agent-go/examples/evaluation/tooltrajectory
+cd cool-agent-go/examples/evaluation/tooltrajectory
 OPENAI_API_KEY=sk-... go run . \
   -data-dir "./data" \
   -output-dir "./output" \

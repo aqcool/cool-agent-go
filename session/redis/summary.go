@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/log"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	isummary "trpc.group/trpc-go/trpc-agent-go/session/internal/summary"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
+	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/session"
+	isummary "github.com/aqcool/cool-agent-go/session/internal/summary"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
 )
 
 // CreateSessionSummary generates a summary for the session (async-ready).

@@ -21,11 +21,11 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/source"
-	isource "trpc.group/trpc-go/trpc-agent-go/knowledge/source/internal/source"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/transform"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	isource "github.com/aqcool/cool-agent-go/knowledge/source/internal/source"
+	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
 const defaultRepoSourceName = "Repository Source"
@@ -217,9 +217,9 @@ func (s *Source) classifyFiles(repoRoot string, filePaths []string) (*fileClassi
 func missingReaderError(fileType string) error {
 	switch fileType {
 	case "go":
-		return fmt.Errorf("no reader available for file type: go; import _ %q", "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/golang")
+		return fmt.Errorf("no reader available for file type: go; import _ %q", "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang")
 	case "python":
-		return fmt.Errorf("no reader available for file type: python; import _ %q", "trpc.group/trpc-go/trpc-agent-go/knowledge/document/reader/python")
+		return fmt.Errorf("no reader available for file type: python; import _ %q", "github.com/aqcool/cool-agent-go/knowledge/document/reader/python")
 	default:
 		return fmt.Errorf("no reader available for file type: %s", fileType)
 	}
@@ -291,7 +291,7 @@ func (s *Source) resolveRepository(ctx context.Context, repository Repository) (
 		return "", nil, nil, fmt.Errorf("repository must not set both URL and Dir")
 	}
 	if repository.URL != "" {
-		tmpDir, err := os.MkdirTemp("", "trpc-agent-go-repo-*")
+		tmpDir, err := os.MkdirTemp("", "cool-agent-go-repo-*")
 		if err != nil {
 			return "", nil, nil, fmt.Errorf("failed to create temp dir: %w", err)
 		}

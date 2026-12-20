@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python AST Parser for trpc-agent-go knowledge system.
+"""Python AST Parser for cool-agent-go knowledge system.
 
 Usage: python python_parser.py <file_path> [module_path] [extract_imports]
 Output: JSON with nodes and edges to stdout.

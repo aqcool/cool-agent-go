@@ -1,6 +1,6 @@
 # Event 使用文档
 
-Event 是 trpc-agent-go 中 Agent 与用户之间通信的核心机制。它就像一个消息信封，承载着 Agent 的响应内容、工具调用结果、错误信息等。通过 Event，你可以实时了解 Agent 的工作状态，处理流式响应，实现多 Agent 协作，以及追踪工具执行。
+Event 是 cool-agent-go 中 Agent 与用户之间通信的核心机制。它就像一个消息信封，承载着 Agent 的响应内容、工具调用结果、错误信息等。通过 Event，你可以实时了解 Agent 的工作状态，处理流式响应，实现多 Agent 协作，以及追踪工具执行。
 
 ## Event 概述
 
@@ -308,7 +308,7 @@ const (
 - **代码执行事件**：`Response.Object == "postprocessing.code_execution"` 且 `Event.ContainsTag(event.TagCodeExecution)`
 - **执行结果事件**：`Response.Object == "postprocessing.code_execution"` 且 `Event.ContainsTag(event.TagCodeExecutionResult)`
 
-相关常量定义在 `trpc.group/trpc-go/trpc-agent-go/event` 包中。
+相关常量定义在 `github.com/aqcool/cool-agent-go/event` 包中。
 
 #### 辅助方法：检测 Runner 完成
 
@@ -471,7 +471,7 @@ if ok {
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -504,8 +504,8 @@ payload 需要能被 JSON 序列化（string/map/struct 等）。
 import (
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func handleEvents(eventChan <-chan *event.Event) {

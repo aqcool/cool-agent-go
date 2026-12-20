@@ -15,7 +15,7 @@ import (
 	"fmt"
 
 	aguievents "github.com/ag-ui-protocol/ag-ui/sdks/community/go/pkg/core/events"
-	"trpc.group/trpc-go/trpc-agent-go/server/agui/adapter"
+	"github.com/aqcool/cool-agent-go/server/agui/adapter"
 )
 
 var (

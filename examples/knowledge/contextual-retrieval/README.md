@@ -1,7 +1,7 @@
 # Contextual Retrieval Example
 
 This example shows how to try **index-time contextual retrieval** with the
-existing tRPC-Agent-Go APIs. It is opt-in because contextual retrieval is
+existing Cool Agent Go APIs. It is opt-in because contextual retrieval is
 corpus-dependent and current benchmark evidence does not establish a general
 end-to-end benefit.
 

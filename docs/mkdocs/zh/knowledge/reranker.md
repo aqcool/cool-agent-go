@@ -1,13 +1,13 @@
 # Reranker 精排
 
-> **示例代码**: [examples/knowledge/reranker](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/reranker)
+> **示例代码**: [examples/knowledge/reranker](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/reranker)
 
 Reranker 用于对检索出的候选结果进行精排，提升相关性。可与任何向量存储搭配使用，通过 `knowledge.WithReranker` 注入。
 
 ## 注入 Knowledge
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge"
+import "github.com/aqcool/cool-agent-go/knowledge"
 
 kb := knowledge.New(
     knowledge.WithReranker(rerank),
@@ -21,7 +21,7 @@ kb := knowledge.New(
 最基础的精排方式，仅按检索分数截取前 K 条。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/topk"
+import "github.com/aqcool/cool-agent-go/knowledge/reranker/topk"
 
 rerank := topk.New(
     topk.WithK(3), // 返回前 3 条（默认 -1，返回全部）
@@ -39,7 +39,7 @@ rerank := topk.New(
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/cohere"
+    "github.com/aqcool/cool-agent-go/knowledge/reranker/cohere"
 )
 
 rerank, err := cohere.New(
@@ -69,7 +69,7 @@ if err != nil {
 + Infinity: 开源高性能推理引擎，支持多种 Reranker 模型
 + TEI (Text Embeddings Inference): Hugging Face 官方推理引擎，专为 Embedding 和 Rerank 优化
 
-trpc-agent-go 的 Infinity Reranker 实现可以连接任何兼容标准 Rerank API 的服务，包括使用 Infinity/TEI 自建的服务、Hugging Face Inference Endpoints 托管服务等。
+cool-agent-go 的 Infinity Reranker 实现可以连接任何兼容标准 Rerank API 的服务，包括使用 Infinity/TEI 自建的服务、Hugging Face Inference Endpoints 托管服务等。
 
 使用方式
 
@@ -77,7 +77,7 @@ trpc-agent-go 的 Infinity Reranker 实现可以连接任何兼容标准 Rerank 
 import (
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/knowledge/reranker/infinity"
+    "github.com/aqcool/cool-agent-go/knowledge/reranker/infinity"
 )
 
 rerank, err := infinity.New(
@@ -100,4 +100,4 @@ if err != nil {
 | `WithAPIKey(string)` | API Key（用于需认证的服务） | 否 |
 | `WithHTTPClient(*http.Client)` | 自定义 HTTP 客户端 | 否 |
 
-详细的服务部署方法和示例请参考 [examples/knowledge/reranker/infinity/](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/reranker/infinity) 目录。
+详细的服务部署方法和示例请参考 [examples/knowledge/reranker/infinity/](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/reranker/infinity) 目录。

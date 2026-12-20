@@ -10,9 +10,9 @@ When the application owns the history, pass the complete history on every reques
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    sessionnoop "trpc.group/trpc-go/trpc-agent-go/session/noop"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    sessionnoop "github.com/aqcool/cool-agent-go/session/noop"
 )
 
 sessionService := sessionnoop.NewService()
@@ -66,4 +66,4 @@ If Runner only needs to restore prior turns while the process remains alive, use
 
 ## Related Examples
 
-- [Noop + RunWithMessages example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runwithmessages)
+- [Noop + RunWithMessages example](https://github.com/aqcool/cool-agent-go/tree/main/examples/runwithmessages)

@@ -69,11 +69,11 @@ Place this fragment in your application's Agent setup code:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/dynamicworkflow"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/dynamicworkflow"
 )
 
 // The root Agent and workflow-local child Agents may share one model instance.
@@ -156,7 +156,7 @@ tool. If a recipe has optional Markdown or text references, `skill_load` can
 request them with `docs` or `include_all_docs`; keep summaries short so
 unrelated requests do not pay for large references.
 
-The complete [Dynamic Workflow with Skills example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/skills)
+The complete [Dynamic Workflow with Skills example](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/skills)
 includes a code-shaped bounded loop and a prose-only fan-out recipe. The
 workflow remains request-specific: the Skill contributes reusable decisions
 and guardrails, while the model adapts roles, inputs, criteria, and output.
@@ -559,7 +559,7 @@ when the guest must have no host filesystem visibility or needs stronger
 resource and tenant isolation.
 
 See the runnable
-[Sandbox Dynamic Workflow example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/sandbox)
+[Sandbox Dynamic Workflow example](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/sandbox)
 for an Agent whose generated workflow runs in the managed sandbox while child
 Agent tools and events remain in Go.
 
@@ -580,7 +580,7 @@ Agent by default. Both are Python orchestration paths, and exposing both makes
 the model's choice harder.
 
 See the runnable
-[basic Dynamic Workflow Agent example](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/dynamicworkflow/basic).
+[basic Dynamic Workflow Agent example](https://github.com/aqcool/cool-agent-go/tree/main/examples/dynamicworkflow/basic).
 
 ## Roadmap note: file-backed workflows
 

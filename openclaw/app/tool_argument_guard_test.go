@@ -13,8 +13,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestSplitToolArgumentGuardPatterns(t *testing.T) {

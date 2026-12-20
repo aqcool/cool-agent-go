@@ -10,7 +10,7 @@
 // Package parallelagent provides a parallel agent implementation.
 package parallelagent
 
-import "trpc.group/trpc-go/trpc-agent-go/agent"
+import "github.com/aqcool/cool-agent-go/agent"
 
 const defaultChannelBufferSize = 256
 

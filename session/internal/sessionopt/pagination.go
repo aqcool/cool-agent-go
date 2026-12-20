@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session"
 )
 
 // SortByUpdatedDesc sorts sessions by UpdatedAt descending, using ID descending

@@ -19,10 +19,10 @@ import (
 	"sync"
 	"testing"
 
+	istorage "github.com/aqcool/cool-agent-go/internal/storage/elasticsearch"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	istorage "trpc.group/trpc-go/trpc-agent-go/internal/storage/elasticsearch"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
 )
 
 // mockClient is a mock implementation of istorage.Client for testing.

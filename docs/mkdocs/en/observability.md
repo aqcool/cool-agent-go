@@ -2,7 +2,7 @@
 
 ## Overview
 
-tRPC-Agent-Go provides comprehensive observability features built on the OpenTelemetry standard, offering powerful observability capabilities for Agent applications. With observability enabled, developers can achieve end-to-end monitoring of Agent runtime status, including tracing, performance metrics collection, and logging.
+Cool Agent Go provides comprehensive observability features built on the OpenTelemetry standard, offering powerful observability capabilities for Agent applications. With observability enabled, developers can achieve end-to-end monitoring of Agent runtime status, including tracing, performance metrics collection, and logging.
 
 ### 🎯 Key Features
 
@@ -18,7 +18,7 @@ Chat spans treat token-bearing `Usage` values as snapshots. If a later snapshot 
 
 ### Langfuse Integration
 
-Langfuse is an observability platform designed for LLM applications and supports collecting tracing data via the OpenTelemetry protocol. tRPC-Agent-Go can export Trace data to Langfuse via OpenTelemetry.
+Langfuse is an observability platform designed for LLM applications and supports collecting tracing data via the OpenTelemetry protocol. Cool Agent Go can export Trace data to Langfuse via OpenTelemetry.
 
 #### 1. Deploy Langfuse
 
@@ -38,7 +38,7 @@ import (
 	"context"
 	"log"
 
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse"
 )
 
 func main() {
@@ -54,7 +54,7 @@ func main() {
 	}()
 ```
 
-See the complete example at [examples/telemetry/langfuse](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/telemetry/langfuse).
+See the complete example at [examples/telemetry/langfuse](https://github.com/aqcool/cool-agent-go/tree/main/examples/telemetry/langfuse).
 
 Note: `LANGFUSE_HOST` is passed to OpenTelemetry `otlptracehttp.WithEndpoint`, so it must not include `http://` or `https://`. The scheme is controlled by `LANGFUSE_INSECURE`, and the path is fixed to `/api/public/otel/v1/traces`.
 
@@ -109,8 +109,8 @@ import (
     "context"
     "log"
     
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 func main() {
@@ -161,9 +161,9 @@ import (
     "fmt"
     "time"
     
-    ametric "trpc.group/trpc-go/trpc-agent-go/telemetry/metric"
-    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
-    "trpc.group/trpc-go/trpc-agent-go/log"
+    ametric "github.com/aqcool/cool-agent-go/telemetry/metric"
+    atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
+    "github.com/aqcool/cool-agent-go/log"
     
     "go.opentelemetry.io/otel/attribute"
     "go.opentelemetry.io/otel/metric"
@@ -302,7 +302,7 @@ For graph nodes, `gen_ai.workflow.response` omits executor-owned keys such as `g
 ### Configuration
 
 ```go
-import atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+import atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 
 // Langfuse: keep *.otel (including multimodal parts). Drop deprecated legacy messages.
 // On chat/generation spans, do not Drop .otel, legacy messages, and llm_request/llm_response together, or Input/Output may be empty.
@@ -391,6 +391,6 @@ func setupCustomExporter() error {
 ## References
 
 - OpenTelemetry documentation.
-- tRPC-Agent-Go telemetry examples.
+- Cool Agent Go telemetry examples.
 
 By using observability features properly, you can establish a complete monitoring system for Agent applications, discover and resolve issues in time, and continuously optimize system performance.

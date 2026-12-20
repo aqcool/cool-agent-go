@@ -13,7 +13,7 @@ import (
 	"io"
 	"strconv"
 
-	"trpc.group/trpc-go/trpc-agent-go/decision"
+	"github.com/aqcool/cool-agent-go/decision"
 )
 
 func decodeResponse(body io.Reader, req decision.Request, questions map[string]question) (*decision.Response, error) {

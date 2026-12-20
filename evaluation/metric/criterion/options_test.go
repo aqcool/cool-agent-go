@@ -12,9 +12,9 @@ package criterion
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory"
 )
 
 func TestNewOptionsDefaults(t *testing.T) {

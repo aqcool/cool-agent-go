@@ -2,7 +2,7 @@
 
 ## 概述
 
-tRPC-Agent-Go 提供了 `Codex` 的 `Agent` 实现，通过执行本地 Codex CLI 的 `codex exec --json` 获取 JSONL 事件流，并实时映射为框架事件。
+Cool Agent Go 提供了 `Codex` 的 `Agent` 实现，通过执行本地 Codex CLI 的 `codex exec --json` 获取 JSONL 事件流，并实时映射为框架事件。
 
 该实现的主要用途包括：
 
@@ -19,13 +19,13 @@ tRPC-Agent-Go 提供了 `Codex` 的 `Agent` 实现，通过执行本地 Codex CL
 
 ### 基本用法
 
-完整示例参见 [examples/codex](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/codex)。该示例包含临时的项目内 MCP server 和项目内 skill。
+完整示例参见 [examples/codex](https://github.com/aqcool/cool-agent-go/tree/main/examples/codex)。该示例包含临时的项目内 MCP server 和项目内 skill。
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/agent/codex"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent/codex"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 ag, err := codex.New(
@@ -124,7 +124,7 @@ MCP 工具调用会尽量归一化为与 Claude Code 兼容的工具名：`mcp__
 下面示例省略 `context`、`strings` 等标准库 import，只展示 Agent 相关配置。示例只拼接非 partial 的 message 文本；生产环境可以按业务需要选择是否加入工具调用和工具结果。
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/codex"
+import "github.com/aqcool/cool-agent-go/agent/codex"
 
 ag, err := codex.New(
   codex.WithMessageBuilder(func(ctx context.Context, args *codex.MessageBuilderArgs) (string, error) {

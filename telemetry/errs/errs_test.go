@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"testing"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 func TestToResponseError_Nil(t *testing.T) {

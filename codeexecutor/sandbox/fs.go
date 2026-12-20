@@ -21,7 +21,7 @@ import (
 
 	ds "github.com/bmatcuk/doublestar/v4"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 const (

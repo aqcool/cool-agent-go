@@ -23,7 +23,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	chunkingdemo "trpc.group/trpc-go/trpc-agent-go/examples/knowledge/chunking"
+	chunkingdemo "github.com/aqcool/cool-agent-go/examples/knowledge/chunking"
 )
 
 const (

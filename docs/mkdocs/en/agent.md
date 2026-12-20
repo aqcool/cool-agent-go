@@ -1,6 +1,6 @@
 # Agent Usage Documentation
 
-Agent is the core execution unit of the tRPC-Agent-Go framework, responsible for processing user input and generating corresponding responses. Each Agent implements a unified interface, supporting streaming output and callback mechanisms.
+Agent is the core execution unit of the Cool Agent Go framework, responsible for processing user input and generating corresponding responses. Each Agent implements a unified interface, supporting streaming output and callback mechanisms.
 
 The framework provides multiple types of Agents, including LLMAgent, ChainAgent, ParallelAgent, CycleAgent, and GraphAgent. This document focuses on LLMAgent. For detailed information about other Agent types and multi-Agent systems, please refer to [Multi-Agent](./multiagent.md).
 
@@ -30,7 +30,7 @@ export OPENAI_API_KEY="your_api_key"
 First, you need to create a model instance. Here we use OpenAI's GPT-4o-mini model:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model/openai"
+import "github.com/aqcool/cool-agent-go/model/openai"
 
 modelName := flag.String("model", "gpt-4o-mini", "Name of the model to use")
 flag.Parse()
@@ -43,7 +43,7 @@ modelInstance := openai.New(*modelName, openai.Options{})
 Set the model's generation parameters, including maximum tokens, temperature, and whether to use streaming output:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/model"
+import "github.com/aqcool/cool-agent-go/model"
 
 maxTokens := 1000
 temperature := 0.7
@@ -69,7 +69,7 @@ Use the model instance and configuration to create an LLMAgent, while setting th
 Description is used to describe the basic functionality and characteristics of the Agent, while Instruction defines the specific instructions and behavioral guidelines that the Agent should follow when executing tasks.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
+import "github.com/aqcool/cool-agent-go/agent/llmagent"
 
 llmAgent := llmagent.New(
     "demo-agent",                      // Agent name.
@@ -190,7 +190,7 @@ See also:
 Use Runner to execute the Agent, which is the recommended usage:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/runner"
+import "github.com/aqcool/cool-agent-go/runner"
 
 // Create Runner.
 runner := runner.NewRunner("demo-app", llmAgent)
@@ -582,7 +582,7 @@ agent := llmagent.New(
 
 - In production environments, setting reasonable limits is recommended to prevent unexpected scenarios.
 - Set limit values based on task complexity and expected behavior.
-- See [examples/max_limits](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/max_limits) for a complete example.
+- See [examples/max_limits](https://github.com/aqcool/cool-agent-go/tree/main/examples/max_limits) for a complete example.
 
 ### Tool Call Retry
 
@@ -614,7 +614,7 @@ Notes:
 
 Runnable example:
 
-- [examples/llmagent_tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/llmagent_tool_call_retry)
+- [examples/llmagent_tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/llmagent_tool_call_retry)
 
 ### Handling Event Stream
 
@@ -668,7 +668,7 @@ the current reply has been fully printed. If you need to wait until the whole
 extra processing or when using GraphAgent, use
 `event.IsRunnerCompletion()` as the loop exit condition instead.
 
-The complete code for this example can be found at [examples/runner](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/runner)
+The complete code for this example can be found at [examples/runner](https://github.com/aqcool/cool-agent-go/tree/main/examples/runner)
 
 **Why is Runner recommended?**
 
@@ -690,7 +690,7 @@ If you need more fine-grained control, you can also use the Agent interface dire
 Invocation is the context object for Agent execution flow, containing all information needed for a single call. **Note: This is advanced usage, we recommend using Runner to simplify operations.**
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent"
+import "github.com/aqcool/cool-agent-go/agent"
 
 // Create Invocation object (advanced usage).
 invocation := agent.NewInvocation(
@@ -799,11 +799,11 @@ inv.DeleteState(key string)
 **Usage Example:**
 
 > **Version Requirement**  
-> The structured callback API (recommended) requires **trpc-agent-go >= 0.6.0**.
+> The structured callback API (recommended) requires **cool-agent-go >= 0.6.0**.
 
 ```go
 // Store data in BeforeAgentCallback
-// Note: Structured callback API requires trpc-agent-go >= 0.6.0
+// Note: Structured callback API requires cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
     args.Invocation.SetState("agent:start_time", time.Now())
@@ -894,7 +894,7 @@ The framework provides multiple types of Agent implementations, including LLMAge
 Callbacks provide a rich callback mechanism that allows you to inject custom logic at key points during Agent execution.
 
 > **Version Requirement**  
-> The structured callback API (recommended) requires **trpc-agent-go >= 0.6.0**.
+> The structured callback API (recommended) requires **cool-agent-go >= 0.6.0**.
 
 ### Callback Types
 
@@ -925,7 +925,7 @@ callbacks := tool.NewCallbacks()
 
 ```go
 // Create Agent callbacks (using structured API)
-// Note: Structured callback API requires trpc-agent-go >= 0.6.0
+// Note: Structured callback API requires cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
     log.Printf("Agent %s started execution", args.Invocation.AgentName)
@@ -1251,10 +1251,10 @@ Example
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 // 1) Build model and agent once at startup.
@@ -1295,9 +1295,9 @@ Example
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 models := map[string]model.Model{
@@ -1345,10 +1345,10 @@ Example: per‑user dynamic instruction
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 svc := inmemory.NewSessionService()
@@ -1373,10 +1373,10 @@ _, _ = run.Run(context.Background(), user, sid, model.NewUserMessage("Hi!"))
 Example: per‑turn temp value via a before‑agent callback
 
 > **Version Requirement**  
-> The structured callback API (recommended) requires **trpc-agent-go >= 0.6.0**.
+> The structured callback API (recommended) requires **cool-agent-go >= 0.6.0**.
 
 ```go
-// Note: Structured callback API requires trpc-agent-go >= 0.6.0
+// Note: Structured callback API requires cool-agent-go >= 0.6.0
 callbacks := agent.NewCallbacks()
 callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
   if args.Invocation != nil && args.Invocation.Session != nil {
@@ -1389,7 +1389,7 @@ callbacks.RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentA
 llm := llmagent.New(
   "temp-agent",
   llmagent.WithInstruction("{temp:sys}"),
-  llmagent.WithAgentCallbacks(callbacks), // requires trpc-agent-go >= 0.6.0
+  llmagent.WithAgentCallbacks(callbacks), // requires cool-agent-go >= 0.6.0
 )
 ```
 
@@ -1407,7 +1407,7 @@ The framework provides static structure export for agents. This is useful for st
 Use `agent/structure` to export a normalized snapshot:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+import "github.com/aqcool/cool-agent-go/agent/structure"
 
 snapshot, err := structure.Export(ctx, llmAgent)
 if err != nil {
@@ -1425,7 +1425,7 @@ The exported snapshot contains:
 - `Edges`: static possible connections between nodes
 - `Surfaces`: stable editable baselines such as `instruction`, `model`, `tool`, and `skill`
 
-For a complete example, see [examples/graph/structure_export](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/structure_export).
+For a complete example, see [examples/graph/structure_export](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/structure_export).
 
 ## Override Runtime Surfaces by `nodeID`
 
@@ -1595,9 +1595,9 @@ Enable it explicitly when you start a run:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
 )
 
 r := runner.NewRunner("demo-app", ag)
@@ -1630,4 +1630,4 @@ Each recorded step carries stable fields such as:
 - `Input` and `Output`: stable text snapshots captured for the step
 - `Error`: the terminal step error, when the step fails
 
-For a complete example, see [examples/graph/execution_trace](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/execution_trace).
+For a complete example, see [examples/graph/execution_trace](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/execution_trace).

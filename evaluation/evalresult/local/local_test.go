@@ -19,12 +19,12 @@ import (
 	"testing"
 	"time"
 
+	agenttrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	agenttrace "trpc.group/trpc-go/trpc-agent-go/agent/trace"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
 )
 
 func TestLocalManagerSaveGetList(t *testing.T) {

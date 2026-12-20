@@ -10,8 +10,8 @@
 package responses
 
 import (
+	"github.com/aqcool/cool-agent-go/model"
 	"github.com/openai/openai-go/v3/option"
-	"trpc.group/trpc-go/trpc-agent-go/model"
 )
 
 const defaultChannelBufferSize = 256

@@ -16,7 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	toolpkg "trpc.group/trpc-go/trpc-agent-go/tool"
+	toolpkg "github.com/aqcool/cool-agent-go/tool"
 )
 
 func TestFileTool_InputSchemaDescriptions(t *testing.T) {

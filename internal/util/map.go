@@ -8,7 +8,7 @@
 //
 
 // Package util provides internal utilities
-// management in the trpc-agent-go framework.
+// management in the cool-agent-go framework.
 package util
 
 // GetMapValue get map value with type check

@@ -22,12 +22,12 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	graphagent "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/graph"
-	checkpointsqlite "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	graphagent "github.com/aqcool/cool-agent-go/agent/graphagent"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/graph"
+	checkpointsqlite "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (

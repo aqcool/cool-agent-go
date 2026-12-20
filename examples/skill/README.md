@@ -1,6 +1,6 @@
 # GAIA Benchmark Example (Skills + Files)
 
-This example runs a small GAIA benchmark dataset using `trpc-agent-go`,
+This example runs a small GAIA benchmark dataset using `cool-agent-go`,
 including tasks that require:
 
 - Audio transcription (via the `whisper` skill)
@@ -162,7 +162,7 @@ go run . \
 Notes:
 
 - `-task-id` accepts either a task UUID or a 1-based index (e.g. `31`).
-- Results are written to `../results/trpc-agent-go.json` by default.
+- Results are written to `../results/cool-agent-go.json` by default.
 - Skill workspaces are created under `./skill_workspaces/` (safe to delete).
 
 ## How Skill Outputs Work

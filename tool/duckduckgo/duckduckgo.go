@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/tool"
-	"trpc.group/trpc-go/trpc-agent-go/tool/duckduckgo/internal/client"
-	"trpc.group/trpc-go/trpc-agent-go/tool/function"
+	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-agent-go/tool/duckduckgo/internal/client"
+	"github.com/aqcool/cool-agent-go/tool/function"
 )
 
 const (
@@ -35,7 +35,7 @@ const (
 	// defaultLiteBaseURL is the default base URL for DuckDuckGo Lite search.
 	defaultLiteBaseURL = "https://lite.duckduckgo.com/lite/"
 	// defaultUserAgent is the default user agent for HTTP requests.
-	defaultUserAgent = "trpc-agent-go-duckduckgo/1.0"
+	defaultUserAgent = "cool-agent-go-duckduckgo/1.0"
 	// defaultSERPUserAgent is used for HTML/Lite SERP backends. A
 	// browser-compatible UA avoids being served simplified or challenge-prone
 	// variants more often than the API-oriented default UA.

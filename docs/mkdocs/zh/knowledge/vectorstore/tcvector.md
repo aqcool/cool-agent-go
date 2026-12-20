@@ -1,6 +1,6 @@
 # TcVector（腾讯云向量数据库）
 
-> **示例代码**: [examples/knowledge/vectorstores/tcvector](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/knowledge/vectorstores/tcvector)
+> **示例代码**: [examples/knowledge/vectorstores/tcvector](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/vectorstores/tcvector)
 
 TcVector 是腾讯云向量数据库的实现，支持本地和远程两种 embedding 模式。
 
@@ -14,8 +14,8 @@ TcVector 支持两种 embedding 模式：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectortcvector "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectortcvector "github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector"
 )
 
 // 本地 embedding 模式
@@ -41,8 +41,8 @@ kb := knowledge.New(
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/knowledge"
-    vectortcvector "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector"
+    "github.com/aqcool/cool-agent-go/knowledge"
+    vectortcvector "github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector"
 )
 
 // 远程 embedding 模式
@@ -127,7 +127,7 @@ kb := knowledge.New(
 ```go
 import (
 	"github.com/tencent/vectordatabase-sdk-go/tcvdbtext/encoder"
-	vectortcvector "trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore/tcvector"
+	vectortcvector "github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector"
 )
 
 sparseEncoder, err := encoder.NewBM25Encoder(&encoder.BM25EncoderParams{

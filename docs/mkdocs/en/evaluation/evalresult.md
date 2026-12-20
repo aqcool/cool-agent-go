@@ -9,12 +9,12 @@ The EvalSetResult structure is defined as follows.
 ```go
 import (
 	"time"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/epochtime"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/score"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/status"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/epochtime"
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion"
+	"github.com/aqcool/cool-agent-go/evaluation/score"
+	"github.com/aqcool/cool-agent-go/evaluation/status"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // EvalSetResult represents the result of one evaluation set run.
@@ -180,7 +180,7 @@ type Manager interface {
 If you want to write results to object storage or a database, implement this interface and inject it when creating AgentEvaluator.
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 evalResultManager := myresult.New()
 agentEvaluator, err := evaluation.New(
@@ -202,8 +202,8 @@ It is concurrency-safe. It writes to a temporary file and renames it on success 
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/local"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult/local"
 )
 
 type customResultLocator struct{}
@@ -265,8 +265,8 @@ The MySQL implementation of EvalResultManager persists evaluation results to MyS
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	evalresultmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/mysql"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	evalresultmysql "github.com/aqcool/cool-agent-go/evaluation/evalresult/mysql"
 )
 
 evalResultManager, err := evalresultmysql.New(
@@ -292,8 +292,8 @@ defer agentEvaluator.Close()
 
 ```go
 import (
-	storagemysql "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
-	evalresultmysql "trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult/mysql"
+	storagemysql "github.com/aqcool/cool-agent-go/storage/mysql"
+	evalresultmysql "github.com/aqcool/cool-agent-go/evaluation/evalresult/mysql"
 )
 
 // Register MySQL instance.

@@ -1,6 +1,6 @@
 # Customer Support Workflow with A2A Sub-Agent Example
 
-This example demonstrates how to build and execute complex workflows using the trpc-agent-go graph package with GraphAgent, Runner, and A2A sub-agents. It showcases:
+This example demonstrates how to build and execute complex workflows using the cool-agent-go graph package with GraphAgent, Runner, and A2A sub-agents. It showcases:
 
 - Building graphs with StateGraph and conditional routing
 - Creating function nodes and agent nodes

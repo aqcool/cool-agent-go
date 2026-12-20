@@ -1,20 +1,20 @@
-# tRPC-Agent-Go：打造企业级安全可控的 OpenClaw Runtime
+# Cool Agent Go：打造企业级安全可控的 OpenClaw Runtime
 
 ## 导语
 
-当 Agent 从一次性问答进入长期运行场景，真正决定可用性的，往往不再是单轮回复是否聪明，而是它能不能稳定接入消息入口、管理会话与记忆、处理图片和文件、执行工具、持续运行并可被运维。本文聚焦 tRPC-Agent-Go 中的 `openclaw` 实现，前半部分先介绍消息入口接入、安装配置流程和实际使用效果，再回到 Runtime 的装配方式、核心链路与扩展边界。
+当 Agent 从一次性问答进入长期运行场景，真正决定可用性的，往往不再是单轮回复是否聪明，而是它能不能稳定接入消息入口、管理会话与记忆、处理图片和文件、执行工具、持续运行并可被运维。本文聚焦 Cool Agent Go 中的 `openclaw` 实现，前半部分先介绍消息入口接入、安装配置流程和实际使用效果，再回到 Runtime 的装配方式、核心链路与扩展边界。
 
 ## 前言
 
-> tRPC-Agent-Go 是面向 Go 语言的自主式多 Agent 框架，具备工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。  
+> Cool Agent Go 是面向 Go 语言的自主式多 Agent 框架，具备工具调用、会话与记忆管理、制品管理、多 Agent 协同、图编排、知识库与可观测等能力。<br>
 >
 > GitHub 开源仓库：
-> [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)。
+> [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)。
 >
 > `openclaw` 目录：
-> [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)。
+> [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)。
 
-tRPC-Agent-Go 中的 `openclaw` 并不是对官方 OpenClaw 的工程结构、协议细节和运行时实现做一比一复刻，而是基于 tRPC-Agent-Go 已有抽象，对“长期运行、多入口接入、持续调度、工具与技能可扩展”的 OpenClaw 形态进行一次 Go 化落地。用户可以从 Telegram、本地终端或自定义 Channel 发起消息，`openclaw` 再通过 Gateway、Runner、Session、Memory、Tool 与 Skill 组织出完整的 Agent 执行链路，并把结果安全地回发到同一个会话里。
+Cool Agent Go 中的 `openclaw` 并不是对官方 OpenClaw 的工程结构、协议细节和运行时实现做一比一复刻，而是基于 Cool Agent Go 已有抽象，对“长期运行、多入口接入、持续调度、工具与技能可扩展”的 OpenClaw 形态进行一次 Go 化落地。用户可以从 Telegram、本地终端或自定义 Channel 发起消息，`openclaw` 再通过 Gateway、Runner、Session、Memory、Tool 与 Skill 组织出完整的 Agent 执行链路，并把结果安全地回发到同一个会话里。
 
 ## 一键下载试用
 
@@ -22,7 +22,7 @@ tRPC-Agent-Go 中的 `openclaw` 并不是对官方 OpenClaw 的工程结构、�
 
 ```bash
 curl -fsSL \
-  'https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh' \
+  'https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh' \
   | bash
 ```
 
@@ -37,7 +37,7 @@ curl -fsSL \
 
 ```bash
 curl -fsSL \
-  'https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh' \
+  'https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh' \
   | bash -s -- --profile stdin
 ```
 
@@ -68,7 +68,7 @@ openclaw upgrade
 
 [OpenClaw](https://github.com/openclaw/openclaw) 的代表性，正在于它把这五类问题放在同一个运行时边界内统一处理。对于 Go 生态而言，这个问题尤其具有工程意义：难点往往不在于写出一个会回复消息的 Bot，而在于如何在尽量复用既有框架能力的前提下，把 Gateway、Session、Memory、Tool、文件处理、调度与管理面组织成一个可长期运行的系统。
 
-tRPC-Agent-Go 中的 `openclaw` 正是在这个背景下出现的。它把 `Runner` 作为执行中心，把 `Session` 与 `Memory` 作为状态底座，把 Tool、Skill、ToolSet 与执行器作为能力扩展点，再在外围补上 Gateway、Channel、Cron、上传存储和管理面，从而把单次推理能力推进到长期运行系统。
+Cool Agent Go 中的 `openclaw` 正是在这个背景下出现的。它把 `Runner` 作为执行中心，把 `Session` 与 `Memory` 作为状态底座，把 Tool、Skill、ToolSet 与执行器作为能力扩展点，再在外围补上 Gateway、Channel、Cron、上传存储和管理面，从而把单次推理能力推进到长期运行系统。
 
 ## 快速开始
 
@@ -80,7 +80,7 @@ tRPC-Agent-Go 中的 `openclaw` 正是在这个背景下出现的。它把 `Runn
 
 ```bash
 curl -fsSL \
-  https://github.com/trpc-group/trpc-agent-go/releases/latest/download/openclaw-install.sh \
+  https://github.com/aqcool/cool-agent-go/releases/latest/download/openclaw-install.sh \
   | bash
 ```
 
@@ -109,7 +109,7 @@ openclaw
 如果你的目标是开发或修改 OpenClaw 本身，再按源码方式运行。先准备下面几项：
 
 - Go 开发环境。
-- tRPC-Agent-Go 仓库代码。
+- Cool Agent Go 仓库代码。
 - 一个消息入口凭证，文中示例使用 Telegram Bot Token。
 - 一个可访问的模型服务，或者临时使用 `mock` 模式。
 
@@ -344,7 +344,7 @@ flowchart TB
         UPLOADS[Upload Store]
     end
 
-    subgraph tRPC-Agent-Go
+    subgraph Cool Agent Go
         RUNNER[Runner]
         AGENT[LLMAgent / Claude Code Agent]
         SESSION[Session Service]
@@ -392,7 +392,7 @@ flowchart TB
 4. Agent 按需调用 Tool、Skill、ToolSet 或代码执行器，生成最终回复。
 5. Gateway 把回复结果交还给 Channel，由 Channel 再发送回外部平台。
 
-在 tRPC-Agent-Go `openclaw` 的实现里，它承担的不是重新定义 Agent，而是把 Agent 放入一个可长期运行、可持续扩展的系统边界中。
+在 Cool Agent Go `openclaw` 的实现里，它承担的不是重新定义 Agent，而是把 Agent 放入一个可长期运行、可持续扩展的系统边界中。
 
 ### Gateway
 
@@ -447,7 +447,7 @@ sequenceDiagram
 
 ### Channel
 
-Channel 是运行时与外部世界之间最直接的接口。在 tRPC-Agent-Go `openclaw` 的实现里，它承担的是平台协议适配角色，把某个平台的消息协议转成 Gateway 可理解的请求，再把 Gateway 的回复转回该平台的发送格式。
+Channel 是运行时与外部世界之间最直接的接口。在 Cool Agent Go `openclaw` 的实现里，它承担的是平台协议适配角色，把某个平台的消息协议转成 Gateway 可理解的请求，再把 Gateway 的回复转回该平台的发送格式。
 
 OpenClaw 对 Channel 的接口约束比较轻：
 
@@ -564,7 +564,7 @@ memory:
 
 ### Agent 运行时能力
 
-Gateway 之后，`openclaw` 直接复用 tRPC-Agent-Go 现有的执行体系。当前实现中，可配置的核心能力包括：
+Gateway 之后，`openclaw` 直接复用 Cool Agent Go 现有的执行体系。当前实现中，可配置的核心能力包括：
 
 - Agent 类型：`llm`、`claude-code`
 - Session backend：`inmemory`、`redis`、`sqlite`、`mysql`、
@@ -631,7 +631,7 @@ flowchart LR
     B3 --> C1 --> C2
 ```
 
-这个装配顺序的意义在于，底层依赖、执行核心与外围入口各自分层清晰。Model 仍由 `model` 实现提供，Session 与 Memory 仍由各自后端提供，Tool、ToolSet 与 Skill 仍走 tRPC-Agent-Go 原生体系，而 `openclaw` 负责把这些能力装配成一个完整运行时。
+这个装配顺序的意义在于，底层依赖、执行核心与外围入口各自分层清晰。Model 仍由 `model` 实现提供，Session 与 Memory 仍由各自后端提供，Tool、ToolSet 与 Skill 仍走 Cool Agent Go 原生体系，而 `openclaw` 负责把这些能力装配成一个完整运行时。
 
 ### 已注册能力检查
 
@@ -662,10 +662,10 @@ openclaw inspect plugins
 package main
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/app"
+	"github.com/aqcool/cool-agent-go/openclaw/app"
 
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/stdin"
-	_ "trpc.group/trpc-go/trpc-agent-go/openclaw/plugins/telegram"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/stdin"
+	_ "github.com/aqcool/cool-agent-go/openclaw/plugins/telegram"
 )
 ```
 
@@ -675,13 +675,13 @@ import (
 
 新增消息入口时，通常应该扩展的是 Channel，而不是去修改 Gateway 或 Runner。原因在于 Gateway 之后的执行主链路已经统一，新的入口主要承担“接消息”和“发消息”两类职责。
 
-公开仓库中的 Telegram 插件就是一个比较完整的例子。它在[`openclaw/plugins/telegram`](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram) 下以 `telegram` 类型注册到 Channel registry：
+公开仓库中的 Telegram 插件就是一个比较完整的例子。它在[`openclaw/plugins/telegram`](https://github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram) 下以 `telegram` 类型注册到 Channel registry：
 
 ```go
 package telegram
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func init() {
@@ -749,21 +749,21 @@ openclaw inspect config-keys -config ~/.trpc-agent-go-github/openclaw/openclaw.y
 
 ## 总结
 
-tRPC-Agent-Go 中的 `openclaw`，是在既有 Agent 框架之上进一步实现的一套长期运行 Runtime 形态。它并不追求与官方 OpenClaw 的工程结构完全对齐，而是优先复用 `Runner`、`Session`、`Memory`、`Tool`、`Skill`、`ToolSet` 与执行器等已有能力，再通过 Gateway、Channel、Cron、上传存储和管理能力，把这些能力组织成一个更接近真实助手产品的系统。
+Cool Agent Go 中的 `openclaw`，是在既有 Agent 框架之上进一步实现的一套长期运行 Runtime 形态。它并不追求与官方 OpenClaw 的工程结构完全对齐，而是优先复用 `Runner`、`Session`、`Memory`、`Tool`、`Skill`、`ToolSet` 与执行器等已有能力，再通过 Gateway、Channel、Cron、上传存储和管理能力，把这些能力组织成一个更接近真实助手产品的系统。
 
 文中前半部分先说明公开 release 的安装、配置与联调过程，并用 Telegram 和本地终端入口展示运行时形态，后半部分再回到 Runtime 本身的装配方式与扩展边界。跑通这条链路之后，`openclaw` 提供的消息接入、文件处理、工具调用、会话管理与持续运行能力，也可以继续扩展到 Telegram、STDIN 与其他 Webhook 入口。
 
 ## 使用与交流
 
 - GitHub 仓库：
-  [github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+  [github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 - `openclaw` 目录：
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw](https://github.com/aqcool/cool-agent-go/tree/main/openclaw)
 - 安装说明：
-  [github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INSTALL.md](https://github.com/trpc-group/trpc-agent-go/blob/main/openclaw/INSTALL.md)
+  [github.com/aqcool/cool-agent-go/blob/main/openclaw/INSTALL.md](https://github.com/aqcool/cool-agent-go/blob/main/openclaw/INSTALL.md)
 - Telegram 插件：
-  [github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram](https://github.com/trpc-group/trpc-agent-go/tree/main/openclaw/plugins/telegram)
+  [github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram](https://github.com/aqcool/cool-agent-go/tree/main/openclaw/plugins/telegram)
 
-如果你对这类长期运行 Agent Runtime 在 Go 生态中的落地方式感兴趣，欢迎继续共建，也欢迎给 GitHub 仓库[github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go) 点个 Star。
+如果你对这类长期运行 Agent Runtime 在 Go 生态中的落地方式感兴趣，欢迎继续共建，也欢迎给 GitHub 仓库[github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go) 点个 Star。
 
 欢迎通过 GitHub Issues 交流框架使用经验、分享实践案例、讨论改进建议。

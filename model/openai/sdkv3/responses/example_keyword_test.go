@@ -10,8 +10,8 @@
 package responses_test
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses/toolsearch"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses/toolsearch"
 )
 
 func ExampleWithClientToolSearch_keyword() {

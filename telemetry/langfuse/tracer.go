@@ -19,12 +19,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	itelemetry "trpc.group/trpc-go/trpc-agent-go/internal/telemetry"
-	"trpc.group/trpc-go/trpc-agent-go/internal/telemetry/identity"
+	itelemetry "github.com/aqcool/cool-agent-go/internal/telemetry"
+	"github.com/aqcool/cool-agent-go/internal/telemetry/identity"
 
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 )
 
 // Start starts telemetry with Langfuse integration using the function option pattern.

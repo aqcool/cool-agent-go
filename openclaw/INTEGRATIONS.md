@@ -3,7 +3,7 @@
 This document is a practical cookbook for:
 
 - switching **session** and **memory** backends via YAML config, and
-- enabling `trpc-agent-go`'s **tool ecosystem** in OpenClaw (including
+- enabling `cool-agent-go`'s **tool ecosystem** in OpenClaw (including
   MCP ToolSets).
 - using file-based **skills** (`SKILL.md` folders) to extend the agent
   without writing Go code.
@@ -13,7 +13,7 @@ It is written for absolute beginners and includes copy-paste examples.
 ## Mental model (from first principles)
 
 OpenClaw (in this repo) is a small runnable implementation built on top of
-`trpc-agent-go`.
+`cool-agent-go`.
 
 When you send a message (Telegram or HTTP), OpenClaw:
 
@@ -116,7 +116,7 @@ Notes and limitations:
 
 ### What is a skill?
 
-A **skill** in `trpc-agent-go` is a folder that contains:
+A **skill** in `cool-agent-go` is a folder that contains:
 
 - a `SKILL.md` file (Markdown + YAML front matter), and
 - optional `.md` / `.txt` documents, scripts, and other files.
@@ -428,7 +428,7 @@ for trusted users/channels.
 
 ### Advanced: remote skill packs via URL
 
-`trpc-agent-go/skill` supports `http://` / `https://` skill roots that
+`cool-agent-go/skill` supports `http://` / `https://` skill roots that
 point to an archive (`.zip`, `.tar`, `.tar.gz`, `.tgz`) containing a
 skills directory tree.
 

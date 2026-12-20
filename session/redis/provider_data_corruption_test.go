@@ -15,14 +15,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/session"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/hashidx"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/util"
+	"github.com/aqcool/cool-agent-go/session/redis/internal/zset"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/hashidx"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/util"
-	"trpc.group/trpc-go/trpc-agent-go/session/redis/internal/zset"
 )
 
 const (

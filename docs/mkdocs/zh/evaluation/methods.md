@@ -83,7 +83,7 @@ Metric 的 `toolTrajectory` 配置示例如下：
 ]
 ```
 
-完整示例参见 [examples/evaluation/skill](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/skill)。
+完整示例参见 [examples/evaluation/skill](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/skill)。
 
 ## Claude Code 评估
 
@@ -250,13 +250,13 @@ Metric 的 `toolTrajectory` 配置示例如下：
 ]
 ```
 
-完整可运行示例参见 [examples/evaluation/claudecode](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/claudecode)。
+完整可运行示例参见 [examples/evaluation/claudecode](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/claudecode)。
 
 ## 远程 Agent 评估
 
 远程 Agent 评估适用于评估平台与待测 Agent 分开部署的场景。运行评估的进程负责读取评估集和指标、调用待测 Agent、执行裁判打分并保存评估结果；远端 Agent 服务只负责根据输入完成一次真实推理。接入时，远端服务接入见 [tRPC-Agent API 服务](../trpcagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](../runner.md#远程-trpc-agent-runner)；评估侧通过 `runner/trpcagent` 将远端服务包装成普通 `runner.Runner`。
 
-完整示例见 [examples/evaluation/trpcagent](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/trpcagent)。该示例提供 Go `server/trpcagent` 参考服务，以及 ADK、LangGraph 两个兼容 tRPC-Agent 协议的服务；评估客户端统一使用 `runner/trpcagent` 调用候选服务。
+完整示例见 [examples/evaluation/trpcagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trpcagent)。该示例提供 Go `server/trpcagent` 参考服务，以及 ADK、LangGraph 两个兼容 tRPC-Agent 协议的服务；评估客户端统一使用 `runner/trpcagent` 调用候选服务。
 
 业务侧先用 `server/trpcagent` 暴露待测 Agent：
 
@@ -264,8 +264,8 @@ Metric 的 `toolTrajectory` 配置示例如下：
 import (
 	"net/http"
 
-	"trpc.group/trpc-go/trpc-agent-go/runner"
-	servertrpcagent "trpc.group/trpc-go/trpc-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/runner"
+	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
 )
 
 agentRunner := runner.NewRunner(appName, candidateAgent)
@@ -288,9 +288,9 @@ if err := http.ListenAndServe(":8081", server.Handler()); err != nil {
 
 ```go
 import (
-	"trpc.group/trpc-go/trpc-agent-go/evaluation"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evaluator/registry"
-	trpcagentrunner "trpc.group/trpc-go/trpc-agent-go/runner/trpcagent"
+	"github.com/aqcool/cool-agent-go/evaluation"
+	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
+	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
 )
 
 candidateRunner, err := trpcagentrunner.New(
@@ -339,7 +339,7 @@ $$
 代码使用示例如下：
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/evaluation"
+import "github.com/aqcool/cool-agent-go/evaluation"
 
 result, err := agentEvaluator.Evaluate(ctx, evalSetId)
 n, c, err := evaluation.ParsePassNC(result)
@@ -397,7 +397,7 @@ $$
 
 成对比较会把两份候选分别记为 Candidate A 和 Candidate B，其中 Candidate A/B 里的 A/B 是候选编号，不是质量标签。裁判模型分别给两份候选输出质量标签；随后把 A 到 T 映射到 1 到 0 的连续质量刻度，A 对应 1，T 对应 0，中间字母按顺序线性递减；再用标签 logprobs 计算两份候选各自的期望质量分。最后将两个期望质量分转换为 0 到 1 之间的比较分数。比较分数大于 0.5 表示 Candidate A 质量更高，小于 0.5 表示 Candidate B 质量更高，等于 0.5 表示质量相当。
 
-在 tRPC-Agent-Go 中，LLM Verifier 通过 `llm_verifier_pairwise` 评估器接入。它是 Evaluation 模块中的 LLM Judge 类评估器，输入是同一轮用户请求下的两份最终响应。Evaluation 中的实际侧 `actual.finalResponse` 会作为 Candidate A，预期侧 `expected.finalResponse` 会作为 Candidate B。
+在 Cool Agent Go 中，LLM Verifier 通过 `llm_verifier_pairwise` 评估器接入。它是 Evaluation 模块中的 LLM Judge 类评估器，输入是同一轮用户请求下的两份最终响应。Evaluation 中的实际侧 `actual.finalResponse` 会作为 Candidate A，预期侧 `expected.finalResponse` 会作为 Candidate B。
 
 `llm_verifier_pairwise` 的裁判输入由用户请求、Candidate A、Candidate B 和 `criterion.llmJudge.rubrics` 组成。`rubrics` 是裁判模型判断质量时必须遵守的评估标准，例如回答是否直接满足用户请求、是否遗漏关键约束、是否引入无依据内容。
 
@@ -464,4 +464,4 @@ r := runner.NewRunner("my-app", candidateAgent, bestOfNOpt)
 defer r.Close()
 ```
 
-完整可运行示例参见 [examples/evaluation/llmverifier](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/evaluation/llmverifier)。
+完整可运行示例参见 [examples/evaluation/llmverifier](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/llmverifier)。

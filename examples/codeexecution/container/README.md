@@ -68,7 +68,7 @@ The first run may take a while because Docker pulls the `python:3.9-slim` image.
 ```go
 import (
     dockercontainer "github.com/docker/docker/api/types/container"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/container"
+    "github.com/aqcool/cool-agent-go/codeexecutor/container"
 )
 
 executor, err := container.New(
@@ -91,7 +91,7 @@ gets a dedicated tag instead of overwriting the default `python:3.9-slim`:
 ```go
 import (
     dockercontainer "github.com/docker/docker/api/types/container"
-    "trpc.group/trpc-go/trpc-agent-go/codeexecutor/container"
+    "github.com/aqcool/cool-agent-go/codeexecutor/container"
 )
 
 executor, err := container.New(

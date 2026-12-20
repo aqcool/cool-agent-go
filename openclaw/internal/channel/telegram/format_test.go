@@ -18,7 +18,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	tgapi "trpc.group/trpc-go/trpc-agent-go/openclaw/internal/telegram"
+	tgapi "github.com/aqcool/cool-agent-go/openclaw/internal/telegram"
 )
 
 func TestRenderTelegramHTMLText(t *testing.T) {

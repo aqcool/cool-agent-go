@@ -11,10 +11,10 @@ package unsafeintent
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/currentinput"
-	guardtranscript "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/internal/transcript"
-	unsafereview "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent/review"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin/guardrail/internal/currentinput"
+	guardtranscript "github.com/aqcool/cool-agent-go/plugin/guardrail/internal/transcript"
+	unsafereview "github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent/review"
 )
 
 func (p *Plugin) buildReviewRequest(ctx context.Context, messages []model.Message) *unsafereview.Request {

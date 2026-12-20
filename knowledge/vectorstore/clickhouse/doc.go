@@ -16,7 +16,7 @@ import (
 	"math"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 )
 
 // internalMetadataKey is the only key the store writes into the metadata
@@ -26,9 +26,9 @@ import (
 // overwritten by internal state, and callers never observe the envelope.
 const internalMetadataKey = "__clickhouse_v1"
 
-// Document mapping between trpc-agent-go document.Document and the ClickHouse row.
+// Document mapping between cool-agent-go document.Document and the ClickHouse row.
 //
-//	trpc-agent-go Document          ClickHouse column
+//	cool-agent-go Document          ClickHouse column
 //	─────────────────────           ───────────────────
 //	ID                              id        String
 //	Name                            name      String
@@ -68,7 +68,7 @@ type row struct {
 	updatedAt     time.Time
 }
 
-// docToRow converts a trpc-agent-go document and embedding into an internal row.
+// docToRow converts a cool-agent-go document and embedding into an internal row.
 //
 // now is a caller-supplied timestamp used for created_at and updated_at to keep
 // tests deterministic.
@@ -91,7 +91,7 @@ func (vs *VectorStore) docToRow(doc *document.Document, embedding []float64, now
 	}, nil
 }
 
-// rowToDoc converts an internal row back into a trpc-agent-go document.
+// rowToDoc converts an internal row back into a cool-agent-go document.
 func (vs *VectorStore) rowToDoc(r *row) (*document.Document, []float64, error) {
 	if r == nil {
 		return nil, nil, fmt.Errorf("clickhouse: row is nil")

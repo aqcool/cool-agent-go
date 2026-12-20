@@ -18,7 +18,7 @@
 //   - OpenAI o-series models (uses reasoning_effort parameter)
 //   - DeepSeek v4 models, e.g. deepseek-v4-pro / deepseek-v4-flash
 //     (uses reasoning_effort; thinking can be toggled via thinking_enabled.
-//     When ThinkingEnabled is left unset, trpc-agent-go does not emit the
+//     When ThinkingEnabled is left unset, cool-agent-go does not emit the
 //     "thinking" field, and the DeepSeek service applies its server-side
 //     default, which is "enabled".)
 //   - Claude models via OpenAI API (uses thinking_enabled and thinking_tokens)
@@ -31,9 +31,9 @@ package builtin
 import (
 	"context"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/planner"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/planner"
 )
 
 // Verify that Planner implements the planner.Planner interface.
@@ -59,7 +59,7 @@ type Planner struct {
 
 	// thinkingEnabled toggles thinking mode for models that support it.
 	// Effective for DeepSeek v4 models, and for Claude / Gemini models via
-	// the OpenAI API. When left nil, trpc-agent-go does not emit the
+	// the OpenAI API. When left nil, cool-agent-go does not emit the
 	// "thinking" field at all; the provider then applies its own default
 	// (DeepSeek v4's server-side default is "enabled").
 	thinkingEnabled *bool
@@ -75,7 +75,7 @@ type Planner struct {
 //   - For OpenAI o-series: set ReasoningEffort
 //   - For DeepSeek v4: set ReasoningEffort, and optionally ThinkingEnabled to
 //     explicitly toggle thinking mode. Leaving ThinkingEnabled unset means
-//     trpc-agent-go will not emit the "thinking" field; the DeepSeek service
+//     cool-agent-go will not emit the "thinking" field; the DeepSeek service
 //     then applies its server-side default ("enabled").
 //   - For Claude/Gemini via OpenAI API: set ThinkingEnabled and/or ThinkingTokens
 type Options struct {
@@ -89,7 +89,7 @@ type Options struct {
 
 	// ThinkingEnabled enables thinking mode for models that support it.
 	// Effective for DeepSeek v4 models, and for Claude / Gemini models via
-	// the OpenAI API. When left nil, trpc-agent-go does not emit the
+	// the OpenAI API. When left nil, cool-agent-go does not emit the
 	// "thinking" field at all; the provider then applies its own default
 	// (DeepSeek v4's server-side default is "enabled").
 	ThinkingEnabled *bool

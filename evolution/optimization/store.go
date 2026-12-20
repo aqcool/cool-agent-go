@@ -17,8 +17,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"trpc.group/trpc-go/trpc-agent-go/evolution"
-	"trpc.group/trpc-go/trpc-agent-go/skill"
+	"github.com/aqcool/cool-agent-go/evolution"
+	"github.com/aqcool/cool-agent-go/skill"
 )
 
 const (

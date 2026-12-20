@@ -9,7 +9,7 @@
 
 package todoenforcer
 
-import "trpc.group/trpc-go/trpc-agent-go/agent"
+import "github.com/aqcool/cool-agent-go/agent"
 
 // Invocation-state keys owned by todoenforcer.
 //

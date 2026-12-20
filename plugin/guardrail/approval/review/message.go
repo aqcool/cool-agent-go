@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"text/template"
 
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const defaultSystemPromptTemplateText = `You are the guardian reviewer for tool approval decisions.

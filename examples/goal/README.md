@@ -12,7 +12,7 @@ exhausted.
 ## Quick start
 
 ```bash
-cd trpc-agent-go/examples
+cd cool-agent-go/examples
 export OPENAI_API_KEY="<your-key>"
 export OPENAI_BASE_URL="https://api.openai.com/v1" # optional
 go run ./goal -model deepseek-v4-flash

@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/aqcool/cool-agent-go/evaluation/evalresult"
+	"github.com/aqcool/cool-agent-go/evaluation/internal/mysqldb"
+	storage "github.com/aqcool/cool-agent-go/storage/mysql"
 	"github.com/stretchr/testify/assert"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalresult"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/internal/mysqldb"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/mysql"
 )
 
 func newEvalResultManager(t *testing.T) (*manager, *sql.DB, sqlmock.Sqlmock) {

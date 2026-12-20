@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
 )
 
 func TestNormalizeStructureSnapshotExpandsToolSurfaces(t *testing.T) {

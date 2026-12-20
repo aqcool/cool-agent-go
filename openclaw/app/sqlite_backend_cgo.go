@@ -21,11 +21,11 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/session/sqldb"
-	"trpc.group/trpc-go/trpc-agent-go/session"
-	sessionsqlite "trpc.group/trpc-go/trpc-agent-go/session/sqlite"
+	"github.com/aqcool/cool-agent-go/internal/session/sqldb"
+	"github.com/aqcool/cool-agent-go/session"
+	sessionsqlite "github.com/aqcool/cool-agent-go/session/sqlite"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/registry"
+	"github.com/aqcool/cool-agent-go/openclaw/registry"
 )
 
 func newSQLiteSessionBackend(

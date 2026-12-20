@@ -17,10 +17,10 @@ import (
 	"net/url"
 	"strings"
 
+	ia2a "github.com/aqcool/cool-agent-go/internal/a2a"
+	"github.com/aqcool/cool-agent-go/tool"
 	"trpc.group/trpc-go/trpc-a2a-go/v2/protocol"
 	a2aprotocolserver "trpc.group/trpc-go/trpc-a2a-go/v2/server"
-	ia2a "trpc.group/trpc-go/trpc-agent-go/internal/a2a"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 const agentCardContentType = "application/json; charset=utf-8"

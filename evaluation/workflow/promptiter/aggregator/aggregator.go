@@ -16,14 +16,14 @@ import (
 	"sort"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	astructure "trpc.group/trpc-go/trpc-agent-go/agent/structure"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter"
-	idecode "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/decode"
-	iloss "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/loss"
-	irunner "trpc.group/trpc-go/trpc-agent-go/evaluation/workflow/promptiter/internal/runner"
-	"trpc.group/trpc-go/trpc-agent-go/internal/profilecompiler"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
+	"github.com/aqcool/cool-agent-go/agent"
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter"
+	idecode "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/decode"
+	iloss "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/loss"
+	irunner "github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/internal/runner"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/runner"
 )
 
 // Aggregator merges sample-level gradients into surface-level aggregate signals.

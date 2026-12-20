@@ -11,8 +11,8 @@ package summaryscope
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 func TestScopeFilterKeyHelpers(t *testing.T) {

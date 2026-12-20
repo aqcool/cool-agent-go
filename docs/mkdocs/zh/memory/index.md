@@ -2,7 +2,7 @@
 
 ## 概述
 
-Memory 是 tRPC-Agent-Go 框架中的记忆管理系统，为 Agent 提供持久化记忆和上下文管理能力。通过集成记忆服务、会话管理和记忆工具，Memory 系统能够帮助 Agent 记住用户信息、维护对话上下文，并在多轮对话中提供个性化的响应体验。
+Memory 是 Cool Agent Go 框架中的记忆管理系统，为 Agent 提供持久化记忆和上下文管理能力。通过集成记忆服务、会话管理和记忆工具，Memory 系统能够帮助 Agent 记住用户信息、维护对话上下文，并在多轮对话中提供个性化的响应体验。
 
 ### 定位
 
@@ -123,12 +123,12 @@ import (
     "context"
     "log"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -195,13 +195,13 @@ import (
     "log"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/llmagent"
-    "trpc.group/trpc-go/trpc-agent-go/memory/extractor"
-    memoryinmemory "trpc.group/trpc-go/trpc-agent-go/memory/inmemory"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/llmagent"
+    "github.com/aqcool/cool-agent-go/memory/extractor"
+    memoryinmemory "github.com/aqcool/cool-agent-go/memory/inmemory"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -412,7 +412,7 @@ update policy 和 reconcile 路径。
 
 ## 核心概念
 
-[memory 模块](https://github.com/trpc-group/trpc-agent-go/tree/main/memory) 是 tRPC-Agent-Go 框架的记忆管理核心，提供完整的记忆存储和检索能力。
+[memory 模块](https://github.com/aqcool/cool-agent-go/tree/main/memory) 是 Cool Agent Go 框架的记忆管理核心，提供完整的记忆存储和检索能力。
 
 ### 架构设计
 
@@ -791,11 +791,11 @@ adminService := memoryinmemory.NewMemoryService(
 
 ## 参考链接
 
-- [Memory 模块源码](https://github.com/trpc-group/trpc-agent-go/tree/main/memory)
-- [工具驱动模式示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory)
-- [自动提取模式示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/auto)
-- [mem0 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/mem0)
-- [TencentDB Agent Memory 示例](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/memory/tencentdb)
+- [Memory 模块源码](https://github.com/aqcool/cool-agent-go/tree/main/memory)
+- [工具驱动模式示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory)
+- [自动提取模式示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/auto)
+- [mem0 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/mem0)
+- [TencentDB Agent Memory 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/memory/tencentdb)
 - [TencentDB Agent Memory SDK](https://github.com/TencentCloud/TencentDB-Agent-Memory)
-- [生态建设文档](https://github.com/trpc-group/trpc-agent-go/blob/main/docs/mkdocs/zh/ecosystem.md)
-- [API 文档](https://pkg.go.dev/trpc.group/trpc-go/trpc-agent-go/memory)
+- [生态建设文档](https://github.com/aqcool/cool-agent-go/blob/main/docs/mkdocs/zh/ecosystem.md)
+- [API 文档](https://pkg.go.dev/github.com/aqcool/cool-agent-go/memory)

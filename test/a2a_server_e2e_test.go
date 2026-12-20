@@ -17,16 +17,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	legacya2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent"
+	a2aagent "github.com/aqcool/cool-agent-go/agent/a2aagent/v1"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/model"
+	corerunner "github.com/aqcool/cool-agent-go/runner"
+	legacya2aserver "github.com/aqcool/cool-agent-go/server/a2a"
+	a2aserver "github.com/aqcool/cool-agent-go/server/a2a/v1"
+	"github.com/aqcool/cool-agent-go/session/inmemory"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	legacya2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent"
-	a2aagent "trpc.group/trpc-go/trpc-agent-go/agent/a2aagent/v1"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	corerunner "trpc.group/trpc-go/trpc-agent-go/runner"
-	legacya2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a"
-	a2aserver "trpc.group/trpc-go/trpc-agent-go/server/a2a/v1"
-	"trpc.group/trpc-go/trpc-agent-go/session/inmemory"
 )
 
 const (

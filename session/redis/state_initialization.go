@@ -19,9 +19,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/session"
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
-	"trpc.group/trpc-go/trpc-agent-go/session"
 )
 
 const (

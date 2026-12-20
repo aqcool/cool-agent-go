@@ -16,8 +16,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/agent/claudecode"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/agent/claudecode"
 )
 
 func newClaudeCodeEvalAgent(bin, outputFormat, workDir, logDir string) (agent.Agent, error) {

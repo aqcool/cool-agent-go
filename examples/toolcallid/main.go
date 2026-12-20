@@ -15,11 +15,11 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/model"
+	"github.com/aqcool/cool-agent-go/plugin/toolcallid"
+	"github.com/aqcool/cool-agent-go/runner"
 	"github.com/google/uuid"
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/model"
-	"trpc.group/trpc-go/trpc-agent-go/plugin/toolcallid"
-	"trpc.group/trpc-go/trpc-agent-go/runner"
 )
 
 const (

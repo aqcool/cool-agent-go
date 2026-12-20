@@ -13,8 +13,8 @@ package content
 import (
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/llm"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/llm"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // ExtractTextFromContent extracts plain text from model message.

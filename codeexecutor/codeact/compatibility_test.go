@@ -8,7 +8,7 @@
 
 package codeact_test
 
-import "trpc.group/trpc-go/trpc-agent-go/codeexecutor/codeact"
+import "github.com/aqcool/cool-agent-go/codeexecutor/codeact"
 
 // Keep the original positional literal source-compatible.
 var _ codeact.Runtime = codeact.LocalRunner{"python3"}

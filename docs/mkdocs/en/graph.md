@@ -116,7 +116,7 @@ A graph is the core structure of a workflow, consisting of nodes and edges:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Create state schema.
@@ -140,7 +140,7 @@ A node represents a processing step in the workflow:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Node function signature.
@@ -161,7 +161,7 @@ State is a data container passed between nodes:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // State is a key-value pair mapping.
@@ -212,7 +212,7 @@ State schema defines the structure and behavior of state:
 import (
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Create state schema.
@@ -294,8 +294,8 @@ One-shot messages scoped by node ID:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -372,7 +372,7 @@ See examples:
 
 #### Constant references (import and keys)
 
-- Import: `import "trpc.group/trpc-go/trpc-agent-go/graph"`
+- Import: `import "github.com/aqcool/cool-agent-go/graph"`
 - Defined in: `graph/state.go`
 
 - User‑facing keys
@@ -408,7 +408,7 @@ Snippet:
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func myNode(ctx context.Context, state graph.State) (any, error) {
@@ -419,7 +419,7 @@ func myNode(ctx context.Context, state graph.State) (any, error) {
 
 #### Event metadata keys (StateDelta)
 
-- Import: `import "trpc.group/trpc-go/trpc-agent-go/graph"`
+- Import: `import "github.com/aqcool/cool-agent-go/graph"`
 - Defined in: `graph/events.go`
 
 - Model metadata: `_model_metadata` → `graph.MetadataKeyModel` (struct `graph.ModelExecutionMetadata`)
@@ -574,11 +574,11 @@ import (
     "fmt"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -1609,7 +1609,7 @@ Notes:
 - It is disabled by default, so the ToolsNode keeps its existing behavior unless you opt in.
 - It currently applies only to `CallableTool`; `StreamableTool` is not retried yet.
 - The default retry rule covers common transient raw errors. If you also want to retry result-level failures, customize `tool.RetryPolicy.RetryOn`.
-- Runnable example: [examples/graph/tool_call_retry](https://github.com/trpc-group/trpc-agent-go/tree/main/examples/graph/tool_call_retry).
+- Runnable example: [examples/graph/tool_call_retry](https://github.com/aqcool/cool-agent-go/tree/main/examples/graph/tool_call_retry).
 
 Tool-call pairing and second entry into LLM:
 
@@ -1691,9 +1691,9 @@ Best practices for placeholders and session state
   `sess.SetState`). Persistent configuration should go through
   `SessionService` with `user:*`/`app:*`.
 - Why `SetState` is recommended: LLM nodes expand placeholders from the session object present in graph state; using `sess.SetState` avoids unsafe concurrent map access.
-- Service guardrails: the in‑memory service intentionally disallows writing `temp:*` (and `app:*` via user updater); see [session/inmemory/service.go](https://github.com/trpc-group/trpc-agent-go/blob/main/session/inmemory/service.go).
+- Service guardrails: the in‑memory service intentionally disallows writing `temp:*` (and `app:*` via user updater); see [session/inmemory/service.go](https://github.com/aqcool/cool-agent-go/blob/main/session/inmemory/service.go).
 - Concurrency: when multiple branches run in parallel, avoid multiple nodes mutating the same `session.State` keys. Prefer composing in a single node before the LLM, or store intermediate values in graph state then write once to `temp:*`.
-- Observability: if you want parts of the prompt to appear in completion events, also store a compact summary in graph state (e.g., under `metadata`). The final event serializes non‑internal final state; see [graph/events.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/events.go).
+- Observability: if you want parts of the prompt to appear in completion events, also store a compact summary in graph state (e.g., under `metadata`). The final event serializes non‑internal final state; see [graph/events.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/events.go).
 
 ### 6. Node Retry & Backoff
 
@@ -1795,7 +1795,7 @@ schema := graph.MessagesStateSchema()
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Recommended: Use custom state keys.
@@ -1819,7 +1819,7 @@ return graph.State{
 import (
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Get user input (automatically set by system).
@@ -1865,7 +1865,7 @@ The Graph package supports human-in-the-loop (HITL) workflows through interrupt 
 ```go
 import (
     "context"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // Create a node that can interrupt execution for human input
@@ -1888,13 +1888,13 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 // Unexported constants to avoid magic strings
@@ -2098,7 +2098,7 @@ Session backends:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/session/redis"
+    "github.com/aqcool/cool-agent-go/session/redis"
 )
 
 sess, _ := redis.NewService(redis.WithRedisClientURL("redis://localhost:6379"))
@@ -2116,7 +2116,7 @@ ga, err := graphagent.New(
     graphagent.WithChannelBufferSize(512),
     graphagent.WithCheckpointSaver(saver),
     graphagent.WithSubAgents([]agent.Agent{subAgent}), // Set Subagents
-    graphagent.WithAgentCallbacks(agent.NewCallbacks()), // Note: Structured callback API requires trpc-agent-go >= 0.6.0
+    graphagent.WithAgentCallbacks(agent.NewCallbacks()), // Note: Structured callback API requires cool-agent-go >= 0.6.0
     // Set the filter mode for messages passed to the model. The final messages passed to the model must satisfy both WithMessageTimelineFilterMode and WithMessageBranchFilterMode conditions.
     // Timeline dimension filter conditions
     // Default: graphagent.TimelineFilterAll
@@ -2146,7 +2146,7 @@ GraphAgent uses a Schema + Reducer model to manage state. You first define the s
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.MessagesStateSchema()
@@ -2170,7 +2170,7 @@ schema := graph.MessagesStateSchema()
 ```go
 import (
     "reflect"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.NewStateSchema()
@@ -2208,7 +2208,7 @@ The most basic node, for custom logic:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -2231,8 +2231,8 @@ Integrates an LLM and auto‑manages conversation history:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const (
@@ -2264,14 +2264,14 @@ Enable caching for pure function-like nodes to avoid repeated computation.
 
 References:
 
-- Graph accessors and setters: [graph/graph.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/graph.go)
+- Graph accessors and setters: [graph/graph.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/graph.go)
 - Defaults and in-memory backend:
-  - Interface/policy + canonical JSON + SHA‑256: [graph/cache.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache.go)
-  - In-memory cache with read-write lock and deep copy: [graph/cache.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache.go)
+  - Interface/policy + canonical JSON + SHA‑256: [graph/cache.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache.go)
+  - In-memory cache with read-write lock and deep copy: [graph/cache.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache.go)
 - Executor:
-  - Try Get before executing a node; on hit, skip the node function and only run callbacks + writes: [graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
-  - Persist Set after successful execution: [graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
-  - Attach `_cache_hit` flag on node.complete events: [graph/executor.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go)
+  - Try Get before executing a node; on hit, skip the node function and only run callbacks + writes: [graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
+  - Persist Set after successful execution: [graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
+  - Attach `_cache_hit` flag on node.complete events: [graph/executor.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go)
 
 Minimal usage:
 
@@ -2300,7 +2300,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2332,7 +2332,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2360,7 +2360,7 @@ func build() (*graph.Graph, error) {
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2384,7 +2384,7 @@ import (
     "context"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func build() (*graph.Graph, error) {
@@ -2411,7 +2411,7 @@ func build() (*graph.Graph, error) {
 package main
 
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func clear(sg *graph.StateGraph) {
@@ -2432,9 +2432,9 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/event"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/event"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 func runAndReadHits(executor *graph.Executor, initial graph.State) error {
@@ -2465,7 +2465,7 @@ Notes:
 
 - Prefer caching only pure functions (no side effects)
 - TTL=0 means no expiration; consider a persistent backend (Redis/SQLite) in production
-- Key function sanitizes input to avoid volatile/non-serializable fields being part of the key: [graph/cache_key.go](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/cache_key.go)
+- Key function sanitizes input to avoid volatile/non-serializable fields being part of the key: [graph/cache_key.go](https://github.com/aqcool/cool-agent-go/blob/main/graph/cache_key.go)
 - Call `ClearCache("nodeID")` after code changes or include a function identifier/version in the key
 
 Runner + GraphAgent usage example:
@@ -2482,12 +2482,12 @@ import (
     "strings"
     "time"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/session/inmemory"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/session/inmemory"
 )
 
 func main() {
@@ -2543,7 +2543,7 @@ func atoi(s string) int { var n int; fmt.Sscanf(s, "%d", &n); return n }
 
 Example:
 
-- Interactive + Runner + GraphAgent: [examples/graph/nodecache/main.go](https://github.com/trpc-group/trpc-agent-go/blob/main/examples/graph/nodecache/main.go)
+- Interactive + Runner + GraphAgent: [examples/graph/nodecache/main.go](https://github.com/aqcool/cool-agent-go/blob/main/examples/graph/nodecache/main.go)
 
 #### Tools Node
 
@@ -2551,7 +2551,7 @@ Executes tool calls in sequence:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeTools = "tools"
@@ -2618,8 +2618,8 @@ Embed a sub‑agent to enable multi‑agent collaboration:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 const (
@@ -2644,7 +2644,7 @@ Edges define control flow between nodes:
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3345,8 +3345,8 @@ GraphAgent implements the standard Agent interface:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
 )
 
 // Use directly inside ChainAgent, ParallelAgent, CycleAgent
@@ -3436,8 +3436,8 @@ Inside a graph, you can call existing sub‑agents as nodes. The example below s
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 // Create sub‑agents
@@ -3517,10 +3517,10 @@ Embed dynamic decision‑making within a structured flow:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 sg := graph.NewStateGraph(schema)
@@ -3822,8 +3822,8 @@ Examples (showing the three paths):
 ```go
 // OneShot (graph.StateKeyOneShotMessages): completely override this turn's inputs (system/user)
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -3846,7 +3846,7 @@ sg.AddNode("prepare_prompt", func(ctx context.Context, s graph.State) (any, erro
 import (
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3865,7 +3865,7 @@ sg.AddNode("clean_input", func(ctx context.Context, s graph.State) (any, error) 
 ```go
 // Messages‑only (graph.StateKeyMessages): after tool loop returns, graph.StateKeyUserInput is cleared; LLM continues based on graph.StateKeyMessages (incl. tool responses)
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -3896,7 +3896,7 @@ When a node has multiple outgoing edges, parallel execution is triggered automat
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // This graph structure executes in parallel automatically
@@ -4021,12 +4021,12 @@ import (
     "database/sql"
 
     _ "github.com/mattn/go-sqlite3"
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/redis"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/redis"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // Configure checkpoints
@@ -4166,9 +4166,9 @@ import (
     "context"
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -4329,7 +4329,7 @@ The event stream carries execution progress and incremental outputs. The example
 ```go
 import (
     "fmt"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range eventCh {
@@ -4355,7 +4355,7 @@ Example: consume only node `ask`'s streaming output and print the final message 
 import (
     "fmt"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeIDWatch = "ask"
@@ -4431,7 +4431,7 @@ Each event also carries `StateDelta`, which includes execution metadata for mode
 import (
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range events {
@@ -4450,7 +4450,7 @@ for ev := range events {
 
 #### Emit selected values from node callbacks
 
-By default, mid‑run events like `graph.state.update` report which keys were updated (metadata‑only). Concrete values are not included to keep the stream lightweight and avoid exposing intermediate, potentially conflicting updates. The final `graph.execution` event's `StateDelta` carries the serialized final snapshot of allowed keys (see implementations in [graph/executor.go:2001](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/executor.go#L2001), [graph/events.go:1276](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/events.go#L1276), [graph/events.go:1330](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/events.go#L1330)).
+By default, mid‑run events like `graph.state.update` report which keys were updated (metadata‑only). Concrete values are not included to keep the stream lightweight and avoid exposing intermediate, potentially conflicting updates. The final `graph.execution` event's `StateDelta` carries the serialized final snapshot of allowed keys (see implementations in [graph/executor.go:2001](https://github.com/aqcool/cool-agent-go/blob/main/graph/executor.go#L2001), [graph/events.go:1276](https://github.com/aqcool/cool-agent-go/blob/main/graph/events.go#L1276), [graph/events.go:1330](https://github.com/aqcool/cool-agent-go/blob/main/graph/events.go#L1330)).
 
 If you only need to surface a few values from the result of a specific node right after it completes, register an After‑node callback and emit a small custom event containing just those values:
 
@@ -4468,8 +4468,8 @@ import (
     "context"
     "encoding/json"
 
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -4521,7 +4521,7 @@ func buildGraph() (*graph.Graph, error) {
 Recommendations:
 
 - Emit only necessary keys to control bandwidth and avoid leaking sensitive data.
-- Internal/volatile keys are filtered from final snapshots and should not be emitted (see [graph/internal_keys.go:16](https://github.com/trpc-group/trpc-agent-go/blob/main/graph/internal_keys.go#L16)).
+- Internal/volatile keys are filtered from final snapshots and should not be emitted (see [graph/keys.go:116](https://github.com/aqcool/cool-agent-go/blob/main/graph/keys.go#L116)).
 - For textual intermediate outputs, prefer existing model streaming events (`choice.Delta.Content`).
 
 #### Recover from non-fatal node errors
@@ -4562,7 +4562,7 @@ import (
     "errors"
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -4650,7 +4650,7 @@ Notes:
 on `Code` while consuming events:
 
 ```go
-import "trpc.group/trpc-go/trpc-agent-go/graph"
+import "github.com/aqcool/cool-agent-go/graph"
 
 for ev := range eventCh {
     if ev.Response == nil || ev.Response.Error == nil {
@@ -4695,12 +4695,12 @@ You can also configure agent‑level callbacks:
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // Construct and register callbacks (recommended)
-// Note: Structured callback API requires trpc-agent-go >= 0.6.0
+// Note: Structured callback API requires cool-agent-go >= 0.6.0
 cb := agent.NewCallbacks().
     RegisterBeforeAgent(func(ctx context.Context, args *agent.BeforeAgentArgs) (*agent.BeforeAgentResult, error) {
         // Return a non-nil CustomResponse to short-circuit this turn
@@ -4853,8 +4853,8 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 func buildApprovalWorkflow() (*graph.Graph, error) {
@@ -4937,7 +4937,7 @@ This guide introduced the core usage of the `graph` package and GraphAgent: decl
 
 ## References & Examples
 
-- Repository: https://github.com/trpc-group/trpc-agent-go
+- Repository: https://github.com/aqcool/cool-agent-go
 - Graph examples: `examples/graph` (basic/parallel/multi‑turn/interrupts and recovery)
   - I/O conventions: `io_conventions`, `io_conventions_tools`
   - Parallel/fan‑out: `parallel`, `fanout`, `diamond`

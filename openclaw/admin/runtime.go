@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/octool"
-	"trpc.group/trpc-go/trpc-agent-go/openclaw/internal/uploads"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/octool"
+	"github.com/aqcool/cool-agent-go/openclaw/internal/uploads"
 )
 
 const (

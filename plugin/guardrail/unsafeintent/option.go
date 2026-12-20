@@ -8,7 +8,7 @@
 
 package unsafeintent
 
-import "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/unsafeintent/review"
+import "github.com/aqcool/cool-agent-go/plugin/guardrail/unsafeintent/review"
 
 const defaultPluginName = "unsafeintent"
 

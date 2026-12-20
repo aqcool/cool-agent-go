@@ -1,6 +1,6 @@
-# tRPC-Agent-Go：GraphAgent 让 AI 工作流与 Agent 无缝融合
+# Cool Agent Go：GraphAgent 让 AI 工作流与 Agent 无缝融合
 
-> 在 AI Agent 开发中，如何平衡智能性与可控性一直是核心挑战。tRPC-Agent-Go 的 GraphAgent 模块提供了一种独特的解决方案：通过图编排引擎与 Agent 框架的深度融合，让开发者既能享受 LLM 的智能决策能力，又能保持对执行流程的精确控制。本文将深入介绍 GraphAgent 的设计理念、核心机制和最佳实践，帮助你快速构建 AI Graph Agent 系统。
+> 在 AI Agent 开发中，如何平衡智能性与可控性一直是核心挑战。Cool Agent Go 的 GraphAgent 模块提供了一种独特的解决方案：通过图编排引擎与 Agent 框架的深度融合，让开发者既能享受 LLM 的智能决策能力，又能保持对执行流程的精确控制。本文将深入介绍 GraphAgent 的设计理念、核心机制和最佳实践，帮助你快速构建 AI Graph Agent 系统。
 
 ## 背景
 
@@ -8,7 +8,7 @@
 - 工作流编排：用节点和边显式控制流程（代表：[LangGraph](https://github.com/langchain-ai/langgraph)、[LangChain](https://github.com/langchain-ai/langchain)、[Eino](https://github.com/cloudwego/eino)）。优点是可控、可调试；不足是灵活性有限。
 - 自主协作：把 LLM 作为最小原子让其自主决策（代表：[Microsoft AutoGen](https://github.com/microsoft/autogen)、[Google ADK](https://github.com/google/adk-python)、[Agno](https://github.com/agno-agi/agno)）。优点是简单、自适应；不足是行为不可预测、难审计。
 
-tRPC-Agent-Go 最初更偏向“自主协作”。随着首批用户在真实业务中落地，我们陆续收到大量关于“图编排（Graph）”的需求：希望具备可控的执行路径、完整的可观测性与可恢复能力（审计/合规、人工把关、精确恢复等），同时又不丢失 LLM 的智能决策优势。
+Cool Agent Go 最初更偏向“自主协作”。随着首批用户在真实业务中落地，我们陆续收到大量关于“图编排（Graph）”的需求：希望具备可控的执行路径、完整的可观测性与可恢复能力（审计/合规、人工把关、精确恢复等），同时又不丢失 LLM 的智能决策优势。
 
 基于这些反馈，我们推出了 GraphAgent——它既不是单独的工作流引擎，也不是纯 Agent，而是把两者融合到一起：
 - 作为 Graph：BSP 执行模型、条件/工具路由、天然并行。
@@ -20,7 +20,7 @@ tRPC-Agent-Go 最初更偏向“自主协作”。随着首批用户在真实业
 ## 快速开始
 
 **仓库地址**：
-* GitHub 开源仓库：[github.com/trpc-group/trpc-agent-go](https://github.com/trpc-group/trpc-agent-go)
+* GitHub 开源仓库：[github.com/aqcool/cool-agent-go](https://github.com/aqcool/cool-agent-go)
 
 ### 第一个例子
 
@@ -42,7 +42,7 @@ flowchart LR
     classDef processNode fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
 ```
 
-用代码把这个图变成 tRPC-Agent-Go 的 GraphAgent 实现：
+用代码把这个图变成 Cool Agent Go 的 GraphAgent 实现：
 
 ```go
 package main
@@ -52,13 +52,13 @@ import (
     "fmt"
     "strings"
     
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
-    "trpc.group/trpc-go/trpc-agent-go/runner"
-    "trpc.group/trpc-go/trpc-agent-go/tool"
-    "trpc.group/trpc-go/trpc-agent-go/tool/function"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
+    "github.com/aqcool/cool-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/runner"
+    "github.com/aqcool/cool-agent-go/tool"
+    "github.com/aqcool/cool-agent-go/tool/function"
 )
 
 func main() {
@@ -199,7 +199,7 @@ GraphAgent 采用 Schema + Reducer 模式管理状态。先明确状态结构与
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.MessagesStateSchema()
@@ -223,7 +223,7 @@ schema := graph.MessagesStateSchema()
 import (
     "reflect"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 schema := graph.NewStateSchema()
@@ -260,7 +260,7 @@ GraphAgent 提供了四种内置节点类型：
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const (
@@ -281,8 +281,8 @@ sg.AddNode("process", func(ctx context.Context, state graph.State) (any, error) 
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
 )
 
 const (
@@ -304,7 +304,7 @@ sg.AddLLMNode(LLMNodeAssistant, model, LLMSystemPrompt, tools)
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const nodeTools = "tools"
@@ -319,8 +319,8 @@ sg.AddToolsNode(nodeTools, tools)
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 )
 
 const (
@@ -345,7 +345,7 @@ graphAgent, _ := graphagent.New(GraphAgentNameMain, g,
 import (
     "context"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 // 常量集中管理，提升可读性
@@ -469,7 +469,7 @@ flowchart TB
 通过 SQLite 事务实现原子落盘，保存状态快照和 PendingWrites（待执行的通道写入）。支持父子关系的检查点分支，实现基础的时间旅行和分支管理功能。
 
 **`agent/graphagent/graph_agent.go`** - 生态融合的桥梁  
-GraphAgent 外壳负责会话注入、回调透传，让 Graph 能够无缝融入到 tRPC-Agent-Go 的生态中。
+GraphAgent 外壳负责会话注入、回调透传，让 Graph 能够无缝融入到 Cool Agent Go 的生态中。
 
 ### 执行模型
 
@@ -506,7 +506,7 @@ sequenceDiagram
 
 ## 与多 Agent 系统集成
 
-GraphAgent 的设计初衷就是成为 tRPC-Agent-Go 多 Agent 生态的一部分，而不是独立存在。它实现了标准的 Agent 接口，可以和其他 Agent 类型无缝协作。
+GraphAgent 的设计初衷就是成为 Cool Agent Go 多 Agent 生态的一部分，而不是独立存在。它实现了标准的 Agent 接口，可以和其他 Agent 类型无缝协作。
 
 ### GraphAgent 作为 Agent
 
@@ -514,8 +514,8 @@ GraphAgent 实现了标准 Agent 接口：
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
 
 )
 
@@ -533,8 +533,8 @@ chain := chainagent.New("chain",
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
 
 )
 
@@ -566,10 +566,10 @@ graphAgent, _ := graphagent.New("workflow", g,
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/chainagent"
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/agent/chainagent"
+    "github.com/aqcool/cool-agent-go/agent/graphagent"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -655,8 +655,8 @@ LLM 节点内置了一套固定的输入选择逻辑（无需额外配置）：
 ```go
 // OneShot：完全覆盖本轮输入（包含 system/user），适合“前置节点构造完整 prompt”
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
     
 )
 
@@ -680,7 +680,7 @@ sg.AddNode("prepare_prompt", func(ctx context.Context, s graph.State) (any, erro
 import (
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -700,7 +700,7 @@ sg.AddNode("clean_input", func(ctx context.Context, s graph.State) (any, error) 
 ```go
 // Messages-only：工具回路返回后，user_input 已清空；LLM 仅基于 messages（含 tool 响应）继续推理
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -715,7 +715,7 @@ sg.AddToolsConditionalEdges("ask", "exec_tools", "fallback")
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
     
 )
 
@@ -743,11 +743,11 @@ import (
     _ "github.com/mattn/go-sqlite3"
     
     
-    "trpc.group/trpc-go/trpc-agent-go/agent"            // 用于 WithRuntimeState
-    "trpc.group/trpc-go/trpc-agent-go/agent/graphagent" // 发布为可执行 Agent
-    "trpc.group/trpc-go/trpc-agent-go/graph"            // 恢复配置键
-    "trpc.group/trpc-go/trpc-agent-go/graph/checkpoint/sqlite"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"            // 用于 WithRuntimeState
+    "github.com/aqcool/cool-agent-go/agent/graphagent" // 发布为可执行 Agent
+    "github.com/aqcool/cool-agent-go/graph"            // 恢复配置键
+    "github.com/aqcool/cool-agent-go/graph/checkpoint/sqlite"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 // 配置检查点
@@ -778,9 +778,9 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -823,7 +823,7 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 for ev := range eventCh {
@@ -869,7 +869,7 @@ import (
     "fmt"
 
     
-    "trpc.group/trpc-go/trpc-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/graph"
 )
 
 const NodeIDWatch = "ask"
@@ -901,8 +901,8 @@ for ev := range eventCh {
 
 ```go
 import (
-    "trpc.group/trpc-go/trpc-agent-go/agent"
-    "trpc.group/trpc-go/trpc-agent-go/model"
+    "github.com/aqcool/cool-agent-go/agent"
+    "github.com/aqcool/cool-agent-go/model"
     
 )
 
@@ -932,8 +932,8 @@ import (
     "fmt"
     "strings"
 
-    "trpc.group/trpc-go/trpc-agent-go/graph"
-    "trpc.group/trpc-go/trpc-agent-go/model/openai"
+    "github.com/aqcool/cool-agent-go/graph"
+    "github.com/aqcool/cool-agent-go/model/openai"
     
 )
 
@@ -1013,18 +1013,18 @@ func buildApprovalWorkflow() (*graph.Graph, error) {
 
 ## 总结
 
-本文介绍了 tRPC-Agent-Go 的 GraphAgent 模块，详细阐述了其用法、设计理念与实现方式。GraphAgent 将图编排与 Agent 形态有机融合，既能满足工程上对确定性工作流的需求，又兼顾了智能决策的灵活性。它既是一个具备 BSP 超级步、条件和工具路由、并行等特性的 Graph，也实现了统一接口、支持嵌套子 Agent 的 Agent 能力。状态管理方面，GraphAgent 采用 Schema 与 Reducer 机制来维护共享 State，并通过 MessageOp 实现消息历史的原子更新，有效避免并发和重复问题。事件系统则统一承载流式增量与过程信息，结合 author 字段（如 nodeID、graph-pregel、graph-executor、user）可以精准过滤所需事件。此外，GraphAgent 还具备检查点时间旅行（支持谱系和原子持久化）、Human-in-the-Loop 中断与恢复、A2A 集成等可控能力。
+本文介绍了 Cool Agent Go 的 GraphAgent 模块，详细阐述了其用法、设计理念与实现方式。GraphAgent 将图编排与 Agent 形态有机融合，既能满足工程上对确定性工作流的需求，又兼顾了智能决策的灵活性。它既是一个具备 BSP 超级步、条件和工具路由、并行等特性的 Graph，也实现了统一接口、支持嵌套子 Agent 的 Agent 能力。状态管理方面，GraphAgent 采用 Schema 与 Reducer 机制来维护共享 State，并通过 MessageOp 实现消息历史的原子更新，有效避免并发和重复问题。事件系统则统一承载流式增量与过程信息，结合 author 字段（如 nodeID、graph-pregel、graph-executor、user）可以精准过滤所需事件。此外，GraphAgent 还具备检查点时间旅行（支持谱系和原子持久化）、Human-in-the-Loop 中断与恢复、A2A 集成等可控能力。
 
 GraphAgent 特别适用于审批与合规、内容审核、分步数据处理、人机协同等需要完整审计和精确恢复的关键业务场景，或者需要将多个 Agent 以结构化方式编排的复杂流程。而对于开放式对话、单步任务或主要依赖自主探索的场景，直接使用 LLMAgent 或 ChainAgent 往往更加轻便。
 
 在实际落地时，建议对话式应用优先采用 `MessagesStateSchema()`，而非对话场景则可以用 `NewStateSchema()` 显式定义字段和 Reducer。节点名、路由标签和状态键建议用常量统一管理，并结合 `AddConditionalEdges(..., map[string]string{...})` 明确静态可达性。通过事件流可以驱动 UI 或日志系统，按 `Response.Object` 区分事件类型，按 `Author` 精确过滤到具体节点的增量和最终结果。需要可恢复能力时可启用检查点，涉及关键决策时可引入中断与恢复机制，复杂流程下还可以嵌入子 Agent。
 
-值得强调的是 GraphAgent 与 tRPC-Agent-Go 多 Agent 系统生态的完美融合：GraphAgent 与 ChainAgent/ParallelAgent/CycleAgent/LLMAgent 等可以灵活组合，你既可以在图中嵌入决策 Agent，也可以让 ChainAgent/ParallelAgent/CycleAgent 调度多个 GraphAgent，从而将结构化与智能化的优势结合起来，更好地服务于业务目标。
+值得强调的是 GraphAgent 与 Cool Agent Go 多 Agent 系统生态的完美融合：GraphAgent 与 ChainAgent/ParallelAgent/CycleAgent/LLMAgent 等可以灵活组合，你既可以在图中嵌入决策 Agent，也可以让 ChainAgent/ParallelAgent/CycleAgent 调度多个 GraphAgent，从而将结构化与智能化的优势结合起来，更好地服务于业务目标。
 
 ## 参考资料
 
 **代码仓库**：
-- [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)
+- [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)
 
 **外部参考**：
 - [Google Pregel](https://research.google/pubs/pub37252/) - BSP 模型论文
@@ -1032,7 +1032,7 @@ GraphAgent 特别适用于审批与合规、内容审核、分步数据处理、
 
 ## 使用与交流
 
-欢迎大家使用 tRPC-Agent-Go 框架！如需详细的使用文档和示例，请访问 [tRPC-Agent-Go 仓库](https://github.com/trpc-group/trpc-agent-go)。
+欢迎大家使用 Cool Agent Go 框架！如需详细的使用文档和示例，请访问 [Cool Agent Go 仓库](https://github.com/aqcool/cool-agent-go)。
 
 欢迎通过 GitHub Issues 讨论框架使用经验、分享最佳实践、提出改进建议。让我们一起推动 Go 语言在 AI Agent 领域的发展！
 

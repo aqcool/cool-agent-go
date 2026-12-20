@@ -10,7 +10,7 @@
 package graph
 
 import (
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MessageOp interface defines operations that can be applied to message arrays.

@@ -11,10 +11,10 @@ package content
 import (
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	"github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/tool"
 )
 
 func TestExtractKnowledgeRecall(t *testing.T) {

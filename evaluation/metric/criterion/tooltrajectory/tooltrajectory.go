@@ -13,11 +13,11 @@ package tooltrajectory
 import (
 	"fmt"
 
+	"github.com/aqcool/cool-agent-go/evaluation/evalset"
+	criterionjson "github.com/aqcool/cool-agent-go/evaluation/metric/criterion/json"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/text"
+	"github.com/aqcool/cool-agent-go/evaluation/metric/criterion/tooltrajectory/internal/kuhn"
 	"github.com/hashicorp/go-multierror"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/evalset"
-	criterionjson "trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/json"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/text"
-	"trpc.group/trpc-go/trpc-agent-go/evaluation/metric/criterion/tooltrajectory/internal/kuhn"
 )
 
 // CompareFunc defines custom tool trajectory comparison logic.

@@ -27,12 +27,12 @@ import (
 	"strings"
 	"time"
 
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 	ds "github.com/bmatcuk/doublestar/v4"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
 )
 
 const (

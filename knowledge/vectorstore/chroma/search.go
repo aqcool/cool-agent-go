@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"math"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/vectorstore"
-	storage "trpc.group/trpc-go/trpc-agent-go/storage/chroma"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
+	storage "github.com/aqcool/cool-agent-go/storage/chroma"
 )
 
 const scoreEpsilon = 1e-6

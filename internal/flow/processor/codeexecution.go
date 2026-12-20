@@ -13,12 +13,12 @@ import (
 	"context"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/agent"
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/event"
-	"trpc.group/trpc-go/trpc-agent-go/internal/flow/calllimit"
-	"trpc.group/trpc-go/trpc-agent-go/internal/workspacesession"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/agent"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/flow/calllimit"
+	"github.com/aqcool/cool-agent-go/internal/workspacesession"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 var nonExecutableCodeLanguages = map[string]struct{}{

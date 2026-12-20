@@ -8,7 +8,7 @@
 
 package approval
 
-import "trpc.group/trpc-go/trpc-agent-go/plugin/guardrail/approval/review"
+import "github.com/aqcool/cool-agent-go/plugin/guardrail/approval/review"
 
 const defaultPluginName = "approval"
 

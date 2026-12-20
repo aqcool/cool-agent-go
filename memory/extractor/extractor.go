@@ -6,7 +6,7 @@
 // trpc-agent-go is licensed under the Apache License Version 2.0.
 //
 
-// Package extractor provides memory extraction functionality for trpc-agent-go.
+// Package extractor provides memory extraction functionality for cool-agent-go.
 // It includes automatic memory extraction from conversations using LLM.
 package extractor
 
@@ -14,8 +14,8 @@ import (
 	"context"
 	"time"
 
-	"trpc.group/trpc-go/trpc-agent-go/memory"
-	"trpc.group/trpc-go/trpc-agent-go/model"
+	"github.com/aqcool/cool-agent-go/memory"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 // MemoryExtractor defines the interface for extracting memories from

@@ -33,10 +33,10 @@ import (
 	"fmt"
 	"strconv"
 
-	"trpc.group/trpc-go/trpc-agent-go/codeexecutor"
-	"trpc.group/trpc-go/trpc-agent-go/internal/fileref"
-	"trpc.group/trpc-go/trpc-agent-go/internal/workspacefacade"
-	"trpc.group/trpc-go/trpc-agent-go/internal/workspacesession"
+	"github.com/aqcool/cool-agent-go/codeexecutor"
+	"github.com/aqcool/cool-agent-go/internal/fileref"
+	"github.com/aqcool/cool-agent-go/internal/workspacefacade"
+	"github.com/aqcool/cool-agent-go/internal/workspacesession"
 )
 
 // File is an in-memory snapshot of a workspace file produced by

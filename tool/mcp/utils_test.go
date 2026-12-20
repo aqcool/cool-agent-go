@@ -14,8 +14,8 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/stretchr/testify/require"
-	"trpc.group/trpc-go/trpc-agent-go/tool"
 )
 
 func TestConvertMCPSchema_TypeArrays(t *testing.T) {

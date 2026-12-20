@@ -15,7 +15,7 @@ import (
 	"log"
 	"os"
 
-	"trpc.group/trpc-go/trpc-agent-go/knowledge/embedder/gemini"
+	"github.com/aqcool/cool-agent-go/knowledge/embedder/gemini"
 )
 
 // ExampleNew demonstrates how to create a new Gemini embedder with default settings.

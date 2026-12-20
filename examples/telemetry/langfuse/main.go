@@ -17,9 +17,9 @@ import (
 	"log"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/examples/telemetry/agent"
-	"trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
-	atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+	"github.com/aqcool/cool-agent-go/examples/telemetry/agent"
+	"github.com/aqcool/cool-agent-go/telemetry/langfuse"
+	atrace "github.com/aqcool/cool-agent-go/telemetry/trace"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/baggage"

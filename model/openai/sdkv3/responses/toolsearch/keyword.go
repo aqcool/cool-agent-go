@@ -14,8 +14,8 @@ import (
 	"slices"
 	"strings"
 
-	"trpc.group/trpc-go/trpc-agent-go/internal/toolsearch/lexical"
-	"trpc.group/trpc-go/trpc-agent-go/model/openai/sdkv3/responses"
+	"github.com/aqcool/cool-agent-go/internal/toolsearch/lexical"
+	"github.com/aqcool/cool-agent-go/model/openai/sdkv3/responses"
 )
 
 const defaultKeywordMaxResults = 5
