@@ -13,9 +13,9 @@ replace (
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/aqcool/cool-agent-go v1.13.0
-	github.com/aqcool/cool-agent-go/model/provider v1.12.0
-	github.com/aqcool/cool-agent-go/storage/mysql v0.8.0
+	github.com/aqcool/cool-agent-go v1.13.1-0.20261220191301-1a2ab1a8c165
+	github.com/aqcool/cool-agent-go/model/provider v1.13.1-0.20261220191313-584074cc3c08
+	github.com/aqcool/cool-agent-go/storage/mysql v1.13.1-0.20261220191301-1a2ab1a8c165
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-multierror v1.1.1
@@ -32,9 +32,9 @@ require (
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	filippo.io/edwards25519 v1.1.1 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
-	github.com/aqcool/cool-agent-go/model/anthropic v1.12.0 // indirect
-	github.com/aqcool/cool-agent-go/model/gemini v1.12.0 // indirect
-	github.com/aqcool/cool-agent-go/model/ollama v1.12.0 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.13.1-0.20261220191307-37694fec5ade // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.13.1-0.20261220191307-37694fec5ade // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
