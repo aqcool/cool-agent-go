@@ -31,7 +31,7 @@ import (
 )
 
 const (
-	serverName                = "trpc-agent-code-search-mcp"
+	serverName                = "cool-agent-code-search-mcp"
 	serverVersion             = "0.1.0"
 	defaultServerAddr         = "127.0.0.1:3001"
 	defaultServerPath         = "/mcp"

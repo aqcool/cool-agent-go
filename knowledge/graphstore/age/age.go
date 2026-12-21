@@ -463,7 +463,7 @@ func (s *Store) withAgeTx(ctx context.Context, fn func(*sql.Tx) error) error {
 
 func (s *Store) withLockedAgeTx(ctx context.Context, fn func(*sql.Tx) error) error {
 	return s.client.Transaction(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "trpc-agent-go-age:"+s.option.graphName); err != nil {
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "cool-agent-go-age:"+s.option.graphName); err != nil {
 			return fmt.Errorf("age: acquire advisory lock: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx, `LOAD 'age'`); err != nil {

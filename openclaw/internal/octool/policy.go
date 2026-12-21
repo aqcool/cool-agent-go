@@ -38,8 +38,8 @@ const (
 
 	sensitivePathBoundaryChars = " \t\r\n\"'`=:/\\|&;()[]{}<>"
 
-	envTRPCClawEnvFile  = "TRPC_CLAW_ENV_FILE"
-	envTRPCClawStateDir = "TRPC_CLAW_STATE_DIR"
+	envOpenClawEnvFile  = "OPENCLAW_ENV_FILE"
+	envOpenClawStateDir = "OPENCLAW_STATE_DIR"
 
 	protectedRuntimeEnvRelPath = "runtime/env.sh"
 	protectedGitCredentialFile = "git-credentials"
@@ -899,10 +899,10 @@ func dynamicProtectedPathFragments(env map[string]string) []string {
 	}
 	out = appendProtectedPathFragment(
 		out,
-		env[envTRPCClawEnvFile],
+		env[envOpenClawEnvFile],
 	)
 
-	stateDir := strings.TrimSpace(env[envTRPCClawStateDir])
+	stateDir := strings.TrimSpace(env[envOpenClawStateDir])
 	if stateDir == "" {
 		return out
 	}
@@ -935,10 +935,10 @@ func dynamicProtectedWorkdirFragments(env map[string]string) []string {
 	}
 	out = appendProtectedPathDir(
 		out,
-		env[envTRPCClawEnvFile],
+		env[envOpenClawEnvFile],
 	)
 
-	stateDir := strings.TrimSpace(env[envTRPCClawStateDir])
+	stateDir := strings.TrimSpace(env[envOpenClawStateDir])
 	if stateDir == "" {
 		return out
 	}
@@ -961,13 +961,13 @@ func expandProtectedEnvReferences(
 	}
 	expanded := expandProtectedEnvReference(
 		command,
-		envTRPCClawEnvFile,
-		env[envTRPCClawEnvFile],
+		envOpenClawEnvFile,
+		env[envOpenClawEnvFile],
 	)
 	return expandProtectedEnvReference(
 		expanded,
-		envTRPCClawStateDir,
-		env[envTRPCClawStateDir],
+		envOpenClawStateDir,
+		env[envOpenClawStateDir],
 	)
 }
 

@@ -20,7 +20,7 @@ const stateKeyBorrowed = "__queued_user_messages_borrowed__"
 const (
 	// ExtensionKeyQueuedUserMessage marks events emitted when queued user
 	// messages are consumed at a safe boundary.
-	ExtensionKeyQueuedUserMessage = "trpc_agent.steer.queued_user_message"
+	ExtensionKeyQueuedUserMessage = "cool_agent.steer.queued_user_message"
 
 	// QueuedUserMessageStatusConsumed is the status for consumed queued
 	// user-message events.

@@ -91,13 +91,13 @@ Traces are useful for single-request debugging. Production governance also needs
 
 | Metric | Focus |
 | --- | --- |
-| `trpc_agent_go.client.request_cnt` | Request count |
+| `cool_agent_go.client.request_cnt` | Request count |
 | `gen_ai.client.operation.duration` | Operation duration for LLM, Tool, Agent, Workflow, and related runtime objects |
 | `gen_ai.client.token.usage` | Input, output, and cache-related token counts |
 | `gen_ai.server.time_to_first_token` | Standard GenAI time to first token |
-| `trpc_agent_go.client.time_to_first_token` | Framework-compatible TTFT, currently reported with the same value as the standard metric |
-| `trpc_agent_go.client.time_per_output_token` | Average generation time per output token |
-| `trpc_agent_go.client.output_token_per_time` | Output token throughput |
+| `cool_agent_go.client.time_to_first_token` | Framework-compatible TTFT, currently reported with the same value as the standard metric |
+| `cool_agent_go.client.time_per_output_token` | Average generation time per output token |
+| `cool_agent_go.client.output_token_per_time` | Output token throughput |
 | `gen_ai.workflow.elapsed_time` | Relative elapsed time from `root_workflow.start` to `current_workflow.end` |
 
 There are three important details.

@@ -2045,23 +2045,23 @@ When execution trace or Graph checkpoint resume is enabled, this turn bypasses B
 
 ## Remote tRPC-Agent Runner
 
-`runner/trpcagent` turns a `Runner.Run` call into an HTTP request to the [tRPC-Agent API](trpcagent.md). It is useful when the platform and business Agent service are deployed separately: the business service exposes the real Agent through `server/trpcagent`, and the platform side uses `runner/trpcagent` like a regular Runner.
+`runner/coolagent` turns a `Runner.Run` call into an HTTP request to the [Cool-Agent API](coolagent.md). It is useful when the platform and business Agent service are deployed separately: the business service exposes the real Agent through `server/coolagent`, and the platform side uses `runner/coolagent` like a regular Runner.
 
-Expose the [tRPC-Agent API](trpcagent.md) on the user service side first:
+Expose the [Cool-Agent API](coolagent.md) on the user service side first:
 
 ```go
 import (
 	"github.com/aqcool/cool-agent-go/runner"
-	"github.com/aqcool/cool-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/server/coolagent"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
 defer agentRunner.Close()
 
-server, err := trpcagent.New(
-	trpcagent.WithAppName(appName),
-	trpcagent.WithAgent(agent),
-	trpcagent.WithRunner(agentRunner),
+server, err := coolagent.New(
+	coolagent.WithAppName(appName),
+	coolagent.WithAgent(agent),
+	coolagent.WithRunner(agentRunner),
 )
 if err != nil {
 	return err
@@ -2074,12 +2074,12 @@ Create the remote Runner on the platform side:
 ```go
 import (
 	"github.com/aqcool/cool-agent-go/model"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-remoteRunner, err := trpcagentrunner.New(
+remoteRunner, err := coolagentrunner.New(
 	"calculator",
-	trpcagentrunner.WithTarget("http://127.0.0.1:8080"),
+	coolagentrunner.WithTarget("http://127.0.0.1:8080"),
 )
 if err != nil {
 	return err
@@ -2103,7 +2103,7 @@ if err != nil {
 }
 ```
 
-The default path is `/trpc-agent/v1/apps/{appName}`. `Describe` requests the remote structure, and `Run` requests the remote runs endpoint and restores the response into the framework-standard `event.Event` stream. For complete code, see `examples/trpcagent`.
+The default path is `/cool-agent/v1/apps/{appName}`. `Describe` requests the remote structure, and `Run` requests the remote runs endpoint and restores the response into the framework-standard `event.Event` stream. For complete code, see `examples/coolagent`.
 
 ## Execution Trace Default (opt-in)
 

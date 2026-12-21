@@ -14,7 +14,7 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 )
 
-const stateKey = "trpc_agent.summary.model_visible_view"
+const stateKey = "cool_agent.summary.model_visible_view"
 
 // Binding reasons explain why a model-visible view is or is not bound to the
 // final model request. They are stable, low-cardinality diagnostic values

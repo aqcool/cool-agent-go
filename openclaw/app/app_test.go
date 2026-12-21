@@ -4537,7 +4537,7 @@ func TestResolveStateDir_DefaultHome(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(
 		t,
-		filepath.Join(home, ".trpc-agent-go-github", appName),
+		filepath.Join(home, ".cool-agent-go", appName),
 		got,
 	)
 }

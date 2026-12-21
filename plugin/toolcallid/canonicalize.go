@@ -7,7 +7,7 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 )
 
-const canonicalToolCallIDPrefix = "trpc-agent-go-toolcall"
+const canonicalToolCallIDPrefix = "cool-agent-go-toolcall"
 
 func canonicalizeResponse(inv *agent.Invocation, rsp *model.Response) (*model.Response, error) {
 	if rsp == nil || rsp.IsPartial {

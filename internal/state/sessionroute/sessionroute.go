@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	stateKey                    = "__trpc_agent_session_route__"
-	currentTurnRouteStatePrefix = "__trpc_agent_current_turn_session_route:"
+	stateKey                    = "__cool_agent_session_route__"
+	currentTurnRouteStatePrefix = "__cool_agent_current_turn_session_route:"
 )
 
 // EventRouter routes an event to a non-root session for persistence.

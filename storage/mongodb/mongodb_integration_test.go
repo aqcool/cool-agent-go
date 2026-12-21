@@ -32,7 +32,7 @@ func integrationURI(t *testing.T) string {
 // concurrent runs and leftover state from previous runs do not collide.
 func integrationDB(t *testing.T) string {
 	t.Helper()
-	return fmt.Sprintf("trpc_agent_go_storage_mongodb_test_%d", time.Now().UnixNano())
+	return fmt.Sprintf("cool_agent_go_storage_mongodb_test_%d", time.Now().UnixNano())
 }
 
 // newIntegrationClient connects to the MongoDB deployment described by

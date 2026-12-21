@@ -212,7 +212,7 @@ func (s *ChatTraceState) traceChunk(span trace.Span, attributes *traceChunkAttri
 		attrs = append(attrs, attribute.String(semconvtrace.KeyEventID, attributes.EventID))
 	}
 	if attributes.TimeToFirstToken > 0 {
-		attrs = append(attrs, attribute.Float64(semconvtrace.KeyTRPCAgentGoClientTimeToFirstToken, attributes.TimeToFirstToken.Seconds()))
+		attrs = append(attrs, attribute.Float64(semconvtrace.KeyCoolAgentGoClientTimeToFirstToken, attributes.TimeToFirstToken.Seconds()))
 	}
 	attrs = append(attrs, buildResponseAttributes(attributes.Response, semconvtrace.ValueDefaultErrorType, s)...)
 	attrs = s.appendTotalTokenReset(attrs, attributes.Response)
@@ -513,7 +513,7 @@ func TraceAfterInvokeAgent(
 		span.SetAttributes(attribute.Int(semconvtrace.KeyGenAIUsageOutputTokens, tokenUsage.CompletionTokens))
 	}
 	if timeToFirstToken > 0 {
-		span.SetAttributes(attribute.Float64(semconvtrace.KeyTRPCAgentGoClientTimeToFirstToken, timeToFirstToken.Seconds()))
+		span.SetAttributes(attribute.Float64(semconvtrace.KeyCoolAgentGoClientTimeToFirstToken, timeToFirstToken.Seconds()))
 	}
 	if rspEvent == nil {
 		return

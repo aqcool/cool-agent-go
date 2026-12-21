@@ -11,7 +11,7 @@ import (
 
 const (
 	// defaultIndexName is the default index name for documents.
-	defaultIndexName = "trpc_agent_documents"
+	defaultIndexName = "cool_agent_documents"
 	// defaultScoreThreshold is the default minimum similarity score.
 	defaultScoreThreshold = 0.7
 	// defaultVectorDimension is the default dimension for embedding vectors.

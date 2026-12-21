@@ -568,7 +568,7 @@ func resolveWorkspaceRoot(root string) (string, func(), error) {
 		}
 		return abs, nil, nil
 	}
-	tmp, err := os.MkdirTemp("", "trpc-agent-sandbox-example-")
+	tmp, err := os.MkdirTemp("", "cool-agent-sandbox-example-")
 	if err != nil {
 		return "", nil, err
 	}

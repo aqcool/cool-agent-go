@@ -3647,9 +3647,9 @@ func TestNewService_WithSummarizerStartsAsyncWorker(t *testing.T) {
 }
 
 func TestConcurrentSessionStateUpdates_PreserveEventDeltaAndTrack(t *testing.T) {
-	dsn := os.Getenv("TRPC_AGENT_GO_MYSQL_TEST_DSN")
+	dsn := os.Getenv("COOL_AGENT_GO_MYSQL_TEST_DSN")
 	if dsn == "" {
-		t.Skip("set TRPC_AGENT_GO_MYSQL_TEST_DSN to run MySQL integration test")
+		t.Skip("set COOL_AGENT_GO_MYSQL_TEST_DSN to run MySQL integration test")
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)

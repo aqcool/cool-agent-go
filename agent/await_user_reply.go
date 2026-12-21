@@ -12,8 +12,8 @@ import (
 
 const (
 	awaitUserReplyInvocationStateKey = "__await_user_reply_route__"
-	awaitUserReplySessionStateKey    = "__trpc_agent_await_user_reply_route__"
-	awaitUserReplyEventExtensionKey  = "trpc_agent.await_user_reply_route"
+	awaitUserReplySessionStateKey    = "__cool_agent_await_user_reply_route__"
+	awaitUserReplyEventExtensionKey  = "cool_agent.await_user_reply_route"
 	awaitUserReplyRootLookupStateKey = "__await_user_reply_root_lookup__"
 )
 

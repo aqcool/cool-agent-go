@@ -194,7 +194,7 @@ func main() {
 
 当请求没有通过配置的 UserID header（默认是 `X-User-ID`）提供非空身份时，
 内置 A2A Server 认证会生成带有 `A2A_ANONYMOUS_` 前缀的随机 principal。
-服务端通过 HTTP-only Cookie `trpc_agent_a2a_anon` 返回该 principal，并利用
+服务端通过 HTTP-only Cookie `cool_agent_a2a_anon` 返回该 principal，并利用
 这个 Cookie 维持后续请求的匿名身份连续性。A2A `contextID` 仍然用于标识
 session，不再作为 principal 的来源。
 

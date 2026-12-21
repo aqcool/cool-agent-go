@@ -236,7 +236,7 @@ print_env_status() {
     if [[ -n "$ELASTICSEARCH_INDEX_NAME" ]]; then
         echo -e "  Index: ${GREEN}$ELASTICSEARCH_INDEX_NAME${NC}"
     else
-        echo -e "  Index: ${YELLOW}default (trpc_agent_go)${NC}"
+        echo -e "  Index: ${YELLOW}default (cool_agent_go)${NC}"
     fi
     
     # Milvus
@@ -265,7 +265,7 @@ print_env_status() {
     if [[ -n "$MILVUS_COLLECTION" ]]; then
         echo -e "  Collection: ${GREEN}$MILVUS_COLLECTION${NC}"
     else
-        echo -e "  Collection: ${YELLOW}default (trpc_agent_go)${NC}"
+        echo -e "  Collection: ${YELLOW}default (cool_agent_go)${NC}"
     fi
     
     echo -e "${BLUE}========================================${NC}"

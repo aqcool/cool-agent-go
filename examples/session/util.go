@@ -183,7 +183,7 @@ func newRedisSessionService(
 //   - PG_PORT: PostgreSQL port (default: 5432)
 //   - PG_USER: PostgreSQL user (default: root)
 //   - PG_PASSWORD: PostgreSQL password (default: empty)
-//   - PG_DATABASE: PostgreSQL database (default: trpc_agent_go)
+//   - PG_DATABASE: PostgreSQL database (default: cool_agent_go)
 func newPostgresSessionService(
 	cfg SessionServiceConfig,
 ) (session.Service, error) {
@@ -192,7 +192,7 @@ func newPostgresSessionService(
 	port, _ := strconv.Atoi(portStr)
 	user := GetEnvOrDefault("PG_USER", "root")
 	password := GetEnvOrDefault("PG_PASSWORD", "")
-	database := GetEnvOrDefault("PG_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("PG_DATABASE", "cool_agent_go")
 
 	return postgres.NewService(
 		postgres.WithHost(host),
@@ -244,7 +244,7 @@ func newOpenAIEmbedder(defaultModel string) *openaiembedder.Embedder {
 //   - PGVECTOR_USER: PostgreSQL user (default: postgres)
 //   - PGVECTOR_PASSWORD: PostgreSQL password (default: empty)
 //   - PGVECTOR_DATABASE: PostgreSQL database (default:
-//     trpc-agent-go-pgsession)
+//     cool-agent-go-pgsession)
 //   - PGVECTOR_EMBEDDER_MODEL: Embedder model name (default:
 //     text-embedding-3-small)
 func newPGVectorSessionService(
@@ -259,7 +259,7 @@ func newPGVectorSessionService(
 	user := GetEnvOrDefault("PGVECTOR_USER", "postgres")
 	password := GetEnvOrDefault("PGVECTOR_PASSWORD", "")
 	database := GetEnvOrDefault(
-		"PGVECTOR_DATABASE", "trpc-agent-go-pgsession",
+		"PGVECTOR_DATABASE", "cool-agent-go-pgsession",
 	)
 	embedderModel := GetEnvOrDefault(
 		"PGVECTOR_EMBEDDER_MODEL",
@@ -289,7 +289,7 @@ func newPGVectorSessionService(
 //   - MYSQL_PORT: MySQL port (default: 3306)
 //   - MYSQL_USER: MySQL user (default: root)
 //   - MYSQL_PASSWORD: MySQL password (default: empty)
-//   - MYSQL_DATABASE: MySQL database (default: trpc_agent_go)
+//   - MYSQL_DATABASE: MySQL database (default: cool_agent_go)
 func newMySQLSessionService(
 	cfg SessionServiceConfig,
 ) (session.Service, error) {
@@ -297,7 +297,7 @@ func newMySQLSessionService(
 	port := GetEnvOrDefault("MYSQL_PORT", "3306")
 	user := GetEnvOrDefault("MYSQL_USER", "root")
 	password := GetEnvOrDefault("MYSQL_PASSWORD", "")
-	database := GetEnvOrDefault("MYSQL_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("MYSQL_DATABASE", "cool_agent_go")
 
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",
 		user, password, host, port, database)
@@ -320,7 +320,7 @@ func newMySQLSessionService(
 //   - TDSQL_PORT: TDSQL proxy port (default: 3306)
 //   - TDSQL_USER: TDSQL user (default: root)
 //   - TDSQL_PASSWORD: TDSQL password (default: empty)
-//   - TDSQL_DATABASE: TDSQL database (default: trpc_agent_go)
+//   - TDSQL_DATABASE: TDSQL database (default: cool_agent_go)
 func newTDSQLSessionService(
 	cfg SessionServiceConfig,
 ) (session.Service, error) {
@@ -328,7 +328,7 @@ func newTDSQLSessionService(
 	port := GetEnvOrDefault("TDSQL_PORT", "3306")
 	user := GetEnvOrDefault("TDSQL_USER", "root")
 	password := GetEnvOrDefault("TDSQL_PASSWORD", "")
-	database := GetEnvOrDefault("TDSQL_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("TDSQL_DATABASE", "cool_agent_go")
 
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",
 		user, password, host, port, database)
@@ -350,7 +350,7 @@ func newTDSQLSessionService(
 //   - CLICKHOUSE_PORT: ClickHouse native port (default: 9000)
 //   - CLICKHOUSE_USER: ClickHouse user (default: default)
 //   - CLICKHOUSE_PASSWORD: ClickHouse password (default: empty)
-//   - CLICKHOUSE_DATABASE: ClickHouse database (default: trpc_agent_go)
+//   - CLICKHOUSE_DATABASE: ClickHouse database (default: cool_agent_go)
 func newClickHouseSessionService(
 	cfg SessionServiceConfig,
 ) (session.Service, error) {
@@ -358,7 +358,7 @@ func newClickHouseSessionService(
 	port := GetEnvOrDefault("CLICKHOUSE_PORT", "9000")
 	user := GetEnvOrDefault("CLICKHOUSE_USER", "default")
 	password := GetEnvOrDefault("CLICKHOUSE_PASSWORD", "")
-	database := GetEnvOrDefault("CLICKHOUSE_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("CLICKHOUSE_DATABASE", "cool_agent_go")
 
 	dsn := fmt.Sprintf("clickhouse://%s:%s@%s:%s/%s",
 		user, password, host, port, database)
@@ -379,12 +379,12 @@ func newClickHouseSessionService(
 //     session events and tracks use MongoDB transactions.
 //     (default: mongodb://localhost:27017)
 //   - MONGODB_DATABASE: MongoDB database name (default:
-//     trpc-agent-go-mongo-session)
+//     cool-agent-go-mongo-session)
 func newMongoDBSessionService(
 	cfg SessionServiceConfig,
 ) (session.Service, error) {
 	uri := GetEnvOrDefault("MONGODB_URI", "mongodb://localhost:27017")
-	database := GetEnvOrDefault("MONGODB_DATABASE", "trpc-agent-go-mongo-session")
+	database := GetEnvOrDefault("MONGODB_DATABASE", "cool-agent-go-mongo-session")
 
 	return sessionmongodb.NewService(
 		sessionmongodb.WithMongoClientURI(uri),

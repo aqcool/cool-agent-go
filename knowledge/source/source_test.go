@@ -321,7 +321,7 @@ func TestConstants(t *testing.T) {
 	require.Equal(t, "url", TypeURL)
 
 	// Test metadata keys have correct prefix
-	expectedPrefix := "trpc_agent_go"
+	expectedPrefix := "cool_agent_go"
 	require.Contains(t, MetaSource, expectedPrefix)
 	require.Contains(t, MetaFilePath, expectedPrefix)
 	require.Contains(t, MetaFileName, expectedPrefix)

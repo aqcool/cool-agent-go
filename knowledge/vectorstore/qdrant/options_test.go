@@ -11,7 +11,7 @@ func TestDefaultOptions(t *testing.T) {
 	t.Parallel()
 	opts := defaultOptions
 
-	assert.Equal(t, "trpc_agent_documents", opts.collectionName)
+	assert.Equal(t, "cool_agent_documents", opts.collectionName)
 	assert.Equal(t, 1536, opts.dimension)
 	assert.Equal(t, DistanceCosine, opts.distance)
 	assert.Equal(t, 16, opts.hnswM)

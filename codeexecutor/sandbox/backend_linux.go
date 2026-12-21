@@ -555,7 +555,7 @@ func containsAny(s string, substrings []string) bool {
 }
 
 func (r *Runtime) prepareProtectedMasks(profile PermissionProfile, ws codeexecutor.Workspace) error {
-	meta := filepath.Join(ws.Path, ".trpc-agent-sandbox")
+	meta := filepath.Join(ws.Path, ".cool-agent-sandbox")
 	if err := os.MkdirAll(meta, 0o700); err != nil {
 		return err
 	}
@@ -677,7 +677,7 @@ func appendInaccessibleDirMaskArgs(args []string, target string) []string {
 }
 
 func denyReadMaskSource(ws codeexecutor.Workspace) string {
-	return filepath.Join(ws.Path, ".trpc-agent-sandbox", "deny-read-mask")
+	return filepath.Join(ws.Path, ".cool-agent-sandbox", "deny-read-mask")
 }
 
 func cleanupSyntheticDenyReadMaskTargets(targets []string) {

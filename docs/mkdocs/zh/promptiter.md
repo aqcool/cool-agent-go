@@ -2520,7 +2520,7 @@ if err != nil {
 
 ### 远程推理迭代
 
-远程推理迭代适用于 PromptIter 与待测 Agent 分开部署的场景。运行 PromptIter 的进程负责评估、优化和接受判定，远端 Agent 服务负责执行待测 Agent。接入远程推理时，`AgentEvaluator` 使用远程 Runner 作为待测 Runner，`Engine` 使用远端结构快照创建。远端 Agent 服务接入见 [tRPC-Agent API 服务](trpcagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](runner.md#远程-trpc-agent-runner)。
+远程推理迭代适用于 PromptIter 与待测 Agent 分开部署的场景。运行 PromptIter 的进程负责评估、优化和接受判定，远端 Agent 服务负责执行待测 Agent。接入远程推理时，`AgentEvaluator` 使用远程 Runner 作为待测 Runner，`Engine` 使用远端结构快照创建。远端 Agent 服务接入见 [Cool-Agent API 服务](coolagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](runner.md#远程-trpc-agent-runner)。
 
 完整示例见 [examples/evaluation/promptiter/remote](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/remote)。
 
@@ -2528,12 +2528,12 @@ if err != nil {
 import (
 	"github.com/aqcool/cool-agent-go/evaluation"
 	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-candidateRunner, err := trpcagentrunner.New(
+candidateRunner, err := coolagentrunner.New(
 	candidateAppName,
-	trpcagentrunner.WithTarget(candidateTarget),
+	coolagentrunner.WithTarget(candidateTarget),
 )
 if err != nil {
 	return err

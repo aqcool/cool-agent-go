@@ -73,7 +73,7 @@ func TestAllOptions(t *testing.T) {
 func TestOptionsDefaults(t *testing.T) {
 	opt := defaultOptions
 
-	assert.Equal(t, "trpc_agent_documents", opt.collectionName)
+	assert.Equal(t, "cool_agent_documents", opt.collectionName)
 	assert.Equal(t, 1536, opt.dimension)
 	assert.Equal(t, 10, opt.maxResults)
 	assert.True(t, opt.enableHNSW)

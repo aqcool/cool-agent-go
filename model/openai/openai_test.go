@@ -910,36 +910,36 @@ func useOpenAIChatTelemetryMeter(t *testing.T) *sdkmetric.ManualReader {
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
 	originalChatMeter := itelemetry.ChatMeter
-	originalRequestCnt := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := itelemetry.ChatMetricGenAIClientOperationDuration
 	originalServerTTFT := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	originalClientTTFT := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTTFT := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	t.Cleanup(func() {
 		itelemetry.MeterProvider = originalProvider
 		itelemetry.ChatMeter = originalChatMeter
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		itelemetry.ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		itelemetry.ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = originalServerTTFT
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTTFT
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTTFT
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = originalTokenPerTime
 		_ = provider.Shutdown(context.Background())
 	})
 	itelemetry.MeterProvider = provider
 	itelemetry.ChatMeter = provider.Meter(semconvmetrics.MeterNameChat)
-	requestCnt, err := itelemetry.ChatMeter.Int64Counter(semconvmetrics.MetricTRPCAgentGoClientRequestCnt)
+	requestCnt, err := itelemetry.ChatMeter.Int64Counter(semconvmetrics.MetricCoolAgentGoClientRequestCnt)
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = requestCnt
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = requestCnt
 	itelemetry.ChatMetricGenAIClientTokenUsage = nil
 	itelemetry.ChatMetricGenAIClientOperationDuration = nil
 	itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 	return reader
 }
 
@@ -954,7 +954,7 @@ func spanAttributes(attrs []attribute.KeyValue) map[string]attribute.Value {
 func metricContainsRequestCount(rm metricdata.ResourceMetrics) bool {
 	for _, sm := range rm.ScopeMetrics {
 		for _, metric := range sm.Metrics {
-			if metric.Name != semconvmetrics.MetricTRPCAgentGoClientRequestCnt {
+			if metric.Name != semconvmetrics.MetricCoolAgentGoClientRequestCnt {
 				continue
 			}
 			sum, ok := metric.Data.(metricdata.Sum[int64])

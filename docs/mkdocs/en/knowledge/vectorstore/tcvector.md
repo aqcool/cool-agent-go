@@ -76,7 +76,7 @@ kb := knowledge.New(
 | `WithURL(url)` | TcVector service endpoint | - |
 | `WithUsername(username)` | Username | - |
 | `WithPassword(password)` | Password | - |
-| `WithDatabase(database)` | Database name | `"trpc-agent-go"` |
+| `WithDatabase(database)` | Database name | `"cool-agent-go"` |
 | `WithCollection(collection)` | Collection name | `"documents"` |
 | `WithTCVectorInstance(name)` | Use registered TcVector instance (lower priority than direct connection config) | - |
 

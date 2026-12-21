@@ -97,7 +97,7 @@ func TestChatCommandSafetyPolicy_BlocksStateRuntimeEnvPath(t *testing.T) {
 			protectedRuntimeEnvRelPath,
 		),
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)
@@ -111,9 +111,9 @@ func TestChatCommandSafetyPolicy_BlocksEnvFileHandleReference(
 	envFile := filepath.Join("/tmp", "openclaw", "runtime", "env.sh")
 
 	err := NewChatCommandSafetyPolicy()(context.Background(), CommandRequest{
-		Command: `cat "$TRPC_CLAW_ENV_FILE"`,
+		Command: `cat "$OPENCLAW_ENV_FILE"`,
 		Env: map[string]string{
-			envTRPCClawEnvFile: envFile,
+			envOpenClawEnvFile: envFile,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)
@@ -127,9 +127,9 @@ func TestChatCommandSafetyPolicy_BlocksQuotedStateDirRuntimePath(
 	stateDir := filepath.Join("/tmp", "openclaw-state")
 
 	err := NewChatCommandSafetyPolicy()(context.Background(), CommandRequest{
-		Command: `cat "$TRPC_CLAW_STATE_DIR"/runtime/env.sh`,
+		Command: `cat "$OPENCLAW_STATE_DIR"/runtime/env.sh`,
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)
@@ -143,9 +143,9 @@ func TestChatCommandSafetyPolicy_BlocksStateDirCredentialHandle(
 	stateDir := filepath.Join("/tmp", "openclaw-state")
 
 	err := NewChatCommandSafetyPolicy()(context.Background(), CommandRequest{
-		Command: `cat ${TRPC_CLAW_STATE_DIR}/git-credentials`,
+		Command: `cat ${OPENCLAW_STATE_DIR}/git-credentials`,
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)
@@ -175,7 +175,7 @@ func TestChatCommandSafetyPolicy_BlocksStateRuntimeWorkdir(
 			filepath.Dir(protectedRuntimeEnvRelPath),
 		),
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)
@@ -192,7 +192,7 @@ func TestChatCommandSafetyPolicy_BlocksEnvFileParentWorkdir(
 		Command: "cat env.sh",
 		Workdir: filepath.Dir(envFile),
 		Env: map[string]string{
-			envTRPCClawEnvFile: envFile,
+			envOpenClawEnvFile: envFile,
 		},
 	})
 	require.ErrorContains(t, err, reasonSensitivePath)

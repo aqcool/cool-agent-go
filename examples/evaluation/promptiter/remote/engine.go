@@ -23,7 +23,7 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/model/openai"
 	rootrunner "github.com/aqcool/cool-agent-go/runner"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
 const (
@@ -130,7 +130,7 @@ func buildRemotePromptIterRuntime(ctx context.Context, cfg remoteRunConfig) (*pr
 	if (cfg.ParallelInferenceEnabled || cfg.ParallelEvaluationEnabled) && cfg.EvalCaseParallelism <= 0 {
 		return nil, errors.New("eval case parallelism must be greater than 0 when parallel inference or evaluation is enabled")
 	}
-	candidateRunner, err := trpcagentrunner.New(candidateAppName, trpcagentrunner.WithTarget(cfg.CandidateTarget), trpcagentrunner.WithBasePath(cfg.CandidateBasePath))
+	candidateRunner, err := coolagentrunner.New(candidateAppName, coolagentrunner.WithTarget(cfg.CandidateTarget), coolagentrunner.WithBasePath(cfg.CandidateBasePath))
 	if err != nil {
 		return nil, fmt.Errorf("create remote candidate runner: %w", err)
 	}

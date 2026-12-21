@@ -655,10 +655,10 @@ func TestWorkflowStreamableCallEmitsStructuredError(t *testing.T) {
 	streamable, ok := workflow.(tool.StreamableTool)
 	require.True(t, ok)
 	structured, ok := workflow.(interface {
-		TRPCAgentGoStructuredStreamErrorsOptIn() bool
+		CoolAgentGoStructuredStreamErrorsOptIn() bool
 	})
 	require.True(t, ok)
-	require.True(t, structured.TRPCAgentGoStructuredStreamErrorsOptIn())
+	require.True(t, structured.CoolAgentGoStructuredStreamErrorsOptIn())
 
 	parent := agent.NewInvocation(
 		agent.WithInvocationAgent(&testAgent{name: "root"}),

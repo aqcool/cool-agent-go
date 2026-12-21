@@ -360,8 +360,8 @@ func TestInitMeterProvider(t *testing.T) {
 	if itelemetry.ChatMeter == nil {
 		t.Error("ChatMeter was not created")
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientRequestCnt == nil {
-		t.Error("ChatMetricTRPCAgentGoClientRequestCnt was not created")
+	if itelemetry.ChatMetricCoolAgentGoClientRequestCnt == nil {
+		t.Error("ChatMetricCoolAgentGoClientRequestCnt was not created")
 	}
 	if itelemetry.ChatMetricGenAIClientTokenUsage == nil {
 		t.Error("ChatMetricGenAIClientTokenUsage was not created")
@@ -372,22 +372,22 @@ func TestInitMeterProvider(t *testing.T) {
 	if itelemetry.ChatMetricGenAIServerTimeToFirstToken == nil {
 		t.Error("ChatMetricGenAIServerTimeToFirstToken was not created")
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken == nil {
-		t.Error("ChatMetricTRPCAgentGoClientTimeToFirstToken was not created")
+	if itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken == nil {
+		t.Error("ChatMetricCoolAgentGoClientTimeToFirstToken was not created")
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken == nil {
-		t.Error("ChatMetricTRPCAgentGoClientTimePerOutputToken was not created")
+	if itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken == nil {
+		t.Error("ChatMetricCoolAgentGoClientTimePerOutputToken was not created")
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime == nil {
-		t.Error("ChatMetricTRPCAgentGoClientOutputTokenPerTime was not created")
+	if itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime == nil {
+		t.Error("ChatMetricCoolAgentGoClientOutputTokenPerTime was not created")
 	}
 
 	// Verify that execute tool metrics were created
 	if itelemetry.ExecuteToolMeter == nil {
 		t.Error("ExecuteToolMeter was not created")
 	}
-	if itelemetry.ExecuteToolMetricTRPCAgentGoClientRequestCnt == nil {
-		t.Error("ExecuteToolMetricTRPCAgentGoClientRequestCnt was not created")
+	if itelemetry.ExecuteToolMetricCoolAgentGoClientRequestCnt == nil {
+		t.Error("ExecuteToolMetricCoolAgentGoClientRequestCnt was not created")
 	}
 	if itelemetry.ExecuteToolMetricGenAIClientOperationDuration == nil {
 		t.Error("ExecuteToolMetricGenAIClientOperationDuration was not created")
@@ -427,7 +427,7 @@ func TestInitMeterProvider_WorkflowMetricError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected workflow metric initialization error")
 	}
-	if !strings.Contains(err.Error(), "failed to create trpc_agent_go.internal.workflow metric gen_ai.client.operation.duration") {
+	if !strings.Contains(err.Error(), "failed to create cool_agent_go.internal.workflow metric gen_ai.client.operation.duration") {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
@@ -454,7 +454,7 @@ func TestInitWorkflowMetrics_ErrorHandling(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected workflow histogram creation error")
 	}
-	if !strings.Contains(err.Error(), "failed to create trpc_agent_go.internal.workflow metric gen_ai.client.operation.duration") {
+	if !strings.Contains(err.Error(), "failed to create cool_agent_go.internal.workflow metric gen_ai.client.operation.duration") {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -466,7 +466,7 @@ func TestInitWorkflowMetrics_ErrorHandling(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected workflow elapsed histogram creation error")
 	}
-	if !strings.Contains(err.Error(), "failed to create trpc_agent_go.internal.workflow metric gen_ai.workflow.elapsed_time") {
+	if !strings.Contains(err.Error(), "failed to create cool_agent_go.internal.workflow metric gen_ai.workflow.elapsed_time") {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
@@ -476,9 +476,9 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 	origChatOpDur := itelemetry.ChatMetricGenAIClientOperationDuration
 	origChatTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	origChatTTFT := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	origChatLegacyTTFT := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	origChatTimePerToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	origChatTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	origChatLegacyTTFT := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	origChatTimePerToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	origChatTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	origExecOpDur := itelemetry.ExecuteToolMetricGenAIClientOperationDuration
 	origInvokeTTFT := itelemetry.InvokeAgentMetricGenAIClientTimeToFirstToken
 	origInvokeTokenUsage := itelemetry.InvokeAgentMetricGenAIClientTokenUsage
@@ -490,9 +490,9 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		itelemetry.ChatMetricGenAIClientOperationDuration = origChatOpDur
 		itelemetry.ChatMetricGenAIClientTokenUsage = origChatTokenUsage
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = origChatTTFT
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = origChatLegacyTTFT
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = origChatTimePerToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = origChatTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = origChatLegacyTTFT
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = origChatTimePerToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = origChatTokenPerTime
 		itelemetry.ExecuteToolMetricGenAIClientOperationDuration = origExecOpDur
 		itelemetry.InvokeAgentMetricGenAIClientTimeToFirstToken = origInvokeTTFT
 		itelemetry.InvokeAgentMetricGenAIClientTokenUsage = origInvokeTokenUsage
@@ -518,12 +518,12 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 				itelemetry.ChatMetricGenAIClientTokenUsage = nil
 			case metrics.MetricGenAIServerTimeToFirstToken:
 				itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-			case metrics.MetricTRPCAgentGoClientTimeToFirstToken:
-				itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-			case metrics.MetricTRPCAgentGoClientTimePerOutputToken:
-				itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-			case metrics.MetricTRPCAgentGoClientOutputTokenPerTime:
-				itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+			case metrics.MetricCoolAgentGoClientTimeToFirstToken:
+				itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+			case metrics.MetricCoolAgentGoClientTimePerOutputToken:
+				itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+			case metrics.MetricCoolAgentGoClientOutputTokenPerTime:
+				itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 			}
 		}
 	}
@@ -542,7 +542,7 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		return func(t *testing.T) {
 			t.Helper()
 			switch metricName {
-			case metrics.MetricTRPCAgentGoClientTimeToFirstToken:
+			case metrics.MetricCoolAgentGoClientTimeToFirstToken:
 				itelemetry.InvokeAgentMetricGenAIClientTimeToFirstToken = nil
 			case metrics.MetricGenAIClientTokenUsage:
 				itelemetry.InvokeAgentMetricGenAIClientTokenUsage = nil
@@ -595,19 +595,19 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		{
 			name:       "chat: legacy time to first token",
 			meterName:  metrics.MeterNameChat,
-			metricName: metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+			metricName: metrics.MetricCoolAgentGoClientTimeToFirstToken,
 			boundaries: []float64{0.01, 0.1, 1},
 		},
 		{
 			name:       "chat: time per output token",
 			meterName:  metrics.MeterNameChat,
-			metricName: metrics.MetricTRPCAgentGoClientTimePerOutputToken,
+			metricName: metrics.MetricCoolAgentGoClientTimePerOutputToken,
 			boundaries: []float64{0.001, 0.01, 0.1},
 		},
 		{
 			name:       "chat: output token per time",
 			meterName:  metrics.MeterNameChat,
-			metricName: metrics.MetricTRPCAgentGoClientOutputTokenPerTime,
+			metricName: metrics.MetricCoolAgentGoClientOutputTokenPerTime,
 			boundaries: []float64{1, 10, 100},
 		},
 		// --- Execute-tool success ---
@@ -621,7 +621,7 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		{
 			name:       "invoke-agent: time to first token",
 			meterName:  metrics.MeterNameInvokeAgent,
-			metricName: metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+			metricName: metrics.MetricCoolAgentGoClientTimeToFirstToken,
 			boundaries: []float64{0.01, 0.1, 1},
 		},
 		{
@@ -723,27 +723,27 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		{
 			name:        "chat legacy time to first token not initialized",
 			meterName:   metrics.MeterNameChat,
-			metricName:  metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+			metricName:  metrics.MetricCoolAgentGoClientTimeToFirstToken,
 			boundaries:  []float64{1},
-			before:      nilChatMetric(metrics.MetricTRPCAgentGoClientTimeToFirstToken),
+			before:      nilChatMetric(metrics.MetricCoolAgentGoClientTimeToFirstToken),
 			wantErr:     true,
 			errContains: "not initialized",
 		},
 		{
 			name:        "chat time per output token not initialized",
 			meterName:   metrics.MeterNameChat,
-			metricName:  metrics.MetricTRPCAgentGoClientTimePerOutputToken,
+			metricName:  metrics.MetricCoolAgentGoClientTimePerOutputToken,
 			boundaries:  []float64{1},
-			before:      nilChatMetric(metrics.MetricTRPCAgentGoClientTimePerOutputToken),
+			before:      nilChatMetric(metrics.MetricCoolAgentGoClientTimePerOutputToken),
 			wantErr:     true,
 			errContains: "not initialized",
 		},
 		{
 			name:        "chat output token per time not initialized",
 			meterName:   metrics.MeterNameChat,
-			metricName:  metrics.MetricTRPCAgentGoClientOutputTokenPerTime,
+			metricName:  metrics.MetricCoolAgentGoClientOutputTokenPerTime,
 			boundaries:  []float64{1},
-			before:      nilChatMetric(metrics.MetricTRPCAgentGoClientOutputTokenPerTime),
+			before:      nilChatMetric(metrics.MetricCoolAgentGoClientOutputTokenPerTime),
 			wantErr:     true,
 			errContains: "not initialized",
 		},
@@ -759,9 +759,9 @@ func TestSetHistogramBuckets_RoutingAndErrors(t *testing.T) {
 		{
 			name:        "invoke-agent time to first token not initialized",
 			meterName:   metrics.MeterNameInvokeAgent,
-			metricName:  metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+			metricName:  metrics.MetricCoolAgentGoClientTimeToFirstToken,
 			boundaries:  []float64{1},
-			before:      nilInvokeAgentMetric(metrics.MetricTRPCAgentGoClientTimeToFirstToken),
+			before:      nilInvokeAgentMetric(metrics.MetricCoolAgentGoClientTimeToFirstToken),
 			wantErr:     true,
 			errContains: "not initialized",
 		},
@@ -1092,10 +1092,10 @@ func TestInitMeterProvider_ErrorHandling(t *testing.T) {
 			errorMsg:    "failed to create chat metric GenAIServerTimeToFirstToken",
 		},
 		{
-			name:        "fail on ChatMetricTRPCAgentGoClientTimeToFirstToken",
-			failOn:      "trpc_agent_go.client.time_to_first_token",
+			name:        "fail on ChatMetricCoolAgentGoClientTimeToFirstToken",
+			failOn:      "cool_agent_go.client.time_to_first_token",
 			expectError: true,
-			errorMsg:    "failed to create chat metric TRPCAgentGoClientTimeToFirstToken",
+			errorMsg:    "failed to create chat metric CoolAgentGoClientTimeToFirstToken",
 		},
 	}
 

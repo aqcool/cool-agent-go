@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	cacheAppDir    = "trpc-agent-go"
+	cacheAppDir    = "cool-agent-go"
 	cacheSkillsDir = "skills"
 
 	cacheReadyFile    = ".ready"

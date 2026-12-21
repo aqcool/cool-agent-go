@@ -16,7 +16,7 @@ env:
 jobs:
   benchmark:
     name: benchmark and profile
-    if: github.repository == 'trpc-group/trpc-agent-go'
+    if: github.repository == 'aqcool/cool-agent-go'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

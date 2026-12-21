@@ -176,19 +176,19 @@ embedding text:
 }
 
 metadata:
-trpc_agent_go_chunk_index: 0
-trpc_agent_go_chunk_size: 570
-trpc_agent_go_content_length: 570
-trpc_agent_go_file_ext: .go
-trpc_agent_go_file_mode: -rw-r--r--
-trpc_agent_go_file_name: server.go
-trpc_agent_go_file_path: server/server.go
-trpc_agent_go_file_size: 3973
-trpc_agent_go_modified_at: 2026-04-13 07:10:51.28049578 +0000 UTC
-trpc_agent_go_repo_path: /tmp/cool-agent-go-repo-483441217
-trpc_agent_go_source: repo
-trpc_agent_go_source_name: AST Multi-language Repository
-trpc_agent_go_uri: file:///tmp/cool-agent-go-repo-483441217/server/server.go
+cool_agent_go_chunk_index: 0
+cool_agent_go_chunk_size: 570
+cool_agent_go_content_length: 570
+cool_agent_go_file_ext: .go
+cool_agent_go_file_mode: -rw-r--r--
+cool_agent_go_file_name: server.go
+cool_agent_go_file_path: server/server.go
+cool_agent_go_file_size: 3973
+cool_agent_go_modified_at: 2026-04-13 07:10:51.28049578 +0000 UTC
+cool_agent_go_repo_path: /tmp/cool-agent-go-repo-483441217
+cool_agent_go_source: repo
+cool_agent_go_source_name: AST Multi-language Repository
+cool_agent_go_uri: file:///tmp/cool-agent-go-repo-483441217/server/server.go
 trpc_ast_comment: Server is a tRPC server.
 One process, one server. A server may offer one or more services.
 trpc_ast_file_path: server/server.go

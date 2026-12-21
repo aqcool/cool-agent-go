@@ -11,12 +11,12 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/model/openai"
 	rootrunner "github.com/aqcool/cool-agent-go/runner"
-	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
+	servercoolagent "github.com/aqcool/cool-agent-go/server/coolagent"
 )
 
 var (
-	addr      = flag.String("addr", ":8081", "Listen address for the tRPC-Agent candidate service")
-	basePath  = flag.String("base-path", "/trpc-agent/v1/apps", "Base path exposed by the tRPC-Agent candidate service")
+	addr      = flag.String("addr", ":8081", "Listen address for the Cool-Agent candidate service")
+	basePath  = flag.String("base-path", "/cool-agent/v1/apps", "Base path exposed by the Cool-Agent candidate service")
 	modelName = flag.String("model", "deepseek-v3.2", "Model identifier used by the candidate sports recap agent")
 )
 
@@ -32,11 +32,11 @@ func main() {
 	}
 	candidateRunner := rootrunner.NewRunner(sportsRecapAgentName, candidateAgent)
 	defer candidateRunner.Close()
-	server, err := servertrpcagent.New(
-		servertrpcagent.WithAppName(sportsRecapAgentName),
-		servertrpcagent.WithBasePath(*basePath),
-		servertrpcagent.WithAgent(candidateAgent),
-		servertrpcagent.WithRunner(candidateRunner),
+	server, err := servercoolagent.New(
+		servercoolagent.WithAppName(sportsRecapAgentName),
+		servercoolagent.WithBasePath(*basePath),
+		servercoolagent.WithAgent(candidateAgent),
+		servercoolagent.WithRunner(candidateRunner),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -78,9 +78,9 @@ func logServerRoutes(addr string, basePath string) error {
 	if err != nil {
 		return err
 	}
-	log.Printf("tRPC-Agent candidate service listening on %s%s", addr, servicePath)
-	log.Printf("tRPC-Agent structure route: GET %s", structurePath)
-	log.Printf("tRPC-Agent runs route: POST %s", runsPath)
+	log.Printf("Cool-Agent candidate service listening on %s%s", addr, servicePath)
+	log.Printf("Cool-Agent structure route: GET %s", structurePath)
+	log.Printf("Cool-Agent runs route: POST %s", runsPath)
 	return nil
 }
 

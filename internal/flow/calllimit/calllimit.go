@@ -4,7 +4,7 @@ package calllimit
 
 import "github.com/aqcool/cool-agent-go/agent"
 
-const stateKey = "__trpc_agent_internal_call_limit_finalization__"
+const stateKey = "__cool_agent_internal_call_limit_finalization__"
 
 // DefaultInstruction is used when finalization is enabled without a custom
 // instruction.

@@ -575,8 +575,8 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		// Verify all results have RRF scores set
 		for _, doc := range result.Results {
 			assert.Greater(t, doc.Score, 0.0)
-			assert.Contains(t, doc.Document.Metadata, "trpc_agent_go_dense_score")
-			assert.Contains(t, doc.Document.Metadata, "trpc_agent_go_sparse_score")
+			assert.Contains(t, doc.Document.Metadata, "cool_agent_go_dense_score")
+			assert.Contains(t, doc.Document.Metadata, "cool_agent_go_sparse_score")
 		}
 
 		tc.AssertExpectations(t)
@@ -622,7 +622,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		assert.Greater(t, result.Results[0].Score, result.Results[1].Score)
 		// text_score should be 0 for all docs
 		for _, doc := range result.Results {
-			assert.Equal(t, 0.0, doc.Document.Metadata["trpc_agent_go_sparse_score"])
+			assert.Equal(t, 0.0, doc.Document.Metadata["cool_agent_go_sparse_score"])
 		}
 
 		tc.AssertExpectations(t)
@@ -871,14 +871,14 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		assert.InDelta(t, expectedScoreC, result.Results[2].Score, 1e-10)
 
 		// Verify dense/sparse score metadata
-		assert.InDelta(t, 1.0/62.0, result.Results[0].Document.Metadata["trpc_agent_go_dense_score"], 1e-10)
-		assert.InDelta(t, 1.0/61.0, result.Results[0].Document.Metadata["trpc_agent_go_sparse_score"], 1e-10)
+		assert.InDelta(t, 1.0/62.0, result.Results[0].Document.Metadata["cool_agent_go_dense_score"], 1e-10)
+		assert.InDelta(t, 1.0/61.0, result.Results[0].Document.Metadata["cool_agent_go_sparse_score"], 1e-10)
 
-		assert.InDelta(t, 1.0/61.0, result.Results[1].Document.Metadata["trpc_agent_go_dense_score"], 1e-10)
-		assert.InDelta(t, 1.0/63.0, result.Results[1].Document.Metadata["trpc_agent_go_sparse_score"], 1e-10)
+		assert.InDelta(t, 1.0/61.0, result.Results[1].Document.Metadata["cool_agent_go_dense_score"], 1e-10)
+		assert.InDelta(t, 1.0/63.0, result.Results[1].Document.Metadata["cool_agent_go_sparse_score"], 1e-10)
 
-		assert.InDelta(t, 1.0/63.0, result.Results[2].Document.Metadata["trpc_agent_go_dense_score"], 1e-10)
-		assert.Equal(t, 0.0, result.Results[2].Document.Metadata["trpc_agent_go_sparse_score"])
+		assert.InDelta(t, 1.0/63.0, result.Results[2].Document.Metadata["cool_agent_go_dense_score"], 1e-10)
+		assert.Equal(t, 0.0, result.Results[2].Document.Metadata["cool_agent_go_sparse_score"])
 
 		tc.AssertExpectations(t)
 	})

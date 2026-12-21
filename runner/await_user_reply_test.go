@@ -579,7 +579,7 @@ func TestRunner_ApplyAwaitUserReplyRoute_EdgeCases(t *testing.T) {
 			"user",
 			"sess",
 			session.WithSessionState(session.StateMap{
-				"__trpc_agent_await_user_reply_route__": []byte("{"),
+				"__cool_agent_await_user_reply_route__": []byte("{"),
 			}),
 		)
 
@@ -610,7 +610,7 @@ func TestRunner_ApplyAwaitUserReplyRoute_EdgeCases(t *testing.T) {
 			"user",
 			"sess",
 			session.WithSessionState(session.StateMap{
-				"__trpc_agent_await_user_reply_route__": []byte("{"),
+				"__cool_agent_await_user_reply_route__": []byte("{"),
 			}),
 		)
 
@@ -775,7 +775,7 @@ func TestRunner_ClearOverriddenAwaitUserReplyRoute_EdgeCases(t *testing.T) {
 			"user",
 			"sess",
 			session.WithSessionState(session.StateMap{
-				"__trpc_agent_await_user_reply_route__": []byte("{"),
+				"__cool_agent_await_user_reply_route__": []byte("{"),
 			}),
 		)
 

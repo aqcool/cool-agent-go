@@ -76,7 +76,7 @@ func (c *Client) CommitStateInitialization(
 	if c.cfg.SessionTTL > 0 && ttlMillis == 0 {
 		ttlMillis = 1
 	}
-	nilSentinel := "__TRPC_AGENT_GO_STATE_INITIALIZATION_NULL_" +
+	nilSentinel := "__COOL_AGENT_GO_STATE_INITIALIZATION_NULL_" +
 		strings.ReplaceAll(uuid.NewString(), "-", "") + "__"
 	state := map[string]string{stateKey: encodeStateInitializationValue(value, nilSentinel)}
 	for _, projection := range projections {

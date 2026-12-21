@@ -743,7 +743,7 @@ func TestWorkspaceRuntime_MountOptimizations(t *testing.T) {
 		cfg: runtimeConfig{
 			runContainerBase:    testRunBase,
 			skillsHostBase:      skillsRoot,
-			skillsContainerBase: "/opt/trpc-agent/skills",
+			skillsContainerBase: "/opt/cool-agent/skills",
 		},
 	}
 	ws := codeexecutor.Workspace{ID: "w3",
@@ -1479,26 +1479,26 @@ func TestHelpers_Simple(t *testing.T) {
 	tmpWithColon := filepath.Join(tmp, "host:with-colon")
 	require.NoError(t, os.Mkdir(tmpWithColon, 0o755))
 	b := []string{
-		tmp + ":/opt/trpc-agent/skills:ro",
-		tmp + ":/opt/trpc-agent/inputs",
-		tmp + ":/opt/trpc-agent/empty-mode:",
-		tmpWithColon + ":/opt/trpc-agent/colon:ro",
+		tmp + ":/opt/cool-agent/skills:ro",
+		tmp + ":/opt/cool-agent/inputs",
+		tmp + ":/opt/cool-agent/empty-mode:",
+		tmpWithColon + ":/opt/cool-agent/colon:ro",
 	}
-	got := findBindSource(b, "/opt/trpc-agent/skills")
+	got := findBindSource(b, "/opt/cool-agent/skills")
 	require.Equal(t, tmp, got)
 
 	require.Equal(t, tmp, findBindSource(
-		b, "/opt/trpc-agent/inputs",
+		b, "/opt/cool-agent/inputs",
 	))
 	require.Equal(t, tmp, findBindSource(
-		b, "/opt/trpc-agent/empty-mode",
+		b, "/opt/cool-agent/empty-mode",
 	))
 	require.Equal(t, tmpWithColon, findBindSource(
-		b, "/opt/trpc-agent/colon",
+		b, "/opt/cool-agent/colon",
 	))
 	require.Equal(t, "", findBindSource([]string{
-		tmp + ":/opt/trpc-agent/inputs:/other:ro",
-	}, "/opt/trpc-agent/inputs"))
+		tmp + ":/opt/cool-agent/inputs:/other:ro",
+	}, "/opt/cool-agent/inputs"))
 	require.Equal(t, "", findBindSource(b, "/none"))
 	require.Equal(t, "ab_12__X", sanitize("ab 12!@X"))
 
@@ -1954,7 +1954,7 @@ func TestStageInputs_AllBranches(t *testing.T) {
 		cfg: runtimeConfig{
 			runContainerBase:    testRunBase,
 			inputsHostBase:      inputsRoot,
-			inputsContainerBase: "/opt/trpc-agent/inputs",
+			inputsContainerBase: "/opt/cool-agent/inputs",
 		},
 	}
 	ws := codeexecutor.Workspace{ID: "wSI",

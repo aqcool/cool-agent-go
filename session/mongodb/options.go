@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	defaultDatabase              = "trpc-agent-go-mongo-session"
+	defaultDatabase              = "cool-agent-go-mongo-session"
 	defaultSessionEventLimit     = 1000
 	defaultChanBufferSize        = 100
 	defaultAsyncPersisterNum     = 10

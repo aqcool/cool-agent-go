@@ -17,7 +17,7 @@ esVS, err := vectorelasticsearch.New(
     vectorelasticsearch.WithAddresses([]string{"http://localhost:9200"}),
     vectorelasticsearch.WithUsername("your-username"),
     vectorelasticsearch.WithPassword("your-password"),
-    vectorelasticsearch.WithIndexName("trpc_agent_documents"),
+    vectorelasticsearch.WithIndexName("cool_agent_documents"),
     // Version options: "v7", "v8", "v9" (default "v9")
     vectorelasticsearch.WithVersion("v9"),
 )
@@ -48,7 +48,7 @@ kb := knowledge.New(
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `WithIndexName(name)` | Index name | `"trpc_agent_documents"` |
+| `WithIndexName(name)` | Index name | `"cool_agent_documents"` |
 | `WithVectorDimension(dim)` | Vector dimension | `1536` |
 | `WithEnableTSVector(enabled)` | Enable text search vector | `true` |
 

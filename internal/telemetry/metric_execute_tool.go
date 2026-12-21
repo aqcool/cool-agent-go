@@ -15,8 +15,8 @@ var (
 	// ExecuteToolMeter is the meter used for recording tool execution metrics.
 	ExecuteToolMeter = MeterProvider.Meter(metrics.MeterNameExecuteTool)
 
-	// ExecuteToolMetricTRPCAgentGoClientRequestCnt records the number of tool execution requests made.
-	ExecuteToolMetricTRPCAgentGoClientRequestCnt metric.Int64Counter
+	// ExecuteToolMetricCoolAgentGoClientRequestCnt records the number of tool execution requests made.
+	ExecuteToolMetricCoolAgentGoClientRequestCnt metric.Int64Counter
 	// ExecuteToolMetricGenAIClientOperationDuration records the distribution of tool execution durations in seconds.
 	ExecuteToolMetricGenAIClientOperationDuration *histogram.DynamicFloat64Histogram
 )
@@ -40,10 +40,10 @@ func (a ExecuteToolAttributes) toAttributes() []attribute.KeyValue {
 		attribute.String(semconvtrace.KeyGenAIToolName, a.ToolName),
 	}
 	if a.AppName != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoAppName, a.AppName))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoAppName, a.AppName))
 	}
 	if a.UserID != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoUserID, a.UserID))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoUserID, a.UserID))
 	}
 	if a.SessionID != "" {
 		attrs = append(attrs, attribute.String(semconvtrace.KeyGenAIConversationID, a.SessionID))
@@ -62,8 +62,8 @@ func (a ExecuteToolAttributes) toAttributes() []attribute.KeyValue {
 // ReportExecuteToolMetrics reports the tool execution metrics.
 func ReportExecuteToolMetrics(ctx context.Context, attrs ExecuteToolAttributes, duration time.Duration) {
 	as := attrs.toAttributes()
-	if ExecuteToolMetricTRPCAgentGoClientRequestCnt != nil {
-		ExecuteToolMetricTRPCAgentGoClientRequestCnt.Add(ctx, 1, metric.WithAttributes(as...))
+	if ExecuteToolMetricCoolAgentGoClientRequestCnt != nil {
+		ExecuteToolMetricCoolAgentGoClientRequestCnt.Add(ctx, 1, metric.WithAttributes(as...))
 	}
 	if ExecuteToolMetricGenAIClientOperationDuration != nil {
 		ExecuteToolMetricGenAIClientOperationDuration.Record(ctx, duration.Seconds(), metric.WithAttributes(as...))

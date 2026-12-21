@@ -1884,7 +1884,7 @@ func TestBuildConnString_Defaults(t *testing.T) {
 
 	assert.Contains(t, connStr, "host=localhost")
 	assert.Contains(t, connStr, "port=5432")
-	assert.Contains(t, connStr, "dbname=trpc-agent-go-pgmemory")
+	assert.Contains(t, connStr, "dbname=cool-agent-go-pgmemory")
 	assert.Contains(t, connStr, "sslmode=disable")
 }
 

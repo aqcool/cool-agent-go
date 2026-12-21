@@ -89,7 +89,7 @@ Search completed in 120ms
 Found 3 results:
 
   #1 (Score: 0.8234)
-    Source: trpc-agent-go.pdf
+    Source: cool-agent-go.pdf
     Metadata: type=pdf, ocr_enabled=true
     Content: cool-agent-go is an AI agent framework...
 

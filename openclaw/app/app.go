@@ -3931,7 +3931,7 @@ func resolveStateDir(raw string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".trpc-agent-go-github", appName), nil
+	return filepath.Join(home, ".cool-agent-go", appName), nil
 }
 
 func maybeEnableDebugRecorder(

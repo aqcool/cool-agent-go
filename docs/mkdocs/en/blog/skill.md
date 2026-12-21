@@ -398,7 +398,7 @@ The local Runtime enables `AutoInputs` by default, allowing specified host direc
 
 ### Container Execution
 
-The container executor's Workspace implementation is in [`codeexecutor/container/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go). Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to `/opt/trpc-agent/skills`, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.
+The container executor's Workspace implementation is in [`codeexecutor/container/workspace_runtime.go`](https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go). Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to `/opt/cool-agent/skills`, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.
 
 For `skill_run`, these differences are transparent. As long as it receives an object implementing the `Engine` interface, it can schedule both local and container execution environments uniformly.
 

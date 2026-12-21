@@ -935,7 +935,7 @@ func TestErrorConstants(t *testing.T) {
 func TestDefaultOptions(t *testing.T) {
 	assert.Equal(t, "", defaultOptions.host)
 	assert.Equal(t, 0, defaultOptions.port)
-	assert.Equal(t, "trpc_agent_go", defaultOptions.database)
+	assert.Equal(t, "cool_agent_go", defaultOptions.database)
 	assert.Equal(t, "documents", defaultOptions.table)
 	assert.Equal(t, true, defaultOptions.enableTSVector)
 	assert.Equal(t, 1536, defaultOptions.indexDimension)

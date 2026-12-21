@@ -863,8 +863,8 @@ tool := workspaceexec.NewExecTool(
 
 或通过环境变量做部署期配置（用逗号或空白分隔）：
 
-- `TRPC_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS`
-- `TRPC_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS`
+- `COOL_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS`
+- `COOL_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS`
 
 显式 Option 优先级高于环境变量。两个都不设就关闭策略，行为与历史完全一致。
 

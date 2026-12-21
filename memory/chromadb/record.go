@@ -17,7 +17,7 @@ import (
 const (
 	schemaVersion     int64 = 1
 	notDeletedAtNS    int64 = 0
-	collectionBackend       = "trpc-agent-go-memory"
+	collectionBackend       = "cool-agent-go-memory"
 
 	metadataSchemaVersionKey = "trpc_schema_version"
 	metadataAppNameKey       = "app_name"

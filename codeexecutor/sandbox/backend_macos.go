@@ -148,7 +148,7 @@ func runMacOSSeatbeltPreflightProbe(parent context.Context, seatbelt string) (st
 }
 
 func writeMacOSSeatbeltProfile(policy string) (string, error) {
-	f, err := os.CreateTemp("", "trpc-agent-go-seatbelt-*.sb")
+	f, err := os.CreateTemp("", "cool-agent-go-seatbelt-*.sb")
 	if err != nil {
 		return "", err
 	}

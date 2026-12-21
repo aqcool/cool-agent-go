@@ -61,7 +61,7 @@ qdrantVS, err := vectorqdrant.New(ctx,
 
 | 选项 | 说明 | 默认值 |
 |------|------|--------|
-| `WithCollectionName(name)` | 集合名称 | `"trpc_agent_documents"` |
+| `WithCollectionName(name)` | 集合名称 | `"cool_agent_documents"` |
 | `WithDimension(dim)` | 向量维度（必须与 embedding 模型匹配） | `1536` |
 | `WithDistance(d)` | 距离度量（Cosine、Euclid、Dot、Manhattan） | `DistanceCosine` |
 

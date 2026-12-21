@@ -403,7 +403,7 @@ func TestNamedStdioServer_ListTools(t *testing.T) {
 }
 
 func TestNamedStdioServer_ConnectionConfigEnv(t *testing.T) {
-	envName := fmt.Sprintf("TRPC_AGENT_MCPBROKER_TEST_ENV_%d", time.Now().UnixNano())
+	envName := fmt.Sprintf("COOL_AGENT_MCPBROKER_TEST_ENV_%d", time.Now().UnixNano())
 	envValue := "broker-child-env"
 	configuredEnv := map[string]string{envName: envValue}
 	var sawEnv bool

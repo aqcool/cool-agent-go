@@ -371,10 +371,10 @@ func TestRalphLoop_VerifierErrorStops(t *testing.T) {
 }
 
 func TestMergeEnv_Overrides(t *testing.T) {
-	env := mergeEnv(map[string]string{"TRPC_AGENT_FOO": "bar"})
+	env := mergeEnv(map[string]string{"COOL_AGENT_FOO": "bar"})
 	found := false
 	for _, kv := range env {
-		if kv == "TRPC_AGENT_FOO=bar" {
+		if kv == "COOL_AGENT_FOO=bar" {
 			found = true
 			break
 		}

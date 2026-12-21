@@ -36,7 +36,7 @@ const (
 var runtimeAdminOptionsStore sync.Map
 
 // AdminSourceConfigPathEnvName overrides the writable admin config file path.
-const AdminSourceConfigPathEnvName = "TRPC_CLAW_ADMIN_SOURCE_CONFIG_PATH"
+const AdminSourceConfigPathEnvName = "OPENCLAW_ADMIN_SOURCE_CONFIG_PATH"
 
 type adminRuntimeConfigProvider struct {
 	configPath         string

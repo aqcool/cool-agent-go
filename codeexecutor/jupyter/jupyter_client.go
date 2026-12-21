@@ -303,7 +303,7 @@ func (c *Client) sendMessage(content map[string]any, channel string, messageType
 	messageID := uuid.New().String()
 	message := map[string]any{
 		"header": map[string]any{
-			"username": "trpc-agent-go",
+			"username": "cool-agent-go",
 			"version":  "5.0",
 			"session":  c.sessionID,
 			"msg_id":   messageID,

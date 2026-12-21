@@ -34,7 +34,7 @@ the built-in `mock` model. That means the first run works without model
 credentials or Telegram credentials.
 
 The installer keeps the GitHub build's config and state under
-`~/.trpc-agent-go-github/openclaw` by default.
+`~/.cool-agent-go/openclaw` by default.
 
 If `openclaw` is not found after install, run the PATH commands printed
 by the installer. For bash, the persistent form is:
@@ -108,7 +108,7 @@ OpenClaw supports a YAML config file to avoid a long list of CLI flags.
 - Pass `-config /path/to/openclaw.yaml`, or
 - set `OPENCLAW_CONFIG=/path/to/openclaw.yaml`.
 - If neither is set, OpenClaw also tries
-  `~/.trpc-agent-go-github/openclaw/openclaw.yaml`
+  `~/.cool-agent-go/openclaw/openclaw.yaml`
   (only if the file exists).
 
 CLI flags always override config file values.
@@ -385,7 +385,7 @@ Notes:
   ```yaml
   knowledges:
     providers:
-      - name: "trpc_agent_go"
+      - name: "cool_agent_go"
         max_results: 5
         config:
           embedder:
@@ -397,12 +397,12 @@ Notes:
           vector_store:
             type: "pgvector"
             url: "postgres://postgres:${PGPASSWORD}@localhost:5432/vectordb?sslmode=disable"
-            table: "trpc_agent_go"
+            table: "cool_agent_go"
             index_dimension: 1536
             enable_tsvector: true
   ```
 
-  Use identifier-safe table names such as `trpc_agent_go`; do not use raw
+  Use identifier-safe table names such as `cool_agent_go`; do not use raw
   names like `cool-agent-go`.
 - The sample Telegram config enables the native `browser` tool against the
   local browser-server defaults. When `server_url` points at
@@ -1315,7 +1315,7 @@ DM (direct message, i.e. a private chat) or a group message:
 OpenClaw stores the Telegram `getUpdates` offset on disk so restarts
 can resume from the last processed update.
 
-- Default state dir: `$HOME/.trpc-agent-go-github/openclaw`
+- Default state dir: `$HOME/.cool-agent-go/openclaw`
 - Override with: `-state-dir`
 
 On the first run (when no offset file exists), the poller drains pending

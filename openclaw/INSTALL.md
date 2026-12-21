@@ -16,7 +16,7 @@ model. In other words, the first run does not need an API key or a chat
 channel credential.
 
 The installer keeps the GitHub build's config and state under
-`~/.trpc-agent-go-github/openclaw` by default.
+`~/.cool-agent-go/openclaw` by default.
 
 If `openclaw` is not found after install, run the PATH commands printed
 by the installer. For bash, the persistent form is:
@@ -72,12 +72,12 @@ curl -fsSL \
 By default the script writes:
 
 - Binary: `~/.local/bin/openclaw`
-- Active config: `~/.trpc-agent-go-github/openclaw/openclaw.yaml`
-- Profile templates: `~/.trpc-agent-go-github/openclaw/profiles/`
-- State dir: `~/.trpc-agent-go-github/openclaw`
-- Managed skills: `~/.trpc-agent-go-github/openclaw/skills`
+- Active config: `~/.cool-agent-go/openclaw/openclaw.yaml`
+- Profile templates: `~/.cool-agent-go/openclaw/profiles/`
+- State dir: `~/.cool-agent-go/openclaw`
+- Managed skills: `~/.cool-agent-go/openclaw/skills`
 - Bundled release skills:
-  `~/.trpc-agent-go-github/openclaw/bundled-skills`
+  `~/.cool-agent-go/openclaw/bundled-skills`
 
 `openclaw.yaml` is only replaced when it does not exist yet, or when you
 pass `--force-config`. The bundled skills directory is refreshed on every

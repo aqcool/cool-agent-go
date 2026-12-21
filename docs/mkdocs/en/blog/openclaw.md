@@ -29,9 +29,9 @@ curl -fsSL \
 After installation, you will get the following defaults:
 
 - Main command: `openclaw`
-- Default main configuration: `~/.trpc-agent-go-github/openclaw/openclaw.yaml`
+- Default main configuration: `~/.cool-agent-go/openclaw/openclaw.yaml`
 - Default template: `stdin`
-- Default configuration directory: `~/.trpc-agent-go-github/openclaw/`
+- Default configuration directory: `~/.cool-agent-go/openclaw/`
 
 If you only want to first try the built-in `mock` model in a local terminal, you can explicitly switch to the `stdin` profile:
 
@@ -86,7 +86,7 @@ curl -fsSL \
 
 The default installation profile is `stdin`, which uses the built-in `mock` model. Therefore, the first startup requires neither a model key nor message entry credentials such as Telegram.
 
-By default, the installation script writes the GitHub-version configuration and state directory to `~/.trpc-agent-go-github/openclaw`.
+By default, the installation script writes the GitHub-version configuration and state directory to `~/.cool-agent-go/openclaw`.
 
 If `openclaw` still cannot be found after installation, run the PATH command printed by the installation script. For bash, the persistent form is:
 
@@ -486,7 +486,7 @@ session:
   summary:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/sessions.sqlite"
+    path: "${HOME}/.cool-agent-go/openclaw/sessions.sqlite"
 
 memory:
   backend: "sqlite"
@@ -494,7 +494,7 @@ memory:
   auto:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/memories.db"
+    path: "${HOME}/.cool-agent-go/openclaw/memories.db"
 ```
 
 In other words, persistence and automatic memory are two layers of switches. You can first enable only persistent storage, then turn on summary and automatic memory as needed, avoiding too many variables during the first joint debugging.
@@ -727,7 +727,7 @@ There are several engineering points worth noting in `openclaw` support for Skil
 The troubleshooting command most relevant to Skills configuration is:
 
 ```bash
-openclaw inspect config-keys -config ~/.trpc-agent-go-github/openclaw/openclaw.yaml
+openclaw inspect config-keys -config ~/.cool-agent-go/openclaw/openclaw.yaml
 ```
 
 When a Skill does not take effect, the more common reason is not that "the Skill was not loaded," but that the config, env, or bin it depends on has not yet been satisfied.

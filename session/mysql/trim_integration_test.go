@@ -22,8 +22,8 @@ func TestTrimConversationsIntegration(t *testing.T) {
 		name, env string
 		tdsql     bool
 	}{
-		{"mysql", "TRPC_AGENT_GO_MYSQL_TEST_DSN", false},
-		{"tdsql", "TRPC_AGENT_GO_TDSQL_TEST_DSN", true},
+		{"mysql", "COOL_AGENT_GO_MYSQL_TEST_DSN", false},
+		{"tdsql", "COOL_AGENT_GO_TDSQL_TEST_DSN", true},
 	} {
 		t.Run(backend.name, func(t *testing.T) {
 			dsn := os.Getenv(backend.env)

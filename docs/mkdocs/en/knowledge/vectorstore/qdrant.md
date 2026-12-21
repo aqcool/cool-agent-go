@@ -61,7 +61,7 @@ qdrantVS, err := vectorqdrant.New(ctx,
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `WithCollectionName(name)` | Collection name | `"trpc_agent_documents"` |
+| `WithCollectionName(name)` | Collection name | `"cool_agent_documents"` |
 | `WithDimension(dim)` | Vector dimension (must match embedding model) | `1536` |
 | `WithDistance(d)` | Distance metric (Cosine, Euclid, Dot, Manhattan) | `DistanceCosine` |
 

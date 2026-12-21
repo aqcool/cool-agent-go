@@ -57,8 +57,8 @@ func TestDefaultDocBuilder(t *testing.T) {
 				assert.Equal(t, "test-content", doc.Document.Content)
 				assert.Equal(t, 0.95, doc.Score)
 				assert.Equal(t, "value", doc.Document.Metadata["key"])
-				assert.Equal(t, 0.85, doc.Document.Metadata["trpc_agent_go_dense_score"])
-				assert.Equal(t, 0.10, doc.Document.Metadata["trpc_agent_go_sparse_score"])
+				assert.Equal(t, 0.85, doc.Document.Metadata["cool_agent_go_dense_score"])
+				assert.Equal(t, 0.10, doc.Document.Metadata["cool_agent_go_sparse_score"])
 				// Use InDelta for float comparison due to float32->float64 precision loss
 				assert.Len(t, vector, 3)
 				assert.InDelta(t, 0.1, vector[0], 0.0001)
@@ -92,8 +92,8 @@ func TestDefaultDocBuilder(t *testing.T) {
 				assert.NotNil(t, doc)
 				assert.Equal(t, "doc-2", doc.Document.ID)
 				assert.Equal(t, 0.8, doc.Score)
-				assert.Equal(t, 0.8, doc.Document.Metadata["trpc_agent_go_dense_score"])
-				assert.Equal(t, 0.0, doc.Document.Metadata["trpc_agent_go_sparse_score"])
+				assert.Equal(t, 0.8, doc.Document.Metadata["cool_agent_go_dense_score"])
+				assert.Equal(t, 0.0, doc.Document.Metadata["cool_agent_go_sparse_score"])
 				assert.Len(t, vector, 1)
 				assert.InDelta(t, 0.5, vector[0], 0.0001)
 			},

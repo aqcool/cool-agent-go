@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LangGraph-backed tRPC-Agent service for PromptIter remote inference."""
+"""LangGraph-backed Cool-Agent service for PromptIter remote inference."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from protocol import run_response, structure_payload
 
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "8081"))
-BASE_PATH = os.getenv("TRPC_AGENT_BASE_PATH", "/trpc-agent/v1/apps")
+BASE_PATH = os.getenv("COOL_AGENT_BASE_PATH", "/cool-agent/v1/apps")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -56,7 +56,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"LangGraph tRPC-Agent service listening on http://{HOST}:{PORT}{BASE_PATH}/{APP_NAME}")
+    print(f"LangGraph Cool-Agent service listening on http://{HOST}:{PORT}{BASE_PATH}/{APP_NAME}")
     server.serve_forever()
 
 

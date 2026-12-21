@@ -88,16 +88,16 @@ func TestWorkspaceWriteProfileCanSetNetwork(t *testing.T) {
 
 	profile = WorkspaceWriteProfile().
 		WithMacOSWeakerNetworkIsolation().
-		WithMacOSUnixSocketPaths("/tmp/trpc-agent.sock")
+		WithMacOSUnixSocketPaths("/tmp/cool-agent.sock")
 	if !profile.macOS.allowSystemTrustServices ||
 		len(profile.macOS.unixSocketPaths) != 1 ||
-		profile.macOS.unixSocketPaths[0] != "/tmp/trpc-agent.sock" {
+		profile.macOS.unixSocketPaths[0] != "/tmp/cool-agent.sock" {
 		t.Fatalf("macOS network extensions = %#v, want trust services and unix socket", profile.macOS)
 	}
 
 	profile = WorkspaceWriteProfile().
 		WithMacOSWeakerNetworkIsolation().
-		WithMacOSUnixSocketPaths("/tmp/trpc-agent.sock").
+		WithMacOSUnixSocketPaths("/tmp/cool-agent.sock").
 		WithNetworkPolicy(NetworkPolicy{Mode: NetworkEnabled})
 	if profile.network.Mode != NetworkEnabled ||
 		!profile.macOS.allowSystemTrustServices ||

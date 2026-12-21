@@ -21,7 +21,7 @@ docker run -d \
 
 ```bash
 export ELASTICSEARCH_HOSTS=http://localhost:9200
-export ELASTICSEARCH_INDEX_NAME=trpc_agent_go
+export ELASTICSEARCH_INDEX_NAME=cool_agent_go
 export ELASTICSEARCH_VERSION=v9  # or v7, v8
 export OPENAI_API_KEY=your-api-key
 ```

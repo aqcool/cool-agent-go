@@ -311,16 +311,16 @@ func useChatErrorMetricReader(t *testing.T) *sdkmetric.ManualReader {
 	reader := sdkmetric.NewManualReader()
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
-	originalCounter := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalCounter := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	t.Cleanup(func() {
 		require.NoError(t, provider.Shutdown(context.Background()))
 		itelemetry.MeterProvider = originalProvider
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalCounter
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalCounter
 	})
 	itelemetry.MeterProvider = provider
-	counter, err := provider.Meter(semconvmetrics.MeterNameChat).Int64Counter("trpc_agent_go.client.request.cnt")
+	counter, err := provider.Meter(semconvmetrics.MeterNameChat).Int64Counter("cool_agent_go.client.request.cnt")
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = counter
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = counter
 	return reader
 }
 
@@ -332,7 +332,7 @@ func collectChatErrorMetricAttributes(t *testing.T, reader *sdkmetric.ManualRead
 	var count int64
 	for _, scope := range rm.ScopeMetrics {
 		for _, metric := range scope.Metrics {
-			if metric.Name != "trpc_agent_go.client.request.cnt" {
+			if metric.Name != "cool_agent_go.client.request.cnt" {
 				continue
 			}
 			sum, ok := metric.Data.(metricdata.Sum[int64])

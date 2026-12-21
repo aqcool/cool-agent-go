@@ -790,11 +790,11 @@ func openSeccompFilterMemfd() (*os.File, error) {
 		return nil, err
 	}
 	payload := serializeSeccompFilterLE(raw)
-	fd, err := unix.MemfdCreate("trpc-agent-seccomp", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
+	fd, err := unix.MemfdCreate("cool-agent-seccomp", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
 	if err != nil {
 		return nil, fmt.Errorf("create seccomp memfd: %w", err)
 	}
-	f := os.NewFile(uintptr(fd), "trpc-agent-seccomp")
+	f := os.NewFile(uintptr(fd), "cool-agent-seccomp")
 	if err := linuxWriteAndSealSeccomp(f, payload); err != nil {
 		_ = f.Close()
 		return nil, err

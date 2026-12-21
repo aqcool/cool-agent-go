@@ -4,7 +4,7 @@ package toolresultround
 
 import "github.com/aqcool/cool-agent-go/event"
 
-const extensionKey = "trpc_agent.tool_result_round_incomplete"
+const extensionKey = "cool_agent.tool_result_round_incomplete"
 
 // Mark records whether the per-tool-call result round was still incomplete
 // when evt was emitted.

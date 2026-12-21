@@ -258,9 +258,9 @@ func NodeToDocumentPayload(node *Node, opts NodeDocumentPayloadOptions) *Documen
 		metadata[TrpcAstMetaPrefix+k] = v
 	}
 
-	metadata["trpc_agent_go_chunk_index"] = node.ChunkIndex
-	metadata["trpc_agent_go_chunk_size"] = utf8.RuneCountInString(node.Code)
-	metadata["trpc_agent_go_content_length"] = utf8.RuneCountInString(node.Code)
+	metadata["cool_agent_go_chunk_index"] = node.ChunkIndex
+	metadata["cool_agent_go_chunk_size"] = utf8.RuneCountInString(node.Code)
+	metadata["cool_agent_go_content_length"] = utf8.RuneCountInString(node.Code)
 
 	payload := &DocumentPayload{
 		Name:     node.Name,

@@ -2504,7 +2504,7 @@ Multi-node iteration follows the main PromptIter workflow. The difference is tha
 
 ### Remote Inference Iteration
 
-Remote inference iteration applies when PromptIter and the target Agent are deployed separately. The process running PromptIter handles evaluation, optimization, and acceptance decisions, while the remote Agent service executes the target Agent. During remote inference integration, `AgentEvaluator` uses a remote Runner as the target Runner, and `Engine` is created with the remote structure snapshot. See [tRPC-Agent API service](trpcagent.md) for exposing the remote Agent service, and [remote tRPC-Agent Runner](runner.md#remote-trpc-agent-runner) for creating the remote Runner.
+Remote inference iteration applies when PromptIter and the target Agent are deployed separately. The process running PromptIter handles evaluation, optimization, and acceptance decisions, while the remote Agent service executes the target Agent. During remote inference integration, `AgentEvaluator` uses a remote Runner as the target Runner, and `Engine` is created with the remote structure snapshot. See [Cool-Agent API service](coolagent.md) for exposing the remote Agent service, and [remote tRPC-Agent Runner](runner.md#remote-trpc-agent-runner) for creating the remote Runner.
 
 See the complete example at [examples/evaluation/promptiter/remote](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/promptiter/remote).
 
@@ -2512,12 +2512,12 @@ See the complete example at [examples/evaluation/promptiter/remote](https://gith
 import (
 	"github.com/aqcool/cool-agent-go/evaluation"
 	"github.com/aqcool/cool-agent-go/evaluation/workflow/promptiter/engine"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-candidateRunner, err := trpcagentrunner.New(
+candidateRunner, err := coolagentrunner.New(
 	candidateAppName,
-	trpcagentrunner.WithTarget(candidateTarget),
+	coolagentrunner.WithTarget(candidateTarget),
 )
 if err != nil {
 	return err

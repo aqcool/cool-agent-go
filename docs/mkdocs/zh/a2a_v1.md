@@ -522,7 +522,7 @@ Agent Card 声明的是服务端能力，调用方仍可以通过前两级配置
 
 旧版调用链会把调用方 session ID 写入 A2A context ID，服务端再使用这个 context ID 作为自己的 Runner session ID。调用方与服务端仍然拥有相互独立的 session store，协议只传递标识，不会合并两端的对话历史。
 
-调用方 session 中的 user ID 默认通过 `X-User-ID` 发送，服务端将其作为 Runner user ID；两端都可以使用 `WithUserIDHeader` 修改 header 名。缺少该 header 时，当前旧版服务端会创建随机的 `A2A_ANONYMOUS_...` principal，并通过 HttpOnly `trpc_agent_a2a_anon` Cookie 返回；A2A context ID 仍作为 Runner session ID，不再用于生成匿名身份。Cookie Jar 复用和跨实例初始化细节见 [旧版 A2A 指南](a2a.md)。身份传递本身不等于认证和授权。
+调用方 session 中的 user ID 默认通过 `X-User-ID` 发送，服务端将其作为 Runner user ID；两端都可以使用 `WithUserIDHeader` 修改 header 名。缺少该 header 时，当前旧版服务端会创建随机的 `A2A_ANONYMOUS_...` principal，并通过 HttpOnly `cool_agent_a2a_anon` Cookie 返回；A2A context ID 仍作为 Runner session ID，不再用于生成匿名身份。Cookie Jar 复用和跨实例初始化细节见 [旧版 A2A 指南](a2a.md)。身份传递本身不等于认证和授权。
 
 `WithTransferStateKey` 可以选择需要从当前 invocation `RuntimeState` 写入 Message metadata 的键，支持精确键、`*`、前缀和后缀通配。服务端会把 Message metadata 合入新的 invocation `RuntimeState`，并让 metadata 中的同名值覆盖 `WithRunOptions` 设置的值。
 

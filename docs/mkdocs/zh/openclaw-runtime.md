@@ -97,7 +97,7 @@ curl -fsSL \
 这类消息入口凭据。
 
 安装脚本默认会把 GitHub 版本的配置和状态目录写到
-`~/.trpc-agent-go-github/openclaw`。
+`~/.cool-agent-go/openclaw`。
 
 如果安装后还找不到 `openclaw`，直接执行安装脚本输出里的 PATH 命令。
 对于 bash，持久化写法如下：
@@ -571,14 +571,14 @@ session:
   summary:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/sessions.sqlite"
+    path: "${HOME}/.cool-agent-go/openclaw/sessions.sqlite"
 
 memory:
   backend: "sqlite"
   auto:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/memories.db"
+    path: "${HOME}/.cool-agent-go/openclaw/memories.db"
 ```
 
 这段配置要表达的意思很简单：

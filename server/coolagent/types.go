@@ -1,0 +1,46 @@
+// Package coolagent provides the Cool-Agent API server.
+package coolagent
+
+import (
+	astructure "github.com/aqcool/cool-agent-go/agent/structure"
+	atrace "github.com/aqcool/cool-agent-go/agent/trace"
+	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/profilecompiler"
+	"github.com/aqcool/cool-agent-go/model"
+)
+
+// session identifies the user and conversation used for one run.
+type session struct {
+	UserID    string `json:"userId"`
+	SessionID string `json:"sessionId"`
+}
+
+// runOptions stores Cool-Agent API options for one run.
+type runOptions struct {
+	RequestID             string         `json:"requestID,omitempty"`
+	ExecutionTraceEnabled bool           `json:"executionTraceEnabled,omitempty"`
+	RuntimeState          map[string]any `json:"runtimeState,omitempty"`
+}
+
+// runRequest is the request payload for POST /runs.
+type runRequest struct {
+	Session session       `json:"session"`
+	Input   model.Message `json:"input"`
+	// Profile must be runtime-normalized and include nodeID and type.
+	Profile    *profilecompiler.Profile `json:"profile,omitempty"`
+	RunOptions runOptions               `json:"runOptions,omitempty"`
+}
+
+// runResponse is the response payload for POST /runs.
+type runResponse struct {
+	Status         atrace.TraceStatus `json:"status"`
+	Events         []event.Event      `json:"events,omitempty"`
+	Messages       []model.Message    `json:"messages,omitempty"`
+	ExecutionTrace *atrace.Trace      `json:"executionTrace,omitempty"`
+	ErrorMessage   string             `json:"errorMessage,omitempty"`
+}
+
+// structureResponse is the response payload for GET /structure.
+type structureResponse struct {
+	Structure *astructure.Snapshot `json:"structure"`
+}

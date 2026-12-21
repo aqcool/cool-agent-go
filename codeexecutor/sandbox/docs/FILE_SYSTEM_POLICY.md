@@ -21,7 +21,7 @@ The managed file-system boundary is designed around three rules:
    rules win first; equally specific rules use `none > write > read`.
 3. Protected metadata paths are never writable, even if they are under a writable
    workspace grant. The default protected set is `.git`, `.agents`, and
-   `.trpc-agent-sandbox`.
+   `.cool-agent-sandbox`.
 
 This boundary is backend-specific at the OS layer. On Linux, managed execution
 starts with a read-only bind mount of `/`, then adds writable bind mounts for the
@@ -121,7 +121,7 @@ inside the workspace. The default protected set is:
 ```text
 .git
 .agents
-.trpc-agent-sandbox
+.cool-agent-sandbox
 ```
 
 Protected metadata entries are interpreted as workspace-root-relative paths.
@@ -148,7 +148,7 @@ directories. The host view depends on the backend:
 - The workspace root, `work`, `home`, `tmp`, `runs`, `out`, and `skills`
   directories are writable.
 - Default protected metadata still blocks writes to `.git`, `.agents`, and
-  `.trpc-agent-sandbox` inside the workspace.
+  `.cool-agent-sandbox` inside the workspace.
 
 The runtime creates the well-known workspace directories during workspace
 preparation. On macOS, these special directories are checked before they become
@@ -179,7 +179,7 @@ workspace root:
 <workspaceRoot>/sandbox/<sanitized exec/session id>
 ```
 
-The default workspace root is `${TMPDIR}/trpc-agent-go-sandbox`, and callers can
+The default workspace root is `${TMPDIR}/cool-agent-go-sandbox`, and callers can
 override it with `WithWorkspaceRoot`.
 
 Different session ids map to different workspace directories, so files written in

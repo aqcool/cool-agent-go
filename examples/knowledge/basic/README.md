@@ -84,7 +84,7 @@ export PGVECTOR_PORT=5432
 export PGVECTOR_USER=root
 export PGVECTOR_PASSWORD=
 export PGVECTOR_DATABASE=vectordb
-export PGVECTOR_TABLE=trpc_agent_go
+export PGVECTOR_TABLE=cool_agent_go
 go run main.go -vectorstore pgvector
 ```
 
@@ -94,7 +94,7 @@ go run main.go -vectorstore pgvector
 export TCVECTOR_URL=http://127.0.0.1:8080
 export TCVECTOR_USERNAME=your-username
 export TCVECTOR_PASSWORD=your-password
-export TCVECTOR_COLLECTION=trpc_agent_go
+export TCVECTOR_COLLECTION=cool_agent_go
 go run main.go -vectorstore tcvector
 ```
 
@@ -104,7 +104,7 @@ go run main.go -vectorstore tcvector
 export ELASTICSEARCH_HOSTS=http://localhost:9200
 export ELASTICSEARCH_USERNAME=
 export ELASTICSEARCH_PASSWORD=
-export ELASTICSEARCH_INDEX_NAME=trpc_agent_go
+export ELASTICSEARCH_INDEX_NAME=cool_agent_go
 export ELASTICSEARCH_VERSION=v8
 go run main.go -vectorstore elasticsearch
 ```

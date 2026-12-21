@@ -367,8 +367,8 @@ func waitForRunnerStream(
 	}
 }
 
-// TRPCAgentGoStructuredStreamErrorsOptIn requests structured stream errors.
-func (*workflowTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+// CoolAgentGoStructuredStreamErrorsOptIn requests structured stream errors.
+func (*workflowTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return true
 }
 

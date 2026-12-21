@@ -17,7 +17,7 @@ esVS, err := vectorelasticsearch.New(
     vectorelasticsearch.WithAddresses([]string{"http://localhost:9200"}),
     vectorelasticsearch.WithUsername("your-username"),
     vectorelasticsearch.WithPassword("your-password"),
-    vectorelasticsearch.WithIndexName("trpc_agent_documents"),
+    vectorelasticsearch.WithIndexName("cool_agent_documents"),
     // 版本可选："v7"、"v8"、"v9"（默认 "v9"）
     vectorelasticsearch.WithVersion("v9"),
 )
@@ -48,7 +48,7 @@ kb := knowledge.New(
 
 | 选项 | 说明 | 默认值 |
 |------|------|--------|
-| `WithIndexName(name)` | 索引名称 | `"trpc_agent_documents"` |
+| `WithIndexName(name)` | 索引名称 | `"cool_agent_documents"` |
 | `WithVectorDimension(dim)` | 向量维度 | `1536` |
 | `WithEnableTSVector(enabled)` | 启用文本搜索向量 | `true` |
 

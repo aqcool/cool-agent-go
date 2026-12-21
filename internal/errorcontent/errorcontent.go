@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	syntheticExtensionKey = "trpc_agent.error.synthetic_content"
+	syntheticExtensionKey = "cool_agent.error.synthetic_content"
 
 	// FallbackMessage is the assistant content Runner synthesizes for an error
 	// event that otherwise has no persistable content.

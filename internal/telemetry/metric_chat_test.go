@@ -48,30 +48,30 @@ func (m *telemetryAltTestModel) Info() model.Info {
 }
 
 func TestChatMetricsTracker_RecordMetrics_NoMetrics_ReturnsNoop(t *testing.T) {
-	originalRequestCnt := ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := ChatMetricCoolAgentGoClientOutputTokenPerTime
 	t.Cleanup(func() {
-		ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	})
 
-	ChatMetricTRPCAgentGoClientRequestCnt = nil
+	ChatMetricCoolAgentGoClientRequestCnt = nil
 	ChatMetricGenAIClientTokenUsage = nil
 	ChatMetricGenAIClientOperationDuration = nil
 	ChatMetricGenAIServerTimeToFirstToken = nil
-	ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 
 	tracker := NewChatMetricsTracker(context.Background(), nil, nil, &model.TimingInfo{}, nil, nil)
 	recordFunc := tracker.RecordMetrics()
@@ -343,30 +343,30 @@ func TestChatMetricsTracker_RecordMetrics_SkipsTimeToFirstTokenWithoutValidConte
 
 	originalProvider := MeterProvider
 	originalChatMeter := ChatMeter
-	originalRequestCnt := ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := ChatMetricCoolAgentGoClientOutputTokenPerTime
 	t.Cleanup(func() {
 		MeterProvider = originalProvider
 		ChatMeter = originalChatMeter
-		ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	})
 
 	MeterProvider = provider
 	ChatMeter = provider.Meter(metrics.MeterNameChat)
 
 	var err error
-	ChatMetricTRPCAgentGoClientRequestCnt, err = ChatMeter.Int64Counter(metrics.MetricTRPCAgentGoClientRequestCnt)
+	ChatMetricCoolAgentGoClientRequestCnt, err = ChatMeter.Int64Counter(metrics.MetricCoolAgentGoClientRequestCnt)
 	require.NoError(t, err)
 	ChatMetricGenAIClientTokenUsage, err = histogram.NewDynamicInt64Histogram(provider, metrics.MeterNameChat, metrics.MetricGenAIClientTokenUsage)
 	require.NoError(t, err)
@@ -380,16 +380,16 @@ func TestChatMetricsTracker_RecordMetrics_SkipsTimeToFirstTokenWithoutValidConte
 		metric.WithUnit("s"),
 	)
 	require.NoError(t, err)
-	ChatMetricTRPCAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
+	ChatMetricCoolAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		provider,
 		metrics.MeterNameChat,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token for client"),
 		metric.WithUnit("s"),
 	)
 	require.NoError(t, err)
-	ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 
 	ctx := context.Background()
 	tracker := NewChatMetricsTracker(ctx, nil, nil, &model.TimingInfo{}, nil, nil)
@@ -406,11 +406,11 @@ func TestChatMetricsTracker_RecordMetrics_SkipsTimeToFirstTokenWithoutValidConte
 	require.NoError(t, reader.Collect(ctx, &rm))
 
 	metricNames := collectMetricNames(rm)
-	require.Contains(t, metricNames, metrics.MetricTRPCAgentGoClientRequestCnt)
+	require.Contains(t, metricNames, metrics.MetricCoolAgentGoClientRequestCnt)
 	require.Contains(t, metricNames, metrics.MetricGenAIClientTokenUsage)
 	require.Contains(t, metricNames, metrics.MetricGenAIClientOperationDuration)
 	require.NotContains(t, metricNames, metrics.MetricGenAIServerTimeToFirstToken)
-	require.NotContains(t, metricNames, metrics.MetricTRPCAgentGoClientTimeToFirstToken)
+	require.NotContains(t, metricNames, metrics.MetricCoolAgentGoClientTimeToFirstToken)
 }
 
 func collectMetricNames(rm metricdata.ResourceMetrics) []string {

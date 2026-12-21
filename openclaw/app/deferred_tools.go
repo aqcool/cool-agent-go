@@ -34,8 +34,8 @@ type deferredToolSurfaceConfig struct {
 var openClawDeferredToolAliases = map[string]string{
 	"browser-runtime":           ocbrowser.ToolName,
 	"browser_runtime":           ocbrowser.ToolName,
-	"trpc-claw-browser-runtime": ocbrowser.ToolName,
-	"trpc_claw_browser_runtime": ocbrowser.ToolName,
+	"openclaw-browser-runtime": ocbrowser.ToolName,
+	"openclaw_browser_runtime": ocbrowser.ToolName,
 }
 
 func baseLLMAgentOptions(

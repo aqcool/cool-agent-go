@@ -54,10 +54,10 @@ func TestChatAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
 				attribute.String(semconvtrace.KeyGenAIRequestModel, "gpt-4"),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, true),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, true),
 				attribute.String(semconvtrace.KeyGenAIResponseModel, "gpt-4-0613"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoAppName, "test-app"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoUserID, "user-123"),
+				attribute.String(semconvtrace.KeyCoolAgentGoAppName, "test-app"),
+				attribute.String(semconvtrace.KeyCoolAgentGoUserID, "user-123"),
 				attribute.String(semconvtrace.KeyGenAIConversationID, "session-456"),
 				attribute.String(semconvtrace.KeyErrorType, "rate_limit"),
 				attribute.String(semconvtrace.KeyGenAIAgentName, "test-agent"),
@@ -73,7 +73,7 @@ func TestChatAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-3.5"),
 				attribute.String(semconvtrace.KeyGenAIRequestModel, "gpt-3.5"),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 			},
 		},
 		{
@@ -88,7 +88,7 @@ func TestChatAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
 				attribute.String(semconvtrace.KeyGenAIRequestModel, "gpt-4"),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 				attribute.String(semconvtrace.KeyGenAIConversationID, "session-1"),
 				attribute.String(semconvtrace.KeyGenAITaskType, "summarize demo"),
 			},
@@ -103,7 +103,7 @@ func TestChatAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
 				attribute.String(semconvtrace.KeyGenAIRequestModel, "gpt-4"),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 				attribute.String(semconvtrace.KeyErrorType, semconvtrace.ValueDefaultErrorType),
 			},
 		},
@@ -122,7 +122,7 @@ func TestChatAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 				attribute.String(semconvtrace.KeyGenAISystem, "claude-3"),
 				attribute.String(semconvtrace.KeyGenAIRequestModel, "claude-3"),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 			},
 		},
 	}
@@ -516,7 +516,7 @@ func TestChatMetricsTracker_RecordMetrics(t *testing.T) {
 
 	// Create metrics
 	var err error
-	ChatMetricTRPCAgentGoClientRequestCnt, err = ChatMeter.Int64Counter("trpc_agent_go.client.request.cnt")
+	ChatMetricCoolAgentGoClientRequestCnt, err = ChatMeter.Int64Counter("cool_agent_go.client.request.cnt")
 	if err != nil {
 		t.Fatalf("failed to create counter: %v", err)
 	}
@@ -528,7 +528,7 @@ func TestChatMetricsTracker_RecordMetrics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
 	}
-	ChatMetricTRPCAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "trpc_agent_go.client.time_to_first_token")
+	ChatMetricCoolAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "cool_agent_go.client.time_to_first_token")
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
 	}
@@ -536,11 +536,11 @@ func TestChatMetricsTracker_RecordMetrics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
 	}
-	ChatMetricTRPCAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "trpc_agent_go.client.time_per_output_token")
+	ChatMetricCoolAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "cool_agent_go.client.time_per_output_token")
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
 	}
-	ChatMetricTRPCAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "trpc_agent_go.client.output_token_per_time")
+	ChatMetricCoolAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "cool_agent_go.client.output_token_per_time")
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
 	}
@@ -649,11 +649,11 @@ func TestChatMetricsTracker_recordDerivedMetrics(t *testing.T) {
 			ChatMeter = provider.Meter(metrics.MeterNameChat)
 
 			var err error
-			ChatMetricTRPCAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "time_per_token")
+			ChatMetricCoolAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "time_per_token")
 			if err != nil {
 				t.Fatalf("failed to create histogram: %v", err)
 			}
-			ChatMetricTRPCAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "token_per_time")
+			ChatMetricCoolAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(provider, metrics.MeterNameChat, "token_per_time")
 			if err != nil {
 				t.Fatalf("failed to create histogram: %v", err)
 			}
@@ -707,8 +707,8 @@ func TestExecuteToolAttributes_toAttributes(t *testing.T) {
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationExecuteTool),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
 				attribute.String(semconvtrace.KeyGenAIToolName, "calculator"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoAppName, "test-app"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoUserID, "user-123"),
+				attribute.String(semconvtrace.KeyCoolAgentGoAppName, "test-app"),
+				attribute.String(semconvtrace.KeyCoolAgentGoUserID, "user-123"),
 				attribute.String(semconvtrace.KeyGenAIConversationID, "session-456"),
 				attribute.String(semconvtrace.KeyGenAIAgentName, "test-agent"),
 				attribute.String(semconvtrace.KeyErrorType, "timeout"),
@@ -773,7 +773,7 @@ func TestReportExecuteToolMetrics(t *testing.T) {
 	ExecuteToolMeter = provider.Meter(metrics.MeterNameExecuteTool)
 
 	var err error
-	ExecuteToolMetricTRPCAgentGoClientRequestCnt, err = ExecuteToolMeter.Int64Counter("execute_tool.request.cnt")
+	ExecuteToolMetricCoolAgentGoClientRequestCnt, err = ExecuteToolMeter.Int64Counter("execute_tool.request.cnt")
 	if err != nil {
 		t.Fatalf("failed to create counter: %v", err)
 	}

@@ -46,7 +46,7 @@ const (
 
 	// ToolCallArgsExtensionKey stores tool call arguments keyed by tool call ID
 	// on tool result events.
-	ToolCallArgsExtensionKey = "trpc_agent.tool_call_args"
+	ToolCallArgsExtensionKey = "cool_agent.tool_call_args"
 )
 
 // TriggerType enumerates how a child invocation was created from its parent.

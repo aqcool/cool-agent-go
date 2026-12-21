@@ -37,22 +37,22 @@
             "invocationId": "254ecfbf-51da-45da-9f83-7bd32213ad50",
             "userContent": {
               "role": "user",
-              "content": "What is trpc-agent-go?"
+              "content": "What is cool-agent-go?"
             },
             "finalResponse": {
               "role": "assistant",
-              "content": "trpc-agent-go is a Go library for building AI agents on top of Tencent’s tRPC framework, providing agent orchestration and tool-calling capabilities."
+              "content": "cool-agent-go is a Go library for building AI agents on top of Tencent’s tRPC framework, providing agent orchestration and tool-calling capabilities."
             }
           },
           "expectedInvocation": {
             "invocationId": "rouge_similarity-1",
             "userContent": {
               "role": "user",
-              "content": "What is trpc-agent-go?"
+              "content": "What is cool-agent-go?"
             },
             "finalResponse": {
               "role": "assistant",
-              "content": "trpc-agent-go is a Go framework for building AI agents by Tencent."
+              "content": "cool-agent-go is a Go framework for building AI agents by Tencent."
             }
           },
           "evalMetricResults": [

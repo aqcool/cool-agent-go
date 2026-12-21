@@ -991,7 +991,7 @@ model:
   max_retries: 0
   headers:
     X-SMG-Routing-Key: "wineguo"
-    X-SMG-Agent-Name: "trpc-claw-benchmark"
+    X-SMG-Agent-Name: "openclaw-benchmark"
 
 gateway:
   allow_users: ["u1","u2"]
@@ -1166,7 +1166,7 @@ memory:
 	require.Equal(t, 0, opts.OpenAIMaxRetries)
 	require.Equal(t, map[string]string{
 		"X-SMG-Routing-Key": "wineguo",
-		"X-SMG-Agent-Name":  "trpc-claw-benchmark",
+		"X-SMG-Agent-Name":  "openclaw-benchmark",
 	}, opts.OpenAIHeaders)
 
 	require.Equal(t, "u1,u2", opts.AllowUsers)

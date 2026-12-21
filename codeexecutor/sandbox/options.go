@@ -91,7 +91,7 @@ func WithManifest(manifest Manifest) Option {
 }
 
 func defaultWorkspaceRoot() string {
-	return filepath.Join(os.TempDir(), "trpc-agent-go-sandbox")
+	return filepath.Join(os.TempDir(), "cool-agent-go-sandbox")
 }
 
 func normalizeProfile(profile PermissionProfile) PermissionProfile {

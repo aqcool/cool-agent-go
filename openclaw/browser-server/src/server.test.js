@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readConfig } from "./server.js";
 
-test("readConfig accepts TRPC_CLAW browser env aliases", () => {
+test("readConfig accepts OPENCLAW browser env aliases", () => {
   const got = readConfig({
     OPENCLAW_BROWSER_SERVER_ADDR: "127.0.0.1:19790",
-    TRPC_CLAW_BROWSER_MODE: "interactive",
-    TRPC_CLAW_BROWSER_PATH: "/tmp/chromium"
+    OPENCLAW_BROWSER_MODE: "interactive",
+    OPENCLAW_BROWSER_PATH: "/tmp/chromium"
   });
 
   assert.equal(got.host, "127.0.0.1");
@@ -20,8 +20,8 @@ test("readConfig keeps OPENCLAW browser env precedence", () => {
     OPENCLAW_BROWSER_SERVER_ADDR: "127.0.0.1:19790",
     OPENCLAW_BROWSER_HEADLESS: "true",
     OPENCLAW_BROWSER_EXECUTABLE_PATH: "/opt/chrome",
-    TRPC_CLAW_BROWSER_MODE: "interactive",
-    TRPC_CLAW_BROWSER_PATH: "/tmp/chromium"
+    OPENCLAW_BROWSER_MODE: "interactive",
+    OPENCLAW_BROWSER_PATH: "/tmp/chromium"
   });
 
   assert.equal(got.headless, true);
@@ -40,6 +40,6 @@ test("readConfig accepts common boolean env values", () => {
   }).headless, false);
   assert.equal(readConfig({
     OPENCLAW_BROWSER_HEADLESS: "maybe",
-    TRPC_CLAW_BROWSER_MODE: "headless"
+    OPENCLAW_BROWSER_MODE: "headless"
   }).headless, true);
 });

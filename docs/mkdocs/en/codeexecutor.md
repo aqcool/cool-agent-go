@@ -961,8 +961,8 @@ tool := workspaceexec.NewExecTool(
 Or via environment, for deployment-time configuration (comma- or
 whitespace-separated):
 
-- `TRPC_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS`
-- `TRPC_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS`
+- `COOL_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS`
+- `COOL_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS`
 
 Explicit options take precedence over the environment. Leaving both
 unset disables the policy and preserves the historical behaviour.

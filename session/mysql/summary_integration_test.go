@@ -209,9 +209,9 @@ func summaryIntegrationContext(t *testing.T) context.Context {
 
 func mysqlIntegrationDSN(t *testing.T) string {
 	t.Helper()
-	dsn := os.Getenv("TRPC_AGENT_GO_MYSQL_TEST_DSN")
+	dsn := os.Getenv("COOL_AGENT_GO_MYSQL_TEST_DSN")
 	if dsn == "" {
-		t.Skip("set TRPC_AGENT_GO_MYSQL_TEST_DSN to run MySQL integration tests")
+		t.Skip("set COOL_AGENT_GO_MYSQL_TEST_DSN to run MySQL integration tests")
 	}
 	cfg, err := drivermysql.ParseDSN(dsn)
 	require.NoError(t, err)

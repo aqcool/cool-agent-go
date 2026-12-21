@@ -92,7 +92,7 @@ func TestLoadSessionStateValue(t *testing.T) {
 		require.NoError(t, json.Unmarshal(stored, &migrated))
 		require.Equal(t, generation, migrated.Generation)
 		for key := range migrated.State {
-			require.False(t, strings.HasPrefix(key, "__TRPC_AGENT_GO_STATE_GENERATION_"))
+			require.False(t, strings.HasPrefix(key, "__COOL_AGENT_GO_STATE_GENERATION_"))
 		}
 	})
 

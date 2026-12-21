@@ -145,7 +145,7 @@ func printMetadataByPrefix(metadata map[string]any) {
 
 	for key := range metadata {
 		switch {
-		case strings.HasPrefix(key, "trpc_agent_go_"):
+		case strings.HasPrefix(key, "cool_agent_go_"):
 			frameworkKeys = append(frameworkKeys, key)
 		case strings.HasPrefix(key, "trpc_ast_"):
 			astKeys = append(astKeys, key)
@@ -159,7 +159,7 @@ func printMetadataByPrefix(metadata map[string]any) {
 	sort.Strings(otherKeys)
 
 	if len(frameworkKeys) > 0 {
-		fmt.Println("Metadata: trpc_agent_go_*")
+		fmt.Println("Metadata: cool_agent_go_*")
 		for _, key := range frameworkKeys {
 			fmt.Printf("  %s: %v\n", key, metadata[key])
 		}
@@ -207,8 +207,8 @@ func dumpDocuments(section, root string, docs []*document.Document) error {
 		}
 
 		sort.SliceStable(groupDocs, func(i, j int) bool {
-			left := toInt(groupDocs[i].Metadata["trpc_agent_go_chunk_index"])
-			right := toInt(groupDocs[j].Metadata["trpc_agent_go_chunk_index"])
+			left := toInt(groupDocs[i].Metadata["cool_agent_go_chunk_index"])
+			right := toInt(groupDocs[j].Metadata["cool_agent_go_chunk_index"])
 			if left == right {
 				return groupDocs[i].Name < groupDocs[j].Name
 			}
@@ -264,7 +264,7 @@ func renderDocumentGroupDump(relPath string, docs []*document.Document) string {
 func relativeSourcePath(root string, doc *document.Document) string {
 	path := toString(doc.Metadata["trpc_ast_file_path"])
 	if path == "" {
-		path = toString(doc.Metadata["trpc_agent_go_file_path"])
+		path = toString(doc.Metadata["cool_agent_go_file_path"])
 	}
 	if path == "" {
 		return "unknown"

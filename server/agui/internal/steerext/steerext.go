@@ -8,7 +8,7 @@ package steerext
 const (
 	// QueuedUserMessageExtensionKey marks events emitted when queued user
 	// messages are consumed at a safe boundary.
-	QueuedUserMessageExtensionKey = "trpc_agent.steer.queued_user_message"
+	QueuedUserMessageExtensionKey = "cool_agent.steer.queued_user_message"
 
 	// QueuedUserMessageStatusConsumed is the status for consumed queued
 	// user-message events.

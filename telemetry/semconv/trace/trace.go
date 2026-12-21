@@ -31,12 +31,12 @@ const (
 	// KeyRunnerOutput is the attribute key for runner output.
 	KeyRunnerOutput = "trpc.go.agent.runner.output"
 
-	// KeyTRPCAgentGoAppName is the attribute key for application name.
-	KeyTRPCAgentGoAppName = "trpc_go_agent.app.name"
-	// KeyTRPCAgentGoUserID is the attribute key for user ID.
-	KeyTRPCAgentGoUserID = "trpc_go_agent.user.id"
-	// KeyTRPCAgentGoClientTimeToFirstToken is the attribute key for time to first token metric.
-	KeyTRPCAgentGoClientTimeToFirstToken = "trpc_agent_go.client.time_to_first_token" // #nosec G101 - this is a metric key name, not a credential.
+	// KeyCoolAgentGoAppName is the attribute key for application name.
+	KeyCoolAgentGoAppName = "trpc_go_agent.app.name"
+	// KeyCoolAgentGoUserID is the attribute key for user ID.
+	KeyCoolAgentGoUserID = "trpc_go_agent.user.id"
+	// KeyCoolAgentGoClientTimeToFirstToken is the attribute key for time to first token metric.
+	KeyCoolAgentGoClientTimeToFirstToken = "cool_agent_go.client.time_to_first_token" // #nosec G101 - this is a metric key name, not a credential.
 
 	// KeyGenAIAppName is the attribute key for GenAI application name.
 	KeyGenAIAppName = "gen_ai.app.name"

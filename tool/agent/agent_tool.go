@@ -1825,9 +1825,9 @@ func (at *Tool) StructuredStreamErrors() bool {
 	return at.structuredStreamErrors
 }
 
-// TRPCAgentGoStructuredStreamErrorsOptIn provides an explicit framework hook
+// CoolAgentGoStructuredStreamErrorsOptIn provides an explicit framework hook
 // for structured stream error semantics.
-func (at *Tool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (at *Tool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return at.StructuredStreamErrors()
 }
 

@@ -10,7 +10,7 @@ import (
 
 type transferMessageContextKey struct{}
 
-const syntheticCompletionExtensionKey = "trpc_agent.transfer.synthetic_completion"
+const syntheticCompletionExtensionKey = "cool_agent.transfer.synthetic_completion"
 
 // ContextWithTransferMessage returns a context carrying the raw transfer message.
 func ContextWithTransferMessage(ctx context.Context, message string) context.Context {

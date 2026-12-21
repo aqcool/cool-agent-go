@@ -183,7 +183,7 @@ func TestUpdatePolicyFor_RecognizesOnlyBuiltInExtractor(t *testing.T) {
 		&customUpdatePolicyExtractor{
 			mockExtractor: &mockExtractor{},
 			metadata: map[string]any{
-				"trpc-agent-go/memory-extractor/update-policy": extractor.UpdatePolicyPreserveHistory,
+				"cool-agent-go/memory-extractor/update-policy": extractor.UpdatePolicyPreserveHistory,
 			},
 		},
 	))

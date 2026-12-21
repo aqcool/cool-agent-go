@@ -11,7 +11,7 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 )
 
-const stateKey = "trpc_agent.summary.injection"
+const stateKey = "cool_agent.summary.injection"
 
 // Lookup strategies describe the scope a request was configured to search.
 // They are stable diagnostic values and never contain a filter key.

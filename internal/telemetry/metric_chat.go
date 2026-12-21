@@ -20,8 +20,8 @@ var (
 	// ChatMeter is the meter used for recording chat-related metrics.
 	ChatMeter metric.Meter = MeterProvider.Meter(metrics.MeterNameChat)
 
-	// ChatMetricTRPCAgentGoClientRequestCnt records the number of chat requests made.
-	ChatMetricTRPCAgentGoClientRequestCnt metric.Int64Counter
+	// ChatMetricCoolAgentGoClientRequestCnt records the number of chat requests made.
+	ChatMetricCoolAgentGoClientRequestCnt metric.Int64Counter
 	// ChatMetricGenAIClientTokenUsage records the distribution of token usage (both input and output tokens).
 	ChatMetricGenAIClientTokenUsage *histogram.DynamicInt64Histogram
 	// ChatMetricGenAIClientOperationDuration records the distribution of total chat operation durations in seconds.
@@ -29,15 +29,15 @@ var (
 	// ChatMetricGenAIServerTimeToFirstToken records the distribution of time to first token latency in seconds.
 	// This measures the time from request start until the first meaningful response payload is received.
 	ChatMetricGenAIServerTimeToFirstToken *histogram.DynamicFloat64Histogram
-	// ChatMetricTRPCAgentGoClientTimeToFirstToken records the distribution of time to first token latency in seconds.
+	// ChatMetricCoolAgentGoClientTimeToFirstToken records the distribution of time to first token latency in seconds.
 	// Note: This metric is reported alongside ChatMetricGenAIServerTimeToFirstToken with the same value.
-	ChatMetricTRPCAgentGoClientTimeToFirstToken *histogram.DynamicFloat64Histogram
-	// ChatMetricTRPCAgentGoClientTimePerOutputToken records the distribution of average time per output token in seconds.
+	ChatMetricCoolAgentGoClientTimeToFirstToken *histogram.DynamicFloat64Histogram
+	// ChatMetricCoolAgentGoClientTimePerOutputToken records the distribution of average time per output token in seconds.
 	// This metric measures the decode phase performance by calculating (total_duration - time_to_first_token) / (output_tokens - first_token_count).
-	ChatMetricTRPCAgentGoClientTimePerOutputToken *histogram.DynamicFloat64Histogram
-	// ChatMetricTRPCAgentGoClientOutputTokenPerTime records the distribution of output token per time for client.
-	// 1 / ChatMetricTRPCAgentGoClientTimePerOutputToken.
-	ChatMetricTRPCAgentGoClientOutputTokenPerTime *histogram.DynamicFloat64Histogram
+	ChatMetricCoolAgentGoClientTimePerOutputToken *histogram.DynamicFloat64Histogram
+	// ChatMetricCoolAgentGoClientOutputTokenPerTime records the distribution of output token per time for client.
+	// 1 / ChatMetricCoolAgentGoClientTimePerOutputToken.
+	ChatMetricCoolAgentGoClientOutputTokenPerTime *histogram.DynamicFloat64Histogram
 )
 
 // chatAttributes is the attributes for chat metrics.
@@ -61,16 +61,16 @@ func (a chatAttributes) toAttributes() []attribute.KeyValue {
 		attribute.String(semconvtrace.KeyGenAIOperationName, OperationChat),
 		attribute.String(semconvtrace.KeyGenAISystem, a.RequestModelName),
 		attribute.String(semconvtrace.KeyGenAIRequestModel, a.RequestModelName),
-		attribute.Bool(metrics.KeyTRPCAgentGoStream, a.Stream),
+		attribute.Bool(metrics.KeyCoolAgentGoStream, a.Stream),
 	}
 	if a.ResponseModelName != "" {
 		attrs = append(attrs, attribute.String(semconvtrace.KeyGenAIResponseModel, a.ResponseModelName))
 	}
 	if a.AppName != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoAppName, a.AppName))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoAppName, a.AppName))
 	}
 	if a.UserID != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoUserID, a.UserID))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoUserID, a.UserID))
 	}
 	if a.SessionID != "" {
 		attrs = append(attrs, attribute.String(semconvtrace.KeyGenAIConversationID, a.SessionID))
@@ -343,13 +343,13 @@ func mergeInvocationForMetrics(
 }
 
 func chatMetricsEnabled() bool {
-	return ChatMetricTRPCAgentGoClientRequestCnt != nil ||
+	return ChatMetricCoolAgentGoClientRequestCnt != nil ||
 		ChatMetricGenAIClientTokenUsage != nil ||
 		ChatMetricGenAIClientOperationDuration != nil ||
 		ChatMetricGenAIServerTimeToFirstToken != nil ||
-		ChatMetricTRPCAgentGoClientTimeToFirstToken != nil ||
-		ChatMetricTRPCAgentGoClientTimePerOutputToken != nil ||
-		ChatMetricTRPCAgentGoClientOutputTokenPerTime != nil
+		ChatMetricCoolAgentGoClientTimeToFirstToken != nil ||
+		ChatMetricCoolAgentGoClientTimePerOutputToken != nil ||
+		ChatMetricCoolAgentGoClientOutputTokenPerTime != nil
 }
 
 // RecordMetrics returns a defer function that records all telemetry metrics.
@@ -364,8 +364,8 @@ func (t *ChatMetricsTracker) RecordMetrics() func() {
 		otelAttrs := attrs.toAttributes()
 
 		// Increment chat request counter
-		if ChatMetricTRPCAgentGoClientRequestCnt != nil {
-			ChatMetricTRPCAgentGoClientRequestCnt.Add(t.ctx, 1, metric.WithAttributes(otelAttrs...))
+		if ChatMetricCoolAgentGoClientRequestCnt != nil {
+			ChatMetricCoolAgentGoClientRequestCnt.Add(t.ctx, 1, metric.WithAttributes(otelAttrs...))
 		}
 
 		// Record chat request duration
@@ -379,8 +379,8 @@ func (t *ChatMetricsTracker) RecordMetrics() func() {
 				ChatMetricGenAIServerTimeToFirstToken.Record(t.ctx, t.firstTokenTimeDuration.Seconds(),
 					metric.WithAttributes(otelAttrs...))
 			}
-			if ChatMetricTRPCAgentGoClientTimeToFirstToken != nil {
-				ChatMetricTRPCAgentGoClientTimeToFirstToken.Record(t.ctx, t.firstTokenTimeDuration.Seconds(),
+			if ChatMetricCoolAgentGoClientTimeToFirstToken != nil {
+				ChatMetricCoolAgentGoClientTimeToFirstToken.Record(t.ctx, t.firstTokenTimeDuration.Seconds(),
 					metric.WithAttributes(otelAttrs...))
 			}
 		}
@@ -388,28 +388,28 @@ func (t *ChatMetricsTracker) RecordMetrics() func() {
 		// Record input token usage
 		if ChatMetricGenAIClientTokenUsage != nil {
 			ChatMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalPromptTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoInputTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoInputTokenType))...))
 		}
 		// Record cached prompt token usage (subset of input tokens)
 		if ChatMetricGenAIClientTokenUsage != nil {
 			ChatMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalPromptCachedTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoInputCachedTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoInputCachedTokenType))...))
 		}
 		// Record tokens read from prompt cache (Anthropic)
 		if ChatMetricGenAIClientTokenUsage != nil {
 			ChatMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalPromptCacheReadTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoInputCacheReadTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoInputCacheReadTokenType))...))
 		}
 		// Record tokens used to create prompt cache (Anthropic)
 		if ChatMetricGenAIClientTokenUsage != nil {
 			ChatMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalPromptCacheCreationTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoInputCacheCreationTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoInputCacheCreationTokenType))...))
 		}
 
 		// Record output token usage
 		if ChatMetricGenAIClientTokenUsage != nil {
 			ChatMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalCompletionTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoOutputTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoOutputTokenType))...))
 		}
 
 		// Calculate and record derived metrics
@@ -473,24 +473,24 @@ func (t *ChatMetricsTracker) recordDerivedMetrics(otelAttrs []attribute.KeyValue
 
 	if tokens > 0 && duration > 0 {
 		// Record time per output token
-		if ChatMetricTRPCAgentGoClientTimePerOutputToken != nil {
-			ChatMetricTRPCAgentGoClientTimePerOutputToken.Record(t.ctx, (duration / time.Duration(tokens)).Seconds(),
+		if ChatMetricCoolAgentGoClientTimePerOutputToken != nil {
+			ChatMetricCoolAgentGoClientTimePerOutputToken.Record(t.ctx, (duration / time.Duration(tokens)).Seconds(),
 				metric.WithAttributes(otelAttrs...))
 		}
 		// Record output token per time
-		if ChatMetricTRPCAgentGoClientOutputTokenPerTime != nil {
-			ChatMetricTRPCAgentGoClientOutputTokenPerTime.Record(t.ctx, float64(tokens)/duration.Seconds(),
+		if ChatMetricCoolAgentGoClientOutputTokenPerTime != nil {
+			ChatMetricCoolAgentGoClientOutputTokenPerTime.Record(t.ctx, float64(tokens)/duration.Seconds(),
 				metric.WithAttributes(otelAttrs...))
 		}
 	} else if tokens == 0 && t.totalCompletionTokens > 0 && requestDuration > 0 {
 		// Record time per output token
-		if ChatMetricTRPCAgentGoClientTimePerOutputToken != nil {
-			ChatMetricTRPCAgentGoClientTimePerOutputToken.Record(t.ctx, (requestDuration / time.Duration(t.totalCompletionTokens)).Seconds(),
+		if ChatMetricCoolAgentGoClientTimePerOutputToken != nil {
+			ChatMetricCoolAgentGoClientTimePerOutputToken.Record(t.ctx, (requestDuration / time.Duration(t.totalCompletionTokens)).Seconds(),
 				metric.WithAttributes(otelAttrs...))
 		}
 		// Record output token per time
-		if ChatMetricTRPCAgentGoClientOutputTokenPerTime != nil {
-			ChatMetricTRPCAgentGoClientOutputTokenPerTime.Record(t.ctx, float64(t.totalCompletionTokens)/requestDuration.Seconds(),
+		if ChatMetricCoolAgentGoClientOutputTokenPerTime != nil {
+			ChatMetricCoolAgentGoClientOutputTokenPerTime.Record(t.ctx, float64(t.totalCompletionTokens)/requestDuration.Seconds(),
 				metric.WithAttributes(otelAttrs...))
 		}
 	}

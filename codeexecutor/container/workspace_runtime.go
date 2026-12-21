@@ -35,9 +35,9 @@ const (
 	// /tmp is typically a writable tmpfs inside containers.
 	defaultRunContainerBase = "/tmp/run"
 	// Bind-mounted skills default inside container.
-	defaultSkillsContainer = "/opt/trpc-agent/skills"
+	defaultSkillsContainer = "/opt/cool-agent/skills"
 	// Bind-mounted inputs default inside container.
-	defaultInputsContainer = "/opt/trpc-agent/inputs"
+	defaultInputsContainer = "/opt/cool-agent/inputs"
 
 	inputSchemeArtifact  = "artifact://"
 	inputSchemeHost      = "host://"

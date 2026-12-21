@@ -15,7 +15,7 @@ curl -fsSL \
 第一次启动不需要 API Key，也不需要 Telegram 这类消息入口凭据。
 
 安装脚本默认会把 GitHub 版本的配置和状态目录写到
-`~/.trpc-agent-go-github/openclaw`。
+`~/.cool-agent-go/openclaw`。
 
 如果安装后还找不到 `openclaw`，直接执行安装脚本输出里的 PATH 命令。
 对于 bash，持久化写法如下：
@@ -70,12 +70,12 @@ curl -fsSL \
 默认会写入：
 
 - 二进制：`~/.local/bin/openclaw`
-- 主配置：`~/.trpc-agent-go-github/openclaw/openclaw.yaml`
-- profile 模板：`~/.trpc-agent-go-github/openclaw/profiles/`
-- state dir：`~/.trpc-agent-go-github/openclaw`
-- 托管 skills：`~/.trpc-agent-go-github/openclaw/skills`
+- 主配置：`~/.cool-agent-go/openclaw/openclaw.yaml`
+- profile 模板：`~/.cool-agent-go/openclaw/profiles/`
+- state dir：`~/.cool-agent-go/openclaw`
+- 托管 skills：`~/.cool-agent-go/openclaw/skills`
 - release 自带的内置 skills：
-  `~/.trpc-agent-go-github/openclaw/bundled-skills`
+  `~/.cool-agent-go/openclaw/bundled-skills`
 
 `openclaw.yaml` 只有在目标文件不存在时才会写入；如果你想强制覆盖为选中的
 profile，可以加 `--force-config`。`bundled-skills` 会在每次安装和升级时

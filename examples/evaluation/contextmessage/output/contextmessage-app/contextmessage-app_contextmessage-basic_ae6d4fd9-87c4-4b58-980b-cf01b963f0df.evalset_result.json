@@ -29,7 +29,7 @@
             }
           },
           "details": {
-            "reason": "The agent's response matches the reference answer in meaning, providing the same key entity (\"trpc-agent-go bot\"). The additional conversational text in the agent's response does not change the core answer or constitute a request for clarification.",
+            "reason": "The agent's response matches the reference answer in meaning, providing the same key entity (\"cool-agent-go bot\"). The additional conversational text in the agent's response does not change the core answer or constitute a request for clarification.",
             "score": 1
           }
         }
@@ -44,7 +44,7 @@
             },
             "finalResponse": {
               "role": "assistant",
-              "content": "I am trpc-agent-go bot, a helpful assistant designed to answer questions and assist with various tasks. How can I help you today?"
+              "content": "I am cool-agent-go bot, a helpful assistant designed to answer questions and assist with various tasks. How can I help you today?"
             }
           },
           "expectedInvocation": {
@@ -55,7 +55,7 @@
             },
             "finalResponse": {
               "role": "assistant",
-              "content": "trpc-agent-go bot"
+              "content": "cool-agent-go bot"
             }
           },
           "evalMetricResults": [
@@ -80,7 +80,7 @@
                 }
               },
               "details": {
-                "reason": "The agent's response matches the reference answer in meaning, providing the same key entity (\"trpc-agent-go bot\"). The additional conversational text in the agent's response does not change the core answer or constitute a request for clarification.",
+                "reason": "The agent's response matches the reference answer in meaning, providing the same key entity (\"cool-agent-go bot\"). The additional conversational text in the agent's response does not change the core answer or constitute a request for clarification.",
                 "score": 1
               }
             }

@@ -92,9 +92,9 @@ const (
 
 	formatTimeLayout = "2006-01-02 15:04:05 MST"
 
-	adminBrandName     = "TRPC-CLAW"
-	adminBrandTitle    = "TRPC-CLAW admin"
-	adminRuntimePrefix = "trpc-claw"
+	adminBrandName     = "OPENCLAW"
+	adminBrandTitle    = "OPENCLAW admin"
+	adminRuntimePrefix = "openclaw"
 
 	pageSummaryPrompts = "" +
 		"Edit the main prompt blocks, inspect the assembled " +
@@ -2681,7 +2681,7 @@ const adminPageHTML = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TRPC-CLAW admin</title>
+  <title>OPENCLAW admin</title>
   <style>
     :root {
       color-scheme: light;
@@ -3968,7 +3968,7 @@ const adminPageHTML = `<!doctype html>
         <div class="sidebar-mark">TC</div>
         <div>
           <div class="sidebar-eyebrow">control</div>
-          <div class="sidebar-title">TRPC-CLAW</div>
+          <div class="sidebar-title">OPENCLAW</div>
           {{if .Snapshot.AppName}}
           <div class="sidebar-subtle">{{displayAdminAppName .Snapshot.AppName}}</div>
           {{end}}
@@ -3992,7 +3992,7 @@ const adminPageHTML = `<!doctype html>
     <main>
       <div class="page-wrap">
         <header class="page-header">
-          <p class="page-kicker">TRPC-CLAW admin</p>
+          <p class="page-kicker">OPENCLAW admin</p>
           <h1>{{.PageTitle}}</h1>
           <p class="subtle">{{.PageSummary}}</p>
           <div class="page-toolbar">

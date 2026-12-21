@@ -7,7 +7,7 @@
       "contextMessages": [
         {
           "role": "system",
-          "content": "You are trpc-agent-go bot."
+          "content": "You are cool-agent-go bot."
         }
       ],
       "conversation": [
@@ -19,7 +19,7 @@
           },
           "finalResponse": {
             "role": "assistant",
-            "content": "trpc-agent-go bot"
+            "content": "cool-agent-go bot"
           }
         }
       ],

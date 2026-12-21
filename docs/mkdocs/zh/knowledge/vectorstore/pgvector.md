@@ -87,7 +87,7 @@ pgVS, err := vectorpgvector.New(
 | `WithPort(port)` | 数据库端口 | `5432` |
 | `WithUser(user)` | 数据库用户名 | - |
 | `WithPassword(password)` | 数据库密码 | - |
-| `WithDatabase(database)` | 数据库名称 | `"trpc_agent_go"` |
+| `WithDatabase(database)` | 数据库名称 | `"cool_agent_go"` |
 | `WithTable(table)` | 表名称 | `"documents"` |
 | `WithSSLMode(mode)` | SSL 模式 | `"disable"` |
 | `WithPostgresInstance(name)` | 使用已注册的 PostgreSQL 实例 | - |

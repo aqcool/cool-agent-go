@@ -41,7 +41,7 @@ func newOptions(opts ...Option) *options {
 		baseURL:     connectionConfig.BaseURL,
 		publicKey:   connectionConfig.PublicKey,
 		secretKey:   connectionConfig.SecretKey,
-		traceTags:   []string{"remote-experiment", "trpc-agent-go"},
+		traceTags:   []string{"remote-experiment", "cool-agent-go"},
 		userIDSupplier: func(_ context.Context) string {
 			return defaultUserID
 		},

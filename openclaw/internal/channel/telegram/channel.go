@@ -30,7 +30,7 @@ const (
 	tgChatMemberStatusKicked = "kicked"
 	tgChatMemberStatusLeft   = "left"
 
-	defaultStateRootDir = ".trpc-agent-go-github"
+	defaultStateRootDir = ".cool-agent-go"
 	defaultStateAppName = "openclaw"
 
 	mentionPrefix = "@"

@@ -54,7 +54,7 @@ const (
 	errMsgEmptyRequestID               = "runner: empty request id"
 	errMsgNilCancelFunc                = "runner: nil cancel function"
 	interruptedAssistantFinishReason   = "cancelled"
-	interruptedAssistantExtensionKey   = "trpc_agent.runner.interrupted_assistant"
+	interruptedAssistantExtensionKey   = "cool_agent.runner.interrupted_assistant"
 	cancelledSessionPersistenceTimeout = time.Second
 )
 

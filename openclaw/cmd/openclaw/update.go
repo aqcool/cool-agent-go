@@ -26,7 +26,7 @@ const (
 
 	openClawConfigEnvName = "OPENCLAW_CONFIG"
 
-	defaultConfigRootDir = ".trpc-agent-go-github"
+	defaultConfigRootDir = ".cool-agent-go"
 	defaultConfigAppDir  = "openclaw"
 	defaultConfigFile    = "openclaw.yaml"
 

@@ -954,7 +954,7 @@ func TestRunTool_DoesNotUseLoginShell(t *testing.T) {
 	home := t.TempDir()
 	require.NoError(t, os.WriteFile(
 		filepath.Join(home, ".bash_profile"),
-		[]byte("export TRPC_AGENT_TEST_LOGIN=1\n"),
+		[]byte("export COOL_AGENT_TEST_LOGIN=1\n"),
 		0o644,
 	))
 	t.Setenv("HOME", home)
@@ -970,7 +970,7 @@ func TestRunTool_DoesNotUseLoginShell(t *testing.T) {
 
 	args := runInput{
 		Skill:   testSkillName,
-		Command: "echo $TRPC_AGENT_TEST_LOGIN",
+		Command: "echo $COOL_AGENT_TEST_LOGIN",
 		Timeout: timeoutSecSmall,
 	}
 	enc, err := jsonMarshal(args)

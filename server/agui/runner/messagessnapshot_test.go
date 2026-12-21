@@ -468,8 +468,8 @@ func TestMessagesSnapshotUsesResolvedAppName(t *testing.T) {
 }
 
 func TestMessagesSnapshotPreservesDistinctCanonicalToolCallIDsAcrossTurns(t *testing.T) {
-	firstToolCallID := "trpc-agent-go-toolcall:inv-1:rsp-1:call-1:c0:t0"
-	secondToolCallID := "trpc-agent-go-toolcall:inv-2:rsp-2:call-1:c0:t0"
+	firstToolCallID := "cool-agent-go-toolcall:inv-1:rsp-1:call-1:c0:t0"
+	secondToolCallID := "cool-agent-go-toolcall:inv-2:rsp-2:call-1:c0:t0"
 	svc := &testSessionService{
 		trackEvents: []session.TrackEvent{
 			newUserMessageTrackEvent(t, "user-1", "hello"),

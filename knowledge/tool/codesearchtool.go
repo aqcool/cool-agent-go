@@ -31,7 +31,7 @@ var defaultCodeSearchExcludedMetadataKeys = []string{
 	"trpc_ast_go_type_kind",
 	"trpc_ast_comment",
 	"trpc_ast_type",
-	"trpc_agent_go_chunk_index",
+	"cool_agent_go_chunk_index",
 }
 
 // CodeRepoInfo contains repository name and description for the agent.

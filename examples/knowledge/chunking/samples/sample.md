@@ -119,7 +119,7 @@ In a real knowledge base, one paragraph can explain several related concepts in 
 
 The following long identifier tests content without whitespace:
 
-`TRPCAgentGoChunkingBoundaryWithoutSpaces0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`
+`CoolAgentGoChunkingBoundaryWithoutSpaces0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`
 
 ## Conclusion
 

@@ -91,13 +91,13 @@ Trace 更适合单次排障，但生产治理离不开聚合指标。Cool Agent 
 
 | Metric | 关注点 |
 | --- | --- |
-| `trpc_agent_go.client.request_cnt` | 请求次数 |
+| `cool_agent_go.client.request_cnt` | 请求次数 |
 | `gen_ai.client.operation.duration` | LLM、Tool、Agent、Workflow 等操作耗时 |
 | `gen_ai.client.token.usage` | 输入、输出、缓存相关 token 统计 |
 | `gen_ai.server.time_to_first_token` | 标准 GenAI 首 token 时间 |
-| `trpc_agent_go.client.time_to_first_token` | 框架兼容首 token 时间，当前与标准 TTFT 同值上报 |
-| `trpc_agent_go.client.time_per_output_token` | 平均每个输出 token 的生成耗时 |
-| `trpc_agent_go.client.output_token_per_time` | 输出 token 速率 |
+| `cool_agent_go.client.time_to_first_token` | 框架兼容首 token 时间，当前与标准 TTFT 同值上报 |
+| `cool_agent_go.client.time_per_output_token` | 平均每个输出 token 的生成耗时 |
+| `cool_agent_go.client.output_token_per_time` | 输出 token 速率 |
 | `gen_ai.workflow.elapsed_time` | 从 `root_workflow.start` 到 `current_workflow.end` 的相对累计耗时 |
 
 这里有三个细节值得注意。

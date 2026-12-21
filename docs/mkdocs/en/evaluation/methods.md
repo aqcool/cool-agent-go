@@ -254,27 +254,27 @@ See [examples/evaluation/claudecode](https://github.com/aqcool/cool-agent-go/tre
 
 ## Remote Agent Evaluation
 
-Remote Agent evaluation is useful when the evaluation platform and the candidate Agent are deployed separately. The evaluation process reads EvalSets and Metrics, calls the candidate Agent, runs judge scoring, and stores evaluation results; the remote Agent service is only responsible for real inference for each input. For the remote service side, see [tRPC-Agent API Server](../trpcagent.md). For creating the remote Runner, see [Remote tRPC-Agent Runner](../runner.md#remote-trpc-agent-runner). On the evaluation side, `runner/trpcagent` wraps the remote service as a normal `runner.Runner`.
+Remote Agent evaluation is useful when the evaluation platform and the candidate Agent are deployed separately. The evaluation process reads EvalSets and Metrics, calls the candidate Agent, runs judge scoring, and stores evaluation results; the remote Agent service is only responsible for real inference for each input. For the remote service side, see [Cool-Agent API Server](../coolagent.md). For creating the remote Runner, see [Remote tRPC-Agent Runner](../runner.md#remote-trpc-agent-runner). On the evaluation side, `runner/coolagent` wraps the remote service as a normal `runner.Runner`.
 
-See [examples/evaluation/trpcagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trpcagent) for a complete example. It provides a Go `server/trpcagent` reference service, plus ADK and LangGraph services that implement the compatible tRPC-Agent protocol. The evaluation client uses `runner/trpcagent` to call the candidate service.
+See [examples/evaluation/coolagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/coolagent) for a complete example. It provides a Go `server/coolagent` reference service, plus ADK and LangGraph services that implement the compatible tRPC-Agent protocol. The evaluation client uses `runner/coolagent` to call the candidate service.
 
-On the business side, expose the candidate Agent with `server/trpcagent`:
+On the business side, expose the candidate Agent with `server/coolagent`:
 
 ```go
 import (
 	"net/http"
 
 	"github.com/aqcool/cool-agent-go/runner"
-	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
+	servercoolagent "github.com/aqcool/cool-agent-go/server/coolagent"
 )
 
 agentRunner := runner.NewRunner(appName, candidateAgent)
 defer agentRunner.Close()
 
-server, err := servertrpcagent.New(
-	servertrpcagent.WithAppName(appName),
-	servertrpcagent.WithAgent(candidateAgent),
-	servertrpcagent.WithRunner(agentRunner),
+server, err := servercoolagent.New(
+	servercoolagent.WithAppName(appName),
+	servercoolagent.WithAgent(candidateAgent),
+	servercoolagent.WithRunner(agentRunner),
 )
 if err != nil {
 	return err
@@ -290,12 +290,12 @@ On the evaluation side, create a remote Runner and pass it to `AgentEvaluator` a
 import (
 	"github.com/aqcool/cool-agent-go/evaluation"
 	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-candidateRunner, err := trpcagentrunner.New(
+candidateRunner, err := coolagentrunner.New(
 	appName,
-	trpcagentrunner.WithTarget(candidateTarget),
+	coolagentrunner.WithTarget(candidateTarget),
 )
 if err != nil {
 	return err

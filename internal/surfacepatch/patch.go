@@ -8,9 +8,9 @@ import (
 )
 
 const (
-	configsKey                 = "__trpc_agent_internal_node_surface_patches__"
-	rootNodeIDConfigsKey       = "__trpc_agent_internal_surface_root_node_id__"
-	toolSurfaceTraceConfigsKey = "__trpc_agent_internal_promptiter_tool_surface_trace__"
+	configsKey                 = "__cool_agent_internal_node_surface_patches__"
+	rootNodeIDConfigsKey       = "__cool_agent_internal_surface_root_node_id__"
+	toolSurfaceTraceConfigsKey = "__cool_agent_internal_promptiter_tool_surface_trace__"
 )
 
 type textSlot struct {

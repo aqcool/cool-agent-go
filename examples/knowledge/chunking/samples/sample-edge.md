@@ -138,7 +138,7 @@ Ordinary long sentence: when a paragraph exceeds the budget, the strategy should
 
 Unbroken token with an intentional CJK suffix:
 
-`TRPCAgentGoMarkdownChunkingEdgeCaseWithoutAnyNaturalBoundary0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz再追加一段没有空格也没有标点的中文内容用于触发最终回退`
+`CoolAgentGoMarkdownChunkingEdgeCaseWithoutAnyNaturalBoundary0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz再追加一段没有空格也没有标点的中文内容用于触发最终回退`
 
 ## End of Document
 

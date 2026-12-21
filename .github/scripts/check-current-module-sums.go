@@ -60,7 +60,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	tmpDir, err := os.MkdirTemp("", "trpc-agent-go-sumcheck-*")
+	tmpDir, err := os.MkdirTemp("", "cool-agent-go-sumcheck-*")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "::error::Unable to create temp dir: %v\n", err)
 		os.Exit(1)

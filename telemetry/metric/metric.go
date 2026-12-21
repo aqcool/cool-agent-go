@@ -30,12 +30,12 @@ func InitMeterProvider(mp metric.MeterProvider) error {
 		metric.WithInstrumentationVersion(identity.InstrumentationVersion()),
 	)
 	var err error
-	if itelemetry.ChatMetricTRPCAgentGoClientRequestCnt, err = itelemetry.ChatMeter.Int64Counter(
-		metrics.MetricTRPCAgentGoClientRequestCnt,
+	if itelemetry.ChatMetricCoolAgentGoClientRequestCnt, err = itelemetry.ChatMeter.Int64Counter(
+		metrics.MetricCoolAgentGoClientRequestCnt,
 		metric.WithDescription("Total number of client requests"),
 		metric.WithUnit("1"),
 	); err != nil {
-		return fmt.Errorf("failed to create chat metric TRPCAgentGoClientRequestCnt: %w", err)
+		return fmt.Errorf("failed to create chat metric CoolAgentGoClientRequestCnt: %w", err)
 	}
 	if itelemetry.ChatMetricGenAIClientTokenUsage, err = histogram.NewDynamicInt64Histogram(
 		mp,
@@ -64,44 +64,44 @@ func InitMeterProvider(mp metric.MeterProvider) error {
 	); err != nil {
 		return fmt.Errorf("failed to create chat metric GenAIServerTimeToFirstToken: %w", err)
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
+	if itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		mp,
 		metrics.MeterNameChat,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token (legacy metric name)"),
 		metric.WithUnit("s"),
 	); err != nil {
-		return fmt.Errorf("failed to create chat metric TRPCAgentGoClientTimeToFirstToken: %w", err)
+		return fmt.Errorf("failed to create chat metric CoolAgentGoClientTimeToFirstToken: %w", err)
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(
+	if itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken, err = histogram.NewDynamicFloat64Histogram(
 		mp,
 		metrics.MeterNameChat,
-		metrics.MetricTRPCAgentGoClientTimePerOutputToken,
+		metrics.MetricCoolAgentGoClientTimePerOutputToken,
 		metric.WithDescription("Time per output token for client"),
 		metric.WithUnit("s"),
 	); err != nil {
-		return fmt.Errorf("failed to create chat metric TRPCAgentGoClientTimePerOutputToken: %w", err)
+		return fmt.Errorf("failed to create chat metric CoolAgentGoClientTimePerOutputToken: %w", err)
 	}
-	if itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(
+	if itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime, err = histogram.NewDynamicFloat64Histogram(
 		mp,
 		metrics.MeterNameChat,
-		metrics.MetricTRPCAgentGoClientOutputTokenPerTime,
+		metrics.MetricCoolAgentGoClientOutputTokenPerTime,
 		metric.WithDescription("Output token per time for client"),
 		metric.WithUnit("{token}"),
 	); err != nil {
-		return fmt.Errorf("failed to create chat metric TRPCAgentGoClientOutputTokenPerTime: %w", err)
+		return fmt.Errorf("failed to create chat metric CoolAgentGoClientOutputTokenPerTime: %w", err)
 	}
 
 	itelemetry.ExecuteToolMeter = mp.Meter(
 		metrics.MeterNameExecuteTool,
 		metric.WithInstrumentationVersion(identity.InstrumentationVersion()),
 	)
-	if itelemetry.ExecuteToolMetricTRPCAgentGoClientRequestCnt, err = itelemetry.ExecuteToolMeter.Int64Counter(
-		metrics.MetricTRPCAgentGoClientRequestCnt,
+	if itelemetry.ExecuteToolMetricCoolAgentGoClientRequestCnt, err = itelemetry.ExecuteToolMeter.Int64Counter(
+		metrics.MetricCoolAgentGoClientRequestCnt,
 		metric.WithDescription("Total number of client requests"),
 		metric.WithUnit("1"),
 	); err != nil {
-		return fmt.Errorf("failed to create execute tool metric TRPCAgentGoClientRequestCnt: %w", err)
+		return fmt.Errorf("failed to create execute tool metric CoolAgentGoClientRequestCnt: %w", err)
 	}
 	if itelemetry.ExecuteToolMetricGenAIClientOperationDuration, err = histogram.NewDynamicFloat64Histogram(
 		mp,
@@ -163,21 +163,21 @@ func setChatHistogramBuckets(metricName string, boundaries []float64) error {
 			return fmt.Errorf("chat metric %s not initialized", metricName)
 		}
 		return itelemetry.ChatMetricGenAIServerTimeToFirstToken.SetBuckets(boundaries)
-	case metrics.MetricTRPCAgentGoClientTimeToFirstToken:
-		if itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken == nil {
+	case metrics.MetricCoolAgentGoClientTimeToFirstToken:
+		if itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken == nil {
 			return fmt.Errorf("chat metric %s not initialized", metricName)
 		}
-		return itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken.SetBuckets(boundaries)
-	case metrics.MetricTRPCAgentGoClientTimePerOutputToken:
-		if itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken == nil {
+		return itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken.SetBuckets(boundaries)
+	case metrics.MetricCoolAgentGoClientTimePerOutputToken:
+		if itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken == nil {
 			return fmt.Errorf("chat metric %s not initialized", metricName)
 		}
-		return itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken.SetBuckets(boundaries)
-	case metrics.MetricTRPCAgentGoClientOutputTokenPerTime:
-		if itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime == nil {
+		return itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken.SetBuckets(boundaries)
+	case metrics.MetricCoolAgentGoClientOutputTokenPerTime:
+		if itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime == nil {
 			return fmt.Errorf("chat metric %s not initialized", metricName)
 		}
-		return itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime.SetBuckets(boundaries)
+		return itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime.SetBuckets(boundaries)
 	default:
 		return fmt.Errorf("unknown or unsupported chat histogram metric: %s", metricName)
 	}
@@ -197,7 +197,7 @@ func setExecuteToolHistogramBuckets(metricName string, boundaries []float64) err
 
 func setInvokeAgentHistogramBuckets(metricName string, boundaries []float64) error {
 	switch metricName {
-	case metrics.MetricTRPCAgentGoClientTimeToFirstToken:
+	case metrics.MetricCoolAgentGoClientTimeToFirstToken:
 		if itelemetry.InvokeAgentMetricGenAIClientTimeToFirstToken == nil {
 			return fmt.Errorf("invoke agent metric %s not initialized", metricName)
 		}
@@ -246,11 +246,11 @@ func initInvokeAgentMetrics(mp metric.MeterProvider) error {
 	meterName := metrics.MeterNameInvokeAgent
 	var err error
 	if itelemetry.InvokeAgentMetricGenAIRequestCnt, err = itelemetry.InvokeAgentMeter.Int64Counter(
-		metrics.MetricTRPCAgentGoClientRequestCnt,
+		metrics.MetricCoolAgentGoClientRequestCnt,
 		metric.WithDescription("Total number of gen ai requests"),
 		metric.WithUnit("1"),
 	); err != nil {
-		return fmt.Errorf("failed to create %s metric %s: %w", meterName, metrics.MetricTRPCAgentGoClientRequestCnt, err)
+		return fmt.Errorf("failed to create %s metric %s: %w", meterName, metrics.MetricCoolAgentGoClientRequestCnt, err)
 	}
 	if itelemetry.InvokeAgentMetricGenAIClientTokenUsage, err = histogram.NewDynamicInt64Histogram(
 		mp,
@@ -264,11 +264,11 @@ func initInvokeAgentMetrics(mp metric.MeterProvider) error {
 	if itelemetry.InvokeAgentMetricGenAIClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		mp,
 		metrics.MeterNameInvokeAgent,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token for client"),
 		metric.WithUnit("s"),
 	); err != nil {
-		return fmt.Errorf("failed to create %s metric %s: %w", meterName, metrics.MetricTRPCAgentGoClientTimeToFirstToken, err)
+		return fmt.Errorf("failed to create %s metric %s: %w", meterName, metrics.MetricCoolAgentGoClientTimeToFirstToken, err)
 	}
 	if itelemetry.InvokeAgentMetricGenAIClientOperationDuration, err = histogram.NewDynamicFloat64Histogram(
 		mp,

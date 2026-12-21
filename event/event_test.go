@@ -111,7 +111,7 @@ func TestEvent_WithOptions_And_Clone(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &fields))
 	_, hasRunOutcome := fields["run_outcome"]
 	require.True(t, hasRunOutcome)
-	_, hasLegacyExtensionKey := fields["trpc_agent.run_outcome"]
+	_, hasLegacyExtensionKey := fields["cool_agent.run_outcome"]
 	require.False(t, hasLegacyExtensionKey)
 	var roundTrip Event
 	require.NoError(t, json.Unmarshal(raw, &roundTrip))

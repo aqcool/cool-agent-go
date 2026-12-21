@@ -314,7 +314,7 @@ func TestParserOptionsAndParseFileInfo(t *testing.T) {
 }
 
 func TestParseContentRunError(t *testing.T) {
-	parser := NewParser(WithPythonPath("python-not-found-for-trpc-agent-go-test"))
+	parser := NewParser(WithPythonPath("python-not-found-for-cool-agent-go-test"))
 	_, err := parser.ParseContent("sample.py", "class Service:\n    pass\n")
 	if err == nil || !strings.Contains(err.Error(), "run python parser") {
 		t.Fatalf("ParseContent() error = %v, want run python parser error", err)
@@ -481,7 +481,7 @@ func TestParseDirectory_ParserUnavailable(t *testing.T) {
 
 	// A missing interpreter must surface as ErrParserUnavailable (not a generic
 	// per-file failure) so repo graph source can skip Python and still parse Go.
-	parser := NewParser(WithPythonPath("python-not-found-for-trpc-agent-go-test"))
+	parser := NewParser(WithPythonPath("python-not-found-for-cool-agent-go-test"))
 	_, err := parser.ParseDirectory(dir)
 	if !errors.Is(err, codeast.ErrParserUnavailable) {
 		t.Fatalf("ParseDirectory() error = %v, want ErrParserUnavailable", err)

@@ -20,7 +20,7 @@ import (
 func openTempSQLiteDB(t *testing.T) (*sql.DB, func()) {
 	t.Helper()
 
-	f, err := os.CreateTemp("", "trpc-agent-go-mem-*.db")
+	f, err := os.CreateTemp("", "cool-agent-go-mem-*.db")
 	require.NoError(t, err)
 	require.NoError(t, f.Close())
 

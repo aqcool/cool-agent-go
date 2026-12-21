@@ -1,4 +1,4 @@
-"""tRPC-Agent HTTP protocol payloads for the LangGraph PromptIter server."""
+"""Cool-Agent HTTP protocol payloads for the LangGraph PromptIter server."""
 
 from __future__ import annotations
 

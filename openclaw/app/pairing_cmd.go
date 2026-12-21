@@ -53,7 +53,7 @@ func runPairing(args []string) int {
 	stateDir := fs.String(
 		flagStateDir,
 		"",
-		"State dir (default: $HOME/.trpc-agent-go-github/openclaw)",
+		"State dir (default: $HOME/.cool-agent-go/openclaw)",
 	)
 
 	normalizedArgs, err := normalizePairingArgs(args)

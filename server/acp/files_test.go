@@ -19,7 +19,7 @@ import (
 	"github.com/aqcool/cool-agent-go/tool"
 )
 
-func TestClientFileToolNamesUseTRPCAgentPrefix(t *testing.T) {
+func TestClientFileToolNamesUseCoolAgentPrefix(t *testing.T) {
 	assert.Equal(t, "trpc_acp_read_text_file", clientReadTextFileToolName)
 	assert.Equal(t, "trpc_acp_write_text_file", clientWriteTextFileToolName)
 }

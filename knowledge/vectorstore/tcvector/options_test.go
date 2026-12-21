@@ -115,7 +115,7 @@ func TestAllOptions(t *testing.T) {
 func TestOptionsDefaults(t *testing.T) {
 	opt := defaultOptions
 
-	assert.Equal(t, "trpc-agent-go", opt.database)
+	assert.Equal(t, "cool-agent-go", opt.database)
 	assert.Equal(t, "documents", opt.collection)
 	assert.Equal(t, uint32(1536), opt.indexDimension)
 	assert.Equal(t, 10, opt.maxResults)

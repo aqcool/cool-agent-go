@@ -115,7 +115,7 @@ func (m *mapEmbedder) GetDimensions() int {
 func openTempSQLiteDB(t *testing.T) (*sql.DB, func()) {
 	t.Helper()
 
-	f, err := os.CreateTemp("", "trpc-agent-go-mem-vec-*.db")
+	f, err := os.CreateTemp("", "cool-agent-go-mem-vec-*.db")
 	require.NoError(t, err)
 	require.NoError(t, f.Close())
 

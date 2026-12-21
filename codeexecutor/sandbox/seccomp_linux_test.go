@@ -678,11 +678,11 @@ func TestWriteAndSealSeccompMemfdSealVerificationErrors(t *testing.T) {
 			return orig(fd, cmd, arg)
 		}
 		defer func() { linuxFcntlInt = orig }()
-		fd2, err := unix.MemfdCreate("trpc-agent-seccomp-get", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
+		fd2, err := unix.MemfdCreate("cool-agent-seccomp-get", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
 		if err != nil {
 			t.Skip(err)
 		}
-		f2 := os.NewFile(uintptr(fd2), "trpc-agent-seccomp-get")
+		f2 := os.NewFile(uintptr(fd2), "cool-agent-seccomp-get")
 		defer f2.Close()
 		err = writeAndSealSeccompMemfd(f2, payload)
 		if err == nil || !strings.Contains(err.Error(), "read seccomp memfd seals") {
@@ -699,11 +699,11 @@ func TestWriteAndSealSeccompMemfdSealVerificationErrors(t *testing.T) {
 			return origFn(fd, cmd, arg)
 		}
 		defer func() { linuxFcntlInt = origFn }()
-		fd2, err := unix.MemfdCreate("trpc-agent-seccomp-mismatch", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
+		fd2, err := unix.MemfdCreate("cool-agent-seccomp-mismatch", unix.MFD_CLOEXEC|unix.MFD_ALLOW_SEALING)
 		if err != nil {
 			t.Skip(err)
 		}
-		f2 := os.NewFile(uintptr(fd2), "trpc-agent-seccomp-mismatch")
+		f2 := os.NewFile(uintptr(fd2), "cool-agent-seccomp-mismatch")
 		defer f2.Close()
 		err = writeAndSealSeccompMemfd(f2, payload)
 		if err == nil || !strings.Contains(err.Error(), "seccomp memfd seals") {
@@ -1042,7 +1042,7 @@ func TestLinuxSeccompHelper(t *testing.T) {
 		fmt.Fprintln(os.Stdout, "LISTEN_OK")
 		os.Exit(0)
 	case "listen-abstract":
-		ln, err := net.Listen("unix", "@trpc-agent-seccomp-test")
+		ln, err := net.Listen("unix", "@cool-agent-seccomp-test")
 		if err != nil {
 			fmt.Fprintf(os.Stdout, "ABSTRACT_ERR %v\n", err)
 			os.Exit(0)

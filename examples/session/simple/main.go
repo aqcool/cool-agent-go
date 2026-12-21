@@ -26,14 +26,14 @@
 //		export PG_PORT="5432"
 //		export PG_USER="postgres"
 //		export PG_PASSWORD="password"
-//		export PG_DATABASE="trpc_agent"
+//		export PG_DATABASE="cool_agent"
 //
 //	pgvector:
 //		export PGVECTOR_HOST="localhost"
 //		export PGVECTOR_PORT="5432"
 //		export PGVECTOR_USER="postgres"
 //		export PGVECTOR_PASSWORD="password"
-//		export PGVECTOR_DATABASE="trpc-agent-go-pgsession"
+//		export PGVECTOR_DATABASE="cool-agent-go-pgsession"
 //		export PGVECTOR_EMBEDDER_MODEL="text-embedding-3-small"
 //		export OPENAI_EMBEDDING_API_KEY="$OPENAI_API_KEY"
 //		export OPENAI_EMBEDDING_BASE_URL="$OPENAI_BASE_URL"
@@ -43,14 +43,14 @@
 //		export MYSQL_PORT="3306"
 //		export MYSQL_USER="root"
 //		export MYSQL_PASSWORD="password"
-//		export MYSQL_DATABASE="trpc_agent"
+//		export MYSQL_DATABASE="cool_agent"
 //
 //	clickhouse:
 //		export CLICKHOUSE_HOST="localhost"
 //		export CLICKHOUSE_PORT="9000"
 //		export CLICKHOUSE_USER="default"
 //		export CLICKHOUSE_PASSWORD=""
-//		export CLICKHOUSE_DATABASE="trpc_agent"
+//		export CLICKHOUSE_DATABASE="cool_agent"
 package main
 
 import (

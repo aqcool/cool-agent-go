@@ -1,10 +1,10 @@
-# trpc_agent_go.internal.workflow 监控项协议草案
+# cool_agent_go.internal.workflow 监控项协议草案
 
 ## 背景
 
 `GenAIInvokeAgent` 当前用于统计一次 agent 调用的整体耗时。Graph 场景下，用户还需要按 graph node 维度观察执行耗时，用于定位首包耗时、慢节点和异常节点。
 
-`trpc_agent_go.internal.workflow` 拟作为 graph workflow/node 执行过程监控项，语义上借鉴 trace 中已有的 workflow 标记：
+`cool_agent_go.internal.workflow` 拟作为 graph workflow/node 执行过程监控项，语义上借鉴 trace 中已有的 workflow 标记：
 
 - `gen_ai.workflow.id`
 - `gen_ai.workflow.name`
@@ -21,7 +21,7 @@ cool-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen
 
 | 字段 | 内容 |
 | --- | --- |
-| 监控项名称 | `trpc_agent_go.internal.workflow` |
+| 监控项名称 | `cool_agent_go.internal.workflow` |
 | 监控项语义 | graph workflow/node 执行过程监控 |
 
 ### 指标定义
@@ -89,7 +89,7 @@ cool-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen
 
 `GenAIInvokeAgent` 统计一次 agent 调用的整体耗时，适合看单次请求总耗时。
 
-`trpc_agent_go.internal.workflow` 统计 graph workflow/node 维度耗时，适合定位具体慢节点。两者是父子关系，指标名同为 `gen_ai.client.operation.duration` 时，需要通过 `gen_ai.workflow.*` 等维度区分 graph node 口径。
+`cool_agent_go.internal.workflow` 统计 graph workflow/node 维度耗时，适合定位具体慢节点。两者是父子关系，指标名同为 `gen_ai.client.operation.duration` 时，需要通过 `gen_ai.workflow.*` 等维度区分 graph node 口径。
 
 `gen_ai.workflow.elapsed_time` 补充当前 workflow 观测对象相对 root workflow start 的累计耗时，适合观察“从本次 workflow 开始到当前对象完成”的用户视角到达时间；它不表示各节点耗时求和。
 
@@ -109,7 +109,7 @@ cool-agent-go 当前把 graph node 适配为 workflow 观测对象，因此 `gen
 
 ## 已确认事项
 
-- 监控项名称统一为实际上报名称 `trpc_agent_go.internal.workflow`。
+- 监控项名称统一为实际上报名称 `cool_agent_go.internal.workflow`。
 - 操作名称维度固定为 `gen_ai.operation.name=workflow`，与现有 trace 的 `workflow` span operation 保持一致。
 - app/user 维度统一使用 `gen_ai.*` 命名，即 `gen_ai.app.name`、`gen_ai.user.id`。
 - cache hit、retry attempt 不作为维度。

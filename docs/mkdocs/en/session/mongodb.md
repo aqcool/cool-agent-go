@@ -29,7 +29,7 @@ state and append history in one transaction.
 | --- | --- | --- | --- |
 | `WithMongoClientURI(uri string)` | `string` | - | MongoDB URI, for example `mongodb://user:pass@host1:27017,host2:27017/?replicaSet=rs0` |
 | `WithMongoInstance(instanceName string)` | `string` | - | Use a pre-configured MongoDB instance (lower priority than URI) |
-| `WithDatabase(database string)` | `string` | `trpc-agent-go-mongo-session` | MongoDB database name |
+| `WithDatabase(database string)` | `string` | `cool-agent-go-mongo-session` | MongoDB database name |
 | `WithExtraOptions(extraOptions ...any)` | `[]any` | `nil` | Extra options for customized client builders |
 
 **Priority**: `WithMongoClientURI` > `WithMongoInstance`
@@ -85,7 +85,7 @@ import "github.com/aqcool/cool-agent-go/session/mongodb"
 
 sessionService, err := mongodb.NewService(
     mongodb.WithMongoClientURI("mongodb://user:password@localhost:27017/?replicaSet=rs0"),
-    mongodb.WithDatabase("trpc_agent_go"),
+    mongodb.WithDatabase("cool_agent_go"),
 )
 ```
 
@@ -103,7 +103,7 @@ storagemongodb.RegisterMongoDBInstance("my-mongodb-instance",
 
 sessionService, err := sessionmongodb.NewService(
     sessionmongodb.WithMongoInstance("my-mongodb-instance"),
-    sessionmongodb.WithDatabase("trpc_agent_go"),
+    sessionmongodb.WithDatabase("cool_agent_go"),
 )
 ```
 

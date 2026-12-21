@@ -69,7 +69,7 @@ type options struct {
 
 var defaultOptions = options{
 	indexDimension:        1536,
-	database:              "trpc-agent-go",
+	database:              "cool-agent-go",
 	collection:            "documents",
 	replicas:              0,
 	sharding:              1,

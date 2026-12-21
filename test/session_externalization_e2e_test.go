@@ -269,7 +269,7 @@ func sessionBackendFactories(t *testing.T) []sessionBackendFactory {
 				}
 				svc, err := sessionmongodb.NewService(
 					sessionmongodb.WithMongoClientURI(uri),
-					sessionmongodb.WithDatabase("trpc_agent_go_externalization_e2e"),
+					sessionmongodb.WithDatabase("cool_agent_go_externalization_e2e"),
 					sessionmongodb.WithCollectionPrefix("mm_e2e"),
 				)
 				require.NoError(t, err)

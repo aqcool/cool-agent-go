@@ -216,12 +216,12 @@ memoryService := memoryinmemory.NewMemoryService(
 | `PG_PORT`                 | PostgreSQL port                          | `5432`                      |
 | `PG_USER`                 | PostgreSQL user                          | `postgres`                  |
 | `PG_PASSWORD`             | PostgreSQL password                      | ``                          |
-| `PG_DATABASE`             | PostgreSQL database                      | `trpc-agent-go-pgmemory`    |
+| `PG_DATABASE`             | PostgreSQL database                      | `cool-agent-go-pgmemory`    |
 | `PGVECTOR_HOST`           | pgvector PostgreSQL host                 | `localhost`                 |
 | `PGVECTOR_PORT`           | pgvector PostgreSQL port                 | `5432`                      |
 | `PGVECTOR_USER`           | pgvector PostgreSQL user                 | `postgres`                  |
 | `PGVECTOR_PASSWORD`       | pgvector PostgreSQL password             | ``                          |
-| `PGVECTOR_DATABASE`       | pgvector PostgreSQL database             | `trpc-agent-go-pgmemory`    |
+| `PGVECTOR_DATABASE`       | pgvector PostgreSQL database             | `cool-agent-go-pgmemory`    |
 | `PGVECTOR_EMBEDDER_MODEL` | pgvector embedder model                  | `text-embedding-3-small`    |
 | `CHROMA_BASE_URL`         | ChromaDB REST base URL                   | `http://localhost:8000`     |
 | `CHROMA_API_KEY`          | ChromaDB API key                         | ``                          |
@@ -234,7 +234,7 @@ memoryService := memoryinmemory.NewMemoryService(
 | `MYSQL_PORT`              | MySQL port                               | `3306`                      |
 | `MYSQL_USER`              | MySQL user                               | `root`                      |
 | `MYSQL_PASSWORD`          | MySQL password                           | ``                          |
-| `MYSQL_DATABASE`          | MySQL database                           | `trpc_agent_go`             |
+| `MYSQL_DATABASE`          | MySQL database                           | `cool_agent_go`             |
 
 ## Command Line Arguments
 

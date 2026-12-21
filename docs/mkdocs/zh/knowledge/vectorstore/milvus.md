@@ -44,7 +44,7 @@ kb := knowledge.New(
 
 | 选项 | 说明 | 默认值 |
 |------|------|--------|
-| `WithCollectionName(name)` | 集合名称 | `"trpc_agent_documents"` |
+| `WithCollectionName(name)` | 集合名称 | `"cool_agent_documents"` |
 | `WithDimension(dim)` | 向量维度 | `1536` |
 | `WithMetricType(type)` | 相似度度量类型（IP/L2/COSINE） | `entity.IP` |
 

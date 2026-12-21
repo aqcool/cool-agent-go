@@ -1,7 +1,7 @@
 package event
 
 // LatencyDiagnosticExtensionKey stores pre-LLM latency diagnostics on events.
-const LatencyDiagnosticExtensionKey = "trpc_agent.latency_diagnostic"
+const LatencyDiagnosticExtensionKey = "cool_agent.latency_diagnostic"
 
 // LatencyDiagnostic carries non-sensitive timing context for preprocessing.
 type LatencyDiagnostic struct {

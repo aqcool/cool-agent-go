@@ -19,4 +19,4 @@ Original Project: OpenTelemetry Go
 Original Source: https://github.com/open-telemetry/opentelemetry-go
 
 Modifications:
-- 2025-09-15: Integrated and adapted for trpc-agent-go project by Tencent
+- 2025-09-15: Integrated and adapted for cool-agent-go project by Tencent

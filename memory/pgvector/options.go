@@ -15,7 +15,7 @@ import (
 const (
 	defaultHost     = "localhost"
 	defaultPort     = 5432
-	defaultDatabase = "trpc-agent-go-pgmemory"
+	defaultDatabase = "cool-agent-go-pgmemory"
 	defaultSSLMode  = "disable"
 )
 

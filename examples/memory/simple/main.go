@@ -30,14 +30,14 @@
 //		export MYSQL_PORT="3306"
 //		export MYSQL_USER="root"
 //		export MYSQL_PASSWORD=""
-//		export MYSQL_DATABASE="trpc_agent_go"
+//		export MYSQL_DATABASE="cool_agent_go"
 //
 //	mysqlvec:
 //		export MYSQLVEC_HOST="localhost"
 //		export MYSQLVEC_PORT="3306"
 //		export MYSQLVEC_USER="root"
 //		export MYSQLVEC_PASSWORD=""
-//		export MYSQLVEC_DATABASE="trpc_agent_go"
+//		export MYSQLVEC_DATABASE="cool_agent_go"
 //		export MYSQLVEC_EMBEDDER_MODEL="text-embedding-3-small"
 //
 //	postgres:
@@ -45,14 +45,14 @@
 //		export PG_PORT="5432"
 //		export PG_USER="postgres"
 //		export PG_PASSWORD=""
-//		export PG_DATABASE="trpc_agent_go"
+//		export PG_DATABASE="cool_agent_go"
 //
 //	pgvector:
 //		export PGVECTOR_HOST="localhost"
 //		export PGVECTOR_PORT="5432"
 //		export PGVECTOR_USER="postgres"
 //		export PGVECTOR_PASSWORD=""
-//		export PGVECTOR_DATABASE="trpc_agent_go"
+//		export PGVECTOR_DATABASE="cool_agent_go"
 //		export PGVECTOR_EMBEDDER_MODEL="text-embedding-3-small"
 //
 //	chromadb:

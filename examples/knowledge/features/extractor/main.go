@@ -257,7 +257,7 @@ type anyDocument struct {
 func groupDocumentsBySourceURL(docs []*document.Document) map[string][]anyDocument {
 	grouped := make(map[string][]anyDocument)
 	for _, doc := range docs {
-		rawURL, _ := doc.Metadata["trpc_agent_go_url"].(string)
+		rawURL, _ := doc.Metadata["cool_agent_go_url"].(string)
 		grouped[rawURL] = append(grouped[rawURL], anyDocument{
 			Name:     doc.Name,
 			Content:  doc.Content,

@@ -1,6 +1,6 @@
-# LangGraph tRPC-Agent Service
+# LangGraph Cool-Agent Service
 
-This example exposes a LangGraph sports recap graph through the `server/trpcagent` HTTP protocol so PromptIter can optimize the same stage instruction surfaces as the Go reference server.
+This example exposes a LangGraph sports recap graph through the `server/coolagent` HTTP protocol so PromptIter can optimize the same stage instruction surfaces as the Go reference server.
 
 It is a text-only PromptIter adapter for the remote PromptIter example.
 
@@ -19,7 +19,7 @@ export LANGGRAPH_MODEL="deepseek-v3.2"
 python server.py
 ```
 
-The service listens on `http://127.0.0.1:8081/trpc-agent/v1/apps/promptiter-sports-recap-agent` by default.
+The service listens on `http://127.0.0.1:8081/cool-agent/v1/apps/promptiter-sports-recap-agent` by default.
 
 Then run PromptIter from the Go remote example:
 

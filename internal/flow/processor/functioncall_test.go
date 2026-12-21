@@ -8632,7 +8632,7 @@ func (s *errorThenFinalResultStreamTool) Declaration() *tool.Declaration {
 
 func (s *errorThenFinalResultStreamTool) StructuredStreamErrors() bool { return true }
 
-func (s *errorThenFinalResultStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (s *errorThenFinalResultStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return true
 }
 
@@ -8671,7 +8671,7 @@ func (s *retryingNodeErrorThenFinalResultStreamTool) StructuredStreamErrors() bo
 	return true
 }
 
-func (s *retryingNodeErrorThenFinalResultStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (s *retryingNodeErrorThenFinalResultStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return true
 }
 
@@ -8711,7 +8711,7 @@ func (s *retryingToolResponseErrorThenFinalResultStreamTool) StructuredStreamErr
 	return true
 }
 
-func (s *retryingToolResponseErrorThenFinalResultStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (s *retryingToolResponseErrorThenFinalResultStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return true
 }
 
@@ -9033,7 +9033,7 @@ func (s *terminalToolResponseErrorStreamTool) Declaration() *tool.Declaration {
 
 func (s *terminalToolResponseErrorStreamTool) StructuredStreamErrors() bool { return true }
 
-func (s *terminalToolResponseErrorStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (s *terminalToolResponseErrorStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return true
 }
 
@@ -9177,7 +9177,7 @@ func (s *structuredErrorPreferenceStreamTool) StructuredStreamErrors() bool {
 	return s.structured
 }
 
-func (s *structuredErrorOptInStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (s *structuredErrorOptInStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	return s.structured
 }
 

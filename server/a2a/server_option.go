@@ -26,9 +26,9 @@ import (
 var serverUserIDHeader = "X-User-ID"
 
 const anonymousUserIDPrefix = "A2A_ANONYMOUS_"
-const anonymousUserIDCookie = "trpc_agent_a2a_anon"
+const anonymousUserIDCookie = "cool_agent_a2a_anon"
 
-const anonymousAuthProvenanceClaim = "trpc_agent_a2a_builtin_anonymous"
+const anonymousAuthProvenanceClaim = "cool_agent_a2a_builtin_anonymous"
 const anonymousUserIDScopeSeparator = "_"
 
 var anonymousRandRead = rand.Read

@@ -959,7 +959,7 @@ func TestHandlerServeHTTPExecutesRemoteExperiment(t *testing.T) {
 	assert.Equal(t, "nightly-run/item-1", apiServer.traceRequests[0].Name)
 	assert.Equal(t, "demo-user", apiServer.traceRequests[0].UserID)
 	assert.Equal(t, "staging", apiServer.traceRequests[0].Environment)
-	assert.Equal(t, []string{"remote-experiment", "trpc-agent-go", "framework-tag"}, apiServer.traceRequests[0].Tags)
+	assert.Equal(t, []string{"remote-experiment", "cool-agent-go", "framework-tag"}, apiServer.traceRequests[0].Tags)
 	assert.Equal(t, "Nightly regression run", apiServer.runItemRequest[0].RunDescription)
 	assert.Equal(t, "dataset-run-1", apiServer.scoreRequests[1].DatasetRunID)
 	assert.Equal(t, "staging", apiServer.scoreRequests[0].Environment)

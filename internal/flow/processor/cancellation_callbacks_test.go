@@ -153,7 +153,7 @@ func (*cancellationPreparationStreamTool) Declaration() *tool.Declaration {
 	return &tool.Declaration{Name: "probe"}
 }
 
-func (t *cancellationPreparationStreamTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (t *cancellationPreparationStreamTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	t.capabilityCalls++
 	t.cancel()
 	return true

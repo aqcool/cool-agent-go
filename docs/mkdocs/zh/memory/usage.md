@@ -461,7 +461,7 @@ func createMemoryService(memType string, softDelete bool) (
             memorypostgres.WithPort(port),
             memorypostgres.WithUser(getEnv("PG_USER", "postgres")),
             memorypostgres.WithPassword(getEnv("PG_PASSWORD", "")),
-            memorypostgres.WithDatabase(getEnv("PG_DATABASE", "trpc-agent-go-pgmemory")),
+            memorypostgres.WithDatabase(getEnv("PG_DATABASE", "cool-agent-go-pgmemory")),
             memorypostgres.WithSoftDelete(softDelete),
             memorypostgres.WithToolEnabled(memory.DeleteToolName, false),
         )
@@ -483,7 +483,7 @@ func buildMySQLDSN() string {
     port := getEnv("MYSQL_PORT", "3306")
     user := getEnv("MYSQL_USER", "root")
     password := getEnv("MYSQL_PASSWORD", "")
-    database := getEnv("MYSQL_DATABASE", "trpc_agent_go")
+    database := getEnv("MYSQL_DATABASE", "cool_agent_go")
 
     return fmt.Sprintf(
         "%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",

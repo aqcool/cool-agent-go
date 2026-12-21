@@ -42,16 +42,7 @@ fi
 skip_tag_validation=false
 origin_url="$(git config --get remote.origin.url 2>/dev/null || true)"
 canonical_repo_path=""
-if [[ "${root_module}" == trpc.group/* ]]; then
-  repo_path="${root_module#trpc.group/}"
-  if [[ "${repo_path}" =~ ^(.+)/v([2-9][0-9]*)$ ]]; then
-    repo_path="${BASH_REMATCH[1]}"
-  fi
-  if [[ "${repo_path}" == trpc-go/* ]]; then
-    repo_path="trpc-group/${repo_path#trpc-go/}"
-  fi
-  canonical_repo_path="${repo_path}"
-elif [[ "${root_module}" == github.com/* ]]; then
+if [[ "${root_module}" == github.com/* ]]; then
   repo_path="${root_module#github.com/}"
   if [[ "${repo_path}" =~ ^(.+)/v([2-9][0-9]*)$ ]]; then
     repo_path="${BASH_REMATCH[1]}"

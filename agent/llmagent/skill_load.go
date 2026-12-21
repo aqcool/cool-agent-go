@@ -9,7 +9,7 @@ import (
 	"github.com/aqcool/cool-agent-go/skill"
 )
 
-const preparedSkillRepositoryStateKey = "__trpc_agent_internal_prepared_skill_repository__"
+const preparedSkillRepositoryStateKey = "__cool_agent_internal_prepared_skill_repository__"
 
 type preparedSkillRepositoryState struct {
 	invocationID string

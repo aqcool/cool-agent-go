@@ -793,7 +793,7 @@ func TestChatCommandSafetyPolicyAllowsStateScratchWorkdir(t *testing.T) {
 		Command: "pwd",
 		Workdir: filepath.Join(stateDir, "workspaces", "scratch"),
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.NoError(t, err)
@@ -808,7 +808,7 @@ func TestChatCommandSafetyPolicyBlocksRuntimeEnvWorkdir(t *testing.T) {
 		Command: "pwd",
 		Workdir: filepath.Join(stateDir, "runtime"),
 		Env: map[string]string{
-			envTRPCClawStateDir: stateDir,
+			envOpenClawStateDir: stateDir,
 		},
 	})
 	require.ErrorContains(

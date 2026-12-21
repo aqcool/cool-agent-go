@@ -78,7 +78,7 @@ func newPGVectorStore(indexDimension int) (vectorstore.VectorStore, error) {
 	user := GetEnvOrDefault("PGVECTOR_USER", "root")
 	password := GetEnvOrDefault("PGVECTOR_PASSWORD", "")
 	database := GetEnvOrDefault("PGVECTOR_DATABASE", "vectordb")
-	table := GetEnvOrDefault("PGVECTOR_TABLE", "trpc_agent_go")
+	table := GetEnvOrDefault("PGVECTOR_TABLE", "cool_agent_go")
 	if indexDimension <= 0 {
 		dimStr := strings.TrimSpace(GetEnvOrDefault("PGVECTOR_INDEX_DIMENSION", ""))
 		if dimStr != "" {
@@ -128,7 +128,7 @@ func newElasticsearchStore() (vectorstore.VectorStore, error) {
 	hosts := GetEnvOrDefault("ELASTICSEARCH_HOSTS", "http://localhost:9200")
 	username := GetEnvOrDefault("ELASTICSEARCH_USERNAME", "")
 	password := GetEnvOrDefault("ELASTICSEARCH_PASSWORD", "")
-	indexName := GetEnvOrDefault("ELASTICSEARCH_INDEX_NAME", "trpc_agent_go")
+	indexName := GetEnvOrDefault("ELASTICSEARCH_INDEX_NAME", "cool_agent_go")
 	version := GetEnvOrDefault("ELASTICSEARCH_VERSION", "v8")
 
 	hostList := strings.Split(hosts, ",")
@@ -146,7 +146,7 @@ func newMilvusStore() (vectorstore.VectorStore, error) {
 	username := GetEnvOrDefault("MILVUS_USERNAME", "")
 	password := GetEnvOrDefault("MILVUS_PASSWORD", "")
 	dbName := GetEnvOrDefault("MILVUS_DB_NAME", "")
-	collection := GetEnvOrDefault("MILVUS_COLLECTION", "trpc_agent_go")
+	collection := GetEnvOrDefault("MILVUS_COLLECTION", "cool_agent_go")
 
 	if address == "" {
 		return nil, fmt.Errorf("MILVUS_ADDRESS is required")

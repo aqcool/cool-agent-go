@@ -10,7 +10,7 @@ import (
 	"github.com/aqcool/cool-agent-go/tool"
 )
 
-const stateKey = "trpc_agent.summary.cache_safe_fork_request"
+const stateKey = "cool_agent.summary.cache_safe_fork_request"
 
 // invocationState keeps an immutable snapshot opaque to Invocation.View's
 // generic state cloner. Mutations must replace the holder instead of changing

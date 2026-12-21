@@ -198,7 +198,7 @@ export PGVECTOR_PORT=5432
 export PGVECTOR_USER=root
 export PGVECTOR_PASSWORD=123
 export PGVECTOR_DATABASE=contextengine
-export PGVECTOR_TABLE=trpc_agent_go_graph
+export PGVECTOR_TABLE=cool_agent_go_graph
 ```
 
 Load or reload the repository graph and vector seed index:

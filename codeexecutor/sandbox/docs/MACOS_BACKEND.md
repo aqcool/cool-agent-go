@@ -20,7 +20,7 @@ The Go-level file-system policy resolver uses the same model as Linux:
 - `write` means readable and writable.
 - `none` means neither readable nor writable.
 - More specific rules win before `none > write > read`.
-- Protected metadata such as `.git`, `.agents`, and `.trpc-agent-sandbox` is
+- Protected metadata such as `.git`, `.agents`, and `.cool-agent-sandbox` is
   readable but never writable.
 
 The OS projection differs from Linux. Linux starts with a read-only bind mount of

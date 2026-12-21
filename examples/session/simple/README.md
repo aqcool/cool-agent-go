@@ -65,7 +65,7 @@ This implementation highlights the power of session management in conversational
 | `PGVECTOR_PORT`            | PostgreSQL port       | `5432`                        |
 | `PGVECTOR_USER`            | PostgreSQL user       | `postgres`                    |
 | `PGVECTOR_PASSWORD`        | PostgreSQL password   | ``                            |
-| `PGVECTOR_DATABASE`        | PostgreSQL database   | `trpc-agent-go-pgsession`     |
+| `PGVECTOR_DATABASE`        | PostgreSQL database   | `cool-agent-go-pgsession`     |
 | `PGVECTOR_EMBEDDER_MODEL`  | Embedding model       | `text-embedding-3-small`      |
 
 Optional dedicated embedding credentials:
@@ -82,7 +82,7 @@ Optional dedicated embedding credentials:
 | `MYSQL_PORT`     | MySQL port         | `3306`           |
 | `MYSQL_USER`     | MySQL user         | `root`           |
 | `MYSQL_PASSWORD` | MySQL password     | ``               |
-| `MYSQL_DATABASE` | MySQL database     | `trpc_agent_go`  |
+| `MYSQL_DATABASE` | MySQL database     | `cool_agent_go`  |
 
 **Langfuse Tracing (optional):**
 
@@ -188,7 +188,7 @@ export OPENAI_BASE_URL="https://api.openai.com/v1"
 export PGVECTOR_HOST="localhost"
 export PGVECTOR_USER="postgres"
 export PGVECTOR_PASSWORD="your-password"
-export PGVECTOR_DATABASE="trpc-agent-go-pgsession"
+export PGVECTOR_DATABASE="cool-agent-go-pgsession"
 export PGVECTOR_EMBEDDER_MODEL="text-embedding-3-small"
 export OPENAI_EMBEDDING_API_KEY="$OPENAI_API_KEY"
 export OPENAI_EMBEDDING_BASE_URL="$OPENAI_BASE_URL"

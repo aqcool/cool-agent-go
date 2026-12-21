@@ -118,8 +118,8 @@ The repo source enriches documents produced by readers with repository-level met
 
 | Metadata Key | Description |
 |---|---|
-| `trpc_agent_go_source=repo` | Document originates from a repo source |
-| `trpc_agent_go_repo_path` | Local root directory of the cloned repository |
+| `cool_agent_go_source=repo` | Document originates from a repo source |
+| `cool_agent_go_repo_path` | Local root directory of the cloned repository |
 | `trpc_ast_repo_name` | Repository name |
 | `trpc_ast_repo_url` | Repository URL |
 | `trpc_ast_branch` | Version identifier being parsed (branch/tag/commit) |

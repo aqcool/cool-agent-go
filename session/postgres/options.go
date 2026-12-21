@@ -22,7 +22,7 @@ const (
 
 	defaultHost     = "localhost"
 	defaultPort     = 5432
-	defaultDatabase = "trpc-agent-go-pgsession"
+	defaultDatabase = "cool-agent-go-pgsession"
 	defaultSSLMode  = "disable"
 )
 

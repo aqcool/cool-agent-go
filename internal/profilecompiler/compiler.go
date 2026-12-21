@@ -12,7 +12,7 @@ import (
 	"github.com/aqcool/cool-agent-go/tool"
 )
 
-const profileConfigsKey = "trpc-agent-go.profilecompiler.profile"
+const profileConfigsKey = "cool-agent-go.profilecompiler.profile"
 
 // NormalizeProfile validates and normalizes a profile against this structure.
 func (s *Structure) NormalizeProfile(p *Profile) (*Profile, error) {

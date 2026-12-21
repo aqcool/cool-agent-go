@@ -6281,9 +6281,9 @@ func executeSingleToolCall(ctx context.Context, config singleToolCallConfig) (mo
 		itelemetry.TraceToolCall(span, sessInfo, t.Declaration(), modifiedArgs, event, err)
 	}
 	itelemetry.ReportExecuteToolMetrics(ctx, itelemetry.ExecuteToolAttributes{
-		RequestModelName: "trpc-agent-go-graph",
+		RequestModelName: "cool-agent-go-graph",
 		ToolName:         name,
-		AgentName:        fmt.Sprintf("trpc-agent-go-graph-node-id: %s", nodeID),
+		AgentName:        fmt.Sprintf("cool-agent-go-graph-node-id: %s", nodeID),
 		AppName:          sessInfo.AppName,
 		UserID:           sessInfo.UserID,
 		SessionID:        sessInfo.ID,

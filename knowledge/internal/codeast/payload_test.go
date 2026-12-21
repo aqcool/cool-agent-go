@@ -47,7 +47,7 @@ func TestNodeToDocumentPayload(t *testing.T) {
 	if got := payload.Metadata[TrpcAstMetaPrefix+"imports"]; got == nil {
 		t.Fatal("expected imports metadata")
 	}
-	if got := payload.Metadata["trpc_agent_go_chunk_index"]; got != 3 {
+	if got := payload.Metadata["cool_agent_go_chunk_index"]; got != 3 {
 		t.Fatalf("unexpected chunk index: %v", got)
 	}
 	if payload.EmbeddingText != "demo.Service.Do" {

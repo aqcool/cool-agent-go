@@ -208,7 +208,7 @@ Anonymous browser continuity requires a same-site deployment. The server cookie 
 When a request does not provide a non-empty UserID through the configured
 header (the default is `X-User-ID`), the built-in A2A server authentication
 generates a random principal with the `A2A_ANONYMOUS_` prefix. The server
-returns it in the HTTP-only `trpc_agent_a2a_anon` cookie and uses that cookie to
+returns it in the HTTP-only `cool_agent_a2a_anon` cookie and uses that cookie to
 keep subsequent requests on the same anonymous principal. The A2A `contextID`
 continues to identify the session; it is not used as the principal source.
 

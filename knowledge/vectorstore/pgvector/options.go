@@ -170,7 +170,7 @@ type options struct {
 
 // defaultOptions is the default options for pgvector.
 var defaultOptions = options{
-	database:           "trpc_agent_go",
+	database:           "cool_agent_go",
 	table:              "documents",
 	enableTSVector:     true,
 	indexDimension:     1536,

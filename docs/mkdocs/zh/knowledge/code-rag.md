@@ -120,8 +120,8 @@ repoSrc := reposource.New(
 
 | Metadata | 说明 |
 |----------|------|
-| `trpc_agent_go_source=repo` | 文档来自仓库源 |
-| `trpc_agent_go_repo_path` | 本地克隆后的仓库根目录 |
+| `cool_agent_go_source=repo` | 文档来自仓库源 |
+| `cool_agent_go_repo_path` | 本地克隆后的仓库根目录 |
 | `trpc_ast_repo_name` | 仓库名称 |
 | `trpc_ast_repo_url` | 仓库 URL |
 | `trpc_ast_branch` | 当前解析的版本标识（branch/tag/commit） |
@@ -170,8 +170,8 @@ embedding text:
  "comment": "Server is a tRPC server. ..."}
 
 metadata:
-trpc_agent_go_source: repo
-trpc_agent_go_file_path: server/server.go
+cool_agent_go_source: repo
+cool_agent_go_file_path: server/server.go
 trpc_ast_repo_name: trpc-go
 trpc_ast_repo_url: https://github.com/trpc-group/trpc-go
 trpc_ast_file_path: server/server.go

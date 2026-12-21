@@ -1273,35 +1273,35 @@ func TestProcessStreamingResponses_DisableResponseUsageTrackingStillRecordsMetri
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
 	originalMeter := itelemetry.ChatMeter
-	originalRequestCnt := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := itelemetry.ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	defer func() {
 		itelemetry.MeterProvider = originalProvider
 		itelemetry.ChatMeter = originalMeter
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		itelemetry.ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		itelemetry.ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	}()
 	itelemetry.MeterProvider = provider
 	itelemetry.ChatMeter = provider.Meter(semconvmetrics.MeterNameChat)
-	requestCnt, err := itelemetry.ChatMeter.Int64Counter("trpc_agent_go.client.request.cnt")
+	requestCnt, err := itelemetry.ChatMeter.Int64Counter("cool_agent_go.client.request.cnt")
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = requestCnt
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = requestCnt
 	itelemetry.ChatMetricGenAIClientTokenUsage = nil
 	itelemetry.ChatMetricGenAIClientOperationDuration = nil
 	itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 	f := New(nil, nil, Options{})
 	invocation := agent.NewInvocation(
 		agent.WithInvocationID("inv-disable-usage-metrics"),
@@ -1396,35 +1396,35 @@ func TestProcessStreamingResponses_UsesStableInvocationForMetricsMetadata(t *tes
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
 	originalMeter := itelemetry.ChatMeter
-	originalRequestCnt := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := itelemetry.ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	defer func() {
 		itelemetry.MeterProvider = originalProvider
 		itelemetry.ChatMeter = originalMeter
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		itelemetry.ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		itelemetry.ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	}()
 	itelemetry.MeterProvider = provider
 	itelemetry.ChatMeter = provider.Meter(semconvmetrics.MeterNameChat)
-	requestCnt, err := itelemetry.ChatMeter.Int64Counter("trpc_agent_go.client.request.cnt")
+	requestCnt, err := itelemetry.ChatMeter.Int64Counter("cool_agent_go.client.request.cnt")
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = requestCnt
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = requestCnt
 	itelemetry.ChatMetricGenAIClientTokenUsage = nil
 	itelemetry.ChatMetricGenAIClientOperationDuration = nil
 	itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 	f := New(nil, nil, Options{})
 	baseInvocation := agent.NewInvocation(
 		agent.WithInvocationID("inv-base-metrics"),
@@ -1476,8 +1476,8 @@ func TestProcessStreamingResponses_UsesStableInvocationForMetricsMetadata(t *tes
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIAgentName, baseInvocation.AgentName))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIRequestModel, baseInvocation.Model.Info().Name))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIConversationID, baseInvocation.Session.ID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoUserID, baseInvocation.Session.UserID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoAppName, baseInvocation.Session.AppName))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoUserID, baseInvocation.Session.UserID))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoAppName, baseInvocation.Session.AppName))
 	require.False(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIAgentName, updatedInvocation.AgentName))
 	require.False(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIRequestModel, updatedInvocation.Model.Info().Name))
 	require.False(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIConversationID, updatedInvocation.Session.ID))
@@ -1488,35 +1488,35 @@ func TestProcessStreamingResponses_UsesUpdatedInvocationForMetricsMetadataWhenBa
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
 	originalMeter := itelemetry.ChatMeter
-	originalRequestCnt := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := itelemetry.ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	defer func() {
 		itelemetry.MeterProvider = originalProvider
 		itelemetry.ChatMeter = originalMeter
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		itelemetry.ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		itelemetry.ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	}()
 	itelemetry.MeterProvider = provider
 	itelemetry.ChatMeter = provider.Meter(semconvmetrics.MeterNameChat)
-	requestCnt, err := itelemetry.ChatMeter.Int64Counter("trpc_agent_go.client.request.cnt")
+	requestCnt, err := itelemetry.ChatMeter.Int64Counter("cool_agent_go.client.request.cnt")
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = requestCnt
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = requestCnt
 	itelemetry.ChatMetricGenAIClientTokenUsage = nil
 	itelemetry.ChatMetricGenAIClientOperationDuration = nil
 	itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 	f := New(nil, nil, Options{})
 	baseInvocation := agent.NewInvocation(
 		agent.WithInvocationID("inv-base-sparse-metrics"),
@@ -1567,8 +1567,8 @@ func TestProcessStreamingResponses_UsesUpdatedInvocationForMetricsMetadataWhenBa
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIAgentName, updatedInvocation.AgentName))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIRequestModel, updatedModel.Info().Name))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIConversationID, updatedInvocation.Session.ID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoUserID, updatedInvocation.Session.UserID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoAppName, updatedInvocation.Session.AppName))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoUserID, updatedInvocation.Session.UserID))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoAppName, updatedInvocation.Session.AppName))
 }
 
 func TestProcessStreamingResponses_UsesUpdatedInvocationForMetricsMetadataAfterCallbackOnSingleChunk(t *testing.T) {
@@ -1576,35 +1576,35 @@ func TestProcessStreamingResponses_UsesUpdatedInvocationForMetricsMetadataAfterC
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	originalProvider := itelemetry.MeterProvider
 	originalMeter := itelemetry.ChatMeter
-	originalRequestCnt := itelemetry.ChatMetricTRPCAgentGoClientRequestCnt
+	originalRequestCnt := itelemetry.ChatMetricCoolAgentGoClientRequestCnt
 	originalTokenUsage := itelemetry.ChatMetricGenAIClientTokenUsage
 	originalOperationDuration := itelemetry.ChatMetricGenAIClientOperationDuration
 	originalServerTimeToFirstToken := itelemetry.ChatMetricGenAIServerTimeToFirstToken
-	originalClientTimeToFirstToken := itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken
-	originalTimePerOutputToken := itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken
-	originalOutputTokenPerTime := itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime
+	originalClientTimeToFirstToken := itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken
+	originalTimePerOutputToken := itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken
+	originalOutputTokenPerTime := itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime
 	defer func() {
 		itelemetry.MeterProvider = originalProvider
 		itelemetry.ChatMeter = originalMeter
-		itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = originalRequestCnt
+		itelemetry.ChatMetricCoolAgentGoClientRequestCnt = originalRequestCnt
 		itelemetry.ChatMetricGenAIClientTokenUsage = originalTokenUsage
 		itelemetry.ChatMetricGenAIClientOperationDuration = originalOperationDuration
 		itelemetry.ChatMetricGenAIServerTimeToFirstToken = originalServerTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
-		itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = originalTimePerOutputToken
-		itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
+		itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = originalClientTimeToFirstToken
+		itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = originalTimePerOutputToken
+		itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = originalOutputTokenPerTime
 	}()
 	itelemetry.MeterProvider = provider
 	itelemetry.ChatMeter = provider.Meter(semconvmetrics.MeterNameChat)
-	requestCnt, err := itelemetry.ChatMeter.Int64Counter("trpc_agent_go.client.request.cnt")
+	requestCnt, err := itelemetry.ChatMeter.Int64Counter("cool_agent_go.client.request.cnt")
 	require.NoError(t, err)
-	itelemetry.ChatMetricTRPCAgentGoClientRequestCnt = requestCnt
+	itelemetry.ChatMetricCoolAgentGoClientRequestCnt = requestCnt
 	itelemetry.ChatMetricGenAIClientTokenUsage = nil
 	itelemetry.ChatMetricGenAIClientOperationDuration = nil
 	itelemetry.ChatMetricGenAIServerTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimeToFirstToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientTimePerOutputToken = nil
-	itelemetry.ChatMetricTRPCAgentGoClientOutputTokenPerTime = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimeToFirstToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientTimePerOutputToken = nil
+	itelemetry.ChatMetricCoolAgentGoClientOutputTokenPerTime = nil
 	updatedModel := &mockModel{}
 	updatedInvocation := agent.NewInvocation(
 		agent.WithInvocationID("inv-updated-after-metrics"),
@@ -1660,8 +1660,8 @@ func TestProcessStreamingResponses_UsesUpdatedInvocationForMetricsMetadataAfterC
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIAgentName, updatedInvocation.AgentName))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIRequestModel, updatedModel.Info().Name))
 	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyGenAIConversationID, updatedInvocation.Session.ID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoUserID, updatedInvocation.Session.UserID))
-	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyTRPCAgentGoAppName, updatedInvocation.Session.AppName))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoUserID, updatedInvocation.Session.UserID))
+	require.True(t, resourceMetricsContainAttribute(rm, semconvtrace.KeyCoolAgentGoAppName, updatedInvocation.Session.AppName))
 }
 
 func TestProcessStreamingResponses_UsesUpdatedInvocationForResponseUsageTiming(t *testing.T) {

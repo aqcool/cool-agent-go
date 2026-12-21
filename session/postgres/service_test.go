@@ -2404,7 +2404,7 @@ func TestBuildConnString(t *testing.T) {
 		{
 			name:     "default values",
 			opts:     ServiceOpts{},
-			expected: "host=localhost port=5432 dbname=trpc-agent-go-pgsession sslmode=disable",
+			expected: "host=localhost port=5432 dbname=cool-agent-go-pgsession sslmode=disable",
 		},
 		{
 			name: "no credentials",

@@ -10,7 +10,7 @@ import (
 func TestQueuedUserMessageWireValues(t *testing.T) {
 	require.Equal(
 		t,
-		"trpc_agent.steer.queued_user_message",
+		"cool_agent.steer.queued_user_message",
 		QueuedUserMessageExtensionKey,
 	)
 	require.Equal(t, "consumed", QueuedUserMessageStatusConsumed)

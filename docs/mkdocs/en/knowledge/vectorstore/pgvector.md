@@ -87,7 +87,7 @@ pgVS, err := vectorpgvector.New(
 | `WithPort(port)` | Database port | `5432` |
 | `WithUser(user)` | Database username | - |
 | `WithPassword(password)` | Database password | - |
-| `WithDatabase(database)` | Database name | `"trpc_agent_go"` |
+| `WithDatabase(database)` | Database name | `"cool_agent_go"` |
 | `WithTable(table)` | Table name | `"documents"` |
 | `WithSSLMode(mode)` | SSL mode | `"disable"` |
 | `WithPostgresInstance(name)` | Use registered PostgreSQL instance | - |

@@ -242,10 +242,10 @@ func printDocInfo(ctx context.Context, kb *knowledge.BuiltinKnowledge, label str
 	fmt.Printf("      Source: %s\n", docInfo.SourceName)
 	fmt.Printf("      URI: %s\n", docInfo.URI)
 
-	// Filter out metadata keys starting with "trpc_agent_go"
+	// Filter out metadata keys starting with "cool_agent_go"
 	filteredMeta := make(map[string]any)
 	for k, v := range docInfo.AllMeta {
-		if !strings.HasPrefix(k, "trpc_agent_go") {
+		if !strings.HasPrefix(k, "cool_agent_go") {
 			filteredMeta[k] = v
 		}
 	}

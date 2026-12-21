@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	defaultCollectionName  = "trpc_agent_documents"
+	defaultCollectionName  = "cool_agent_documents"
 	defaultDimension       = 1536
 	defaultHNSWM           = 16
 	defaultHNSWEfConstruct = 128

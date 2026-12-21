@@ -5033,10 +5033,10 @@ func TestTool_StructuredStreamErrors(t *testing.T) {
 	a := &mockAgent{name: "test", description: "test"}
 	at1 := NewTool(a)
 	require.False(t, at1.StructuredStreamErrors())
-	require.False(t, at1.TRPCAgentGoStructuredStreamErrorsOptIn())
+	require.False(t, at1.CoolAgentGoStructuredStreamErrorsOptIn())
 	at2 := NewTool(a, WithStructuredStreamErrors(true))
 	require.True(t, at2.StructuredStreamErrors())
-	require.True(t, at2.TRPCAgentGoStructuredStreamErrorsOptIn())
+	require.True(t, at2.CoolAgentGoStructuredStreamErrorsOptIn())
 }
 
 // eventErrorMockAgent returns an event with error

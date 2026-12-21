@@ -16,7 +16,7 @@ import (
 
 const (
 	// CustomEventNameUserMessage is the custom event name used to persist user input messages in the track stream.
-	CustomEventNameUserMessage = "trpc-agent-go.user_message"
+	CustomEventNameUserMessage = "cool-agent-go.user_message"
 )
 
 // UserMessageFromInputContents converts AG-UI multimodal input contents into a model user message.

@@ -417,8 +417,8 @@ execute.
 
 Set either env var on the OpenClaw process:
 
-- `TRPC_AGENT_SKILL_RUN_ALLOWED_COMMANDS`: allowlist (comma/space separated)
-- `TRPC_AGENT_SKILL_RUN_DENIED_COMMANDS`: denylist (comma/space separated)
+- `COOL_AGENT_SKILL_RUN_ALLOWED_COMMANDS`: allowlist (comma/space separated)
+- `COOL_AGENT_SKILL_RUN_DENIED_COMMANDS`: denylist (comma/space separated)
 
 When either list is set, `skill_run` rejects shell syntax (pipes,
 redirects, `&&`, `||`) and runs exactly one executable + args.
@@ -485,7 +485,7 @@ Good for local use where you want persistence across restarts.
 If `session.config` is omitted, it defaults to:
 
 - `<state_dir>/sessions.sqlite` (where `state_dir` defaults to
-  `~/.trpc-agent-go-github/openclaw`)
+  `~/.cool-agent-go/openclaw`)
 - `<state_dir>/debug` (when `debug_recorder.enabled: true`)
 
 Explicit path example:

@@ -40,10 +40,10 @@ func TestInvokeAgentAttributes_toAttributes(t *testing.T) {
 			},
 			expected: []attribute.KeyValue{
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationInvokeAgent),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, true),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, true),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoAppName, "test-app"),
-				attribute.String(semconvtrace.KeyTRPCAgentGoUserID, "user-123"),
+				attribute.String(semconvtrace.KeyCoolAgentGoAppName, "test-app"),
+				attribute.String(semconvtrace.KeyCoolAgentGoUserID, "user-123"),
 				attribute.String(semconvtrace.KeyGenAIAgentName, "test-agent"),
 				attribute.String(semconvtrace.KeyGenAIAgentID, "test-agent"),
 				attribute.String(semconvtrace.KeyErrorType, "rate_limit"),
@@ -57,7 +57,7 @@ func TestInvokeAgentAttributes_toAttributes(t *testing.T) {
 			},
 			expected: []attribute.KeyValue{
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationInvokeAgent),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-3.5"),
 			},
 		},
@@ -69,7 +69,7 @@ func TestInvokeAgentAttributes_toAttributes(t *testing.T) {
 			},
 			expected: []attribute.KeyValue{
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationInvokeAgent),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 				attribute.String(semconvtrace.KeyGenAISystem, "gpt-4"),
 				attribute.String(semconvtrace.KeyErrorType, semconvtrace.ValueDefaultErrorType),
 			},
@@ -85,7 +85,7 @@ func TestInvokeAgentAttributes_toAttributes(t *testing.T) {
 			},
 			expected: []attribute.KeyValue{
 				attribute.String(semconvtrace.KeyGenAIOperationName, OperationInvokeAgent),
-				attribute.Bool(metrics.KeyTRPCAgentGoStream, false),
+				attribute.Bool(metrics.KeyCoolAgentGoStream, false),
 				attribute.String(semconvtrace.KeyGenAISystem, "claude-3"),
 			},
 		},
@@ -469,7 +469,7 @@ func TestInvokeAgentTracker_RecordMetrics(t *testing.T) {
 	InvokeAgentMetricGenAIClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		provider,
 		metrics.MeterNameInvokeAgent,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token for client"), metric.WithUnit("s"))
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
@@ -562,7 +562,7 @@ func TestInvokeAgentTracker_RecordMetrics_WithError(t *testing.T) {
 	InvokeAgentMetricGenAIClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		provider,
 		metrics.MeterNameInvokeAgent,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token for client"), metric.WithUnit("s"))
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
@@ -621,7 +621,7 @@ func TestInvokeAgentTracker_RecordMetrics_NoTokens(t *testing.T) {
 	InvokeAgentMetricGenAIClientTimeToFirstToken, err = histogram.NewDynamicFloat64Histogram(
 		provider,
 		metrics.MeterNameInvokeAgent,
-		metrics.MetricTRPCAgentGoClientTimeToFirstToken,
+		metrics.MetricCoolAgentGoClientTimeToFirstToken,
 		metric.WithDescription("Time to first token for client"), metric.WithUnit("s"))
 	if err != nil {
 		t.Fatalf("failed to create histogram: %v", err)
@@ -652,5 +652,5 @@ func TestInvokeAgentTracker_RecordMetrics_NoTokens(t *testing.T) {
 		t.Error("expected metrics to be recorded even without tokens")
 	}
 	metricNames := collectMetricNames(rm)
-	require.NotContains(t, metricNames, metrics.MetricTRPCAgentGoClientTimeToFirstToken)
+	require.NotContains(t, metricNames, metrics.MetricCoolAgentGoClientTimeToFirstToken)
 }

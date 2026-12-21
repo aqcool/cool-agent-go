@@ -184,7 +184,7 @@ func main() {
 	}
 	defer mp.Shutdown(context.Background())
 	ametric.InitMeterProvider(mp)
-	meter := mp.Meter("trpc_agent_go.app")
+	meter := mp.Meter("cool_agent_go.app")
 
 	if err := processAgentRequest(context.Background(), meter); err != nil {
 		log.Errorf("processAgentRequest failed: %v", err)

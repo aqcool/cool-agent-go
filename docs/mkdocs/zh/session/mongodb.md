@@ -24,7 +24,7 @@ MongoDB 会话存储要求部署支持多文档事务，例如副本集或分片
 | --- | --- | --- | --- |
 | `WithMongoClientURI(uri string)` | `string` | - | MongoDB URI，例如 `mongodb://user:pass@host1:27017,host2:27017/?replicaSet=rs0` |
 | `WithMongoInstance(instanceName string)` | `string` | - | 使用预配置的 MongoDB 实例（优先级低于 URI） |
-| `WithDatabase(database string)` | `string` | `trpc-agent-go-mongo-session` | MongoDB 数据库名 |
+| `WithDatabase(database string)` | `string` | `cool-agent-go-mongo-session` | MongoDB 数据库名 |
 | `WithExtraOptions(extraOptions ...any)` | `[]any` | `nil` | 为自定义客户端构建器设置额外选项 |
 
 **优先级**：`WithMongoClientURI` > `WithMongoInstance`
@@ -80,7 +80,7 @@ import "github.com/aqcool/cool-agent-go/session/mongodb"
 
 sessionService, err := mongodb.NewService(
     mongodb.WithMongoClientURI("mongodb://user:password@localhost:27017/?replicaSet=rs0"),
-    mongodb.WithDatabase("trpc_agent_go"),
+    mongodb.WithDatabase("cool_agent_go"),
 )
 ```
 
@@ -98,7 +98,7 @@ storagemongodb.RegisterMongoDBInstance("my-mongodb-instance",
 
 sessionService, err := sessionmongodb.NewService(
     sessionmongodb.WithMongoInstance("my-mongodb-instance"),
-    sessionmongodb.WithDatabase("trpc_agent_go"),
+    sessionmongodb.WithDatabase("cool_agent_go"),
 )
 ```
 

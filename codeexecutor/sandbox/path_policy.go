@@ -12,7 +12,7 @@ import (
 )
 
 func defaultProtectedMetadata() []string {
-	return []string{".git", ".agents", ".trpc-agent-sandbox"}
+	return []string{".git", ".agents", ".cool-agent-sandbox"}
 }
 
 type pathDecision struct {

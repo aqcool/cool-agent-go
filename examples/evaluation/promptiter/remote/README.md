@@ -1,17 +1,17 @@
 # PromptIter Remote Inference Example
 
-This example runs PromptIter asynchronously while executing the candidate agent through a remote `server/trpcagent` HTTP service.
+This example runs PromptIter asynchronously while executing the candidate agent through a remote `server/coolagent` HTTP service.
 
 PromptIter uses two remote endpoints:
 
-- `GET /trpc-agent/v1/apps/promptiter-sports-recap-agent/structure` to read the optimizable structure.
-- `POST /trpc-agent/v1/apps/promptiter-sports-recap-agent/runs` to run eval cases with profile overrides.
+- `GET /cool-agent/v1/apps/promptiter-sports-recap-agent/structure` to read the optimizable structure.
+- `POST /cool-agent/v1/apps/promptiter-sports-recap-agent/runs` to run eval cases with profile overrides.
 
 The target surfaces are the five instruction surfaces of the multinode sports recap candidate.
 
 ## Run
 
-The `servers/cool-agent-go` directory provides the Go reference server. The `servers/adk-python` and `servers/langgraph` directories show how non-Go agents can participate by implementing the same `server/trpcagent` HTTP service.
+The `servers/cool-agent-go` directory provides the Go reference server. The `servers/adk-python` and `servers/langgraph` directories show how non-Go agents can participate by implementing the same `server/coolagent` HTTP service.
 
 The Go server reuses the multinode sports recap candidate. The Python services expose the same stage instruction surfaces and run the same headline/highlights/stats-angle, writer, and editor flow through their own frameworks.
 
@@ -71,7 +71,7 @@ The final accepted validation score was `0.84`, up from the baseline score of `0
 | Flag | Description | Default |
 | --- | --- | --- |
 | `-candidate-target` | Remote candidate service target | `http://localhost:8081` |
-| `-candidate-base-path` | Remote candidate service base path | `/trpc-agent/v1/apps` |
+| `-candidate-base-path` | Remote candidate service base path | `/cool-agent/v1/apps` |
 | `-data-dir` | Directory containing evalset and metric files | `./data` |
 | `-output-dir` | Directory where evaluation results are written | `./output` |
 | `-judge-model` | Judge model used by evaluation metrics | `gpt-5.2` |

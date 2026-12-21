@@ -30,13 +30,13 @@ const (
 	shellNoProfileFlag = "--noprofile"
 	shellNoRcFlag      = "--norc"
 	shellCommandFlag   = "-c"
-	shellExitCleanup   = `__trpc_claw_cleanup_jobs(){ ` +
+	shellExitCleanup   = `__openclaw_cleanup_jobs(){ ` +
 		`local pids; pids="$(jobs -pr)"; ` +
 		`if [ -n "$pids" ]; then ` +
 		`kill $pids 2>/dev/null || true; ` +
 		`sleep 0.05; ` +
 		`kill -KILL $pids 2>/dev/null || true; ` +
-		`fi; }; trap __trpc_claw_cleanup_jobs EXIT`
+		`fi; }; trap __openclaw_cleanup_jobs EXIT`
 	shellEnvDumpCommand = "env -0"
 )
 

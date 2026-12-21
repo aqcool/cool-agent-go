@@ -8,8 +8,8 @@ import (
 )
 
 var (
-	candidateTarget            = flag.String("candidate-target", "http://localhost:8081", "Target of the remote candidate tRPC-Agent service")
-	candidateBasePath          = flag.String("candidate-base-path", "/trpc-agent/v1/apps", "Base path of the remote candidate tRPC-Agent service")
+	candidateTarget            = flag.String("candidate-target", "http://localhost:8081", "Target of the remote candidate Cool-Agent service")
+	candidateBasePath          = flag.String("candidate-base-path", "/cool-agent/v1/apps", "Base path of the remote candidate Cool-Agent service")
 	dataDir                    = flag.String("data-dir", "./data", "Directory containing evaluation set and metric files")
 	outputDir                  = flag.String("output-dir", "./output", "Directory where evaluation results will be stored")
 	judgeModelName             = flag.String("judge-model", "gpt-5.2", "Model identifier used by the judge agent")

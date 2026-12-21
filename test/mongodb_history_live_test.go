@@ -37,7 +37,7 @@ func TestMongoDBHistoryLiveModel(t *testing.T) {
 	previousLastID := ""
 	for i, prompt := range prompts {
 		svc, err := mongodb.NewService(mongodb.WithMongoClientURI(uri),
-			mongodb.WithDatabase("trpc_agent_go_history_live_test"),
+			mongodb.WithDatabase("cool_agent_go_history_live_test"),
 			mongodb.WithSessionEventLimit(4), mongodb.WithSoftDelete(false))
 		require.NoError(t, err)
 		t.Cleanup(func() { require.NoError(t, svc.Close()) })

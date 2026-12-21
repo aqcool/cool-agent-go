@@ -234,7 +234,7 @@ func TestMacOSSandboxExecRejectsHostTempFileRead(t *testing.T) {
 	if _, err := os.Stat(macosSandboxExecPath); err != nil {
 		t.Skip("sandbox-exec not available")
 	}
-	hostTemp := filepath.Join(os.TempDir(), "trpc-agent-sandbox-host-temp-probe")
+	hostTemp := filepath.Join(os.TempDir(), "cool-agent-sandbox-host-temp-probe")
 	if err := os.WriteFile(hostTemp, []byte("host-secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -770,7 +770,7 @@ func TestMacOSSandboxExecCollectsDefaultDenyDiagnosticsWhenSupported(t *testing.
 	if !caps.DefaultDenialsCollectible {
 		t.Skip("default-deny diagnostics are not collectible on this host")
 	}
-	hostTemp := filepath.Join(os.TempDir(), "trpc-agent-sandbox-default-deny-diagnostics")
+	hostTemp := filepath.Join(os.TempDir(), "cool-agent-sandbox-default-deny-diagnostics")
 	if err := os.WriteFile(hostTemp, []byte("host-secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -845,7 +845,7 @@ func TestMacOSSandboxExecChildProcessInheritsSandbox(t *testing.T) {
 	if _, err := os.Stat(macosSandboxExecPath); err != nil {
 		t.Skip("sandbox-exec not available")
 	}
-	hostTemp := filepath.Join(os.TempDir(), "trpc-agent-sandbox-child-inherit-probe")
+	hostTemp := filepath.Join(os.TempDir(), "cool-agent-sandbox-child-inherit-probe")
 	if err := os.WriteFile(hostTemp, []byte("host-secret"), 0o600); err != nil {
 		t.Fatal(err)
 	}

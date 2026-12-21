@@ -61,7 +61,7 @@ var (
 	)
 	flagInputsHost = flag.String(
 		"inputs-host", "",
-		"host dir to bind as /opt/trpc-agent/inputs "+
+		"host dir to bind as /opt/cool-agent/inputs "+
 			"(container exec)",
 	)
 )
@@ -183,7 +183,7 @@ func (c *skillChat) setup(_ context.Context) error {
 		// enable fast in-container copy when staging directories.
 		opts := []containerexec.Option{
 			containerexec.WithBindMount(
-				c.skillsRoot, "/opt/trpc-agent/skills", "ro",
+				c.skillsRoot, "/opt/cool-agent/skills", "ro",
 			),
 			// When an inputs-host directory is provided and bound
 			// into the container, automatically expose it under
@@ -194,7 +194,7 @@ func (c *skillChat) setup(_ context.Context) error {
 		// Optional: bind a host directory for zero-copy inputs.
 		if *flagInputsHost != "" {
 			opts = append(opts, containerexec.WithBindMount(
-				*flagInputsHost, "/opt/trpc-agent/inputs", "ro",
+				*flagInputsHost, "/opt/cool-agent/inputs", "ro",
 			))
 		}
 		if rt, e := containerexec.New(opts...); e == nil {

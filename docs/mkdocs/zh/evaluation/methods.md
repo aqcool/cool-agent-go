@@ -254,27 +254,27 @@ Metric 的 `toolTrajectory` 配置示例如下：
 
 ## 远程 Agent 评估
 
-远程 Agent 评估适用于评估平台与待测 Agent 分开部署的场景。运行评估的进程负责读取评估集和指标、调用待测 Agent、执行裁判打分并保存评估结果；远端 Agent 服务只负责根据输入完成一次真实推理。接入时，远端服务接入见 [tRPC-Agent API 服务](../trpcagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](../runner.md#远程-trpc-agent-runner)；评估侧通过 `runner/trpcagent` 将远端服务包装成普通 `runner.Runner`。
+远程 Agent 评估适用于评估平台与待测 Agent 分开部署的场景。运行评估的进程负责读取评估集和指标、调用待测 Agent、执行裁判打分并保存评估结果；远端 Agent 服务只负责根据输入完成一次真实推理。接入时，远端服务接入见 [Cool-Agent API 服务](../coolagent.md)，远程 Runner 创建见 [远程 tRPC-Agent Runner](../runner.md#远程-trpc-agent-runner)；评估侧通过 `runner/coolagent` 将远端服务包装成普通 `runner.Runner`。
 
-完整示例见 [examples/evaluation/trpcagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/trpcagent)。该示例提供 Go `server/trpcagent` 参考服务，以及 ADK、LangGraph 两个兼容 tRPC-Agent 协议的服务；评估客户端统一使用 `runner/trpcagent` 调用候选服务。
+完整示例见 [examples/evaluation/coolagent](https://github.com/aqcool/cool-agent-go/tree/main/examples/evaluation/coolagent)。该示例提供 Go `server/coolagent` 参考服务，以及 ADK、LangGraph 两个兼容 tRPC-Agent 协议的服务；评估客户端统一使用 `runner/coolagent` 调用候选服务。
 
-业务侧先用 `server/trpcagent` 暴露待测 Agent：
+业务侧先用 `server/coolagent` 暴露待测 Agent：
 
 ```go
 import (
 	"net/http"
 
 	"github.com/aqcool/cool-agent-go/runner"
-	servertrpcagent "github.com/aqcool/cool-agent-go/server/trpcagent"
+	servercoolagent "github.com/aqcool/cool-agent-go/server/coolagent"
 )
 
 agentRunner := runner.NewRunner(appName, candidateAgent)
 defer agentRunner.Close()
 
-server, err := servertrpcagent.New(
-	servertrpcagent.WithAppName(appName),
-	servertrpcagent.WithAgent(candidateAgent),
-	servertrpcagent.WithRunner(agentRunner),
+server, err := servercoolagent.New(
+	servercoolagent.WithAppName(appName),
+	servercoolagent.WithAgent(candidateAgent),
+	servercoolagent.WithRunner(agentRunner),
 )
 if err != nil {
 	return err
@@ -290,12 +290,12 @@ if err := http.ListenAndServe(":8081", server.Handler()); err != nil {
 import (
 	"github.com/aqcool/cool-agent-go/evaluation"
 	"github.com/aqcool/cool-agent-go/evaluation/evaluator/registry"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-candidateRunner, err := trpcagentrunner.New(
+candidateRunner, err := coolagentrunner.New(
 	appName,
-	trpcagentrunner.WithTarget(candidateTarget),
+	coolagentrunner.WithTarget(candidateTarget),
 )
 if err != nil {
 	return err

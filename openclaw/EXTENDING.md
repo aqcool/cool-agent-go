@@ -901,8 +901,8 @@ Treat skills as code:
   or write files in a workspace.
 - If you need tighter control, restrict `skill_run` using process-level
   env vars:
-  `TRPC_AGENT_SKILL_RUN_ALLOWED_COMMANDS` /
-  `TRPC_AGENT_SKILL_RUN_DENIED_COMMANDS`.
+  `COOL_AGENT_SKILL_RUN_ALLOWED_COMMANDS` /
+  `COOL_AGENT_SKILL_RUN_DENIED_COMMANDS`.
 - Only load skills from sources you trust.
 - When exposing OpenClaw through external channels (Telegram/webhooks),
   use allowlists/pairing and limit unsafe tools.

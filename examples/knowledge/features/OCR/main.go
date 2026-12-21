@@ -222,7 +222,7 @@ func search(ctx context.Context, kb *knowledge.BuiltinKnowledge, query string) e
 		// Display metadata.
 		metaParts := []string{}
 		for k, v := range doc.Document.Metadata {
-			if !strings.HasPrefix(k, "trpc_agent_go_") {
+			if !strings.HasPrefix(k, "cool_agent_go_") {
 				metaParts = append(metaParts, fmt.Sprintf("%s=%v", k, v))
 			}
 		}

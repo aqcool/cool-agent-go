@@ -33,7 +33,7 @@ func Test_search(t *testing.T) {
 	defer tools.Close()
 
 	res, err := tools.search(context.Background(), searchRequest{
-		Query: "trpc-agent-go",
+		Query: "cool-agent-go",
 	})
 	if err != nil {
 		t.Fatalf("failed to search: %v", err)
@@ -41,11 +41,11 @@ func Test_search(t *testing.T) {
 	if len(res.Items) != 10 {
 		t.Fatalf("expected 10 results, got %d", len(res.Items))
 	}
-	if res.Query != "trpc-agent-go" {
-		t.Fatalf("expected query to be 'trpc-agent-go', got '%s'", res.Query)
+	if res.Query != "cool-agent-go" {
+		t.Fatalf("expected query to be 'cool-agent-go', got '%s'", res.Query)
 	}
 	if res.Items[0].Desc !=
-		"trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go" {
+		"cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go" {
 		t.Fatalf("expected description to match, got '%s'", res.Items[0].Desc)
 	}
 }
@@ -67,7 +67,7 @@ func Test_search_with_options(t *testing.T) {
 	}
 
 	res, err := tools.search(context.Background(), searchRequest{
-		Query:  "trpc-agent-go",
+		Query:  "cool-agent-go",
 		Size:   10,
 		Offset: 1,
 		Lang:   "en",
@@ -78,8 +78,8 @@ func Test_search_with_options(t *testing.T) {
 	if len(res.Items) != 10 {
 		t.Fatalf("expected 10 results, got %d", len(res.Items))
 	}
-	if res.Query != "trpc-agent-go" {
-		t.Fatalf("expected query to be 'trpc-agent-go', got '%s'", res.Query)
+	if res.Query != "cool-agent-go" {
+		t.Fatalf("expected query to be 'cool-agent-go', got '%s'", res.Query)
 	}
 }
 
@@ -94,7 +94,7 @@ func Test_search_invalid_json(t *testing.T) {
 	defer tools.Close()
 
 	_, err = tools.search(context.Background(), searchRequest{
-		Query: "trpc-agent-go",
+		Query: "cool-agent-go",
 	})
 	if err == nil {
 		t.Fatalf("expected error, got nil")
@@ -114,15 +114,15 @@ func Test_search_invalid_page(t *testing.T) {
   "queries": {
     "request": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
+        "title": "Google Custom Search - cool-agent-go",
         "totalResults": "27700",
-        "searchTerms": "trpc-agent-go"
+        "searchTerms": "cool-agent-go"
       }
     ],
     "nextPage": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
-        "searchTerms": "trpc-agent-go"
+        "title": "Google Custom Search - cool-agent-go",
+        "searchTerms": "cool-agent-go"
       }
     ]
   },
@@ -136,10 +136,10 @@ func Test_search_invalid_page(t *testing.T) {
       "htmlTitle": "GitHub - trpc-group/\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e",
       "link": "https://github.com/trpc-group/trpc-agent-go",
       "displayLink": "github.com",
-      "snippet": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
+      "snippet": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
       "htmlSnippet": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github&nbsp;...",
       "formattedUrl": "https://github.com/trpc-group/trpc-agent-go",
-      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003etrpc-agent-go\u003c/b\u003e",
+      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003ecool-agent-go\u003c/b\u003e",
       "pagemap": []
     }
   ]
@@ -152,7 +152,7 @@ func Test_search_invalid_page(t *testing.T) {
 	}
 	defer tools.Close()
 	_, err = tools.search(context.Background(), searchRequest{
-		Query: "trpc-agent-go",
+		Query: "cool-agent-go",
 	})
 	if err == nil {
 		t.Fatalf("expected error, got nil")
@@ -172,15 +172,15 @@ func Test_search_with_description(t *testing.T) {
   "queries": {
     "request": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
+        "title": "Google Custom Search - cool-agent-go",
         "totalResults": "27700",
-        "searchTerms": "trpc-agent-go"
+        "searchTerms": "cool-agent-go"
       }
     ],
     "nextPage": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
-        "searchTerms": "trpc-agent-go"
+        "title": "Google Custom Search - cool-agent-go",
+        "searchTerms": "cool-agent-go"
       }
     ]
   },
@@ -194,15 +194,15 @@ func Test_search_with_description(t *testing.T) {
       "htmlTitle": "GitHub - trpc-group/\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e",
       "link": "https://github.com/trpc-group/trpc-agent-go",
       "displayLink": "github.com",
-      "snippet": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
+      "snippet": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
       "htmlSnippet": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github&nbsp;...",
       "formattedUrl": "https://github.com/trpc-group/trpc-agent-go",
-      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003etrpc-agent-go\u003c/b\u003e",
+      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003ecool-agent-go\u003c/b\u003e",
       "pagemap": {
         "metatags": [
           {
             "expected-hostname": "github.com",
-            "description": "trpc-agent-go description"
+            "description": "cool-agent-go description"
           }
         ]
       }
@@ -217,7 +217,7 @@ func Test_search_with_description(t *testing.T) {
 	}
 	defer tools.Close()
 	results, err := tools.search(context.Background(), searchRequest{
-		Query: "trpc-agent-go",
+		Query: "cool-agent-go",
 	})
 	if err != nil {
 		t.Fatalf("failed to search: %v", err)
@@ -225,8 +225,8 @@ func Test_search_with_description(t *testing.T) {
 	if len(results.Items) != 1 {
 		t.Fatalf("expected 1 result, got %d", len(results.Items))
 	}
-	if results.Items[0].Desc != "trpc-agent-go description" {
-		t.Fatalf("expected trpc-agent-go description, got %s", results.Items[0].Desc)
+	if results.Items[0].Desc != "cool-agent-go description" {
+		t.Fatalf("expected cool-agent-go description, got %s", results.Items[0].Desc)
 	}
 }
 
@@ -240,9 +240,9 @@ var (
   "queries": {
     "request": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
+        "title": "Google Custom Search - cool-agent-go",
         "totalResults": "27700",
-        "searchTerms": "trpc-agent-go",
+        "searchTerms": "cool-agent-go",
         "count": 10,
         "startIndex": 1,
         "inputEncoding": "utf8",
@@ -253,9 +253,9 @@ var (
     ],
     "nextPage": [
       {
-        "title": "Google Custom Search - trpc-agent-go",
+        "title": "Google Custom Search - cool-agent-go",
         "totalResults": "27700",
-        "searchTerms": "trpc-agent-go",
+        "searchTerms": "cool-agent-go",
         "count": 10,
         "startIndex": 11,
         "inputEncoding": "utf8",
@@ -281,10 +281,10 @@ var (
       "htmlTitle": "GitHub - trpc-group/\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e",
       "link": "https://github.com/trpc-group/trpc-agent-go",
       "displayLink": "github.com",
-      "snippet": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
+      "snippet": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github ...",
       "htmlSnippet": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. trpc-group.github&nbsp;...",
       "formattedUrl": "https://github.com/trpc-group/trpc-agent-go",
-      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003etrpc-agent-go\u003c/b\u003e",
+      "htmlFormattedUrl": "https://github.com/trpc-group/\u003cb\u003ecool-agent-go\u003c/b\u003e",
       "pagemap": {
         "cse_thumbnail": [
           {
@@ -296,7 +296,7 @@ var (
         "softwaresourcecode": [
           {
             "author": "trpc-group",
-            "name": "trpc-agent-go",
+            "name": "cool-agent-go",
             "text": "English | 中文 tRPC-Agent-Go 🚀 A powerful Go framework for building intelligent agent systems that transforms how you create AI applications. Build autonomous agents that think, remember,..."
           }
         ],
@@ -309,7 +309,7 @@ var (
             "release": "c35062240e0651f7fb6eaee6a254f7a143cc59cf",
             "html-safe-nonce": "37edfaca3993d500fbdb5c22665efd65982bf0dee6b01bebaf22f2b5076d6ed0",
             "expected-hostname": "github.com",
-            "og:description": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
+            "og:description": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
             "browser-errors-url": "https://api.github.com/_private/browser/errors",
             "octolytics-dimension-user_login": "trpc-group",
             "hostname": "github.com",
@@ -317,7 +317,7 @@ var (
             "route-pattern": "/:user_id/:repository",
             "octolytics-dimension-repository_id": "983515771",
             "octolytics-dimension-repository_network_root_now": "trpc-group/trpc-agent-go",
-            "og:image:alt": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
+            "og:image:alt": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
             "visitor-hmac": "8a7089e1f40fa616d5c47fe5b0aaae649354347021b419f2148bd92b5c10df2c",
             "turbo-cache-control": "no-preview",
             "request-id": "9331:93F12:591D28:749B7D:691785A0",
@@ -336,9 +336,9 @@ var (
             "visitor-payload": "eyJyZWZlcnJlciI6IiIsInJlcXVlc3RfaWQiOiI5MzMxOjkzRjEyOjU5MUQyODo3NDlCN0Q6NjkxNzg1QTAiLCJ2aXNpdG9yX2lkIjoiOTYwNjMyNDY2MTU4NjE4MDI0IiwicmVnaW9uX2VkZ2UiOiJpYWQiLCJyZWdpb25fcmVuZGVyIjoiaWFkIn0=",
             "github-keyboard-shortcuts": "repository,copilot",
             "fetch-nonce": "v2:7caf4741-a49a-030b-54c1-c197815a0df0",
-            "twitter:title": "GitHub - trpc-group/trpc-agent-go: trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
+            "twitter:title": "GitHub - trpc-group/trpc-agent-go: cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
             "og:type": "object",
-            "og:title": "GitHub - trpc-group/trpc-agent-go: trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
+            "og:title": "GitHub - trpc-group/trpc-agent-go: cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
             "og:image:height": "600",
             "route-action": "disambiguate",
             "analytics-location": "/\u003cuser-name\u003e/\u003crepo-name\u003e",
@@ -348,7 +348,7 @@ var (
             "ui-target": "full",
             "octolytics-dimension-repository_now": "trpc-group/trpc-agent-go",
             "viewport": "width=device-width",
-            "twitter:description": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
+            "twitter:description": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. - trpc-group/trpc-agent-go",
             "current-catalog-service-hash": "f3abb0cc802f3d7b95fc8762b94bdcb13bf39634c40c357301c4aa1d67a256fb",
             "og:url": "https://github.com/trpc-group/trpc-agent-go"
           }
@@ -366,7 +366,7 @@ var (
       "htmlTitle": "Is there a \u003cb\u003eGo\u003c/b\u003e project similar to rspc.dev or \u003cb\u003etRPC\u003c/b\u003e? : r/golang",
       "link": "https://www.reddit.com/r/golang/comments/1dxcdro/is_there_a_go_project_similar_to_rspcdev_or_trpc/",
       "displayLink": "www.reddit.com",
-      "snippet": "Jul 7, 2024 ... Push go deeper back in your stack and make your BFF typescript/trpc ... trpc-agent-go: a powerful Go Agent framework for building intelligent ...",
+      "snippet": "Jul 7, 2024 ... Push go deeper back in your stack and make your BFF typescript/trpc ... cool-agent-go: a powerful Go Agent framework for building intelligent ...",
       "htmlSnippet": "Jul 7, 2024 \u003cb\u003e...\u003c/b\u003e Push go deeper back in your stack and make your BFF typescript/trpc ... \u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e: a powerful Go Agent framework for building intelligent&nbsp;...",
       "formattedUrl": "https://www.reddit.com/.../is_there_a_go_project_similar_to_rspcdev_or_tr...",
       "htmlFormattedUrl": "https://www.reddit.com/.../is_there_a_go_project_similar_to_rspcdev_or_tr...",
@@ -402,7 +402,7 @@ var (
       "htmlTitle": "trpc-group/trpc-a2a-go: Go implementation for A2A ... - GitHub",
       "link": "https://github.com/trpc-group/trpc-a2a-go",
       "displayLink": "github.com",
-      "snippet": "trpc-agent-go : A powerful Go framework for building intelligent agent ... # Connect to a specific agent go run main.go --agent http://localhost:9000/ # ...",
+      "snippet": "cool-agent-go : A powerful Go framework for building intelligent agent ... # Connect to a specific agent go run main.go --agent http://localhost:9000/ # ...",
       "htmlSnippet": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e : A powerful Go framework for building intelligent agent ... # Connect to a specific agent go run main.go --agent http://localhost:9000/ #&nbsp;...",
       "formattedUrl": "https://github.com/trpc-group/trpc-a2a-go",
       "htmlFormattedUrl": "https://github.com/trpc-group/trpc-a2a-go",
@@ -411,7 +411,7 @@ var (
           {
             "author": "trpc-group",
             "name": "trpc-a2a-go",
-            "text": "tRPC-A2A-Go This is tRPC group's Go implementation of the A2A protocol, enabling different AI agents to discover and collaborate with each other. Related Projects tRPC AI ecosystem trpc-agent-go..."
+            "text": "tRPC-A2A-Go This is tRPC group's Go implementation of the A2A protocol, enabling different AI agents to discover and collaborate with each other. Related Projects tRPC AI ecosystem cool-agent-go..."
           }
         ],
         "metatags": [
@@ -476,14 +476,14 @@ var (
     },
     {
       "kind": "customsearch#result",
-      "title": "trpc-agent-go: a powerful Go Agent framework for building intelligent ...",
+      "title": "cool-agent-go: a powerful Go Agent framework for building intelligent ...",
       "htmlTitle": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e: a powerful Go Agent framework for building intelligent ...",
-      "link": "https://www.reddit.com/r/golang/comments/1n777b4/trpcagentgo_a_powerful_go_agent_framework_for/",
+      "link": "https://www.reddit.com/r/golang/comments/1n777b4/coolagentgo_a_powerful_go_agent_framework_for/",
       "displayLink": "www.reddit.com",
-      "snippet": "Sep 3, 2025 ... https://medium.com/@sandyskieschan/trpc-agent-go-a-powerful-go-framework-for-building-intelligent-agent-systems-ef7111f24ece.",
+      "snippet": "Sep 3, 2025 ... https://medium.com/@sandyskieschan/cool-agent-go-a-powerful-go-framework-for-building-intelligent-agent-systems-ef7111f24ece.",
       "htmlSnippet": "Sep 3, 2025 \u003cb\u003e...\u003c/b\u003e https://medium.com/@sandyskieschan/\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e-a-powerful-go-framework-for-building-intelligent-agent-systems-ef7111f24ece.",
-      "formattedUrl": "https://www.reddit.com/.../trpcagentgo_a_powerful_go_agent_framework_...",
-      "htmlFormattedUrl": "https://www.reddit.com/.../\u003cb\u003etrpcagentgo\u003c/b\u003e_a_powerful_go_agent_framework_...",
+      "formattedUrl": "https://www.reddit.com/.../coolagentgo_a_powerful_go_agent_framework_...",
+      "htmlFormattedUrl": "https://www.reddit.com/.../\u003cb\u003ecoolagentgo\u003c/b\u003e_a_powerful_go_agent_framework_...",
       "pagemap": {
         "metatags": [
           {
@@ -493,9 +493,9 @@ var (
             "og:type": "website",
             "og:image:alt": "An image containing a preview of the post",
             "twitter:card": "summary_large_image",
-            "twitter:title": "r/golang on Reddit: trpc-agent-go: a powerful Go Agent framework for building intelligent agent systems",
+            "twitter:title": "r/golang on Reddit: cool-agent-go: a powerful Go Agent framework for building intelligent agent systems",
             "og:site_name": "Reddit",
-            "og:title": "r/golang on Reddit: trpc-agent-go: a powerful Go Agent framework for building intelligent agent systems",
+            "og:title": "r/golang on Reddit: cool-agent-go: a powerful Go Agent framework for building intelligent agent systems",
             "og:image:height": "630",
             "msapplication-navbutton-color": "#000000",
             "og:description": "Posted by u/Last-Ad607 - 2 votes and 3 comments",
@@ -505,7 +505,7 @@ var (
             "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
             "apple-mobile-web-app-capable": "yes",
             "og:ttl": "600",
-            "og:url": "https://www.reddit.com/r/golang/comments/1n777b4/trpcagentgo_a_powerful_go_agent_framework_for/?seeker-session=true"
+            "og:url": "https://www.reddit.com/r/golang/comments/1n777b4/coolagentgo_a_powerful_go_agent_framework_for/?seeker-session=true"
           }
         ]
       }
@@ -516,7 +516,7 @@ var (
       "htmlTitle": "\u003cb\u003etrpc\u003c/b\u003e-group · GitHub",
       "link": "https://github.com/trpc-group",
       "displayLink": "github.com",
-      "snippet": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. ... Go implementation of the Model ...",
+      "snippet": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. ... Go implementation of the Model ...",
       "htmlSnippet": "\u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools. ... Go implementation of the Model&nbsp;...",
       "formattedUrl": "https://github.com/trpc-group",
       "htmlFormattedUrl": "https://github.com/trpc-group",
@@ -530,9 +530,9 @@ var (
         ],
         "code": [
           {
-            "name": "trpc-agent-go",
-            "description": "trpc-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
-            "coderepository": "trpc-agent-go",
+            "name": "cool-agent-go",
+            "description": "cool-agent-go is a powerful Go framework for building intelligent agent systems using large language models (LLMs) and tools.",
+            "coderepository": "cool-agent-go",
             "programminglanguage": "Go"
           },
           {
@@ -649,7 +649,7 @@ var (
       "htmlTitle": "[IDEA] \u003cb\u003etRPC\u003c/b\u003e Like framework for \u003cb\u003eGO\u003c/b\u003e : r/golang",
       "link": "https://www.reddit.com/r/golang/comments/1hoxmo4/idea_trpc_like_framework_for_go/",
       "displayLink": "www.reddit.com",
-      "snippet": "Dec 29, 2024 ... - trpc/go-server-emitter. - trpc/js-client-emitter ... trpc-agent-go: a powerful Go Agent framework for building intelligent agent systems.",
+      "snippet": "Dec 29, 2024 ... - trpc/go-server-emitter. - trpc/js-client-emitter ... cool-agent-go: a powerful Go Agent framework for building intelligent agent systems.",
       "htmlSnippet": "Dec 29, 2024 \u003cb\u003e...\u003c/b\u003e - trpc/go-server-emitter. - trpc/js-client-emitter ... \u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e: a powerful Go Agent framework for building intelligent agent systems.",
       "formattedUrl": "https://www.reddit.com/r/golang/.../idea_trpc_like_framework_for_go/",
       "htmlFormattedUrl": "https://www.reddit.com/r/golang/.../idea_trpc_like_framework_for_go/",
@@ -688,7 +688,7 @@ var (
       "snippet": "3 days ago ... Package inmemory provides an in-memory metric manager implementation.",
       "htmlSnippet": "3 days ago \u003cb\u003e...\u003c/b\u003e Package inmemory provides an in-memory metric manager implementation.",
       "formattedUrl": "https://pkg.go.dev/github.com/aqcool/cool-agent-go/evaluation/.../inmemor...",
-      "htmlFormattedUrl": "https://pkg.go.dev/trpc.group/trpc-go/\u003cb\u003etrpc-agent-go\u003c/b\u003e/evaluation/.../inmemor...",
+      "htmlFormattedUrl": "https://pkg.go.dev/trpc.group/trpc-go/\u003cb\u003ecool-agent-go\u003c/b\u003e/evaluation/.../inmemor...",
       "pagemap": {
         "metatags": [
           {
@@ -800,7 +800,7 @@ var (
       "htmlTitle": "Why our company replaced Golang+GraphQL with TypeScript+ ...",
       "link": "https://www.reddit.com/r/golang/comments/xp0dpc/why_our_company_replaced_golanggraphql_with/",
       "displayLink": "www.reddit.com",
-      "snippet": "Sep 27, 2022 ... trpc-agent-go: a powerful Go Agent framework for building intelligent agent systems ... Is there a Go project similar to rspc.dev or tRPC?",
+      "snippet": "Sep 27, 2022 ... cool-agent-go: a powerful Go Agent framework for building intelligent agent systems ... Is there a Go project similar to rspc.dev or tRPC?",
       "htmlSnippet": "Sep 27, 2022 \u003cb\u003e...\u003c/b\u003e \u003cb\u003etrpc\u003c/b\u003e-\u003cb\u003eagent\u003c/b\u003e-\u003cb\u003ego\u003c/b\u003e: a powerful Go Agent framework for building intelligent agent systems ... Is there a Go project similar to rspc.dev or tRPC?",
       "formattedUrl": "https://www.reddit.com/.../why_our_company_replaced_golanggraphql_wi...",
       "htmlFormattedUrl": "https://www.reddit.com/.../why_our_company_replaced_golanggraphql_wi...",

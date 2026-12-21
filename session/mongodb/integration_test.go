@@ -45,7 +45,7 @@ func newIntegrationService(t testing.TB, opts ...ServiceOpt) (context.Context, *
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	dbName := fmt.Sprintf("trpc_agent_go_mongodb_it_%d", time.Now().UnixNano())
+	dbName := fmt.Sprintf("cool_agent_go_mongodb_it_%d", time.Now().UnixNano())
 	cleanupClient, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
 	require.NoError(t, err)
 	database := cleanupClient.Database(dbName)

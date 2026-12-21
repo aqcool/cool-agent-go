@@ -43,14 +43,14 @@ type invokeAgentAttributes struct {
 func (a invokeAgentAttributes) toAttributes() []attribute.KeyValue {
 	attrs := []attribute.KeyValue{
 		attribute.String(semconvtrace.KeyGenAIOperationName, OperationInvokeAgent),
-		attribute.Bool(metrics.KeyTRPCAgentGoStream, a.Stream),
+		attribute.Bool(metrics.KeyCoolAgentGoStream, a.Stream),
 		attribute.String(semconvtrace.KeyGenAISystem, a.System),
 	}
 	if a.AppName != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoAppName, a.AppName))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoAppName, a.AppName))
 	}
 	if a.UserID != "" {
-		attrs = append(attrs, attribute.String(semconvtrace.KeyTRPCAgentGoUserID, a.UserID))
+		attrs = append(attrs, attribute.String(semconvtrace.KeyCoolAgentGoUserID, a.UserID))
 	}
 	if a.AgentName != "" {
 		attrs = append(attrs, attribute.String(semconvtrace.KeyGenAIAgentName, a.AgentName))
@@ -155,13 +155,13 @@ func (t *InvokeAgentTracker) RecordMetrics() func() {
 		// Record input token usage
 		if InvokeAgentMetricGenAIClientTokenUsage != nil {
 			InvokeAgentMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalPromptTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoInputTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoInputTokenType))...))
 		}
 
 		// Record output token usage
 		if InvokeAgentMetricGenAIClientTokenUsage != nil {
 			InvokeAgentMetricGenAIClientTokenUsage.Record(t.ctx, int64(t.totalCompletionTokens),
-				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyTRPCAgentGoOutputTokenType))...))
+				metric.WithAttributes(append(otelAttrs, attribute.String(semconvtrace.KeyGenAITokenType, metrics.KeyCoolAgentGoOutputTokenType))...))
 		}
 
 	}

@@ -76,7 +76,7 @@ kb := knowledge.New(
 | `WithURL(url)` | TcVector 服务端点 | - |
 | `WithUsername(username)` | 用户名 | - |
 | `WithPassword(password)` | 密码 | - |
-| `WithDatabase(database)` | 数据库名称 | `"trpc-agent-go"` |
+| `WithDatabase(database)` | 数据库名称 | `"cool-agent-go"` |
 | `WithCollection(collection)` | 集合名称 | `"documents"` |
 | `WithTCVectorInstance(name)` | 使用已注册的 TcVector 实例（优先级低于直接连接配置） | - |
 

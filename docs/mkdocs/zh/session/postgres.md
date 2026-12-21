@@ -22,7 +22,7 @@ PostgreSQL 存储适用于生产环境和需要复杂查询的应用，提供关
 | `WithPort(port int)` | `int` | `5432` | PostgreSQL 服务器端口 |
 | `WithUser(user string)` | `string` | `""` | 数据库用户名 |
 | `WithPassword(password string)` | `string` | `""` | 数据库密码 |
-| `WithDatabase(database string)` | `string` | `trpc-agent-go-pgsession` | 数据库名称 |
+| `WithDatabase(database string)` | `string` | `cool-agent-go-pgsession` | 数据库名称 |
 | `WithSSLMode(sslMode string)` | `string` | `disable` | SSL 模式，可选：`disable`、`require`、`verify-ca`、`verify-full` |
 | `WithPostgresInstance(name string)` | `string` | - | 使用预配置的 PostgreSQL 实例（优先级最低） |
 | `WithExtraOptions(extraOptions ...any)` | `[]any` | `nil` | 为 PostgreSQL 客户端设置额外选项 |

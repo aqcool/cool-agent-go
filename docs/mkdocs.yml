@@ -96,7 +96,7 @@ nav:
       - PromptIter: promptiter.md
   - Server:
     - Gateway: gateway.md
-    - tRPC-Agent API: trpcagent.md
+    - Cool-Agent API: coolagent.md
     - AG-UI:
       - Overview: agui/index.md
       - Real-Time Conversation Route: agui/chat.md
@@ -232,7 +232,7 @@ plugins:
                 - PromptIter: promptiter.md
             - 服务:
               - Gateway: gateway.md
-              - tRPC-Agent API: trpcagent.md
+              - Cool-Agent API: coolagent.md
               - AG-UI:
                 - 总览: agui/index.md
                 - 实时对话路由: agui/chat.md

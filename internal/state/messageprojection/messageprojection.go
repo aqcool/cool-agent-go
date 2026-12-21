@@ -9,7 +9,7 @@ import (
 	"github.com/aqcool/cool-agent-go/model"
 )
 
-const currentUserKey = "__trpc_agent_internal_projected_current_user_message__"
+const currentUserKey = "__cool_agent_internal_projected_current_user_message__"
 
 type currentUserProjection struct {
 	merged            model.Message

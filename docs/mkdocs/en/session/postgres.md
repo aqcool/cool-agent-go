@@ -22,7 +22,7 @@ PostgreSQL storage is suitable for production environments and applications requ
 | `WithPort(port int)` | `int` | `5432` | PostgreSQL server port |
 | `WithUser(user string)` | `string` | `""` | Database username |
 | `WithPassword(password string)` | `string` | `""` | Database password |
-| `WithDatabase(database string)` | `string` | `trpc-agent-go-pgsession` | Database name |
+| `WithDatabase(database string)` | `string` | `cool-agent-go-pgsession` | Database name |
 | `WithSSLMode(sslMode string)` | `string` | `disable` | SSL mode: `disable`, `require`, `verify-ca`, `verify-full` |
 | `WithPostgresInstance(name string)` | `string` | - | Use a pre-configured PostgreSQL instance (lowest priority) |
 | `WithExtraOptions(extraOptions ...any)` | `[]any` | `nil` | Extra options for the PostgreSQL client |

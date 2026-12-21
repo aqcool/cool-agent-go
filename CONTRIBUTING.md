@@ -52,19 +52,11 @@ High-level design should be settled in an issue or proposal. Code review should
 verify and refine an agreed design, not become the first place where the design
 is considered.
 
-For larger change proposals, see
-[Proposing Changes to tRPC](https://github.com/trpc-group/trpc/tree/main/proposal).
-
 ## Contributing code
 
 Follow the
 [GitHub flow](https://docs.github.com/en/get-started/quickstart/github-flow)
 and submit changes through a pull request.
-
-First-time contributors must sign the
-[Tencent Contributor License Agreement](https://github.com/trpc-group/cla-database/blob/main/Tencent-Contributor-License-Agreement.md).
-The pull request Conversation tab will provide signing instructions when
-required.
 
 ### Language
 
@@ -273,7 +265,7 @@ Both incremental commits and rebasing with a force-push are accepted. Keep the
 pull request description synchronized with the final outcome and any important
 review context.
 
-## Copyright headers
+## Copyright and licensing
 
 Source files do not list individual author names or per-file copyright headers.
 Contributor information is preserved in project history, and licensing and

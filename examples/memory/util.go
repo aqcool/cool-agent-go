@@ -291,7 +291,7 @@ func newRedisMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 //   - PG_PORT: PostgreSQL port (default: 5432)
 //   - PG_USER: PostgreSQL user (default: postgres)
 //   - PG_PASSWORD: PostgreSQL password (default: empty)
-//   - PG_DATABASE: PostgreSQL database (default: trpc-agent-go-pgmemory)
+//   - PG_DATABASE: PostgreSQL database (default: cool-agent-go-pgmemory)
 func newPostgresMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	host := GetEnvOrDefault("PG_HOST", "localhost")
 	portStr := GetEnvOrDefault("PG_PORT", "5432")
@@ -303,7 +303,7 @@ func newPostgresMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	}
 	user := GetEnvOrDefault("PG_USER", "postgres")
 	password := GetEnvOrDefault("PG_PASSWORD", "")
-	database := GetEnvOrDefault("PG_DATABASE", "trpc-agent-go-pgmemory")
+	database := GetEnvOrDefault("PG_DATABASE", "cool-agent-go-pgmemory")
 
 	opts := []memorypostgres.ServiceOpt{
 		memorypostgres.WithHost(host),
@@ -341,7 +341,7 @@ func newPostgresMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 //   - PGVECTOR_PORT: PostgreSQL port (default: 5432)
 //   - PGVECTOR_USER: PostgreSQL user (default: postgres)
 //   - PGVECTOR_PASSWORD: PostgreSQL password (default: empty)
-//   - PGVECTOR_DATABASE: PostgreSQL database (default: trpc-agent-go-pgmemory)
+//   - PGVECTOR_DATABASE: PostgreSQL database (default: cool-agent-go-pgmemory)
 //   - PGVECTOR_EMBEDDER_MODEL: Embedder model name (default: text-embedding-3-small)
 func newPGVectorMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	host := GetEnvOrDefault("PGVECTOR_HOST", "localhost")
@@ -354,7 +354,7 @@ func newPGVectorMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	}
 	user := GetEnvOrDefault("PGVECTOR_USER", "postgres")
 	password := GetEnvOrDefault("PGVECTOR_PASSWORD", "")
-	database := GetEnvOrDefault("PGVECTOR_DATABASE", "trpc-agent-go-pgmemory")
+	database := GetEnvOrDefault("PGVECTOR_DATABASE", "cool-agent-go-pgmemory")
 	embedderModel := GetEnvOrDefault("PGVECTOR_EMBEDDER_MODEL", "text-embedding-3-small")
 
 	// Create embedder - for simplicity, we'll use OpenAI embedder
@@ -454,13 +454,13 @@ func chromaAutoMemoryOptions(cfg MemoryServiceConfig) []memorychromadb.ServiceOp
 //   - MYSQL_PORT: MySQL port (default: 3306)
 //   - MYSQL_USER: MySQL user (default: root)
 //   - MYSQL_PASSWORD: MySQL password (default: empty)
-//   - MYSQL_DATABASE: MySQL database (default: trpc_agent_go)
+//   - MYSQL_DATABASE: MySQL database (default: cool_agent_go)
 func newMySQLMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	host := GetEnvOrDefault("MYSQL_HOST", "localhost")
 	port := GetEnvOrDefault("MYSQL_PORT", "3306")
 	user := GetEnvOrDefault("MYSQL_USER", "root")
 	password := GetEnvOrDefault("MYSQL_PASSWORD", "")
-	database := GetEnvOrDefault("MYSQL_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("MYSQL_DATABASE", "cool_agent_go")
 
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",
 		user, password, host, port, database)
@@ -497,14 +497,14 @@ func newMySQLMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 //   - MYSQLVEC_PORT: MySQL port (default: 3306)
 //   - MYSQLVEC_USER: MySQL user (default: root)
 //   - MYSQLVEC_PASSWORD: MySQL password (default: empty)
-//   - MYSQLVEC_DATABASE: MySQL database (default: trpc_agent_go)
+//   - MYSQLVEC_DATABASE: MySQL database (default: cool_agent_go)
 //   - MYSQLVEC_EMBEDDER_MODEL: Embedder model name (default: text-embedding-3-small)
 func newMySQLVecMemoryService(cfg MemoryServiceConfig) (memory.Service, error) {
 	host := GetEnvOrDefault("MYSQLVEC_HOST", "localhost")
 	port := GetEnvOrDefault("MYSQLVEC_PORT", "3306")
 	user := GetEnvOrDefault("MYSQLVEC_USER", "root")
 	password := GetEnvOrDefault("MYSQLVEC_PASSWORD", "")
-	database := GetEnvOrDefault("MYSQLVEC_DATABASE", "trpc_agent_go")
+	database := GetEnvOrDefault("MYSQLVEC_DATABASE", "cool_agent_go")
 	embedderModel := GetEnvOrDefault("MYSQLVEC_EMBEDDER_MODEL", "text-embedding-3-small")
 
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",
@@ -608,13 +608,13 @@ func PrintMemoryInfo(memoryType MemoryType, softDelete bool) {
 	case MemoryPostgres:
 		host := GetEnvOrDefault("PG_HOST", "localhost")
 		port := GetEnvOrDefault("PG_PORT", "5432")
-		database := GetEnvOrDefault("PG_DATABASE", "trpc-agent-go-pgmemory")
+		database := GetEnvOrDefault("PG_DATABASE", "cool-agent-go-pgmemory")
 		fmt.Printf("PostgreSQL: %s:%s/%s\n", host, port, database)
 		fmt.Printf("Soft delete: %t\n", softDelete)
 	case MemoryPGVector:
 		host := GetEnvOrDefault("PGVECTOR_HOST", "localhost")
 		port := GetEnvOrDefault("PGVECTOR_PORT", "5432")
-		database := GetEnvOrDefault("PGVECTOR_DATABASE", "trpc-agent-go-pgmemory")
+		database := GetEnvOrDefault("PGVECTOR_DATABASE", "cool-agent-go-pgmemory")
 		embedderModel := GetEnvOrDefault(
 			"PGVECTOR_EMBEDDER_MODEL",
 			"text-embedding-3-small",
@@ -635,13 +635,13 @@ func PrintMemoryInfo(memoryType MemoryType, softDelete bool) {
 	case MemoryMySQL:
 		host := GetEnvOrDefault("MYSQL_HOST", "localhost")
 		port := GetEnvOrDefault("MYSQL_PORT", "3306")
-		database := GetEnvOrDefault("MYSQL_DATABASE", "trpc_agent_go")
+		database := GetEnvOrDefault("MYSQL_DATABASE", "cool_agent_go")
 		fmt.Printf("MySQL: %s:%s/%s\n", host, port, database)
 		fmt.Printf("Soft delete: %t\n", softDelete)
 	case MemoryMySQLVec:
 		host := GetEnvOrDefault("MYSQLVEC_HOST", "localhost")
 		port := GetEnvOrDefault("MYSQLVEC_PORT", "3306")
-		database := GetEnvOrDefault("MYSQLVEC_DATABASE", "trpc_agent_go")
+		database := GetEnvOrDefault("MYSQLVEC_DATABASE", "cool_agent_go")
 		embedderModel := GetEnvOrDefault(
 			"MYSQLVEC_EMBEDDER_MODEL",
 			"text-embedding-3-small",

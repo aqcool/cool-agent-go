@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	envName := "TRPC_AGENT_MCPBROKER_TEST_ENV"
+	envName := "COOL_AGENT_MCPBROKER_TEST_ENV"
 	if len(os.Args) > 1 {
 		envName = os.Args[1]
 	}

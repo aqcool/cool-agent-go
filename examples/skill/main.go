@@ -165,7 +165,7 @@ func canImportWhisperWithPython() bool {
 	return c.Run() == nil
 }
 
-const envGAIADebugModel = "TRPC_AGENT_GAIA_DEBUG_MODEL"
+const envGAIADebugModel = "COOL_AGENT_GAIA_DEBUG_MODEL"
 
 func buildModelDebugCallbacks() *model.Callbacks {
 	callbacks := model.NewCallbacks()

@@ -5333,7 +5333,7 @@ func TestRunUsesCanonicalToolCallIDFromInstalledPlugin(t *testing.T) {
 	require.Equal(t, startID, endID)
 	require.Equal(t, startID, resultID)
 	require.NotEqual(t, "call-1", startID)
-	require.Contains(t, startID, "trpc-agent-go-toolcall:")
+	require.Contains(t, startID, "cool-agent-go-toolcall:")
 }
 
 func TestRunEmitsToolResultsAsEachParallelCallCompletes(t *testing.T) {
@@ -5477,7 +5477,7 @@ firstResultReceived:
 }
 
 func TestRunGraphToolMetadataUsesCanonicalToolCallID(t *testing.T) {
-	const canonicalToolCallID = "trpc-agent-go-toolcall:inv-1:rsp-1:call-1:c0:t0"
+	const canonicalToolCallID = "cool-agent-go-toolcall:inv-1:rsp-1:call-1:c0:t0"
 	rawToolMeta, err := json.Marshal(graph.ToolExecutionMetadata{
 		ResponseID: "assistant-1",
 		ToolName:   "echo",

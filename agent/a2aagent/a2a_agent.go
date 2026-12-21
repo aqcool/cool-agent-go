@@ -42,7 +42,7 @@ const (
 	defaultStreamingChannelSize          = 1024
 	defaultNonStreamingChannelSize       = 10
 	defaultUserIDHeader                  = "X-User-ID"
-	anonymousUserIDCookieName            = "trpc_agent_a2a_anon"
+	anonymousUserIDCookieName            = "cool_agent_a2a_anon"
 	anonymousUserIDPrefix                = "A2A_ANONYMOUS_"
 	anonymousUserIDScopeSeparator        = "_"
 	anonymousUserIDCookieStateKeyPrefix  = "trpc.agent.a2a.anonymous_user_id_cookie."

@@ -151,7 +151,7 @@ func TestParseUpgradePaths(t *testing.T) {
 		t,
 		filepath.Join(
 			home,
-			".trpc-agent-go-github",
+			".cool-agent-go",
 			"openclaw",
 			"openclaw.yaml",
 		),
@@ -159,7 +159,7 @@ func TestParseUpgradePaths(t *testing.T) {
 	)
 	require.Equal(
 		t,
-		filepath.Join(home, ".trpc-agent-go-github", "openclaw"),
+		filepath.Join(home, ".cool-agent-go", "openclaw"),
 		paths.StateDir,
 	)
 }
@@ -343,7 +343,7 @@ func TestResolveUpgradeStateDirIgnoresRelativeConfigStateDir(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(
 		t,
-		filepath.Join(home, ".trpc-agent-go-github", "openclaw"),
+		filepath.Join(home, ".cool-agent-go", "openclaw"),
 		stateDir,
 	)
 }

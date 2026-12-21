@@ -314,11 +314,11 @@ func (t workflowCodePrintingTool) StreamableCall(
 	return streamable.StreamableCall(ctx, raw)
 }
 
-func (t workflowCodePrintingTool) TRPCAgentGoStructuredStreamErrorsOptIn() bool {
+func (t workflowCodePrintingTool) CoolAgentGoStructuredStreamErrorsOptIn() bool {
 	structured, ok := t.inner.(interface {
-		TRPCAgentGoStructuredStreamErrorsOptIn() bool
+		CoolAgentGoStructuredStreamErrorsOptIn() bool
 	})
-	return ok && structured.TRPCAgentGoStructuredStreamErrorsOptIn()
+	return ok && structured.CoolAgentGoStructuredStreamErrorsOptIn()
 }
 
 func (t workflowCodePrintingTool) printWorkflowCode(raw []byte) {

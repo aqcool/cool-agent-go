@@ -14,7 +14,7 @@ import (
 
 const (
 	// Default collection name
-	defaultCollectionName = "trpc_agent_documents"
+	defaultCollectionName = "cool_agent_documents"
 	// Default vector dimension
 	defaultVectorDimension = 1536
 	// Batch processing constants

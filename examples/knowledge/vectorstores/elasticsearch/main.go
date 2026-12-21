@@ -8,7 +8,7 @@
 //   - ELASTICSEARCH_USERNAME: (Optional) Elasticsearch username
 //   - ELASTICSEARCH_PASSWORD: (Optional) Elasticsearch password
 //   - ELASTICSEARCH_API_KEY: (Optional) Elasticsearch API key (alternative to username/password)
-//   - ELASTICSEARCH_INDEX_NAME: (Optional) Index name, defaults to trpc_agent_go
+//   - ELASTICSEARCH_INDEX_NAME: (Optional) Index name, defaults to cool_agent_go
 //   - ELASTICSEARCH_VERSION: (Optional) Elasticsearch version (v7, v8, v9), defaults to v9
 //
 // Example usage:
@@ -50,7 +50,7 @@ var (
 	hosts     = util.GetEnvOrDefault("ELASTICSEARCH_HOSTS", "http://localhost:9200")
 	username  = util.GetEnvOrDefault("ELASTICSEARCH_USERNAME", "")
 	password  = util.GetEnvOrDefault("ELASTICSEARCH_PASSWORD", "")
-	indexName = util.GetEnvOrDefault("ELASTICSEARCH_INDEX_NAME", "trpc_agent_go")
+	indexName = util.GetEnvOrDefault("ELASTICSEARCH_INDEX_NAME", "cool_agent_go")
 	version   = util.GetEnvOrDefault("ELASTICSEARCH_VERSION", "v9")
 )
 

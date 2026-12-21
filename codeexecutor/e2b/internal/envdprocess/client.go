@@ -571,7 +571,7 @@ func newRunTag() (string, error) {
 	if _, err := rand.Read(random[:]); err != nil {
 		return "", fmt.Errorf("envd process: generate cleanup tag: %w", err)
 	}
-	return "trpc-agent-go-run-" + hex.EncodeToString(random[:]), nil
+	return "cool-agent-go-run-" + hex.EncodeToString(random[:]), nil
 }
 
 func (c *Client) addHeaders(target http.Header) {

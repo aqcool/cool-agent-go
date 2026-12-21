@@ -97,12 +97,12 @@ defer runner.Close()
 | `PG_PORT`                 | PostgreSQL port              | `5432`                   |
 | `PG_USER`                 | PostgreSQL user              | `postgres`               |
 | `PG_PASSWORD`             | PostgreSQL password          | ``                       |
-| `PG_DATABASE`             | PostgreSQL database name     | `trpc-agent-go-pgmemory` |
+| `PG_DATABASE`             | PostgreSQL database name     | `cool-agent-go-pgmemory` |
 | `PGVECTOR_HOST`           | pgvector PostgreSQL host     | `localhost`              |
 | `PGVECTOR_PORT`           | pgvector PostgreSQL port     | `5432`                   |
 | `PGVECTOR_USER`           | pgvector PostgreSQL user     | `postgres`               |
 | `PGVECTOR_PASSWORD`       | pgvector PostgreSQL password | ``                       |
-| `PGVECTOR_DATABASE`       | pgvector PostgreSQL database | `trpc-agent-go-pgmemory` |
+| `PGVECTOR_DATABASE`       | pgvector PostgreSQL database | `cool-agent-go-pgmemory` |
 | `PGVECTOR_EMBEDDER_MODEL` | pgvector embedder model      | `text-embedding-3-small` |
 | `CHROMA_BASE_URL`         | ChromaDB REST base URL       | `http://localhost:8000`  |
 | `CHROMA_API_KEY`          | ChromaDB API key             | ``                       |
@@ -115,12 +115,12 @@ defer runner.Close()
 | `MYSQL_PORT`              | MySQL port                   | `3306`                   |
 | `MYSQL_USER`              | MySQL user                   | `root`                   |
 | `MYSQL_PASSWORD`          | MySQL password               | ``                       |
-| `MYSQL_DATABASE`          | MySQL database name          | `trpc_agent_go`          |
+| `MYSQL_DATABASE`          | MySQL database name          | `cool_agent_go`          |
 | `MYSQLVEC_HOST`           | MySQL Vector host            | `localhost`              |
 | `MYSQLVEC_PORT`           | MySQL Vector port            | `3306`                   |
 | `MYSQLVEC_USER`           | MySQL Vector user            | `root`                   |
 | `MYSQLVEC_PASSWORD`       | MySQL Vector password        | ``                       |
-| `MYSQLVEC_DATABASE`       | MySQL Vector database name   | `trpc_agent_go`          |
+| `MYSQLVEC_DATABASE`       | MySQL Vector database name   | `cool_agent_go`          |
 | `MYSQLVEC_EMBEDDER_MODEL` | MySQL Vector embedder model  | `text-embedding-3-small` |
 
 ### Embedding Environment Variables (Optional)
@@ -208,7 +208,7 @@ export MYSQL_HOST=localhost
 export MYSQL_PORT=3306
 export MYSQL_USER=root
 export MYSQL_PASSWORD=password
-export MYSQL_DATABASE=trpc_agent_go
+export MYSQL_DATABASE=cool_agent_go
 go run main.go -memory mysql
 
 # PostgreSQL memory service (using environment variables)
@@ -216,7 +216,7 @@ export PG_HOST=localhost
 export PG_PORT=5432
 export PG_USER=postgres
 export PG_PASSWORD=""
-export PG_DATABASE=trpc-agent-go-pgmemory
+export PG_DATABASE=cool-agent-go-pgmemory
 go run main.go -memory postgres
 
 # pgvector memory service (using environment variables)
@@ -224,7 +224,7 @@ export PGVECTOR_HOST=localhost
 export PGVECTOR_PORT=5432
 export PGVECTOR_USER=postgres
 export PGVECTOR_PASSWORD=""
-export PGVECTOR_DATABASE=trpc-agent-go-pgmemory
+export PGVECTOR_DATABASE=cool-agent-go-pgmemory
 export PGVECTOR_EMBEDDER_MODEL=text-embedding-3-small
 go run main.go -memory pgvector
 

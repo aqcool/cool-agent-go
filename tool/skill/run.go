@@ -108,8 +108,8 @@ func NewRunTool(
 	return rt
 }
 
-const envAllowedCommands = "TRPC_AGENT_SKILL_RUN_ALLOWED_COMMANDS"
-const envDeniedCommands = "TRPC_AGENT_SKILL_RUN_DENIED_COMMANDS"
+const envAllowedCommands = "COOL_AGENT_SKILL_RUN_ALLOWED_COMMANDS"
+const envDeniedCommands = "COOL_AGENT_SKILL_RUN_DENIED_COMMANDS"
 
 const defaultSkillRunTimeout = 5 * time.Minute
 

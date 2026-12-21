@@ -625,9 +625,9 @@ func TestServiceHandlerRendersOverview(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, rr.Code)
 	body := rr.Body.String()
-	require.Contains(t, body, "TRPC-CLAW admin")
-	require.Contains(t, body, "TRPC-CLAW")
-	require.Contains(t, body, "trpc-claw")
+	require.Contains(t, body, "OPENCLAW admin")
+	require.Contains(t, body, "OPENCLAW")
+	require.Contains(t, body, "openclaw")
 	require.Contains(t, body, `href="skills"`)
 	require.Contains(t, body, `action="api/cron/jobs/clear"`)
 	require.Contains(t, body, "127.0.0.1:8080")
@@ -2040,7 +2040,7 @@ func TestService_IdentityPageAndActions(t *testing.T) {
 			Enabled:        true,
 			ConfiguredName: "Claw",
 			EffectiveName:  "Claw",
-			RuntimeProduct: "trpc-claw",
+			RuntimeProduct: "openclaw",
 			SourcePath:     "/tmp/IDENTITY.md",
 		},
 	}
@@ -2052,7 +2052,7 @@ func TestService_IdentityPageAndActions(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Contains(t, rec.Body.String(), "Default Name")
 	require.Contains(t, rec.Body.String(), "How Naming Works")
-	require.Contains(t, rec.Body.String(), "trpc-claw")
+	require.Contains(t, rec.Body.String(), "openclaw")
 	require.Contains(t, rec.Body.String(), "/api/identity")
 	require.Contains(t, rec.Body.String(), "Refresh page")
 	require.NotContains(
@@ -2096,7 +2096,7 @@ func TestService_IdentityPageShowsChatOverrides(t *testing.T) {
 			Enabled:        true,
 			ConfiguredName: "Claw",
 			EffectiveName:  "Claw",
-			RuntimeProduct: "trpc-claw",
+			RuntimeProduct: "openclaw",
 			SourcePath:     "/tmp/IDENTITY.md",
 		},
 	}
@@ -2144,7 +2144,7 @@ func TestService_IdentityPageShowsChatsError(t *testing.T) {
 			Enabled:        true,
 			ConfiguredName: "Claw",
 			EffectiveName:  "Claw",
-			RuntimeProduct: "trpc-claw",
+			RuntimeProduct: "openclaw",
 			SourcePath:     "/tmp/IDENTITY.md",
 		},
 	}
@@ -2181,7 +2181,7 @@ func TestService_IdentityPageClearAction(t *testing.T) {
 			Enabled:        true,
 			ConfiguredName: "Claw",
 			EffectiveName:  "Claw",
-			RuntimeProduct: "trpc-claw",
+			RuntimeProduct: "openclaw",
 			SourcePath:     "/tmp/IDENTITY.md",
 		},
 	}
@@ -2309,7 +2309,7 @@ func TestService_ChatsPageAndJSON(t *testing.T) {
 		status: IdentityStatus{
 			Enabled:        true,
 			EffectiveName:  "Claw",
-			RuntimeProduct: "trpc-claw",
+			RuntimeProduct: "openclaw",
 		},
 	}
 	svc := New(Config{

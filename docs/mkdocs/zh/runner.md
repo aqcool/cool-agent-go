@@ -1944,23 +1944,23 @@ bestOfNOpt, err := bestofn.NewRunnerOption(
 
 ## 远程 tRPC-Agent Runner
 
-`runner/trpcagent` 用于把一次 `Runner.Run` 调用转成 [tRPC-Agent API](trpcagent.md) HTTP 请求。它适合平台和业务 Agent 服务分离的场景：业务服务用 `server/trpcagent` 暴露真实 Agent，平台侧用 `runner/trpcagent` 像普通 Runner 一样发起运行。
+`runner/coolagent` 用于把一次 `Runner.Run` 调用转成 [Cool-Agent API](coolagent.md) HTTP 请求。它适合平台和业务 Agent 服务分离的场景：业务服务用 `server/coolagent` 暴露真实 Agent，平台侧用 `runner/coolagent` 像普通 Runner 一样发起运行。
 
-用户服务侧先暴露 [tRPC-Agent API](trpcagent.md)：
+用户服务侧先暴露 [Cool-Agent API](coolagent.md)：
 
 ```go
 import (
 	"github.com/aqcool/cool-agent-go/runner"
-	"github.com/aqcool/cool-agent-go/server/trpcagent"
+	"github.com/aqcool/cool-agent-go/server/coolagent"
 )
 
 agentRunner := runner.NewRunner(appName, agent)
 defer agentRunner.Close()
 
-server, err := trpcagent.New(
-	trpcagent.WithAppName(appName),
-	trpcagent.WithAgent(agent),
-	trpcagent.WithRunner(agentRunner),
+server, err := coolagent.New(
+	coolagent.WithAppName(appName),
+	coolagent.WithAgent(agent),
+	coolagent.WithRunner(agentRunner),
 )
 if err != nil {
 	return err
@@ -1973,12 +1973,12 @@ http.ListenAndServe(":8080", server.Handler())
 ```go
 import (
 	"github.com/aqcool/cool-agent-go/model"
-	trpcagentrunner "github.com/aqcool/cool-agent-go/runner/trpcagent"
+	coolagentrunner "github.com/aqcool/cool-agent-go/runner/coolagent"
 )
 
-remoteRunner, err := trpcagentrunner.New(
+remoteRunner, err := coolagentrunner.New(
 	"calculator",
-	trpcagentrunner.WithTarget("http://127.0.0.1:8080"),
+	coolagentrunner.WithTarget("http://127.0.0.1:8080"),
 )
 if err != nil {
 	return err
@@ -2002,7 +2002,7 @@ if err != nil {
 }
 ```
 
-默认路径为 `/trpc-agent/v1/apps/{appName}`。`Describe` 请求远端 structure，`Run` 请求远端 runs 接口并恢复为框架标准 `event.Event` 流。更多完整代码可参考 `examples/trpcagent`。
+默认路径为 `/cool-agent/v1/apps/{appName}`。`Describe` 请求远端 structure，`Run` 请求远端 runs 接口并恢复为框架标准 `event.Event` 流。更多完整代码可参考 `examples/coolagent`。
 
 ## ExecutionTrace 默认策略（显式开启）
 

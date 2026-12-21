@@ -38,8 +38,8 @@ const (
 // deployments that prefer configuration via env over code. Values
 // are split by SplitList: comma- or whitespace-separated entries.
 const (
-	envWorkspaceExecAllowedCommands = "TRPC_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS"
-	envWorkspaceExecDeniedCommands  = "TRPC_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS"
+	envWorkspaceExecAllowedCommands = "COOL_AGENT_WORKSPACE_EXEC_ALLOWED_COMMANDS"
+	envWorkspaceExecDeniedCommands  = "COOL_AGENT_WORKSPACE_EXEC_DENIED_COMMANDS"
 )
 
 // ExecTool executes shell commands in the shared executor workspace.

@@ -1,4 +1,4 @@
-"""tRPC-Agent HTTP protocol payloads for the ADK PromptIter server."""
+"""Cool-Agent HTTP protocol payloads for the ADK PromptIter server."""
 
 from __future__ import annotations
 

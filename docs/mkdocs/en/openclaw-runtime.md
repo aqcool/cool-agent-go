@@ -112,7 +112,7 @@ built-in `mock` model. So the very first launch does not need model
 credentials or Telegram credentials.
 
 The installer keeps the GitHub build's config and state under
-`~/.trpc-agent-go-github/openclaw` by default.
+`~/.cool-agent-go/openclaw` by default.
 
 If `openclaw` is not found after install, run the PATH commands printed
 by the installer. For bash, the persistent form is:
@@ -614,14 +614,14 @@ session:
   summary:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/sessions.sqlite"
+    path: "${HOME}/.cool-agent-go/openclaw/sessions.sqlite"
 
 memory:
   backend: "sqlite"
   auto:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/memories.db"
+    path: "${HOME}/.cool-agent-go/openclaw/memories.db"
 ```
 
 The meaning of this split is simple:

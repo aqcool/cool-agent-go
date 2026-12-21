@@ -4275,7 +4275,7 @@ func marshalJSONNoHTMLEscape(v any) ([]byte, error) {
 }
 
 type structuredStreamErrorOptIn interface {
-	TRPCAgentGoStructuredStreamErrorsOptIn() bool
+	CoolAgentGoStructuredStreamErrorsOptIn() bool
 }
 
 func streamableToolCallContext(
@@ -4294,7 +4294,7 @@ func shouldRequestStructuredStreamErrors(tl tool.StreamableTool) bool {
 		return false
 	}
 	pref, ok := itool.ResolveSemantic(tl).(structuredStreamErrorOptIn)
-	return ok && pref.TRPCAgentGoStructuredStreamErrorsOptIn()
+	return ok && pref.CoolAgentGoStructuredStreamErrorsOptIn()
 }
 
 func innerTextModeForTool(tl tool.StreamableTool) tool.InnerTextMode {

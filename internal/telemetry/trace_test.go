@@ -733,7 +733,7 @@ func TestTraceAfterInvokeAgent_NilPaths(t *testing.T) {
 				require.True(t, hasAttr(span.attrs, semconvtrace.KeyGenAIUsageOutputTokens, int64(tt.tokenUsage.CompletionTokens)))
 			}
 			if tt.timeToFirstToken > 0 {
-				require.True(t, hasAttr(span.attrs, semconvtrace.KeyTRPCAgentGoClientTimeToFirstToken, tt.timeToFirstToken.Seconds()))
+				require.True(t, hasAttr(span.attrs, semconvtrace.KeyCoolAgentGoClientTimeToFirstToken, tt.timeToFirstToken.Seconds()))
 			}
 		})
 	}
@@ -789,7 +789,7 @@ func TestTraceChat_WithTimeToFirstToken(t *testing.T) {
 		TimeToFirstToken: 100 * time.Millisecond,
 	})
 
-	require.True(t, hasAttr(span.attrs, semconvtrace.KeyTRPCAgentGoClientTimeToFirstToken, 0.1))
+	require.True(t, hasAttr(span.attrs, semconvtrace.KeyCoolAgentGoClientTimeToFirstToken, 0.1))
 }
 
 func TestTraceChat_WithTaskType(t *testing.T) {

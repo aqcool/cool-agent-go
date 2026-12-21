@@ -1069,7 +1069,7 @@ func copyHeaders(target, source http.Header) {
 }
 
 func integrationTag(purpose string) string {
-	return fmt.Sprintf("trpc-agent-go-it-%s-%d", purpose, time.Now().UnixNano())
+	return fmt.Sprintf("cool-agent-go-it-%s-%d", purpose, time.Now().UnixNano())
 }
 
 func receiveStartPID(

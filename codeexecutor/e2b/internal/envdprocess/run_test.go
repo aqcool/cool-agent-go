@@ -1277,7 +1277,7 @@ func TestRunCancellationBeforeStartEventRetriesTagCleanup(t *testing.T) {
 		req *connect.Request[process.StartRequest],
 		_ *connect.ServerStream[process.StartResponse],
 	) error {
-		assert.Regexp(t, `^trpc-agent-go-run-[0-9a-f]{32}$`, req.Msg.GetTag())
+		assert.Regexp(t, `^cool-agent-go-run-[0-9a-f]{32}$`, req.Msg.GetTag())
 		registered <- struct{}{}
 		<-ctx.Done()
 		return ctx.Err()

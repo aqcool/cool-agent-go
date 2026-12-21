@@ -8,9 +8,9 @@ import (
 	istructure "github.com/aqcool/cool-agent-go/internal/structure"
 )
 
-const memberTraceRootConfigsKey = "__trpc_agent_internal_team_member_trace_root__"
+const memberTraceRootConfigsKey = "__cool_agent_internal_team_member_trace_root__"
 
-const memberSurfaceRootStateKey = "__trpc_agent_internal_team_member_surface_root_state__"
+const memberSurfaceRootStateKey = "__cool_agent_internal_team_member_surface_root_state__"
 
 type memberMountContextKey struct{}
 

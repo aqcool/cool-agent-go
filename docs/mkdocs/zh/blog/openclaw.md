@@ -29,9 +29,9 @@ curl -fsSL \
 安装完成后，默认会得到：
 
 - 主命令：`openclaw`
-- 默认主配置：`~/.trpc-agent-go-github/openclaw/openclaw.yaml`
+- 默认主配置：`~/.cool-agent-go/openclaw/openclaw.yaml`
 - 默认模板：`stdin`
-- 默认配置目录：`~/.trpc-agent-go-github/openclaw/`
+- 默认配置目录：`~/.cool-agent-go/openclaw/`
 
 如果你只是想先在本地终端体验内置 `mock` 模型，可以显式切到 `stdin` profile：
 
@@ -86,7 +86,7 @@ curl -fsSL \
 
 默认安装 profile 是 `stdin`，它使用的是内置 `mock` 模型。所以第一次启动时既不需要模型密钥，也不需要 Telegram 这类消息入口凭据。
 
-安装脚本默认会把 GitHub 版本的配置和状态目录写到 `~/.trpc-agent-go-github/openclaw`。
+安装脚本默认会把 GitHub 版本的配置和状态目录写到 `~/.cool-agent-go/openclaw`。
 
 如果安装后还找不到 `openclaw`，直接执行安装脚本输出里的 PATH 命令。对于 bash，持久化写法如下：
 
@@ -487,7 +487,7 @@ session:
   summary:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/sessions.sqlite"
+    path: "${HOME}/.cool-agent-go/openclaw/sessions.sqlite"
 
 memory:
   backend: "sqlite"
@@ -495,7 +495,7 @@ memory:
   auto:
     enabled: false
   config:
-    path: "${HOME}/.trpc-agent-go-github/openclaw/memories.db"
+    path: "${HOME}/.cool-agent-go/openclaw/memories.db"
 ```
 
 也就是说，持久化和自动记忆是两层开关：你可以先只启用持久化存储，再按需要打开摘要和自动记忆，避免第一次联调时同时引入太多变量。
@@ -732,7 +732,7 @@ ToolProvider 与 ToolSet 使用相同的注册模式，但承担的职责并不�
 与 Skills 配置最相关的排查命令是：
 
 ```bash
-openclaw inspect config-keys -config ~/.trpc-agent-go-github/openclaw/openclaw.yaml
+openclaw inspect config-keys -config ~/.cool-agent-go/openclaw/openclaw.yaml
 ```
 
 当一个 Skill 没有生效时，更常见的原因并不是“Skill 没加载”，而是它依赖的 config、env 或 bin 还没有满足。

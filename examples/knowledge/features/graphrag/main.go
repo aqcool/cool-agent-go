@@ -22,7 +22,7 @@
 //   - PGVECTOR_USER: (Optional) PostgreSQL user for pgvector, defaults to root.
 //   - PGVECTOR_PASSWORD: (Optional) PostgreSQL password for pgvector, defaults to 123.
 //   - PGVECTOR_DATABASE: (Optional) PostgreSQL database for pgvector, defaults to contextengine.
-//   - PGVECTOR_TABLE: (Optional) PostgreSQL pgvector table, defaults to trpc_agent_go_graph.
+//   - PGVECTOR_TABLE: (Optional) PostgreSQL pgvector table, defaults to cool_agent_go_graph.
 //
 // Example usage:
 //
@@ -483,7 +483,7 @@ func pgVectorConfig() (string, string) {
 	user := util.GetEnvOrDefault("PGVECTOR_USER", "root")
 	password := util.GetEnvOrDefault("PGVECTOR_PASSWORD", "123")
 	database := util.GetEnvOrDefault("PGVECTOR_DATABASE", "contextengine")
-	table := util.GetEnvOrDefault("PGVECTOR_TABLE", "trpc_agent_go_graph")
+	table := util.GetEnvOrDefault("PGVECTOR_TABLE", "cool_agent_go_graph")
 	dsn := strings.TrimSpace(util.GetEnvOrDefault("PGVECTOR_DSN", ""))
 	if dsn == "" {
 		dsn = (&url.URL{

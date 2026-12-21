@@ -62,9 +62,9 @@ const (
 	// share ephemeral streams across node invocations within the same run.
 	streamHubStateKey = "__graph_stream_hub__"
 	// surfaceRootNodeIDStateKey stores one invocation's mounted surface root node id.
-	surfaceRootNodeIDStateKey = "__trpc_agent_internal_surface_root_node_id_state__"
+	surfaceRootNodeIDStateKey = "__cool_agent_internal_surface_root_node_id_state__"
 	// teamMemberTraceRootStateKey stores one invocation's mounted team member trace root.
-	teamMemberTraceRootStateKey = "__trpc_agent_internal_team_member_trace_root_state__"
+	teamMemberTraceRootStateKey = "__cool_agent_internal_team_member_trace_root_state__"
 
 	// SyncSummaryIntraRunStateKey is set on the invocation by the
 	// flow when sync intra-run summary is active.

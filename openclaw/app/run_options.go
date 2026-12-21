@@ -24,7 +24,7 @@ import (
 const (
 	openClawConfigEnvName = "OPENCLAW_CONFIG"
 
-	defaultConfigRootDir = ".trpc-agent-go-github"
+	defaultConfigRootDir = ".cool-agent-go"
 	defaultConfigAppDir  = "openclaw"
 	defaultConfigFile    = "openclaw.yaml"
 	defaultAdminAddr     = "127.0.0.1:19789"

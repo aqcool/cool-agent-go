@@ -339,8 +339,8 @@ func TestKnowledgeSearchTool(t *testing.T) {
 						Content: "test content",
 						Metadata: map[string]any{
 							"public_key":              "public_value",
-							"trpc_agent_go_source":    "internal_source",
-							"trpc_agent_go_file_path": "/path/to/file",
+							"cool_agent_go_source":    "internal_source",
+							"cool_agent_go_file_path": "/path/to/file",
 							"custom_field":            "custom_value",
 						},
 					},
@@ -356,9 +356,9 @@ func TestKnowledgeSearchTool(t *testing.T) {
 		// Should include public metadata
 		require.Contains(t, rsp.Documents[0].Metadata, "public_key")
 		require.Contains(t, rsp.Documents[0].Metadata, "custom_field")
-		// Should NOT include internal metadata with trpc_agent_go_ prefix
-		require.NotContains(t, rsp.Documents[0].Metadata, "trpc_agent_go_source")
-		require.NotContains(t, rsp.Documents[0].Metadata, "trpc_agent_go_file_path")
+		// Should NOT include internal metadata with cool_agent_go_ prefix
+		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_source")
+		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_file_path")
 	})
 
 	t.Run("verify options", func(t *testing.T) {
@@ -585,8 +585,8 @@ func TestAgenticFilterSearchTool(t *testing.T) {
 						Content: "test content",
 						Metadata: map[string]any{
 							"category":                "documentation",
-							"trpc_agent_go_source":    "internal_source",
-							"trpc_agent_go_file_name": "test.md",
+							"cool_agent_go_source":    "internal_source",
+							"cool_agent_go_file_name": "test.md",
 							"author":                  "test_author",
 						},
 					},
@@ -603,9 +603,9 @@ func TestAgenticFilterSearchTool(t *testing.T) {
 		// Should include public metadata
 		require.Contains(t, rsp.Documents[0].Metadata, "category")
 		require.Contains(t, rsp.Documents[0].Metadata, "author")
-		// Should NOT include internal metadata with trpc_agent_go_ prefix
-		require.NotContains(t, rsp.Documents[0].Metadata, "trpc_agent_go_source")
-		require.NotContains(t, rsp.Documents[0].Metadata, "trpc_agent_go_file_name")
+		// Should NOT include internal metadata with cool_agent_go_ prefix
+		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_source")
+		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_file_name")
 	})
 
 	t.Run("verify options", func(t *testing.T) {

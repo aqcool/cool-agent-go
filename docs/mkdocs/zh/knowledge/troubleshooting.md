@@ -90,12 +90,12 @@ export ELASTICSEARCH_HOSTS="http://localhost:9200"
 export ELASTICSEARCH_USERNAME=""
 export ELASTICSEARCH_PASSWORD=""
 export ELASTICSEARCH_API_KEY=""
-export ELASTICSEARCH_INDEX_NAME="trpc_agent_documents"
+export ELASTICSEARCH_INDEX_NAME="cool_agent_documents"
 
 # Milvus 配置（当使用 -vectorstore=milvus 时必填）
 export MILVUS_ADDRESS="localhost:19530"
 export MILVUS_USERNAME=""
 export MILVUS_PASSWORD=""
 export MILVUS_DB_NAME=""
-export MILVUS_COLLECTION="trpc_agent_go"
+export MILVUS_COLLECTION="cool_agent_go"
 ```

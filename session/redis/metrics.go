@@ -12,9 +12,9 @@ import (
 
 const (
 	modulePath = "github.com/aqcool/cool-agent-go/session/redis"
-	meterName  = "trpc_agent_go.session.redis"
+	meterName  = "cool_agent_go.session.redis"
 
-	metricPrefix = "trpc_agent_go.session.redis."
+	metricPrefix = "cool_agent_go.session.redis."
 )
 
 // Operation name constants used as keys for per-operation counters.

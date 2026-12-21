@@ -44,7 +44,7 @@ kb := knowledge.New(
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `WithCollectionName(name)` | Collection name | `"trpc_agent_documents"` |
+| `WithCollectionName(name)` | Collection name | `"cool_agent_documents"` |
 | `WithDimension(dim)` | Vector dimension | `1536` |
 | `WithMetricType(type)` | Similarity metric type (IP/L2/COSINE) | `entity.IP` |
 

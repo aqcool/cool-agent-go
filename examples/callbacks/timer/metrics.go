@@ -47,7 +47,7 @@ func initTelemetry() (metric.Meter, error) {
 		}
 	}()
 
-	return mp.Meter("trpc_agent_go.app"), nil
+	return mp.Meter("cool_agent_go.app"), nil
 }
 
 // initMetrics initializes OpenTelemetry metrics.
