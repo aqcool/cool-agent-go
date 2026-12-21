@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package s3 provides an S3-compatible artifact storage service implementation.
 // It supports AWS S3, MinIO, DigitalOcean Spaces, Cloudflare R2, and other
 // S3-compatible object storage services.

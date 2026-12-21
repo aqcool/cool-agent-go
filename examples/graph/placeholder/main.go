@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates placeholder usage in a Graph (StateGraph + GraphAgent)
 // workflow with session state integration. It mirrors the capabilities from
 // examples/placeholder but implemented as a graph with a single LLM node.

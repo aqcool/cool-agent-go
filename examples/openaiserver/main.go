@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main provides a standalone demo showcasing how to wire the
 // cool-agent-go orchestration layer with an LLM agent that exposes two simple tools:
 // a calculator and a time query. It starts an HTTP server compatible with OpenAI API

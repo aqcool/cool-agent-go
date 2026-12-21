@@ -1,10 +1,3 @@
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-
 // This file is the default backend for the parseCommand seam declared
 // in parser.go. It is a hand-rolled, dependency-free lexer that
 // implements the "v1 / 80%" grammar described in the package doc:

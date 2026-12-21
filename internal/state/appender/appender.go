@@ -1,13 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go
-// available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package appender provides internal utilities for appending session events from
 // components that run outside of the Runner event loop (for example, AgentTool
 // callable execution). It stores an append function on the Invocation state so

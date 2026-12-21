@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2026 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package summaryinject carries the session summary selected while building
 // one model request so the final request boundary can report whether the
 // recorded summary block text still appears in any message Content after

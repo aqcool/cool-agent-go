@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a multi-turn graph agent with session persistence.
 // It shows that graph completion snapshot keys are visible on runner completion
 // events, while only compact business state and response identity are retained

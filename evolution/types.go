@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package evolution provides an async review pipeline that extracts reusable
 // skills from completed sessions and persists them as managed
 // SKILL.md files.

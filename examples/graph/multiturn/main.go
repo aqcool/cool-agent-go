@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates an interactive, multi‑turn chat using Graph + GraphAgent + Runner.
 // It highlights that conversation history persists via the session service across runs,
 // and shows tool use with streaming outputs.

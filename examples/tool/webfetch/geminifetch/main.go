@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates interactive chat using Gemini web fetch tool.
 // The tool uses Gemini's URL Context feature for server-side web fetching and analysis.
 package main

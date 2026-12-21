@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a customer support workflow using GraphAgent with A2A sub-agents.
 // This example shows how to build and execute graphs that coordinate with remote agents
 // through the A2A protocol for specialized tasks.

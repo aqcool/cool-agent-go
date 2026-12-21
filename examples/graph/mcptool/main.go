@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main demonstrates how to use MCP tools inside a graph‑based
 // workflow. The example focuses on calling MCP tools like get_weather
 // from a graph, and streaming the intermediate steps.

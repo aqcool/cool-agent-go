@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main demonstrates how to use per-agent limits for LLM calls and
 // tool iterations. It intentionally sets very small limits and enables
 // graceful finalization so you can observe a tool-free final response when a

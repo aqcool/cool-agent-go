@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package toolsurface resolves the effective tool surface for an invocation:
 // the base surface exposed by the agent plus the run-scoped tools, with the
 // run-scoped tool filter applied. It is the single source of truth shared by

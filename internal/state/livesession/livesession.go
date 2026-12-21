@@ -1,13 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go
-// available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package livesession exposes the live session pointer that the runner
 // persists events to. Downstream components (notably AgentTool) need this
 // pointer so that sub-agents read the same session their events are appended

@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package localpython provides a shared local Python process runtime for
 // generated-code features. It only manages process-level hardening such as
 // environment filtering, working directories, timeout, and process cleanup;

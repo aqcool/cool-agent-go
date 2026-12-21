@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates the OneShot override pattern using the graph
 // package with GraphAgent and Runner. It sets one_shot_messages for a single
 // round to completely control the model input, then verifies it is cleared.

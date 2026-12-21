@@ -1,10 +1,3 @@
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-
 // Package envscrub holds the shared blocklist of environment variables that
 // can alter shell startup, executable resolution, or dynamic loader behavior.
 // Callers use it when constructing restricted child-process environments,

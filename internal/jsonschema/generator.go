@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package jsonschema provides utilities to generate JSON Schema documents
 // from Go types. The generator is recursive and supports both legacy
 // Go-style optional-field schemas and strict structured-output-compatible

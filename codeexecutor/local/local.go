@@ -1,13 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package local provides a CodeExecutor that executes code blocks in the
 // local environment. It supports Python and Bash scripts by writing them
 // to files and invoking the appropriate interpreter.

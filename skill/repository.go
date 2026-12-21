@@ -1,14 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights
-// reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package skill provides a model-agnostic Agent Skills repository.
 // A skill is a folder containing a SKILL.md file with an optional YAML front
 // matter block and a Markdown body, plus optional doc files.

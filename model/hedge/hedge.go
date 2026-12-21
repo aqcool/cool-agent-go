@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package hedge provides a model.Model wrapper that launches hedge requests
 // across candidates and commits the first meaningful response.
 package hedge

@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package cos provides a Tencent Cloud Object Storage (COS) implementation of the artifact service.
 //
 // The object name format used depends on whether the filename has a user namespace:

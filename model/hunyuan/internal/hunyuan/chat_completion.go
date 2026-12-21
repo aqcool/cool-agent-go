@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 package hunyuan
 
 // ChatCompletionNewParams https://cloud.tencent.com/document/api/1729/105701#2.-.E8.BE.93.E5.85.A5.E5.8F.82.E6.95.B0

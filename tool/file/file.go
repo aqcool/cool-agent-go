@@ -1,13 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package file provides file operation tools for AI agents.
 // This tool provides capabilities for saving file, reading file,
 // listing file, searching file, and searching content in a specified

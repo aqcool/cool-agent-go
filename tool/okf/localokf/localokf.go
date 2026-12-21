@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package localokf implements a local, directory-backed okf.Store. It reads an
 // OKF bundle straight from a filesystem directory (typically a git checkout of
 // the bundle), with no vector store, embedder or preprocessing.

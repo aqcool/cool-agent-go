@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a simple two‑node graph: Retrieve → LLM.
 // The retrieval node writes ephemeral data into the session's temp namespace,
 // and the LLM node uses placeholders to inject that data into its instruction.

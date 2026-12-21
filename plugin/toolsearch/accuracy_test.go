@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 //go:build integration
 
 // This file holds an end-to-end accuracy benchmark for the tool_search plugin.

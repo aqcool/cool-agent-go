@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package steer provides invocation-scoped queued user-message storage.
 // Runner uses it to accept steer messages for an active run, while llmflow
 // drains and persists them only at safe loop boundaries.

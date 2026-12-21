@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2026 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package deferred marks registered tools for on-demand loading through the
 // existing tool.DeferredTool capability. Loading depends on the consumer; the
 // Responses adapter uses these markers when native tool search is enabled.

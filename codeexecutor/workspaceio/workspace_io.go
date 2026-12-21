@@ -1,13 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package workspaceio exposes Workspace, a thin Go-facing facade over
 // codeexecutor.WorkspaceFS + ProgramRunner bound to the current
 // invocation's workspace. It is the entry point business code uses

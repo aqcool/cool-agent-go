@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package flush provides internal utilities for coordinating session flush requests between the runner and dependent
 // components (e.g., AgentTool).It stores a flush function on the Invocation state so that callers can request a flush.
 package flush

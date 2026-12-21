@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package workspaceprep provides a generic, declarative "desired-state"
 // layer for executor workspaces. It lets different subsystems (business
 // bootstrap, skill_load session state, conversation file uploads, ...)

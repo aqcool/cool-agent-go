@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main demonstrates how to enable /history follow mode so a snapshot request can continue streaming persisted AG-UI events until the active run finishes.
 package main
 

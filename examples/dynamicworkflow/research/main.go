@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main demonstrates open-ended research through one temporary dynamic
 // workflow. A neutral template can become researchers, local experimenters,
 // reviewers, and synthesizers with explicitly narrowed tools.

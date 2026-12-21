@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates per-node callbacks functionality in the graph package.
 // This example shows how to use both global and per-node callbacks for fine-grained
 // control over node execution behavior.

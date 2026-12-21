@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a parallel execution workflow using the graph package.
 // This example shows how to build and execute graphs with multiple edges from the same node,
 // parallel node execution, and conditional routing.

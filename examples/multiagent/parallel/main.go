@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a parallel multi-agent system using the cool-agent-go framework.
 // This example shows how to coordinate multiple agents working concurrently on different aspects
 // of the same problem, with proper handling of interleaved event streams.

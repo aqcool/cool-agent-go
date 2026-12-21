@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates using `agent.WithLateContextMessages` as a “rules”
 // pattern: per-run context injected near the latest user turn (not persisted
 // into session history). It prints the final `request.Messages` before each

@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2026 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package summarydiag holds shared presentation helpers for the four stable
 // session-summary diagnostic records. The helpers format already-collected
 // metadata; they do not select, persist, cascade, inject, or compact summaries.

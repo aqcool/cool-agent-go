@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making
-// trpc-agent-go available.
-//
-// Copyright (C) 2026 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main demonstrates host-authorized Dynamic Workflow child-Agent
 // model profiles. One neutral template may select registered aliases per
 // call, or omit model to keep the template default.

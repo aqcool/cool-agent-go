@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package bedrock provides an AWS Bedrock-compatible model implementation.
 // It uses the Bedrock Runtime Converse/ConverseStream APIs to support
 // streaming conversation, tool calling, and skill invocation.

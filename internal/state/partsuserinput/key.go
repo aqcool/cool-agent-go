@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2026 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package partsuserinput holds the internal graph-state key for a user turn's
 // parts projection. An empty string is a clear signal; a missing key is not.
 package partsuserinput

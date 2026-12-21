@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main exposes the local cool-agent-go code_search capability as an
 // MCP server, so external MCP clients (e.g. Augment, Cursor, or another
 // cool-agent-go runner) can consume exactly the same AST-backed code search

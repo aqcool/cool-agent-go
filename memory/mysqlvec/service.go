@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package mysqlvec provides a MySQL-based memory service with vector similarity
 // search support. It uses MySQL 9.0+ native VECTOR type when available, and
 // falls back to BLOB storage with Go-side cosine similarity for older versions.

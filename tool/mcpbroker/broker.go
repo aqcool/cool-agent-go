@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package mcpbroker provides opt-in MCP discovery/call broker tools
 // (mcp_list_servers, mcp_list_tools, mcp_inspect_tools, mcp_call) that an LLM
 // agent can use to discover and invoke remote MCP servers at runtime.

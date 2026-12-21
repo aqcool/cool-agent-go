@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Command gen is a minimal demo of producing an OKF-conformant bundle.
 // Generating a bundle is offline content production, not an agent-runtime
 // concern, so it lives here as an example rather than in the framework: the

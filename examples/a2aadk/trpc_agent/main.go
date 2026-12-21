@@ -1,9 +1,3 @@
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-
 // Package main demonstrates using cool-agent-go's a2aagent to connect to an ADK A2A server.
 // This is Scenario 2: cool-agent-go a2aagent client → ADK A2A Server
 package main

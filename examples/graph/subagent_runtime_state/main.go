@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates using a sub-agent inside a GraphAgent while
 // propagating graph state to the sub-agent via Invocation.RunOptions.RuntimeState.
 // It shows:

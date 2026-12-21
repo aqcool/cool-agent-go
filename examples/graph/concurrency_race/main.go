@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package main provides a minimal graph example to expose the current
 // concurrency issue when reusing a shared GraphAgent/Executor across
 // concurrent invocations.

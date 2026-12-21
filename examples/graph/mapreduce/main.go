@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a Map-Reduce workflow over a document:
 // 1) chunk the document, 2) retrieve top-K relevant chunks for a question,
 // 3) summarize selected chunks in parallel, and 4) join partial summaries.

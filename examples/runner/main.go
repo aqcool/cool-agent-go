@@ -1,12 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-
 // Package main demonstrates a minimal multi-turn chat powered by Runner.
 // It focuses on core control flow with an in-memory session backend so the
 // example stays self-contained and easy to run.

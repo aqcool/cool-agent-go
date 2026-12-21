@@ -1,11 +1,3 @@
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) 2025 Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-
 // Package langfuse fetches text prompts from the Langfuse prompt management
 // API and maps them to [prompt.Text] with double-curly variable syntax.
 package langfuse
