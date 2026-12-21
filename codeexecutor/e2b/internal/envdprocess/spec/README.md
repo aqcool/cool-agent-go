@@ -7,12 +7,11 @@ The protocol and generated Go files in this directory are pinned to
 - `packages/envd/internal/services/spec/process/process.pb.go`
 - `packages/envd/internal/services/spec/process/processconnect/process.connect.go`
 
-The generated files retain their generated-code markers. The repository
-license header is prepended to both Go files, and the Connect client's process
-import is rewritten to this local internal package. The protobuf output is
-also mechanically normalized from `interface{}` to `any` to satisfy the root
-repository formatting check. Upgrade the proto and both generated files
-together.
+The generated files retain their generated-code markers, and the Connect
+client's process import is rewritten to this local internal package. The
+protobuf output is also mechanically normalized from `interface{}` to `any` to
+satisfy the root repository formatting check. Upgrade the proto and both
+generated files together.
 
 The pinned envd `Handler.Wait` populates `EndEvent` from Go's `os.ProcessState`.
 For signal termination, `exited` is false and `exit_code` is -1; `status` carries

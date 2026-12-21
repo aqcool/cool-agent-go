@@ -275,25 +275,6 @@ review context.
 
 ## Copyright headers
 
-Source files do not list individual author names. Contributor information is
-preserved in project history instead.
-
-New Go files must use the following header:
-
-<!-- markdownlint-disable MD013 -->
-
-```go
-//
-// Tencent is pleased to support the open source community by making trpc-agent-go available.
-//
-// Copyright (C) <YEAR> Tencent.  All rights reserved.
-//
-// trpc-agent-go is licensed under the Apache License Version 2.0.
-//
-//
-```
-
-<!-- markdownlint-enable MD013 -->
-
-Use the year in which the file is added. Do not update the copyright year when
-modifying an existing file.
+Source files do not list individual author names or per-file copyright headers.
+Contributor information is preserved in project history, and licensing and
+attribution notices are maintained in `LICENSE` and `NOTICE`.

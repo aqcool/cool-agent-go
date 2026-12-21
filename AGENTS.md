@@ -207,5 +207,3 @@ Run targeted tests while iterating and broader validation before delivery.
   `PATH`.
 - Some modules use toolchain directives and may download a newer compatible Go
   toolchain automatically.
-- Every new Go file must include the Tencent Apache 2.0 license header from
-  `CONTRIBUTING.md`.
