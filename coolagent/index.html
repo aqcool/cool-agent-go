@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://aqcool.github.io/cool-agent-go/trpcagent/">
+        <link rel="canonical" href="https://aqcool.github.io/cool-agent-go/coolagent/">
       
       
         <link rel="prev" href="../gateway/">
@@ -22,7 +22,7 @@
     
     
       
-        <title>tRPC-Agent API - Cool Agent Go</title>
+        <title>Cool-Agent API - Cool Agent Go</title>
       
     
     
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#trpc-agent-api-server" class="md-skip">
+        <a href="#cool-agent-api-server" class="md-skip">
           Skip to content
         </a>
       
@@ -119,7 +119,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              tRPC-Agent API
+              Cool-Agent API
             
           </span>
         </div>
@@ -172,7 +172,7 @@
           </li>
         
           <li class="md-select__item">
-            <a href="../zh/trpcagent/" hreflang="zh" class="md-select__link">
+            <a href="../zh/coolagent/" hreflang="zh" class="md-select__link">
               中文
             </a>
           </li>
@@ -2725,7 +2725,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent API
+    Cool-Agent API
     
   </span>
   
@@ -2738,7 +2738,7 @@
   
   
   <span class="md-ellipsis">
-    tRPC-Agent API
+    Cool-Agent API
     
   </span>
   
@@ -3655,7 +3655,7 @@
 
 
   
-    <a href="https://github.com/aqcool/cool-agent-go/edit/main/docs/mkdocs/en/trpcagent.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/aqcool/cool-agent-go/edit/main/docs/mkdocs/en/coolagent.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -3664,18 +3664,18 @@
     
       
     
-    <a href="https://github.com/aqcool/cool-agent-go/raw/main/docs/mkdocs/en/trpcagent.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/aqcool/cool-agent-go/raw/main/docs/mkdocs/en/coolagent.md" title="View source of this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
-<h1 id="trpc-agent-api-server">tRPC-Agent API Server</h1>
-<p><code>server/trpcagent</code> exposes a local <code>Cool Agent Go</code> agent as the tRPC-Agent HTTP API. The server can export the agent structure, forward run requests to a <code>runner.Runner</code>, and return events, messages, and execution traces in a unified run response.</p>
+<h1 id="cool-agent-api-server">Cool-Agent API Server</h1>
+<p><code>server/coolagent</code> exposes a local <code>Cool Agent Go</code> agent as the Cool-Agent HTTP API. The server can export the agent structure, forward run requests to a <code>runner.Runner</code>, and return events, messages, and execution traces in a unified run response.</p>
 <p>It is useful when you want to serve an agent from the current process while allowing external systems to fetch its structure and start runs over HTTP.</p>
 <h2 id="quick-start">Quick start</h2>
-<p>Create an agent and runner, then register them with <code>trpcagent.Server</code>:</p>
+<p>Create an agent and runner, then register them with <code>coolagent.Server</code>:</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-0-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-0-3"> 3</a></span>
@@ -3704,17 +3704,17 @@
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/log"</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/runner"</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/server/trpcagent"</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/server/coolagent"</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="p">)</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="nx">agent</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">newAgent</span><span class="p">()</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="nx">agentRunner</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">runner</span><span class="p">.</span><span class="nx">NewRunner</span><span class="p">(</span><span class="s">"calculator"</span><span class="p">,</span><span class="w"> </span><span class="nx">agent</span><span class="p">)</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="k">defer</span><span class="w"> </span><span class="nx">agentRunner</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12"></a>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="nx">server</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithAppName</span><span class="p">(</span><span class="s">"calculator"</span><span class="p">),</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithAgent</span><span class="p">(</span><span class="nx">agent</span><span class="p">),</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithRunner</span><span class="p">(</span><span class="nx">agentRunner</span><span class="p">),</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13"></a><span class="nx">server</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithAppName</span><span class="p">(</span><span class="s">"calculator"</span><span class="p">),</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithAgent</span><span class="p">(</span><span class="nx">agent</span><span class="p">),</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithRunner</span><span class="p">(</span><span class="nx">agentRunner</span><span class="p">),</span>
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17"></a><span class="p">)</span>
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19"></a><span class="w">    </span><span class="nx">log</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"create trpc-agent api server failed: %v"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
@@ -3724,23 +3724,23 @@
 </span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="w">    </span><span class="nx">log</span><span class="p">.</span><span class="nx">Fatalf</span><span class="p">(</span><span class="s">"server stopped with error: %v"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
 </span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
-<p>See <a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/trpcagent/server">examples/trpcagent/server</a> for a complete runnable example.</p>
+<p>See <a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/coolagent/server">examples/coolagent/server</a> for a complete runnable example.</p>
 <h2 id="routes">Routes</h2>
-<p>The default base path is <code>/trpc-agent/v1/apps</code>. When the app name is <code>calculator</code>, the server exposes these routes:</p>
+<p>The default base path is <code>/cool-agent/v1/apps</code>. When the app name is <code>calculator</code>, the server exposes these routes:</p>
 <ul>
-<li><code>GET /trpc-agent/v1/apps/calculator/structure</code>: exports the current agent structure.</li>
-<li><code>POST /trpc-agent/v1/apps/calculator/runs</code>: starts one agent run and returns the run result.</li>
+<li><code>GET /cool-agent/v1/apps/calculator/structure</code>: exports the current agent structure.</li>
+<li><code>POST /cool-agent/v1/apps/calculator/runs</code>: starts one agent run and returns the run result.</li>
 </ul>
 <p>If only <code>WithAgent</code> is configured, the server registers only the structure route. If only <code>WithRunner</code> is configured, the server registers only the runs route. This lets each deployment decide whether to expose structure export, run execution, or both.</p>
 <h2 id="options">Options</h2>
 <p><code>WithAppName</code> sets the app name exposed by the server. The value is part of the route path and is also written into run options at execution time.</p>
 <p><code>WithAgent</code> sets the root agent used for structure export. The structure route builds the snapshot from this agent.</p>
 <p><code>WithRunner</code> sets the runner used to execute requests. The runs route converts the request session, input, profile, and run options into one <code>runner.Run()</code> call.</p>
-<p><code>WithBasePath</code> sets the API route prefix. The default value is <code>/trpc-agent/v1/apps</code>. Use it when mounting the server behind an existing HTTP service.</p>
+<p><code>WithBasePath</code> sets the API route prefix. The default value is <code>/cool-agent/v1/apps</code>. Use it when mounting the server behind an existing HTTP service.</p>
 <p><code>WithTimeout</code> sets the timeout for each HTTP request. The timeout is propagated through the request context to structure export and runner execution.</p>
 <h2 id="requests">Requests</h2>
 <p>Export the structure:</p>
-<div class="language-bash highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>http://127.0.0.1:8080/trpc-agent/v1/apps/calculator/structure
+<div class="language-bash highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>http://127.0.0.1:8080/cool-agent/v1/apps/calculator/structure
 </span></code></pre></div></td></tr></table></div>
 <p>Start a run:</p>
 <div class="language-bash highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1"> 1</a></span>
@@ -3758,7 +3758,7 @@
 <span class="normal"><a href="#__codelineno-2-13">13</a></span>
 <span class="normal"><a href="#__codelineno-2-14">14</a></span>
 <span class="normal"><a href="#__codelineno-2-15">15</a></span>
-<span class="normal"><a href="#__codelineno-2-16">16</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>http://127.0.0.1:8080/trpc-agent/v1/apps/calculator/runs<span class="w"> </span><span class="se">\</span>
+<span class="normal"><a href="#__codelineno-2-16">16</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>http://127.0.0.1:8080/cool-agent/v1/apps/calculator/runs<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="s1">    "session": {</span>
@@ -3798,7 +3798,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 20, 2026 19:13:01 UTC">2026-12-20 19:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 21, 2026 10:32:13 UTC">2026-12-21 10:32:13</span>
   </span>
 
     

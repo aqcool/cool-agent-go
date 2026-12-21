@@ -3460,12 +3460,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../trpcagent/" class="md-nav__link">
+      <a href="../coolagent/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    tRPC-Agent API
+    Cool-Agent API
     
   </span>
   
@@ -7661,8 +7661,8 @@ hard cutoffs.</p>
 <p>Tools, plugins, Skills, MCP ToolSets, and callbacks execute during candidate runs. The framework isolates Session commits and intercepts writes to framework-managed Memory and Artifact through read-only services. External requests actively initiated by business code remain under business control.</p>
 <p>When execution trace or Graph checkpoint resume is enabled, this turn bypasses Best-of-N candidate selection and follows the original Runner flow.</p>
 <h2 id="remote-trpc-agent-runner">Remote tRPC-Agent Runner</h2>
-<p><code>runner/trpcagent</code> turns a <code>Runner.Run</code> call into an HTTP request to the <a href="../trpcagent/">tRPC-Agent API</a>. It is useful when the platform and business Agent service are deployed separately: the business service exposes the real Agent through <code>server/trpcagent</code>, and the platform side uses <code>runner/trpcagent</code> like a regular Runner.</p>
-<p>Expose the <a href="../trpcagent/">tRPC-Agent API</a> on the user service side first:</p>
+<p><code>runner/coolagent</code> turns a <code>Runner.Run</code> call into an HTTP request to the <a href="../coolagent/">Cool-Agent API</a>. It is useful when the platform and business Agent service are deployed separately: the business service exposes the real Agent through <code>server/coolagent</code>, and the platform side uses <code>runner/coolagent</code> like a regular Runner.</p>
+<p>Expose the <a href="../coolagent/">Cool-Agent API</a> on the user service side first:</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-64-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-64-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-64-3"> 3</a></span>
@@ -7681,16 +7681,16 @@ hard cutoffs.</p>
 <span class="normal"><a href="#__codelineno-64-16">16</a></span>
 <span class="normal"><a href="#__codelineno-64-17">17</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-64-2"><a id="__codelineno-64-2" name="__codelineno-64-2"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/runner"</span>
-</span><span id="__span-64-3"><a id="__codelineno-64-3" name="__codelineno-64-3"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/server/trpcagent"</span>
+</span><span id="__span-64-3"><a id="__codelineno-64-3" name="__codelineno-64-3"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/server/coolagent"</span>
 </span><span id="__span-64-4"><a id="__codelineno-64-4" name="__codelineno-64-4"></a><span class="p">)</span>
 </span><span id="__span-64-5"><a id="__codelineno-64-5" name="__codelineno-64-5"></a>
 </span><span id="__span-64-6"><a id="__codelineno-64-6" name="__codelineno-64-6"></a><span class="nx">agentRunner</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">runner</span><span class="p">.</span><span class="nx">NewRunner</span><span class="p">(</span><span class="nx">appName</span><span class="p">,</span><span class="w"> </span><span class="nx">agent</span><span class="p">)</span>
 </span><span id="__span-64-7"><a id="__codelineno-64-7" name="__codelineno-64-7"></a><span class="k">defer</span><span class="w"> </span><span class="nx">agentRunner</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
 </span><span id="__span-64-8"><a id="__codelineno-64-8" name="__codelineno-64-8"></a>
-</span><span id="__span-64-9"><a id="__codelineno-64-9" name="__codelineno-64-9"></a><span class="nx">server</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-64-10"><a id="__codelineno-64-10" name="__codelineno-64-10"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithAppName</span><span class="p">(</span><span class="nx">appName</span><span class="p">),</span>
-</span><span id="__span-64-11"><a id="__codelineno-64-11" name="__codelineno-64-11"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithAgent</span><span class="p">(</span><span class="nx">agent</span><span class="p">),</span>
-</span><span id="__span-64-12"><a id="__codelineno-64-12" name="__codelineno-64-12"></a><span class="w">    </span><span class="nx">trpcagent</span><span class="p">.</span><span class="nx">WithRunner</span><span class="p">(</span><span class="nx">agentRunner</span><span class="p">),</span>
+</span><span id="__span-64-9"><a id="__codelineno-64-9" name="__codelineno-64-9"></a><span class="nx">server</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-64-10"><a id="__codelineno-64-10" name="__codelineno-64-10"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithAppName</span><span class="p">(</span><span class="nx">appName</span><span class="p">),</span>
+</span><span id="__span-64-11"><a id="__codelineno-64-11" name="__codelineno-64-11"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithAgent</span><span class="p">(</span><span class="nx">agent</span><span class="p">),</span>
+</span><span id="__span-64-12"><a id="__codelineno-64-12" name="__codelineno-64-12"></a><span class="w">    </span><span class="nx">coolagent</span><span class="p">.</span><span class="nx">WithRunner</span><span class="p">(</span><span class="nx">agentRunner</span><span class="p">),</span>
 </span><span id="__span-64-13"><a id="__codelineno-64-13" name="__codelineno-64-13"></a><span class="p">)</span>
 </span><span id="__span-64-14"><a id="__codelineno-64-14" name="__codelineno-64-14"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-64-15"><a id="__codelineno-64-15" name="__codelineno-64-15"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
@@ -7728,12 +7728,12 @@ hard cutoffs.</p>
 <span class="normal"><a href="#__codelineno-65-28">28</a></span>
 <span class="normal"><a href="#__codelineno-65-29">29</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
 </span><span id="__span-65-2"><a id="__codelineno-65-2" name="__codelineno-65-2"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/model"</span>
-</span><span id="__span-65-3"><a id="__codelineno-65-3" name="__codelineno-65-3"></a><span class="w">    </span><span class="nx">trpcagentrunner</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/runner/trpcagent"</span>
+</span><span id="__span-65-3"><a id="__codelineno-65-3" name="__codelineno-65-3"></a><span class="w">    </span><span class="nx">coolagentrunner</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/runner/coolagent"</span>
 </span><span id="__span-65-4"><a id="__codelineno-65-4" name="__codelineno-65-4"></a><span class="p">)</span>
 </span><span id="__span-65-5"><a id="__codelineno-65-5" name="__codelineno-65-5"></a>
-</span><span id="__span-65-6"><a id="__codelineno-65-6" name="__codelineno-65-6"></a><span class="nx">remoteRunner</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">trpcagentrunner</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-65-6"><a id="__codelineno-65-6" name="__codelineno-65-6"></a><span class="nx">remoteRunner</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">coolagentrunner</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
 </span><span id="__span-65-7"><a id="__codelineno-65-7" name="__codelineno-65-7"></a><span class="w">    </span><span class="s">"calculator"</span><span class="p">,</span>
-</span><span id="__span-65-8"><a id="__codelineno-65-8" name="__codelineno-65-8"></a><span class="w">    </span><span class="nx">trpcagentrunner</span><span class="p">.</span><span class="nx">WithTarget</span><span class="p">(</span><span class="s">"http://127.0.0.1:8080"</span><span class="p">),</span>
+</span><span id="__span-65-8"><a id="__codelineno-65-8" name="__codelineno-65-8"></a><span class="w">    </span><span class="nx">coolagentrunner</span><span class="p">.</span><span class="nx">WithTarget</span><span class="p">(</span><span class="s">"http://127.0.0.1:8080"</span><span class="p">),</span>
 </span><span id="__span-65-9"><a id="__codelineno-65-9" name="__codelineno-65-9"></a><span class="p">)</span>
 </span><span id="__span-65-10"><a id="__codelineno-65-10" name="__codelineno-65-10"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-65-11"><a id="__codelineno-65-11" name="__codelineno-65-11"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
@@ -7756,7 +7756,7 @@ hard cutoffs.</p>
 </span><span id="__span-65-28"><a id="__codelineno-65-28" name="__codelineno-65-28"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
 </span><span id="__span-65-29"><a id="__codelineno-65-29" name="__codelineno-65-29"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
-<p>The default path is <code>/trpc-agent/v1/apps/{appName}</code>. <code>Describe</code> requests the remote structure, and <code>Run</code> requests the remote runs endpoint and restores the response into the framework-standard <code>event.Event</code> stream. For complete code, see <code>examples/trpcagent</code>.</p>
+<p>The default path is <code>/cool-agent/v1/apps/{appName}</code>. <code>Describe</code> requests the remote structure, and <code>Run</code> requests the remote runs endpoint and restores the response into the framework-standard <code>event.Event</code> stream. For complete code, see <code>examples/coolagent</code>.</p>
 <h2 id="execution-trace-default-opt-in">Execution Trace Default (opt-in)</h2>
 <p>Execution trace recording is disabled by default. A service that wants every
 run on a specific Runner to produce an execution trace can enable it once when
@@ -7807,7 +7807,7 @@ integrations in the process. A single run can override the default:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 20, 2026 19:13:01 UTC">2026-12-20 19:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 21, 2026 10:32:13 UTC">2026-12-21 10:32:13</span>
   </span>
 
     

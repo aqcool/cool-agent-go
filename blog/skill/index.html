@@ -2706,12 +2706,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../../trpcagent/" class="md-nav__link">
+      <a href="../../coolagent/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    tRPC-Agent API
+    Cool-Agent API
     
   </span>
   
@@ -4565,7 +4565,7 @@
 <p>The local executor's Workspace implementation is in <a href="https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/local/workspace_runtime.go"><code>codeexecutor/local/workspace_runtime.go</code></a>. It creates a working directory for each execution ID, initializes standard subdirectories and metadata, copies or links the requested skill directory or input directory into the Workspace, runs commands inside the Workspace through <code>exec.CommandContext</code>, injects the environment variables described above, and collects output files according to glob patterns. If size or count limits are exceeded, it sets the <code>LimitsHit</code> flag.</p>
 <p>The local Runtime enables <code>AutoInputs</code> by default, allowing specified host directories to be mapped under <code>work/inputs</code> so that Skills can access external files conveniently.</p>
 <h3 id="container-execution">Container Execution</h3>
-<p>The container executor's Workspace implementation is in <a href="https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go"><code>codeexecutor/container/workspace_runtime.go</code></a>. Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to <code>/opt/trpc-agent/skills</code>, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.</p>
+<p>The container executor's Workspace implementation is in <a href="https://github.com/aqcool/cool-agent-go/blob/main/codeexecutor/container/workspace_runtime.go"><code>codeexecutor/container/workspace_runtime.go</code></a>. Compared with local execution, it additionally creates an isolated directory inside the container for each Workspace, uses existing bind mounts when possible, such as mounting the entire Skills repository to <code>/opt/cool-agent/skills</code>, to mount skills quickly through in-container copies, runs commands through Docker Exec with timeouts and resource limits, and pulls output files back to the host through glob expansion and tar streams.</p>
 <p>For <code>skill_run</code>, these differences are transparent. As long as it receives an object implementing the <code>Engine</code> interface, it can schedule both local and container execution environments uniformly.</p>
 <h2 id="execution-flow">Execution Flow</h2>
 <h3 id="entry-parsing">Entry Parsing</h3>
@@ -4669,7 +4669,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 20, 2026 19:13:01 UTC">2026-12-20 19:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 21, 2026 10:32:13 UTC">2026-12-21 10:32:13</span>
   </span>
 
     

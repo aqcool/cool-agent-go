@@ -2711,12 +2711,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../trpcagent/" class="md-nav__link">
+      <a href="../coolagent/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    tRPC-Agent API
+    Cool-Agent API
     
   </span>
   
@@ -5107,7 +5107,7 @@
 <p>Agent Card 声明的是服务端能力，调用方仍可以通过前两级配置覆盖本次选择；覆盖为 streaming 时，远端服务必须实际支持 <code>message/stream</code>。</p>
 <h3 id="_4">状态、身份和请求扩展</h3>
 <p>旧版调用链会把调用方 session ID 写入 A2A context ID，服务端再使用这个 context ID 作为自己的 Runner session ID。调用方与服务端仍然拥有相互独立的 session store，协议只传递标识，不会合并两端的对话历史。</p>
-<p>调用方 session 中的 user ID 默认通过 <code>X-User-ID</code> 发送，服务端将其作为 Runner user ID；两端都可以使用 <code>WithUserIDHeader</code> 修改 header 名。缺少该 header 时，当前旧版服务端会创建随机的 <code>A2A_ANONYMOUS_...</code> principal，并通过 HttpOnly <code>trpc_agent_a2a_anon</code> Cookie 返回；A2A context ID 仍作为 Runner session ID，不再用于生成匿名身份。Cookie Jar 复用和跨实例初始化细节见 <a href="../a2a/">旧版 A2A 指南</a>。身份传递本身不等于认证和授权。</p>
+<p>调用方 session 中的 user ID 默认通过 <code>X-User-ID</code> 发送，服务端将其作为 Runner user ID；两端都可以使用 <code>WithUserIDHeader</code> 修改 header 名。缺少该 header 时，当前旧版服务端会创建随机的 <code>A2A_ANONYMOUS_...</code> principal，并通过 HttpOnly <code>cool_agent_a2a_anon</code> Cookie 返回；A2A context ID 仍作为 Runner session ID，不再用于生成匿名身份。Cookie Jar 复用和跨实例初始化细节见 <a href="../a2a/">旧版 A2A 指南</a>。身份传递本身不等于认证和授权。</p>
 <p><code>WithTransferStateKey</code> 可以选择需要从当前 invocation <code>RuntimeState</code> 写入 Message metadata 的键，支持精确键、<code>*</code>、前缀和后缀通配。服务端会把 Message metadata 合入新的 invocation <code>RuntimeState</code>，并让 metadata 中的同名值覆盖 <code>WithRunOptions</code> 设置的值。</p>
 <p>所有传入的 Message metadata 都必须视为客户端可控输入。tenant、role、policy 等鉴权状态必须来自已认证或不可变的服务端上下文，不能通过这条状态传递路径接收。</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-10-1"> 1</a></span>
@@ -5735,7 +5735,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月20日 19:13:01 UTC">2026-12-20 19:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月21日 10:32:13 UTC">2026-12-21 10:32:13</span>
   </span>
 
     
