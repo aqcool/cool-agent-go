@@ -9,12 +9,18 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/reranker"
 	"github.com/aqcool/cool-agent-go/knowledge/retriever"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
 // Option represents a functional option for configuring BuiltinKnowledge.
 // Option 是配置 BuiltinKnowledge 的函数式选项。
 type Option func(*BuiltinKnowledge)
+
+// WithKnowStore 注入共享的知识库业务存储，连接由调用方管理。该选项不改变检索后端。
+func WithKnowStore(s store.Store) Option {
+	return func(k *BuiltinKnowledge) { k.knowStore = s }
+}
 
 // WithVectorStore sets the vector store for similarity search.
 // WithVectorStore 设置相似度检索使用的向量存储。

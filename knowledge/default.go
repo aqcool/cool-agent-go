@@ -26,6 +26,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/reranker/topk"
 	"github.com/aqcool/cool-agent-go/knowledge/retriever"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/aqcool/cool-agent-go/log"
 	"github.com/panjf2000/ants/v2"
@@ -48,6 +49,7 @@ const (
 // BuiltinKnowledge implements the Knowledge interface with a built-in retriever.
 // 通过内置检索器实现知识库接口。
 type BuiltinKnowledge struct {
+	knowStore     store.Store             `desc:"知识库业务存储"`
 	vectorStore   vectorstore.VectorStore `desc:"向量存储"`
 	embedder      embedder.Embedder       `desc:"文本嵌入器"`
 	retriever     retriever.Retriever     `desc:"文档检索器"`
@@ -157,6 +159,11 @@ func New(opts ...Option) *BuiltinKnowledge {
 		)
 	}
 	return dk
+}
+
+// KnowStore 返回实例绑定的知识库业务存储。未注入时返回 nil。
+func (dk *BuiltinKnowledge) KnowStore() store.Store {
+	return dk.knowStore
 }
 
 // Sources returns a shallow copy of the configured sources. It is primarily

@@ -75,10 +75,6 @@ func (m *mockSource) ReadDocuments(ctx context.Context) ([]*document.Document, e
 	return docs, nil
 }
 
-func (m *mockSource) SourceID() string {
-	return "test"
-}
-
 func (m *mockSource) GetMetadata() map[string]any {
 	return map[string]any{
 		"name":     []string{m.name},
@@ -104,10 +100,6 @@ func (s *stableSyncSource) Type() string {
 
 func (s *stableSyncSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
 	return s.docs, nil
-}
-
-func (s *stableSyncSource) SourceID() string {
-	return s.name
 }
 
 func (s *stableSyncSource) GetMetadata() map[string]any {
