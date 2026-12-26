@@ -15,6 +15,7 @@ import (
 // exampleDSN returns the ClickHouse DSN from the CLICKHOUSE_DSN environment
 // variable, falling back to a local credential-free address. Keeping the DSN out
 // of the source avoids suggesting that credentials belong in code.
+// 从环境变量读取连接串，缺省使用无需凭据的本地地址，避免将凭据写入源码。
 func exampleDSN() string {
 	if dsn := os.Getenv("CLICKHOUSE_DSN"); dsn != "" {
 		return dsn
@@ -25,6 +26,7 @@ func exampleDSN() string {
 // Example_connectByDSN demonstrates constructing a ClickHouse vector store from
 // a DSN connection string. It is compiled but not executed (no output), because
 // it requires a live ClickHouse instance.
+// 演示通过 DSN 创建向量存储；需要实际 ClickHouse 实例，因此仅编译不执行。
 func Example_connectByDSN() {
 	vs, err := clickhouse.New(
 		clickhouse.WithDSN(exampleDSN()),
@@ -44,6 +46,7 @@ func Example_connectByDSN() {
 
 // Example_connectByInstance demonstrates constructing a ClickHouse vector store
 // from a pre-registered named instance.
+// 演示通过预先注册的命名实例创建向量存储。
 func Example_connectByInstance() {
 	storage.RegisterClickHouseInstance(
 		"my-clickhouse",
@@ -62,6 +65,7 @@ func Example_connectByInstance() {
 }
 
 // Example_search demonstrates vector search with a metadata filter.
+// 演示带元数据过滤的向量检索。
 func Example_search() {
 	vs, err := clickhouse.New(
 		clickhouse.WithDSN(exampleDSN()),
@@ -88,6 +92,7 @@ func Example_search() {
 }
 
 // Example_add demonstrates adding a document with its embedding.
+// 演示添加文档及向量。
 func Example_add() {
 	vs, err := clickhouse.New(
 		clickhouse.WithDSN(exampleDSN()),

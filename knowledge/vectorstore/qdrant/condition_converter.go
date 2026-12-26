@@ -1,5 +1,6 @@
 // condition_converter.go implements the searchfilter.Converter interface for Qdrant.
 // It translates UniversalFilterCondition into Qdrant's native Filter protobuf structure.
+// 为 Qdrant 实现过滤转换接口，将通用过滤条件转为原生 Protobuf 过滤结构。
 package qdrant
 
 import (
@@ -14,8 +15,9 @@ import (
 )
 
 // qdrantFilterConverter converts UniversalFilterCondition to Qdrant Filter.
+// 将通用过滤条件转为 Qdrant 过滤器。
 type qdrantFilterConverter struct {
-	metadataFieldName string
+	metadataFieldName string `desc:"元数据字段名"`
 }
 
 func newFilterConverter() *qdrantFilterConverter {
@@ -25,6 +27,7 @@ func newFilterConverter() *qdrantFilterConverter {
 }
 
 // Convert converts a UniversalFilterCondition to a Qdrant Filter.
+// 将单个通用条件转为 Qdrant 过滤器。
 func (c *qdrantFilterConverter) Convert(cond *searchfilter.UniversalFilterCondition) (*qdrant.Filter, error) {
 	if cond == nil {
 		return nil, nil
@@ -188,6 +191,7 @@ func (c *qdrantFilterConverter) convertInCondition(field string, value any) (*qd
 
 	default:
 		// Use reflection as fallback for other slice types
+		// 其他切片类型回退到反射处理。
 		return c.convertInConditionReflect(field, value)
 	}
 }
@@ -202,6 +206,7 @@ func (c *qdrantFilterConverter) convertInConditionFromAnySlice(field string, val
 	}
 
 	// Check first element to determine type
+	// 检查首个元素以确定类型。
 	switch values[0].(type) {
 	case string:
 		strs := make([]string, len(values))
@@ -228,6 +233,7 @@ func (c *qdrantFilterConverter) convertInConditionFromAnySlice(field string, val
 
 	default:
 		// Fallback to OR filter for mixed/other types
+		// 混合或其他类型回退到逻辑或过滤器。
 		conditions := make([]*qdrant.Condition, len(values))
 		for i, val := range values {
 			conditions[i] = c.newMatchCondition(field, val)
@@ -247,6 +253,7 @@ func (c *qdrantFilterConverter) convertInConditionReflect(field string, value an
 	}
 
 	// Convert to []any and use the typed handler
+	// 转为任意值切片并使用对应类型处理函数。
 	values := make([]any, v.Len())
 	for i := 0; i < v.Len(); i++ {
 		values[i] = v.Index(i).Interface()

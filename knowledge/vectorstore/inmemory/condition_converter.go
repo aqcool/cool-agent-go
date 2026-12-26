@@ -1,4 +1,5 @@
 // Package inmemory provides an in-memory vector store implementation.
+// 提供内存向量存储实现。
 package inmemory
 
 import (
@@ -41,9 +42,11 @@ var comparisonFields = map[string]bool{
 type comparisonFunc func(doc *document.Document) bool
 
 // inmemoryConverter converts a filter condition to a in-memory vector query.
+// 将过滤条件转换为内存向量查询。
 type inmemoryConverter struct{}
 
 // Convert converts a filter condition to a in-memory vector query filter.
+// 将过滤条件转换为内存查询过滤器。
 func (c *inmemoryConverter) Convert(cond *searchfilter.UniversalFilterCondition) (comparisonFunc, error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -116,14 +119,17 @@ func (c *inmemoryConverter) buildLogicalCondition(cond *searchfilter.UniversalFi
 	condFunc := func(doc *document.Document) bool {
 		isAndCondition := cond.Operator == searchfilter.OperatorAnd
 		// evaluate each child condition
+		// 逐个计算子条件。
 		for _, childFunc := range condFuncs {
 			preCondResult := childFunc(doc)
 			// or condition short circuit
+			// 逻辑或满足时短路返回。
 			if !isAndCondition && preCondResult {
 				return true
 			}
 
 			// and condition short circuit
+			// 逻辑与不满足时短路返回。
 			if isAndCondition && !preCondResult {
 				return false
 			}
@@ -161,11 +167,13 @@ func (c *inmemoryConverter) buildInCondition(cond *searchfilter.UniversalFilterC
 		}
 
 		// in condition is true if any value is found
+		// 命中任一值即满足集合包含条件。
 		if cond.Operator == searchfilter.OperatorIn {
 			return found
 		}
 
 		// not in condition is true if no value is found
+		// 未命中任何值才满足集合排除条件。
 		return !found
 	}
 	return condFunc, nil
@@ -406,6 +414,7 @@ func isValidField(field string) bool {
 	}
 
 	// metadata fields are prefixed with source.MetadataFieldPrefix
+	// 元数据字段带有来源包定义的元数据前缀。
 	if strings.HasPrefix(field, source.MetadataFieldPrefix) {
 		return true
 	}
@@ -434,6 +443,7 @@ func fieldValue(doc *document.Document, field string) (any, bool) {
 		}
 
 		// metadata fields
+		// 元数据字段。
 		elementKey := strings.TrimPrefix(field, source.MetadataFieldPrefix)
 		if val, ok := doc.Metadata[elementKey]; ok {
 			return val, true

@@ -14,10 +14,11 @@ import (
 )
 
 // TestVectorStore_Close tests Close method
+// 测试关闭方法。
 func TestVectorStore_Close(t *testing.T) {
 	tests := []struct {
-		name    string
-		wantErr bool
+		name    string `desc:"测试用例名称"`
+		wantErr bool   `desc:"是否预期出错"`
 	}{
 		{
 			name:    "close_success",
@@ -43,6 +44,7 @@ func TestVectorStore_Close(t *testing.T) {
 			}
 
 			// Close again to test idempotency
+			// 再次关闭以测试幂等性。
 			if tt.name == "close_multiple_times" {
 				err = vs.Close()
 				require.NoError(t, err)
@@ -52,18 +54,20 @@ func TestVectorStore_Close(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata tests GetMetadata method
+// 测试元数据获取方法。
 func TestVectorStore_GetMetadata(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupDocs func(*mockClient)
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, map[string]vectorstore.DocumentMetadata)
+		name      string                                                    `desc:"测试用例名称"`
+		setupDocs func(*mockClient)                                         `desc:"准备测试文档的函数"`
+		wantErr   bool                                                      `desc:"是否预期出错"`
+		errMsg    string                                                    `desc:"错误消息"`
+		validate  func(*testing.T, map[string]vectorstore.DocumentMetadata) `desc:"校验函数"`
 	}{
 		{
 			name: "get_all_metadata",
 			setupDocs: func(mc *mockClient) {
 				// Setup search hits for GetMetadata
+				// 准备读取元数据所需的命中结果。
 				mc.SetSearchHits([]map[string]any{
 					{
 						"_source": map[string]any{

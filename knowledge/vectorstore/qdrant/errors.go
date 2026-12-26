@@ -6,6 +6,7 @@ import (
 )
 
 // Sentinel errors for Qdrant operations.
+// Qdrant 操作的哨兵错误。
 var (
 	ErrNotFound           = errors.New("qdrant: not found")
 	ErrInvalidInput       = errors.New("qdrant: invalid input")
@@ -16,6 +17,7 @@ var (
 )
 
 // Input validation errors.
+// 输入校验错误。
 var (
 	errDocumentRequired   = fmt.Errorf("%w: document is required", ErrInvalidInput)
 	errDocumentIDRequired = fmt.Errorf("%w: document ID is required", ErrInvalidInput)
@@ -27,4 +29,5 @@ var (
 )
 
 // ErrUnsupportedSearchMode is returned when a search mode is not supported by Qdrant.
+// Qdrant 不支持指定搜索模式时返回此错误。
 var ErrUnsupportedSearchMode = errors.New("qdrant: unsupported search mode")

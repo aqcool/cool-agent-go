@@ -19,9 +19,9 @@ import (
 
 func TestRepoGraphNamespace(t *testing.T) {
 	tests := []struct {
-		name string
-		info *repoInfo
-		want string
+		name string    `desc:"测试用例名称"`
+		info *repoInfo `desc:"相关信息"`
+		want string    `desc:"预期结果"`
 	}{
 		{
 			name: "nil info returns unknown default",
@@ -92,11 +92,11 @@ func TestRepoGraphNamespace(t *testing.T) {
 
 func TestRepoGraphNodeKey(t *testing.T) {
 	tests := []struct {
-		name      string
-		namespace string
-		kind      string
-		value     string
-		want      string
+		name      string `desc:"测试用例名称"`
+		namespace string `desc:"命名空间"`
+		kind      string `desc:"节点种类"`
+		value     string `desc:"取值"`
+		want      string `desc:"预期结果"`
 	}{
 		{
 			name:      "with value",
@@ -123,9 +123,9 @@ func TestRepoGraphNodeKey(t *testing.T) {
 
 func TestGeneratedGraphID(t *testing.T) {
 	tests := []struct {
-		name string
-		kind string
-		key  string
+		name string `desc:"测试用例名称"`
+		kind string `desc:"节点种类"`
+		key  string `desc:"键名"`
 	}{
 		{name: "node kind", kind: "node", key: "some-key"},
 		{name: "edge kind", kind: "edge", key: "another-key"},
@@ -134,7 +134,9 @@ func TestGeneratedGraphID(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			id := generatedGraphID(tc.kind, tc.key)
 			require.Contains(t, id, tc.kind+":")
-			require.Len(t, id, len(tc.kind)+1+24) // kind + ":" + 12 bytes hex = 24 chars
+			// kind + ":" + 12 bytes hex = 24 chars
+			// 类型后接冒号及 12 字节对应的 24 个十六进制字符。
+			require.Len(t, id, len(tc.kind)+1+24)
 		})
 	}
 
@@ -186,11 +188,11 @@ func TestCloneAnyMap(t *testing.T) {
 
 func TestGraphNodeFromCodeAST(t *testing.T) {
 	tests := []struct {
-		name         string
-		astNode      *codeast.Node
-		nodeID       string
-		relPath      string
-		baseMetadata map[string]any
+		name         string         `desc:"测试用例名称"`
+		astNode      *codeast.Node  `desc:"语法树节点"`
+		nodeID       string         `desc:"节点标识"`
+		relPath      string         `desc:"相对路径"`
+		baseMetadata map[string]any `desc:"基础元数据"`
 	}{
 		{
 			name: "basic fields mapped correctly",
@@ -321,13 +323,13 @@ func TestGraphNodeFromCodeAST(t *testing.T) {
 
 func TestGraphNodeFromDocumentChunk(t *testing.T) {
 	tests := []struct {
-		name         string
-		doc          *document.Document
-		nodeID       string
-		relPath      string
-		chunkIndex   int
-		baseMetadata map[string]any
-		wantName     string
+		name         string             `desc:"测试用例名称"`
+		doc          *document.Document `desc:"文档"`
+		nodeID       string             `desc:"节点标识"`
+		relPath      string             `desc:"相对路径"`
+		chunkIndex   int                `desc:"分块索引"`
+		baseMetadata map[string]any     `desc:"基础元数据"`
+		wantName     string             `desc:"预期名称"`
 	}{
 		{
 			name: "basic mapping",
@@ -420,6 +422,7 @@ func TestGraphNodeFromDocumentChunk(t *testing.T) {
 }
 
 // Verify graph helpers are used in hasGraphNode/hasGraphEdge from repo_source_test.go.
+// 验证仓库源测试中的节点和边判断使用了图辅助函数。
 func TestGraphHelpersSmokeCheck(t *testing.T) {
 	data := &graph.Data{
 		Nodes: []*graph.Node{
@@ -548,6 +551,7 @@ func TestReadGraphSkipsParserUnavailable(t *testing.T) {
 
 	// Mirror how the python parser surfaces a missing/too-old interpreter:
 	// wrapped with %w so errors.Is still matches through the wrapping.
+	// 模拟 Python 解析器报告解释器缺失或版本过低的方式，用 %w 包装以便 errors.Is 仍能匹配。
 	parser := &configurableDirectoryParser{
 		err: fmt.Errorf("parse directory: %w", codeast.ErrParserUnavailable),
 	}
@@ -851,6 +855,7 @@ func TestGraphDataFromCodeASTFuzzySymbolResolution(t *testing.T) {
 		},
 		Edges: []*codeast.Edge{
 			// Edge uses the re-export path (missing internal module segment)
+			// 边使用省略内部模块的重新导出路径。
 			{FromID: "pkg.agents._base_agent.BaseAgent", ToID: "pkg.abc.AgentABC", Type: codeast.RelationInherits},
 		},
 	}
@@ -914,8 +919,10 @@ func TestResolveSymbolIDShortNameUnique(t *testing.T) {
 	kept := map[string]struct{}{"pkg.internal.UniqueClass": {}}
 	idx := buildShortNameIndex(kept)
 	// "pkg.UniqueClass" has prefix "pkg" which IS a prefix of "pkg.internal" — valid re-export match.
+	// 包前缀 pkg 匹配 pkg.internal，允许重新导出。
 	require.Equal(t, "pkg.internal.UniqueClass", resolveSymbolID("pkg.UniqueClass", kept, idx))
 	// "some.UniqueClass" has prefix "some" which is NOT a prefix of "pkg.internal" — rejected.
+	// 前缀 some 不匹配 pkg.internal，拒绝匹配。
 	require.Equal(t, "", resolveSymbolID("some.UniqueClass", kept, idx))
 }
 
@@ -923,6 +930,7 @@ func TestResolveSymbolIDBareShortNameRejected(t *testing.T) {
 	kept := map[string]struct{}{"pkg.internal.UniqueClass": {}}
 	idx := buildShortNameIndex(kept)
 	// Bare short name (no dot) must not resolve — no path context to anchor the match.
+	// 只有短名称时缺少路径上下文，不应解析。
 	require.Equal(t, "", resolveSymbolID("UniqueClass", kept, idx))
 }
 
@@ -933,6 +941,7 @@ func TestResolveSymbolIDPrefixMatch(t *testing.T) {
 	}
 	idx := buildShortNameIndex(kept)
 	// "pkg.abc.AgentABC" should match "pkg.abc._agent.AgentABC" via prefix
+	// 按包前缀匹配省略内部模块的符号。
 	require.Equal(t, "pkg.abc._agent.AgentABC", resolveSymbolID("pkg.abc.AgentABC", kept, idx))
 }
 
@@ -943,6 +952,7 @@ func TestResolveSymbolIDAmbiguous(t *testing.T) {
 	}
 	idx := buildShortNameIndex(kept)
 	// "other.run" has path context but prefix "other" matches neither "pkg.a" nor "pkg.b".
+	// 虽然提供了路径，但 other 与两个候选包均不匹配。
 	require.Equal(t, "", resolveSymbolID("other.run", kept, idx))
 }
 

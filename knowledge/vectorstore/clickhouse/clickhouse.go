@@ -5,6 +5,7 @@
 // as rows whose embedding lives in an Array(Float64) column and whose metadata is
 // JSON-encoded in a String column. Filter fields declared through WithFilterFields
 // are additionally materialized as dedicated typed columns for efficient filtering.
+// 基于 ClickHouse 实现向量存储，将操作映射为 ReplacingMergeTree 表上的 SQL。每行保存一篇文档，向量用双精度数组，元数据用 JSON 字符串；声明的过滤字段另存为独立类型列以提高效率。
 package clickhouse
 
 import (
@@ -24,6 +25,7 @@ import (
 )
 
 // Errors returned by vector store operations.
+// 向量存储操作返回的错误。
 var (
 	errDocumentRequired   = errors.New("clickhouse: document is required")
 	errDocumentIDRequired = errors.New("clickhouse: document ID is required")
@@ -33,18 +35,21 @@ var (
 )
 
 // VectorStore implements vectorstore.VectorStore with a ClickHouse backend.
+// 使用 ClickHouse 实现向量存储接口。
 type VectorStore struct {
-	client storage.Client
-	option options
+	client storage.Client `desc:"服务客户端"`
+	option options        `desc:"配置选项"`
 }
 
 // Ensure VectorStore implements vectorstore.VectorStore.
+// 确保实现向量存储接口。
 var _ vectorstore.VectorStore = (*VectorStore)(nil)
 
 // New constructs a VectorStore and, when autoCreateTable is enabled, ensures the
 // backing table exists.
 //
 // Choose WithDSN or WithInstanceName. WithDSN takes precedence.
+// 创建向量存储，启用自动建表时确保底表存在；可用 DSN 或实例名，前者优先。
 func New(opts ...Option) (*VectorStore, error) {
 	opt := defaultOptions
 	for _, o := range opts {
@@ -57,6 +62,7 @@ func New(opts ...Option) (*VectorStore, error) {
 	vs := &VectorStore{option: opt}
 
 	// Resolve the client: DSN first, then a named instance.
+	// 优先使用 DSN，其次使用命名实例。
 	var builderOpts []storage.ClientBuilderOpt
 	if opt.dsn != "" {
 		builderOpts = append(builderOpts, storage.WithClientBuilderDSN(opt.dsn))
@@ -66,6 +72,7 @@ func New(opts ...Option) (*VectorStore, error) {
 			return nil, fmt.Errorf("clickhouse: instance %q not registered", opt.instanceName)
 		}
 		// Copy so appending cannot mutate the registered instance options.
+		// 复制后再追加，避免修改已注册的实例选项。
 		builderOpts = append(builderOpts, bo...)
 	} else {
 		return nil, errors.New("clickhouse: must specify one of WithDSN / WithInstanceName")
@@ -95,6 +102,7 @@ func New(opts ...Option) (*VectorStore, error) {
 
 // initTable creates the backing table when it does not exist. The statement is
 // idempotent (CREATE TABLE IF NOT EXISTS) so it never rebuilds an existing table.
+// 用幂等建表语句创建缺失的表，不重建已有表。
 func (vs *VectorStore) initTable(ctx context.Context) error {
 	if err := vs.client.Exec(ctx, vs.buildCreateTableSQL()); err != nil {
 		return fmt.Errorf("clickhouse: create table %s: %w", vs.option.tableName, err)
@@ -106,6 +114,7 @@ func (vs *VectorStore) initTable(ctx context.Context) error {
 // dimension. Every write path runs it before touching the backend: a vector of
 // the wrong length would otherwise be persisted and only surface later, as a
 // server-side size mismatch that fails the whole similarity query.
+// 所有写入前均检查向量维度，防止错误长度入库后导致整个相似度查询失败。
 func (vs *VectorStore) validateEmbedding(embedding []float64) error {
 	if len(embedding) != vs.option.vectorDimension {
 		return fmt.Errorf("%w: want=%d got=%d", errVectorDimMismatch, vs.option.vectorDimension, len(embedding))
@@ -115,6 +124,7 @@ func (vs *VectorStore) validateEmbedding(embedding []float64) error {
 
 // Add writes a document and its embedding. The embedding must match the
 // configured vector dimension.
+// 写入文档及向量，向量须符合配置维度。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -140,6 +150,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 }
 
 // Get returns a document and its embedding by ID.
+// 按标识返回文档及向量。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errDocumentIDRequired
@@ -153,6 +164,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 	if !rows.Next() {
 		// Distinguish a genuine miss from a row-stream iteration error: the
 		// latter must not be reported as not-found.
+		// 区分真正未命中与遍历结果流失败，后者不能报告为未找到。
 		if err := rows.Err(); err != nil {
 			return nil, nil, fmt.Errorf("clickhouse: get: %w", err)
 		}
@@ -173,6 +185,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 // ReplacingMergeTree engine collapses the old row.
 //
 // When embedding is empty, the existing vector is preserved.
+// 替换已有文档，先读取原行保留创建时间，再以新更新时间插入版本，由表引擎合并旧行；空向量保留原向量。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -182,6 +195,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 	}
 	// An empty embedding means "keep the current vector", so only a supplied
 	// one is checked.
+	// 空向量表示保留当前向量，仅校验显式提供的向量。
 	if len(embedding) > 0 {
 		if err := vs.validateEmbedding(embedding); err != nil {
 			return err
@@ -190,6 +204,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 
 	// Load the existing row to preserve created_at and, when embedding is empty,
 	// the existing vector.
+	// 读取原行以保留创建时间，未提供向量时也保留原向量。
 	existing, existingEmbedding, err := vs.Get(ctx, doc.ID)
 	if err != nil {
 		return err
@@ -223,6 +238,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 // mutations_sync a delete can return successfully while a following Get,
 // Search, or Count still observes the deleted row, and a mutation that fails
 // later cannot be reported through the returned error.
+// 返回等待表变更完成的设置，允许异步时返回 nil。默认异步排队可能导致删除返回后仍能读到旧行，且无法通过返回值报告后续失败。
 func (vs *VectorStore) mutationSettings() clickhouse.Settings {
 	if !vs.option.syncMutations {
 		return nil
@@ -233,6 +249,7 @@ func (vs *VectorStore) mutationSettings() clickhouse.Settings {
 // mutationContext returns ctx annotated with mutationSettings. Delete paths run
 // their statements with this context so the mutation is visible, and any
 // cancellation, once it returns.
+// 将变更设置附加到上下文，使删除返回时能确认变更生效或获知等待取消。
 func (vs *VectorStore) mutationContext(ctx context.Context) context.Context {
 	settings := vs.mutationSettings()
 	if len(settings) == 0 {
@@ -247,6 +264,7 @@ func (vs *VectorStore) mutationContext(ctx context.Context) context.Context {
 // so the document is no longer visible to Get, Search, or Count once Delete
 // returns nil. A canceled or expired ctx aborts the wait and is reported as an
 // error.
+// 按标识执行删除变更，除非显式关闭同步，否则成功返回后读取、搜索和计数均看不到该行；上下文取消或超时会终止等待并报错。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errDocumentIDRequired
@@ -259,6 +277,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // Close delegates cleanup to the storage client.
+// 委托存储客户端清理资源。
 func (vs *VectorStore) Close() error {
 	if vs.client == nil {
 		return nil
@@ -268,6 +287,7 @@ func (vs *VectorStore) Close() error {
 
 // buildCreateTableSQL builds the idempotent CREATE TABLE statement, including
 // dedicated columns for every declared filter field.
+// 构建幂等建表语句，为每个声明的过滤字段建立专列。
 func (vs *VectorStore) buildCreateTableSQL() string {
 	o := vs.option
 	var sb strings.Builder
@@ -292,6 +312,7 @@ func (vs *VectorStore) buildCreateTableSQL() string {
 }
 
 // selectColumns returns the ordered column list used by SELECT statements.
+// 返回查询使用的有序列名列表。
 func (vs *VectorStore) selectColumns() []string {
 	o := vs.option
 	cols := []string{
@@ -310,12 +331,14 @@ func (vs *VectorStore) selectColumns() []string {
 }
 
 // buildSelectSQL builds "SELECT <cols> FROM <table> FINAL".
+// 构建带 FINAL 的查询语句。
 func (vs *VectorStore) buildSelectSQL() string {
 	return fmt.Sprintf("SELECT %s FROM %s FINAL", strings.Join(vs.selectColumns(), ", "), vs.option.tableName)
 }
 
 // buildInsertSQL builds "INSERT INTO <table> (<cols>) VALUES (?, ?, ...)" for a
 // single row.
+// 构建带占位符的单行插入语句。
 func (vs *VectorStore) buildInsertSQL() string {
 	return vs.buildInsertSQLRows(1)
 }
@@ -323,6 +346,7 @@ func (vs *VectorStore) buildInsertSQL() string {
 // buildInsertSQLRows builds an INSERT statement carrying rowCount value groups,
 // so several rows can be written with one round trip. rowCount below one is
 // treated as one.
+// 构建一次往返写入多行的插入语句，行数小于 1 时按 1 处理。
 func (vs *VectorStore) buildInsertSQLRows(rowCount int) string {
 	if rowCount < 1 {
 		rowCount = 1
@@ -342,6 +366,7 @@ func (vs *VectorStore) buildInsertSQLRows(rowCount int) string {
 }
 
 // insertArgs builds the ordered argument list for buildInsertSQL from a row.
+// 按插入语句的列顺序构建行参数。
 func (vs *VectorStore) insertArgs(r *row) ([]any, error) {
 	metadataJSON, err := marshalMetadata(r.metadata, r.embeddingText)
 	if err != nil {
@@ -362,6 +387,7 @@ func (vs *VectorStore) insertArgs(r *row) ([]any, error) {
 //
 // Filter columns are Nullable, so each destination is a pointer to a pointer:
 // the driver leaves the inner pointer nil when the column is NULL.
+// 按表中各过滤列的具体类型分配扫描目标。驱动不接受任意接口指针；可空列使用二级指针，NULL 对应内层 nil。
 func (vs *VectorStore) newFilterDests() []any {
 	dests := make([]any, len(vs.option.filterFields))
 	for i, spec := range vs.option.filterFields {
@@ -384,6 +410,7 @@ func (vs *VectorStore) newFilterDests() []any {
 // would otherwise come back as float64. A NULL column means the document never
 // carried the field, so the key is removed instead of being reported as the
 // type's zero value.
+// 将类型化过滤列合并回元数据，恢复 JSON 解码丢失的整数类型；NULL 表示字段缺失，删除对应键而非返回零值。
 func (vs *VectorStore) mergeFilterDests(md map[string]any, dests []any) {
 	if md == nil {
 		return
@@ -421,6 +448,7 @@ func (vs *VectorStore) mergeFilterDests(md map[string]any, dests []any) {
 // When scorePtr is non-nil, an additional trailing Float64 column (the vector
 // distance/product) is scanned into it. This is used by vector search, which
 // appends the distance expression as the final SELECT column.
+// 扫描当前行，解码 JSON 元数据并合并过滤列。提供分数指针时额外读取向量搜索追加在末尾的距离或内积列。
 func (vs *VectorStore) scanRow(rows driver.Rows, scorePtr *float64) (*row, error) {
 	r := &row{}
 	var metadataStr string

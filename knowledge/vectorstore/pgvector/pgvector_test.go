@@ -14,6 +14,7 @@ import (
 )
 
 // TestNew tests the New function for creating a VectorStore
+// 测试创建向量存储的构造函数。
 func TestNew(t *testing.T) {
 	t.Run("new_with_invalid_instance_name", func(t *testing.T) {
 		_, err := New(WithPostgresInstance("non-existent-instance"))
@@ -24,14 +25,17 @@ func TestNew(t *testing.T) {
 
 	t.Run("new_with_instance_name_builder_error", func(t *testing.T) {
 		// Save old builder
+		// 保存原构建器。
 		oldBuilder := postgres.GetClientBuilder()
 		defer func() { postgres.SetClientBuilder(oldBuilder) }()
 
 		// Register a test instance
+		// 注册测试实例。
 		postgres.RegisterPostgresInstance("test-instance",
 			postgres.WithClientConnString("postgres://test:test@localhost:5432/test"))
 
 		// Set up a mock builder that returns an error
+		// 设置返回错误的模拟构建器。
 		postgres.SetClientBuilder(func(ctx context.Context, opts ...postgres.ClientBuilderOpt) (postgres.Client, error) {
 			return nil, errors.New("builder error from instance")
 		})
@@ -44,10 +48,12 @@ func TestNew(t *testing.T) {
 
 	t.Run("new_with_direct_connection_params", func(t *testing.T) {
 		// Save old builder
+		// 保存原构建器。
 		oldBuilder := postgres.GetClientBuilder()
 		defer func() { postgres.SetClientBuilder(oldBuilder) }()
 
 		// Set up a mock builder that returns an error on connection
+		// 设置连接时报错的模拟构建器。
 		postgres.SetClientBuilder(func(ctx context.Context, opts ...postgres.ClientBuilderOpt) (postgres.Client, error) {
 			return nil, errors.New("connection failed")
 		})
@@ -65,10 +71,12 @@ func TestNew(t *testing.T) {
 
 	t.Run("new_with_init_db_extension_error", func(t *testing.T) {
 		// Save old builder
+		// 保存原构建器。
 		oldBuilder := postgres.GetClientBuilder()
 		defer func() { postgres.SetClientBuilder(oldBuilder) }()
 
 		// Create a mock client that will fail on ExecContext (during initDB)
+		// 创建初始化数据库时执行语句会失败的模拟客户端。
 		tc := newTestClient(t)
 		defer tc.Close()
 
@@ -255,6 +263,7 @@ func TestNew(t *testing.T) {
 		var receivedOpts *postgres.ClientBuilderOpts
 
 		// Set up a builder that captures the options
+		// 设置记录选项的构建器。
 		postgres.SetClientBuilder(func(ctx context.Context, opts ...postgres.ClientBuilderOpt) (postgres.Client, error) {
 			builderOpts := &postgres.ClientBuilderOpts{}
 			for _, opt := range opts {
@@ -288,6 +297,7 @@ func TestNew(t *testing.T) {
 		require.NotNil(t, vs)
 
 		// Verify that extra options were passed to the builder
+		// 验证额外选项传给了构建器。
 		require.NotNil(t, receivedOpts)
 		require.Len(t, receivedOpts.ExtraOptions, 2)
 		assert.Equal(t, extraOpt1, receivedOpts.ExtraOptions[0])
@@ -296,6 +306,7 @@ func TestNew(t *testing.T) {
 }
 
 // TestNewConnectionPriority tests the connection priority: Instance Name > DSN > Host (current impl)
+// 测试当前连接优先级：实例名优先，其次连接串，最后主机。
 func TestNewConnectionPriority(t *testing.T) {
 	t.Run("instance_priority_over_dsn_and_host", func(t *testing.T) {
 		tc := newTestClient(t)
@@ -323,6 +334,7 @@ func TestNewConnectionPriority(t *testing.T) {
 			postgres.WithClientConnString(instanceConnStr))
 
 		// Instance should take priority over DSN and Host
+		// 实例应优先于连接串和主机。
 		tc.expectFilterKeywords()
 		_, err := New(
 			WithPostgresInstance("test-priority-instance"),
@@ -357,6 +369,7 @@ func TestNewConnectionPriority(t *testing.T) {
 
 		expectedDSN := "postgres://dsn:pass@dsn-host:5432/dsndb"
 		// DSN should take priority over Host
+		// 连接串应优先于主机。
 		tc.expectFilterKeywords()
 		_, err := New(
 			WithPGVectorClientDSN(expectedDSN),
@@ -479,6 +492,7 @@ func TestNewConnectionPriority(t *testing.T) {
 }
 
 // TestVectorStore_Close tests the Close method
+// 测试关闭操作。
 func TestVectorStore_Close(t *testing.T) {
 	t.Run("close_with_nil_client", func(t *testing.T) {
 		vs := &VectorStore{
@@ -495,22 +509,25 @@ func TestVectorStore_Close(t *testing.T) {
 		}
 
 		// Expect the close call
+		// 预期调用关闭方法。
 		tc.mock.ExpectClose()
 
 		// Close the vector store
+		// 关闭向量存储。
 		err := vs.Close()
 		require.NoError(t, err)
 
 		// Verify expectations were met
+		// 验证已满足预期。
 		tc.AssertExpectations(t)
 	})
 }
 
 func TestConvertToFloat32Vector(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    []float64
-		expected []float32
+		name     string    `desc:"测试用例名称"`
+		input    []float64 `desc:"输入数据"`
+		expected []float32 `desc:"预期结果"`
 	}{
 		{
 			name:     "empty_vector",
@@ -551,11 +568,12 @@ func TestConvertToFloat32Vector(t *testing.T) {
 }
 
 // TestConvertToFloat64Vector tests float32 to float64 vector conversion
+// 测试单精度向量转为双精度向量。
 func TestConvertToFloat64Vector(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    []float32
-		expected []float64
+		name     string    `desc:"测试用例名称"`
+		input    []float32 `desc:"输入数据"`
+		expected []float64 `desc:"预期结果"`
 	}{
 		{
 			name:     "empty_vector",
@@ -596,11 +614,12 @@ func TestConvertToFloat64Vector(t *testing.T) {
 }
 
 // TestMapToJSON tests map to JSON string conversion
+// 测试映射转 JSON 字符串。
 func TestMapToJSON(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    map[string]any
-		validate func(*testing.T, string)
+		name     string                   `desc:"测试用例名称"`
+		input    map[string]any           `desc:"输入数据"`
+		validate func(*testing.T, string) `desc:"校验函数"`
 	}{
 		{
 			name:  "nil_map",
@@ -631,11 +650,13 @@ func TestMapToJSON(t *testing.T) {
 			},
 			validate: func(t *testing.T, result string) {
 				// Verify by unmarshalling and checking values
+				// 解码后核对数值。
 				m, err := jsonToMap(result)
 				require.NoError(t, err)
 				assert.NotEmpty(t, m)
 
 				// Alternative: just verify valid JSON structure
+				// 也可仅校验 JSON 结构有效。
 				assert.Contains(t, result, "name")
 				assert.Contains(t, result, "test")
 				assert.Contains(t, result, "age")
@@ -651,6 +672,7 @@ func TestMapToJSON(t *testing.T) {
 			},
 			validate: func(t *testing.T, result string) {
 				// Verify it's valid JSON and contains expected values
+				// 验证 JSON 有效且包含预期值。
 				m, err := jsonToMap(result)
 				require.NoError(t, err)
 				assert.NotEmpty(t, m)
@@ -694,12 +716,13 @@ func TestMapToJSON(t *testing.T) {
 }
 
 // TestJSONToMap tests JSON string to map conversion
+// 测试 JSON 字符串转映射。
 func TestJSONToMap(t *testing.T) {
 	tests := []struct {
-		name      string
-		input     string
-		expectErr bool
-		validate  func(*testing.T, map[string]any)
+		name      string                           `desc:"测试用例名称"`
+		input     string                           `desc:"输入数据"`
+		expectErr bool                             `desc:"是否预期出错"`
+		validate  func(*testing.T, map[string]any) `desc:"校验函数"`
 	}{
 		{
 			name:      "empty_json",
@@ -750,6 +773,7 @@ func TestJSONToMap(t *testing.T) {
 			expectErr: true,
 			validate: func(t *testing.T, m map[string]any) {
 				// Should return empty map even on error
+				// 即使出错也应返回空映射。
 				assert.Empty(t, m)
 			},
 		},
@@ -771,12 +795,13 @@ func TestJSONToMap(t *testing.T) {
 }
 
 // TestValidateDeleteConfig tests delete configuration validation
+// 测试删除配置校验。
 func TestValidateDeleteConfig(t *testing.T) {
 	tests := []struct {
-		name      string
-		config    *vectorstore.DeleteConfig
-		expectErr bool
-		errMsg    string
+		name      string                    `desc:"测试用例名称"`
+		config    *vectorstore.DeleteConfig `desc:"配置参数"`
+		expectErr bool                      `desc:"是否预期出错"`
+		errMsg    string                    `desc:"错误消息"`
 	}{
 		{
 			name: "valid_delete_all",
@@ -854,12 +879,13 @@ func TestValidateDeleteConfig(t *testing.T) {
 }
 
 // TestGetMaxResult tests getMaxResult logic
+// 测试获取最大结果数的逻辑。
 func TestGetMaxResult(t *testing.T) {
 	tests := []struct {
-		name           string
-		queryLimit     int
-		defaultLimit   int
-		expectedResult int
+		name           string `desc:"测试用例名称"`
+		queryLimit     int    `desc:"查询结果上限"`
+		defaultLimit   int    `desc:"默认结果数上限"`
+		expectedResult int    `desc:"预期结果"`
 	}{
 		{
 			name:           "use_query_limit",
@@ -901,11 +927,12 @@ func TestGetMaxResult(t *testing.T) {
 }
 
 // TestErrorConstants tests error constant values
+// 测试错误常量的值。
 func TestErrorConstants(t *testing.T) {
 	tests := []struct {
-		name     string
-		err      error
-		expected string
+		name     string `desc:"测试用例名称"`
+		err      error  `desc:"错误"`
+		expected string `desc:"预期结果"`
 	}{
 		{
 			name:     "document_required",
@@ -932,6 +959,7 @@ func TestErrorConstants(t *testing.T) {
 }
 
 // TestDefaultOptions tests default options values
+// 测试默认选项值。
 func TestDefaultOptions(t *testing.T) {
 	assert.Equal(t, "", defaultOptions.host)
 	assert.Equal(t, 0, defaultOptions.port)
@@ -947,6 +975,7 @@ func TestDefaultOptions(t *testing.T) {
 	assert.NotNil(t, defaultOptions.docBuilder)
 
 	// Field names
+	// 字段名称。
 	assert.Equal(t, "id", defaultOptions.idFieldName)
 	assert.Equal(t, "name", defaultOptions.nameFieldName)
 	assert.Equal(t, "content", defaultOptions.contentFieldName)
@@ -957,13 +986,14 @@ func TestDefaultOptions(t *testing.T) {
 }
 
 // TestOptions tests all option functions
+// 测试所有选项函数。
 func TestOptions(t *testing.T) {
 	t.Run("connection_options", func(t *testing.T) {
 		tests := []struct {
-			name     string
-			option   Option
-			getField func(options) any
-			expected any
+			name     string            `desc:"测试用例名称"`
+			option   Option            `desc:"配置选项"`
+			getField func(options) any `desc:"字段取值函数"`
+			expected any               `desc:"预期结果"`
 		}{
 			{"host", WithHost("example.com"), func(o options) any { return o.host }, "example.com"},
 			{"port", WithPort(5433), func(o options) any { return o.port }, 5433},
@@ -983,10 +1013,10 @@ func TestOptions(t *testing.T) {
 
 	t.Run("table_options", func(t *testing.T) {
 		tests := []struct {
-			name     string
-			option   Option
-			getField func(options) any
-			expected any
+			name     string            `desc:"测试用例名称"`
+			option   Option            `desc:"配置选项"`
+			getField func(options) any `desc:"字段取值函数"`
+			expected any               `desc:"预期结果"`
 		}{
 			{"table", WithTable("test_table"), func(o options) any { return o.table }, "test_table"},
 			{"index_dimension", WithIndexDimension(768), func(o options) any { return o.indexDimension }, 768},
@@ -1004,10 +1034,10 @@ func TestOptions(t *testing.T) {
 
 	t.Run("field_name_options", func(t *testing.T) {
 		tests := []struct {
-			name     string
-			option   Option
-			getField func(options) string
-			expected string
+			name     string               `desc:"测试用例名称"`
+			option   Option               `desc:"配置选项"`
+			getField func(options) string `desc:"字段取值函数"`
+			expected string               `desc:"预期结果"`
 		}{
 			{"id_field", WithIDField("doc_id"), func(o options) string { return o.idFieldName }, "doc_id"},
 			{"name_field", WithNameField("title"), func(o options) string { return o.nameFieldName }, "title"},
@@ -1028,9 +1058,9 @@ func TestOptions(t *testing.T) {
 
 	t.Run("max_results_options", func(t *testing.T) {
 		tests := []struct {
-			name     string
-			value    int
-			expected int
+			name     string `desc:"测试用例名称"`
+			value    int    `desc:"取值"`
+			expected int    `desc:"预期结果"`
 		}{
 			{"valid_value", 50, 50},
 			{"zero_uses_default", 0, defaultMaxResults},
@@ -1063,6 +1093,7 @@ func TestOptions(t *testing.T) {
 }
 
 // TestBuildQueryFilter tests the buildQueryFilter method
+// 测试查询过滤器构建方法。
 func TestBuildQueryFilter(t *testing.T) {
 	vs := &VectorStore{
 		filterConverter: &pgVectorConverter{},
@@ -1144,8 +1175,10 @@ func TestBuildQueryFilter(t *testing.T) {
 	t.Run("with_filter_condition_nil", func(t *testing.T) {
 		mockBuilder := &mockQueryFilterBuilder{}
 		filter := &vectorstore.SearchFilter{
-			IDs:             []string{"id1"},
-			FilterCondition: nil, // Explicitly nil
+			IDs: []string{"id1"},
+			// Explicitly nil
+			// 显式设为 nil。
+			FilterCondition: nil,
 		}
 		err := vs.buildQueryFilter(mockBuilder, filter)
 		require.NoError(t, err)
@@ -1155,6 +1188,7 @@ func TestBuildQueryFilter(t *testing.T) {
 
 	t.Run("with_filter_condition_error", func(t *testing.T) {
 		// Create a mock converter that returns an error
+		// 创建返回错误的模拟转换器。
 		mockConverter := &mockFilterConverter{
 			shouldError: true,
 		}
@@ -1173,18 +1207,21 @@ func TestBuildQueryFilter(t *testing.T) {
 		err := vsWithMockConverter.buildQueryFilter(mockBuilder, filter)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "converter error")
-		assert.False(t, mockBuilder.filterConditionCalled) // Should not be called if conversion fails
+		// Should not be called if conversion fails
+		// 转换失败时不应调用。
+		assert.False(t, mockBuilder.filterConditionCalled)
 	})
 }
 
 // mockQueryFilterBuilder is a mock implementation of queryFilterBuilder
+// 模拟查询过滤器构建器。
 type mockQueryFilterBuilder struct {
-	idFilterCalled        bool
-	metadataFilterCalled  bool
-	filterConditionCalled bool
-	ids                   []string
-	metadata              map[string]any
-	filterCondition       *condConvertResult
+	idFilterCalled        bool               `desc:"是否调用标识过滤"`
+	metadataFilterCalled  bool               `desc:"是否调用元数据过滤"`
+	filterConditionCalled bool               `desc:"是否调用通用条件过滤"`
+	ids                   []string           `desc:"标识列表"`
+	metadata              map[string]any     `desc:"元数据"`
+	filterCondition       *condConvertResult `desc:"过滤表达式"`
 }
 
 func (m *mockQueryFilterBuilder) addIDFilter(ids []string) {
@@ -1203,8 +1240,9 @@ func (m *mockQueryFilterBuilder) addFilterCondition(condition *condConvertResult
 }
 
 // mockFilterConverter is a mock implementation of filter converter
+// 模拟过滤条件转换器。
 type mockFilterConverter struct {
-	shouldError bool
+	shouldError bool `desc:"是否预期出错"`
 }
 
 func (m *mockFilterConverter) Convert(cond *searchfilter.UniversalFilterCondition) (*condConvertResult, error) {
@@ -1218,13 +1256,14 @@ func (m *mockFilterConverter) Convert(cond *searchfilter.UniversalFilterConditio
 }
 
 // TestWithHybridSearchWeights tests hybrid search weight normalization
+// 测试混合搜索权重归一化。
 func TestWithHybridSearchWeights(t *testing.T) {
 	tests := []struct {
-		name                 string
-		vectorWeight         float64
-		textWeight           float64
-		expectedVectorWeight float64
-		expectedTextWeight   float64
+		name                 string  `desc:"测试用例名称"`
+		vectorWeight         float64 `desc:"向量检索权重"`
+		textWeight           float64 `desc:"文本检索权重"`
+		expectedVectorWeight float64 `desc:"预期向量权重"`
+		expectedTextWeight   float64 `desc:"预期文本权重"`
 	}{
 		{
 			name:                 "equal_weights",

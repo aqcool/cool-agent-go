@@ -27,6 +27,7 @@ func TestReranker(t *testing.T) {
 	}
 
 	// K greater than len.
+	// K 超过结果总数。
 	rk2 := New(WithK(10))
 	out2, _ := rk2.Rerank(context.TODO(), nil, results)
 	if len(out2) != 3 {

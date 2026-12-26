@@ -32,6 +32,7 @@ func TestParseContent_Nodes(t *testing.T) {
 	}
 
 	// Verify variables
+	// 验证变量。
 	if n, ok := nodesByName["MAX_RETRIES"]; !ok {
 		t.Error("missing Variable node: MAX_RETRIES")
 	} else {
@@ -48,6 +49,7 @@ func TestParseContent_Nodes(t *testing.T) {
 	}
 
 	// Verify classes
+	// 验证类。
 	if n, ok := nodesByName["BaseHandler"]; !ok {
 		t.Error("missing Class node: BaseHandler")
 	} else {
@@ -58,6 +60,7 @@ func TestParseContent_Nodes(t *testing.T) {
 			t.Errorf("BaseHandler language = %s, want python", n.Language)
 		}
 		// imports stay on the node (for metadata) even though no IMPORTS edge is emitted.
+		// 即使不生成导入关系边，也要在节点上保留导入信息供元数据使用。
 		if len(n.Imports) == 0 {
 			t.Error("BaseHandler node.Imports should be populated")
 		}
@@ -70,6 +73,7 @@ func TestParseContent_Nodes(t *testing.T) {
 	}
 
 	// Verify functions
+	// 验证函数。
 	if n, ok := nodesByName["create_handler"]; !ok {
 		t.Error("missing Function node: create_handler")
 	} else if n.Type != codeast.EntityFunction {
@@ -88,6 +92,7 @@ func TestParseContent_Nodes(t *testing.T) {
 	}
 
 	// Verify methods
+	// 验证方法。
 	if n, ok := nodesByName["handle"]; !ok {
 		t.Error("missing Method node: handle")
 	} else if n.Type != codeast.EntityMethod {
@@ -103,9 +108,9 @@ func TestParseContent_Nodes(t *testing.T) {
 
 func TestParseContent_CompleteCallableSignatures(t *testing.T) {
 	tests := []struct {
-		name        string
-		declaration string
-		want        string
+		name        string `desc:"测试用例名称"`
+		declaration string `desc:"声明信息"`
+		want        string `desc:"预期结果"`
 	}{
 		{
 			name:        "positional only",
@@ -190,6 +195,7 @@ func TestParseContent_Edges(t *testing.T) {
 
 	// Verify INHERITS edge: HTTPHandler -> BaseHandler
 	// BaseHandler is in the same module so it won't be resolved with module prefix.
+	// 验证处理器继承基类的关系；两者在同一模块，基类名不带模块前缀。
 	inheritKey := "sample.HTTPHandler -> BaseHandler"
 	if types, ok := edgeTypes[inheritKey]; !ok {
 		t.Errorf("missing INHERITS edge: %s", inheritKey)
@@ -206,6 +212,7 @@ func TestParseContent_Edges(t *testing.T) {
 	}
 
 	// Verify METHOD edges
+	// 验证方法关系边。
 	methodKey := "sample.HTTPHandler -> sample.HTTPHandler.handle"
 	if types, ok := edgeTypes[methodKey]; !ok {
 		t.Errorf("missing METHOD edge: %s", methodKey)
@@ -223,6 +230,7 @@ func TestParseContent_Edges(t *testing.T) {
 
 	// Verify NO IMPORTS edges are emitted (aligns with Go reader; avoids
 	// dangling external-module vertices). Imports stay on node.Imports only.
+	// 验证不生成导入关系边，以与 Go 读取器保持一致并避免孤立的外部模块顶点。导入信息仅保留在节点属性中。
 	for _, e := range result.Edges {
 		if e.Type == codeast.RelationImports {
 			t.Errorf("unexpected IMPORTS edge: %s -> %s", e.FromID, e.ToID)
@@ -230,6 +238,7 @@ func TestParseContent_Edges(t *testing.T) {
 	}
 
 	// Verify CALLS edges exist
+	// 确认存在调用关系边。
 	hasCalls := false
 	for _, e := range result.Edges {
 		if e.Type == codeast.RelationCalls {
@@ -355,6 +364,7 @@ func TestParseDirectory(t *testing.T) {
 
 	// Node.FilePath should be absolute so that graph_source can compute
 	// repo-relative paths via toRelativeRepoPath.
+	// 节点文件路径应为绝对路径，供图源计算相对仓库根目录的路径。
 	for _, n := range result.Nodes {
 		if !filepath.IsAbs(n.FilePath) {
 			t.Errorf("node %q FilePath = %q, want absolute path", n.Name, n.FilePath)
@@ -375,9 +385,9 @@ func TestParseDirectory(t *testing.T) {
 
 func TestFileToModuleInitFiles(t *testing.T) {
 	tests := []struct {
-		filePath   string
-		baseModule string
-		want       string
+		filePath   string `desc:"文件路径"`
+		baseModule string `desc:"基础模块"`
+		want       string `desc:"预期结果"`
 	}{
 		{filePath: "__init__.py", want: ""},
 		{filePath: filepath.Join("pkg", "__init__.py"), want: "pkg"},
@@ -481,6 +491,7 @@ func TestParseDirectory_ParserUnavailable(t *testing.T) {
 
 	// A missing interpreter must surface as ErrParserUnavailable (not a generic
 	// per-file failure) so repo graph source can skip Python and still parse Go.
+	// 解释器缺失时必须返回 ErrParserUnavailable，而非普通单文件错误，以便仓库图源跳过 Python 继续解析 Go。
 	parser := NewParser(WithPythonPath("python-not-found-for-cool-agent-go-test"))
 	_, err := parser.ParseDirectory(dir)
 	if !errors.Is(err, codeast.ErrParserUnavailable) {
@@ -520,8 +531,8 @@ func TestBuildNodeEmbeddingText(t *testing.T) {
 
 func TestMapEntityType(t *testing.T) {
 	tests := []struct {
-		raw  string
-		want codeast.EntityType
+		raw  string             `desc:"原始数据"`
+		want codeast.EntityType `desc:"预期结果"`
 	}{
 		{raw: "Function", want: codeast.EntityFunction},
 		{raw: "Method", want: codeast.EntityMethod},
@@ -540,8 +551,8 @@ func TestMapEntityType(t *testing.T) {
 
 func TestMapRelationType(t *testing.T) {
 	tests := []struct {
-		raw  string
-		want codeast.RelationType
+		raw  string               `desc:"原始数据"`
+		want codeast.RelationType `desc:"预期结果"`
 	}{
 		{raw: "CALLS", want: codeast.RelationCalls},
 		{raw: "METHOD", want: codeast.RelationMethod},
@@ -562,9 +573,9 @@ func TestMapRelationType(t *testing.T) {
 
 func TestExtractPythonError(t *testing.T) {
 	tests := []struct {
-		name   string
-		stderr string
-		want   string
+		name   string `desc:"测试用例名称"`
+		stderr string `desc:"标准错误输出"`
+		want   string `desc:"预期结果"`
 	}{
 		{
 			name:   "known error",
@@ -591,8 +602,8 @@ func TestExtractPythonError(t *testing.T) {
 
 func TestToInt(t *testing.T) {
 	tests := []struct {
-		value any
-		want  int
+		value any `desc:"取值"`
+		want  int `desc:"预期结果"`
 	}{
 		{value: 1, want: 1},
 		{value: int64(2), want: 2},

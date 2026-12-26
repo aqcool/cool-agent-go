@@ -1,4 +1,5 @@
 // metadata.go implements metadata operations: Count, GetMetadata, UpdateMetadata.
+// 实现计数、读取和更新元数据等操作。
 package qdrant
 
 import (
@@ -12,6 +13,7 @@ import (
 )
 
 // Count returns the number of documents.
+// 返回文档数量。
 func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	config := vectorstore.ApplyCountOptions(opts...)
 
@@ -38,6 +40,7 @@ func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOptio
 }
 
 // GetMetadata retrieves document metadata.
+// 读取文档元数据。
 func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadataOption) (map[string]vectorstore.DocumentMetadata, error) {
 	config, err := vectorstore.ApplyGetMetadataOptions(opts...)
 	if err != nil {
@@ -55,6 +58,7 @@ func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetM
 
 	for {
 		// Optimize batch size: don't fetch more than needed
+		// 按需限制批量，避免读取多余记录。
 		batchSize := uint32(defaultBatchSize)
 		if maxResults > 0 {
 			remaining := maxResults - len(results)
@@ -91,6 +95,7 @@ func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetM
 		}
 
 		// Stop if we've reached the limit or exhausted results
+		// 达到上限或读完全部结果时停止。
 		if maxResults > 0 && len(results) >= maxResults {
 			break
 		}
@@ -105,6 +110,7 @@ func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetM
 }
 
 // buildMetadataFilter builds a filter for GetMetadata.
+// 为元数据查询构建过滤器。
 func (vs *VectorStore) buildMetadataFilter(config *vectorstore.GetMetadataConfig) (*qdrant.Filter, error) {
 	if len(config.IDs) > 0 {
 		return &qdrant.Filter{
@@ -129,12 +135,15 @@ func (vs *VectorStore) buildMetadataFilter(config *vectorstore.GetMetadataConfig
 
 // UpdateMetadata updates the metadata of an existing document without changing its vector.
 // The metadata is merged with existing metadata; to remove a field, set it to nil.
+// 合并更新已有文档的元数据，不改变向量；将字段设为 nil 可删除该字段。
 func (vs *VectorStore) UpdateMetadata(ctx context.Context, id string, metadata map[string]any) error {
 	if id == "" {
 		return errIDRequired
 	}
 	if len(metadata) == 0 {
-		return nil // Nothing to update
+		// Nothing to update
+		// 没有需要更新的内容。
+		return nil
 	}
 
 	payload := make(map[string]*qdrant.Value)

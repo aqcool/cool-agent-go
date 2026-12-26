@@ -13,6 +13,7 @@ import (
 )
 
 // Search performs similarity search.
+// 执行相似度搜索。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errQueryRequired
@@ -31,6 +32,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 }
 
 // searchByVector performs dense vector similarity search.
+// 执行稠密向量相似度搜索。
 func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if len(query.Vector) == 0 {
 		return nil, errVectorRequired
@@ -51,9 +53,11 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 	}
 
 	// Build query based on vector configuration
+	// 根据向量配置构建查询。
 	var queryReq *qdrant.QueryPoints
 	if vs.opts.bm25Enabled {
 		// Named vector query
+		// 命名向量查询。
 		queryReq = &qdrant.QueryPoints{
 			CollectionName: vs.opts.collectionName,
 			Query:          qdrant.NewQueryDense(toFloat32Slice(query.Vector)),
@@ -67,6 +71,7 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 		}
 	} else {
 		// Single vector query
+		// 单向量查询。
 		queryReq = &qdrant.QueryPoints{
 			CollectionName: vs.opts.collectionName,
 			Query:          qdrant.NewQuery(toFloat32Slice(query.Vector)...),
@@ -90,6 +95,7 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByFilter performs filter-only search without vector similarity.
+// 仅按条件过滤，不计算向量相似度。
 func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	filter, err := vs.buildSearchFilter(query.Filter)
 	if err != nil {
@@ -117,6 +123,7 @@ func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByKeyword performs BM25 sparse vector search.
+// 使用 BM25 稀疏向量搜索。
 func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if !vs.opts.bm25Enabled {
 		return nil, fmt.Errorf("%w: keyword search requires WithBM25(true) option", ErrUnsupportedSearchMode)
@@ -136,6 +143,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.S
 	}
 
 	// Use BM25 sparse vector search with Document inference
+	// 使用文档推理执行 BM25 稀疏向量搜索。
 	results, err := retry(ctx, vs.retryCfg, func() ([]*qdrant.ScoredPoint, error) {
 		queryReq := &qdrant.QueryPoints{
 			CollectionName: vs.opts.collectionName,
@@ -162,6 +170,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.S
 
 // searchByHybrid performs hybrid search combining dense vectors and BM25.
 // If BM25 is not enabled, it falls back to vector-only search.
+// 结合稠密向量与 BM25 搜索，未启用 BM25 时回退到纯向量搜索。
 func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if !vs.opts.bm25Enabled {
 		if vs.opts.logger != nil {
@@ -192,6 +201,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 	}
 
 	// Prefetch more results for better fusion (capped to avoid excessive memory usage)
+	// 预取更多结果以改善融合质量，并设置上限防止内存过高。
 	prefetchLimit := limit * uint64(vs.opts.prefetchMultiplier)
 	if prefetchLimit < minPrefetchLimit {
 		prefetchLimit = minPrefetchLimit
@@ -201,8 +211,10 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 	}
 
 	// Hybrid search with Prefetch + RRF fusion
+	// 通过预取和倒数排名融合执行混合搜索。
 	prefetches := []*qdrant.PrefetchQuery{
 		// Dense vector search
+		// 稠密向量搜索。
 		{
 			Query:  qdrant.NewQueryDense(toFloat32Slice(query.Vector)),
 			Using:  qdrant.PtrOf(vectorNameDense),
@@ -210,6 +222,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 			Limit:  qdrant.PtrOf(prefetchLimit),
 		},
 		// BM25 sparse vector search
+		// BM25 稀疏向量检索。
 		{
 			Query: qdrant.NewQueryDocument(&qdrant.Document{
 				Text:  query.Query,
@@ -242,6 +255,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 }
 
 // buildSearchFilter converts a SearchFilter to a Qdrant Filter.
+// 将搜索过滤器转为 Qdrant 过滤器。
 func (vs *VectorStore) buildSearchFilter(filter *vectorstore.SearchFilter) (*qdrant.Filter, error) {
 	if filter == nil {
 		return nil, nil
@@ -250,6 +264,7 @@ func (vs *VectorStore) buildSearchFilter(filter *vectorstore.SearchFilter) (*qdr
 	var conditions []*qdrant.Condition
 
 	// Add ID filter if present (uses special HasId condition)
+	// 存在标识过滤条件时使用专用的标识匹配条件。
 	if len(filter.IDs) > 0 {
 		conditions = append(conditions, &qdrant.Condition{
 			ConditionOneOf: &qdrant.Condition_HasId{
@@ -261,6 +276,7 @@ func (vs *VectorStore) buildSearchFilter(filter *vectorstore.SearchFilter) (*qdr
 	}
 
 	// Build metadata and filter conditions using the converter
+	// 使用转换器构建元数据及过滤条件。
 	var universalFilters []*searchfilter.UniversalFilterCondition
 
 	for key, value := range filter.Metadata {
@@ -279,6 +295,7 @@ func (vs *VectorStore) buildSearchFilter(filter *vectorstore.SearchFilter) (*qdr
 	}
 
 	// Convert universal filters to Qdrant filter
+	// 将通用过滤器转换为 Qdrant 过滤器。
 	if len(universalFilters) > 0 {
 		converted, err := vs.filterConverter.Convert(&searchfilter.UniversalFilterCondition{
 			Operator: searchfilter.OperatorAnd,
@@ -288,10 +305,12 @@ func (vs *VectorStore) buildSearchFilter(filter *vectorstore.SearchFilter) (*qdr
 			return nil, fmt.Errorf("convert filter: %w", err)
 		}
 		// Extract conditions from converted filter and add to our conditions
+		// 提取转换后的条件并加入当前条件列表。
 		if converted != nil {
 			conditions = append(conditions, converted.Must...)
 			conditions = append(conditions, converted.Should...)
 			// MustNot needs special handling - wrap in a nested filter
+			// 排除条件须包装为嵌套过滤器。
 			if len(converted.MustNot) > 0 {
 				conditions = append(conditions, qdrant.NewFilterAsCondition(&qdrant.Filter{MustNot: converted.MustNot}))
 			}

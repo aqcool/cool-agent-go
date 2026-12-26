@@ -5,12 +5,13 @@ import (
 )
 
 // TestDetectEncoding tests the encoding detection functionality.
+// 测试编码检测。
 func TestDetectEncoding(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected Encoding
-		valid    bool
+		name     string   `desc:"测试用例名称"`
+		text     string   `desc:"文本内容"`
+		expected Encoding `desc:"预期结果"`
+		valid    bool     `desc:"是否有效"`
 	}{
 		{
 			name:     "empty string",
@@ -59,6 +60,7 @@ func TestDetectEncoding(t *testing.T) {
 			}
 
 			// Verify confidence is reasonable
+			// 验证置信度是否合理。
 			if info.Confidence < 0.0 || info.Confidence > 1.0 {
 				t.Errorf("DetectEncoding(%q) confidence = %f, should be between 0.0 and 1.0",
 					tc.text, info.Confidence)
@@ -68,12 +70,13 @@ func TestDetectEncoding(t *testing.T) {
 }
 
 // TestSmartProcessText tests the smart text processing functionality.
+// 测试自动识别编码并处理文本。
 func TestSmartProcessText(t *testing.T) {
 	testCases := []struct {
-		name           string
-		text           string
-		expectValid    bool
-		expectEncoding Encoding
+		name           string   `desc:"测试用例名称"`
+		text           string   `desc:"文本内容"`
+		expectValid    bool     `desc:"预期是否有效"`
+		expectEncoding Encoding `desc:"预期编码"`
 	}{
 		{
 			name:           "valid UTF-8",
@@ -112,11 +115,13 @@ func TestSmartProcessText(t *testing.T) {
 			processed, info := SmartProcessText(tc.text)
 
 			// Verify the processed text is not empty (unless input was empty)
+			// 输入非空时验证输出也非空。
 			if tc.text != "" && processed == "" {
 				t.Errorf("SmartProcessText(%q) returned empty processed text", tc.text)
 			}
 
 			// Verify encoding info
+			// 验证编码信息。
 			if info.Encoding != tc.expectEncoding {
 				t.Errorf("SmartProcessText(%q) encoding = %s, expected %s",
 					tc.text, info.Encoding, tc.expectEncoding)
@@ -128,6 +133,7 @@ func TestSmartProcessText(t *testing.T) {
 			}
 
 			// Verify the processed text is valid UTF-8
+			// 验证处理后的文本是有效 UTF-8。
 			if !IsValidUTF8(processed) {
 				t.Errorf("SmartProcessText(%q) returned invalid UTF-8: %q", tc.text, processed)
 			}
@@ -136,11 +142,12 @@ func TestSmartProcessText(t *testing.T) {
 }
 
 // TestIsUTF8Safe tests the UTF-8 safety check.
+// 测试 UTF-8 安全性检查。
 func TestIsUTF8Safe(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected bool
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "valid UTF-8",
@@ -177,6 +184,7 @@ func TestIsUTF8Safe(t *testing.T) {
 }
 
 // TestEncodingPatternsEmpty tests encoding pattern detection with empty bytes.
+// 测试空字节序列的编码检测。
 func TestEncodingPatternsEmpty(t *testing.T) {
 	emptyBytes := []byte{}
 
@@ -195,11 +203,12 @@ func TestEncodingPatternsEmpty(t *testing.T) {
 }
 
 // TestIsLikelyGBKPattern tests the GBK pattern detection.
+// 测试 GBK 特征识别。
 func TestIsLikelyGBKPattern(t *testing.T) {
 	testCases := []struct {
-		name     string
-		bytes    []byte
-		expected bool
+		name     string `desc:"测试用例名称"`
+		bytes    []byte `desc:"字节数据"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "empty",
@@ -239,11 +248,12 @@ func TestIsLikelyGBKPattern(t *testing.T) {
 }
 
 // TestIsLikelyBig5Pattern tests the Big5 pattern detection.
+// 测试 Big5 特征识别。
 func TestIsLikelyBig5Pattern(t *testing.T) {
 	testCases := []struct {
-		name     string
-		bytes    []byte
-		expected bool
+		name     string `desc:"测试用例名称"`
+		bytes    []byte `desc:"字节数据"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "empty",
@@ -283,11 +293,12 @@ func TestIsLikelyBig5Pattern(t *testing.T) {
 }
 
 // TestIsLikelyShiftJISPattern tests the Shift_JIS pattern detection.
+// 测试 Shift_JIS 特征识别。
 func TestIsLikelyShiftJISPattern(t *testing.T) {
 	testCases := []struct {
-		name     string
-		bytes    []byte
-		expected bool
+		name     string `desc:"测试用例名称"`
+		bytes    []byte `desc:"字节数据"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "empty",
@@ -327,11 +338,12 @@ func TestIsLikelyShiftJISPattern(t *testing.T) {
 }
 
 // TestIsLikelyEUCKRPattern tests the EUC-KR pattern detection.
+// 测试 EUC-KR 特征识别。
 func TestIsLikelyEUCKRPattern(t *testing.T) {
 	testCases := []struct {
-		name     string
-		bytes    []byte
-		expected bool
+		name     string `desc:"测试用例名称"`
+		bytes    []byte `desc:"字节数据"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "empty",
@@ -371,13 +383,14 @@ func TestIsLikelyEUCKRPattern(t *testing.T) {
 }
 
 // TestDetectNonUTF8EncodingDirect tests detectNonUTF8Encoding function directly.
+// 直接测试非 UTF-8 编码识别函数。
 func TestDetectNonUTF8EncodingDirect(t *testing.T) {
 	testCases := []struct {
-		name          string
-		text          string
-		expectedType  Encoding
-		minConfidence float64
-		maxConfidence float64
+		name          string   `desc:"测试用例名称"`
+		text          string   `desc:"文本内容"`
+		expectedType  Encoding `desc:"预期类型"`
+		minConfidence float64  `desc:"最低置信度"`
+		maxConfidence float64  `desc:"最高置信度"`
 	}{
 		{
 			name:          "ASCII bytes",
@@ -423,13 +436,14 @@ func TestDetectNonUTF8EncodingDirect(t *testing.T) {
 }
 
 // TestConvertToUTF8 tests the convertToUTF8 function.
+// 测试转为 UTF-8 的操作。
 func TestConvertToUTF8(t *testing.T) {
 	testCases := []struct {
-		name        string
-		text        string
-		encoding    Encoding
-		shouldError bool
-		checkValid  bool
+		name        string   `desc:"测试用例名称"`
+		text        string   `desc:"文本内容"`
+		encoding    Encoding `desc:"字符编码"`
+		shouldError bool     `desc:"是否预期出错"`
+		checkValid  bool     `desc:"是否检查有效性"`
 	}{
 		{
 			name:        "unsupported encoding",
@@ -515,12 +529,13 @@ func TestConvertToUTF8(t *testing.T) {
 }
 
 // TestCalculateUTF8ConfidenceExtended tests UTF-8 confidence calculation with more cases.
+// 补充测试 UTF-8 置信度计算。
 func TestCalculateUTF8ConfidenceExtended(t *testing.T) {
 	testCases := []struct {
-		name        string
-		text        string
-		expectedMin float64
-		expectedMax float64
+		name        string  `desc:"测试用例名称"`
+		text        string  `desc:"文本内容"`
+		expectedMin float64 `desc:"预期下限"`
+		expectedMax float64 `desc:"预期上限"`
 	}{
 		{
 			name:        "pure ASCII",
@@ -585,11 +600,12 @@ func TestCalculateUTF8ConfidenceExtended(t *testing.T) {
 }
 
 // TestSmartProcessTextWithInvalidUTF8 tests SmartProcessText with invalid UTF-8.
+// 测试如何处理无效 UTF-8。
 func TestSmartProcessTextWithInvalidUTF8(t *testing.T) {
 	testCases := []struct {
-		name        string
-		text        string
-		expectValid bool
+		name        string `desc:"测试用例名称"`
+		text        string `desc:"文本内容"`
+		expectValid bool   `desc:"预期是否有效"`
 	}{
 		{
 			name:        "valid UTF-8 processing",
@@ -608,11 +624,13 @@ func TestSmartProcessTextWithInvalidUTF8(t *testing.T) {
 			processed, info := SmartProcessText(tc.text)
 
 			// For valid UTF-8 input, output should be valid UTF-8
+			// 有效 UTF-8 输入应产生有效 UTF-8 输出。
 			if tc.expectValid && !IsValidUTF8(processed) {
 				t.Errorf("SmartProcessText(%q) returned invalid UTF-8: %q", tc.text, processed)
 			}
 
 			// Verify the result has encoding info
+			// 验证结果包含编码信息。
 			if info.Encoding == "" {
 				t.Errorf("SmartProcessText(%q) returned empty encoding", tc.text)
 			}
@@ -621,6 +639,7 @@ func TestSmartProcessTextWithInvalidUTF8(t *testing.T) {
 }
 
 // BenchmarkDetectEncoding benchmarks the encoding detection performance.
+// 评估编码检测性能。
 func BenchmarkDetectEncoding(b *testing.B) {
 	text := "人工智能机器学习深度学习神经网络自然语言处理计算机视觉"
 
@@ -631,16 +650,18 @@ func BenchmarkDetectEncoding(b *testing.B) {
 }
 
 // TestDetectNonUTF8Encoding tests non-UTF8 encoding detection based on byte patterns.
+// 测试按字节特征识别非 UTF-8 编码。
 func TestDetectNonUTF8Encoding(t *testing.T) {
 	tests := []struct {
-		name             string
-		bytes            []byte
-		expectedEncoding Encoding
-		minConfidence    float64
+		name             string   `desc:"测试用例名称"`
+		bytes            []byte   `desc:"字节数据"`
+		expectedEncoding Encoding `desc:"预期编码"`
+		minConfidence    float64  `desc:"最低置信度"`
 	}{
 		{
 			name: "GBK pattern - multiple valid sequences",
 			// Construct bytes matching GBK pattern: first byte 0x81-0xFE, second byte 0x40-0xFE
+			// 构造 GBK 字节组合：首字节为 0x81–0xFE，次字节为 0x40–0xFE。
 			bytes:            []byte{0xB0, 0xA1, 0xB3, 0xC9, 0xD6, 0xD0},
 			expectedEncoding: EncodingGBK,
 			minConfidence:    0.6,
@@ -649,27 +670,37 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 			name: "Big5 pattern - may detect as GBK due to range overlap",
 			// Note: Big5 byte ranges overlap with GBK, so GBK detection takes priority
 			// This test verifies that multi-byte encoding is detected, not specifically Big5
-			bytes:            []byte{0xA1, 0x40, 0xA2, 0x50},
-			expectedEncoding: EncodingGBK, // GBK has priority in detection
+			// Big5 与 GBK 的范围重叠，优先识别 GBK；这里只验证能识别多字节编码，不限定为 Big5。
+			bytes: []byte{0xA1, 0x40, 0xA2, 0x50},
+			// GBK has priority in detection
+			// 优先检测 GBK。
+			expectedEncoding: EncodingGBK,
 			minConfidence:    0.6,
 		},
 		{
 			name: "Shift_JIS pattern - specific range",
 			// Use Shift_JIS specific range that minimizes GBK false positive
-			bytes:            []byte{0x88, 0xEA, 0x00}, // Add 0x00 to break GBK pattern
+			// 选取不易误判为 GBK 的 Shift_JIS 字节范围。
+			// Add 0x00 to break GBK pattern
+			// 插入 0x00 打断 GBK 字节组合。
+			bytes:            []byte{0x88, 0xEA, 0x00},
 			expectedEncoding: EncodingShiftJIS,
 			minConfidence:    0.6,
 		},
 		{
 			name: "EUC-KR pattern - both bytes high",
 			// EUC-KR: both bytes 0xA1-0xFE
-			bytes:            []byte{0xC7, 0xD1, 0xB1, 0xDB, 0x00}, // Add 0x00 to break GBK pattern
+			// EUC-KR 的两个字节均在 0xA1–0xFE 范围内。
+			// Add 0x00 to break GBK pattern
+			// 插入 0x00 打断 GBK 字节组合。
+			bytes:            []byte{0xC7, 0xD1, 0xB1, 0xDB, 0x00},
 			expectedEncoding: EncodingEUCKR,
 			minConfidence:    0.6,
 		},
 		{
 			name: "Unknown pattern - no valid multi-byte sequences",
 			// Bytes that don't match any known pattern
+			// 不匹配任何已知特征的字节。
 			bytes:            []byte{0x01, 0x02, 0x03, 0x04},
 			expectedEncoding: EncodingUnknown,
 			minConfidence:    0.0,
@@ -677,6 +708,7 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 		{
 			name: "Too short - single high byte",
 			// Single byte, can't form multi-byte pattern
+			// 单个字节无法组成多字节序列。
 			bytes:            []byte{0xB0},
 			expectedEncoding: EncodingUnknown,
 			minConfidence:    0.0,
@@ -684,6 +716,7 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 		{
 			name: "ASCII only - no multi-byte sequences",
 			// Pure ASCII should return unknown
+			// 纯 ASCII 应返回未知编码。
 			bytes:            []byte("Hello World"),
 			expectedEncoding: EncodingUnknown,
 			minConfidence:    0.0,
@@ -697,6 +730,7 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 		{
 			name: "Incomplete multi-byte sequence",
 			// High byte without valid second byte
+			// 高位字节后没有有效的第二个字节。
 			bytes:            []byte{0x81, 0x20, 0x82, 0x30},
 			expectedEncoding: EncodingUnknown,
 			minConfidence:    0.0,
@@ -718,11 +752,13 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 			}
 
 			// For non-unknown encodings, IsValid should be false (needs conversion)
+			// 此处识别出的已知编码仍需转换，IsValid 应为假。
 			if tt.expectedEncoding != EncodingUnknown && info.IsValid {
 				t.Errorf("detectNonUTF8Encoding() IsValid = true, expected false for non-UTF8")
 			}
 
 			// Description should not be empty
+			// 描述不应为空。
 			if info.Description == "" {
 				t.Error("detectNonUTF8Encoding() returned empty description")
 			}
@@ -731,6 +767,7 @@ func TestDetectNonUTF8Encoding(t *testing.T) {
 }
 
 // BenchmarkSmartProcessText benchmarks the smart text processing performance.
+// 评估自动处理文本的性能。
 func BenchmarkSmartProcessText(b *testing.B) {
 	text := "人工智能机器学习深度学习神经网络自然语言处理计算机视觉"
 

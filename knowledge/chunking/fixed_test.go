@@ -14,11 +14,13 @@ func TestFixedSizeChunking_Errors(t *testing.T) {
 	fsc := NewFixedSizeChunking()
 
 	// Nil document should return ErrNilDocument.
+	// 传入 nil 文档应返回 ErrNilDocument。
 	chunks, err := fsc.Chunk(nil)
 	require.ErrorIs(t, err, ErrNilDocument)
 	require.Nil(t, chunks)
 
 	// Empty document should return ErrEmptyDocument.
+	// 空文档应返回 ErrEmptyDocument。
 	emptyDoc := &document.Document{ID: "empty", Content: ""}
 	_, err = fsc.Chunk(emptyDoc)
 	require.ErrorIs(t, err, ErrEmptyDocument)
@@ -26,10 +28,10 @@ func TestFixedSizeChunking_Errors(t *testing.T) {
 
 func TestFixedSizeChunking_ConfigValidation(t *testing.T) {
 	tests := []struct {
-		name      string
-		chunkSize int
-		overlap   int
-		wantErr   error
+		name      string `desc:"测试用例名称"`
+		chunkSize int    `desc:"分块大小"`
+		overlap   int    `desc:"相邻分块重叠量"`
+		wantErr   error  `desc:"是否预期出错"`
 	}{
 		{
 			name:      "zero chunk size",
@@ -85,7 +87,10 @@ func TestFixedSizeChunking_SplitOverlap(t *testing.T) {
 	)
 
 	// Create content longer than chunkSize to trigger splitting.
-	content := strings.Repeat("abcdefghij", 3) // 30 characters.
+	// 构造超过分块大小的内容以触发切分。
+	// 30 characters.
+	// 共 30 个字符。
+	content := strings.Repeat("abcdefghij", 3)
 	doc := &document.Document{
 		ID:      "doc-1",
 		Content: content,
@@ -118,6 +123,7 @@ func TestFixedSizeChunking_SplitOverlap(t *testing.T) {
 		}
 
 		// Ensure overlap between consecutive chunks.
+		// 检查相邻分块是否有重叠。
 		prev := chunks[i-1].Content
 		curr := chunk.Content
 		suffix := string([]rune(prev)[utf8.RuneCountInString(prev)-overlap:])

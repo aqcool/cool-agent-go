@@ -16,7 +16,9 @@ import (
 
 func TestFilterColumnNames(t *testing.T) {
 	converter := &pgVectorConverter{metadataFieldName: "attrs", reservedColumns: map[string]bool{"select": true}}
-	for _, tc := range []struct{ field, want string }{
+	for _, tc := range []struct {
+		field, want string `desc:"字段及其预期结果"`
+	}{
 		{"Title", `"title"`}, {`"Title"`, `"Title"`},
 		{"部门名称", `"部门名称"`}, {"ÉTÉ", `"ÉtÉ"`}, {"price$usd", `"price$usd"`},
 		{`"a.b"`, `"a.b"`}, {`"a""b"`, `"a""b"`}, {`"select"`, `"select"`},
@@ -75,9 +77,10 @@ func TestFilterArgumentOrder(t *testing.T) {
 }
 
 // Fail the test even if the caller ignores an unexpected database error.
+// 即使调用方忽略意外数据库错误，也应使测试失败。
 type noFilterDB struct {
-	postgres.Client
-	t *testing.T
+	postgres.Client `desc:"数据库客户端"`
+	t               *testing.T `desc:"测试上下文"`
 }
 
 func (db noFilterDB) Query(context.Context, postgres.HandlerFunc, string, ...any) error {
@@ -90,7 +93,9 @@ func (db noFilterDB) ExecContext(context.Context, string, ...any) (sql.Result, e
 	return nil, sql.ErrConnDone
 }
 
-type emptyFilterConverter struct{ result *condConvertResult }
+type emptyFilterConverter struct {
+	result *condConvertResult `desc:"处理结果"`
+}
 
 func (c emptyFilterConverter) Convert(*searchfilter.UniversalFilterCondition) (*condConvertResult, error) {
 	return c.result, nil
@@ -134,6 +139,7 @@ func TestInvalidFilterStopsDatabaseOperations(t *testing.T) {
 
 func TestFilterConversionPanicReturnsError(t *testing.T) {
 	// Force a panic while resolving the metadata column.
+	// 解析元数据列时主动触发 panic。
 	var converter *pgVectorConverter
 	result, err := converter.Convert(searchfilter.Equal("metadata.department", "HR"))
 	require.Error(t, err)
@@ -239,10 +245,11 @@ func TestVectorFilterTransaction(t *testing.T) {
 
 // Track the hooks a client wrapper sees. The SELECT inside a transaction goes
 // directly through sql.Tx, so it must not be counted as a Client.Query call.
+// 记录客户端包装器观察到的调用；事务内查询直接经过事务对象，不计入客户端查询次数。
 type filterClient struct {
-	postgres.Client
-	queries, transactions int
-	txErr                 error
+	postgres.Client       `desc:"数据库客户端"`
+	queries, transactions int   `desc:"查询与事务记录"`
+	txErr                 error `desc:"事务错误"`
 }
 
 func (c *filterClient) Query(ctx context.Context, handler postgres.HandlerFunc, query string, args ...any) error {
@@ -267,10 +274,10 @@ func TestFilterClientWithoutTransactions(t *testing.T) {
 	column := &vectorstore.SearchFilter{FilterCondition: searchfilter.Equal("name", "HR")}
 	mapping := &vectorstore.SearchFilter{Metadata: map[string]any{"department": "HR"}}
 	for _, tt := range []struct {
-		name   string
-		mode   vectorstore.SearchMode
-		filter *vectorstore.SearchFilter
-		wantTx bool
+		name   string                    `desc:"测试用例名称"`
+		mode   vectorstore.SearchMode    `desc:"运行模式"`
+		filter *vectorstore.SearchFilter `desc:"过滤条件"`
+		wantTx bool                      `desc:"预期事务记录"`
 	}{
 		{"column", vectorstore.SearchModeVector, column, false},
 		{"map", vectorstore.SearchModeVector, mapping, false},
@@ -297,6 +304,7 @@ func TestFilterClientWithoutTransactions(t *testing.T) {
 	}
 
 	// The RRF text branch still uses Query, even if the vector branch fails.
+	// 即使向量分支失败，排名融合的文本分支仍使用查询接口。
 	vs.option.fusionMode = HybridFusionRRF
 	q := &vectorstore.SearchQuery{
 		SearchMode: vectorstore.SearchModeHybrid, Query: "policy", Vector: []float64{1, 0, 0}, Filter: key,
@@ -308,6 +316,7 @@ func TestFilterClientWithoutTransactions(t *testing.T) {
 	tc.AssertExpectations(t)
 
 	// With full-text disabled, hybrid search falls back to vector search.
+	// 禁用全文检索时混合搜索回退到向量搜索。
 	vs.option.enableTSVector = false
 	_, err = vs.Search(context.Background(), q)
 	require.ErrorIs(t, err, unsupported)

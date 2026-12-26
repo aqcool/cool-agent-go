@@ -1,4 +1,5 @@
 // Package tool provides knowledge search tools for agents.
+// 为智能体提供知识搜索工具。
 package tool
 
 import (
@@ -28,6 +29,7 @@ const (
 	// metadataFilterHint is appended to the tool description when no explicit
 	// agenticFilterInfo is provided. It teaches the LLM that metadata fields
 	// from search results can be used to construct filter conditions.
+	// 未显式提供智能过滤信息时，在描述末尾提示模型可用搜索结果中的元数据构造过滤条件。
 	metadataFilterHint = `Each search result contains two types of filterable fields:
 
   1. Document text — shown as "text" in results, but use field name
@@ -78,35 +80,40 @@ Note:
 )
 
 // KnowledgeSearchRequest represents the input for the knowledge search tool.
+// 表示知识搜索工具的输入。
 type KnowledgeSearchRequest struct {
-	Query string `json:"query" jsonschema:"description=The search query to find relevant information in the knowledge base"`
+	Query string `json:"query" jsonschema:"description=The search query to find relevant information in the knowledge base" desc:"查询内容"`
 }
 
 // KnowledgeSearchResponse represents the response from the knowledge search tool.
+// 表示知识搜索工具的响应。
 type KnowledgeSearchResponse struct {
-	Documents []*DocumentResult `json:"documents"`
-	Message   string            `json:"message,omitempty"`
+	Documents []*DocumentResult `json:"documents" desc:"文档列表"`
+	Message   string            `json:"message,omitempty" desc:"结果说明"`
 }
 
 // DocumentResult represents a single document result with metadata and score.
+// 表示带元数据和分数的单篇文档结果。
 type DocumentResult struct {
-	ID       string         `json:"id,omitempty"`
-	Text     string         `json:"text"`
-	Metadata map[string]any `json:"metadata,omitempty"`
-	Score    float64        `json:"score"`
+	ID       string         `json:"id,omitempty" desc:"唯一标识"`
+	Text     string         `json:"text" desc:"命中文档的正文"`
+	Metadata map[string]any `json:"metadata,omitempty" desc:"附加元数据"`
+	Score    float64        `json:"score" desc:"检索得分"`
 }
 
 // Option is a function that configures the knowledge search tool.
+// 配置知识搜索工具的函数。
 type Option func(*options)
 
 // ResultPostProcessor post-processes the search response before it is returned
 // to the LLM. It receives the current invocation context and the raw response,
 // and may mutate the response (e.g. filter out duplicate documents) or rewrite
 // the Message field. Implementations must be safe for concurrent use.
+// 在返回给模型前接收调用上下文和原始响应，可修改响应、过滤重复文档或重写消息；实现必须支持并发调用。
 type ResultPostProcessor func(ctx context.Context, resp *KnowledgeSearchResponse) *KnowledgeSearchResponse
 
 type autoMemoryPollutingTool struct {
-	tool.CallableTool
+	tool.CallableTool `desc:"可调用工具"`
 }
 
 func (t *autoMemoryPollutingTool) PollutesAutoMemory() bool {
@@ -114,18 +121,19 @@ func (t *autoMemoryPollutingTool) PollutesAutoMemory() bool {
 }
 
 type options struct {
-	toolName            string
-	toolDescription     string
-	staticFilter        map[string]any
-	conditionedFilter   *searchfilter.UniversalFilterCondition
-	maxResults          int
-	minScore            float64
-	excludeMetadataKeys map[string]struct{}
-	postProcessor       ResultPostProcessor
-	includeContent      bool
+	toolName            string                                 `desc:"工具名称"`
+	toolDescription     string                                 `desc:"工具说明"`
+	staticFilter        map[string]any                         `desc:"固定过滤条件"`
+	conditionedFilter   *searchfilter.UniversalFilterCondition `desc:"按条件生成的过滤器"`
+	maxResults          int                                    `desc:"最多返回的结果数"`
+	minScore            float64                                `desc:"最低相关度得分"`
+	excludeMetadataKeys map[string]struct{}                    `desc:"排除的元数据键"`
+	postProcessor       ResultPostProcessor                    `desc:"结果后处理函数"`
+	includeContent      bool                                   `desc:"是否包含正文"`
 }
 
 // WithToolName sets the name of the knowledge search tool.
+// 设置知识搜索工具名称。
 func WithToolName(toolName string) Option {
 	return func(opts *options) {
 		opts.toolName = toolName
@@ -133,6 +141,7 @@ func WithToolName(toolName string) Option {
 }
 
 // WithToolDescription sets the description of the knowledge search tool.
+// 设置知识搜索工具描述。
 func WithToolDescription(toolDescription string) Option {
 	return func(opts *options) {
 		opts.toolDescription = toolDescription
@@ -142,6 +151,7 @@ func WithToolDescription(toolDescription string) Option {
 // WithFilter sets a static metadata filter (simple AND logic).
 // Multiple key-value pairs are combined with AND.
 // For OR/nested conditions, use WithConditionedFilter.
+// 设置静态元数据过滤器，多个键值对按逻辑与组合；逻辑或及嵌套条件请用复合过滤器。
 func WithFilter(filter map[string]any) Option {
 	return func(opts *options) {
 		opts.staticFilter = filter
@@ -151,6 +161,7 @@ func WithFilter(filter map[string]any) Option {
 // WithConditionedFilter sets a static complex filter with OR/AND/nested logic.
 // Supports operators: eq, ne, gt, gte, lt, lte, in, not in, like, not like, between, and, or.
 // For simple AND-only filters, use WithFilter instead.
+// 设置支持与、或及嵌套逻辑的静态复合条件，可进行比较、集合、模式及区间匹配；简单与条件用 WithFilter。
 func WithConditionedFilter(filterCondition *searchfilter.UniversalFilterCondition) Option {
 	return func(opts *options) {
 		opts.conditionedFilter = filterCondition
@@ -159,6 +170,7 @@ func WithConditionedFilter(filterCondition *searchfilter.UniversalFilterConditio
 
 // WithMaxResults sets the maximum number of documents to return.
 // Default is 10 if not specified.
+// 设置最多返回的文档数，默认 10。
 func WithMaxResults(maxResults int) Option {
 	return func(opts *options) {
 		opts.maxResults = maxResults
@@ -168,6 +180,7 @@ func WithMaxResults(maxResults int) Option {
 // WithMinScore sets the minimum relevance score threshold (0.0 to 1.0).
 // Documents with scores below this threshold will be filtered out.
 // Default is 0.0 if not specified.
+// 设置最低相关性分数（0 到 1），低于阈值的文档会被过滤，默认 0。
 func WithMinScore(minScore float64) Option {
 	return func(opts *options) {
 		opts.minScore = minScore
@@ -185,6 +198,7 @@ func WithMinScore(minScore float64) Option {
 // ignored. This makes it safe for higher-level helpers (for example, the code
 // search tool constructor) to pass a default exclusion list and still let
 // callers extend it.
+// 返回给模型前移除指定元数据键，适合排除冗长或低价值信息；多次调用累加，忽略空键和重复键，调用方可扩展默认列表。
 func WithExcludeMetadataKeys(keys ...string) Option {
 	return func(opts *options) {
 		if len(keys) == 0 {
@@ -206,6 +220,7 @@ func WithExcludeMetadataKeys(keys ...string) Option {
 // before the knowledge search response is returned to the LLM. Typical use
 // cases include cross-call deduplication and result rewriting. Passing nil is
 // a no-op.
+// 注册返回响应给模型前执行的后处理器，可跨调用去重或改写结果；传入 nil 不生效。
 func WithResultPostProcessor(p ResultPostProcessor) Option {
 	return func(opts *options) {
 		if p == nil {
@@ -224,6 +239,7 @@ func withIncludeContentDefault(include bool) Option {
 // NewKnowledgeSearchTool creates a function tool for knowledge search using
 // the Knowledge interface.
 // This tool allows agents to search for relevant information in the knowledge base.
+// 基于知识库接口创建函数工具，供智能体搜索相关信息。
 func NewKnowledgeSearchTool(kb knowledge.Knowledge, opts ...Option) tool.Tool {
 	opt := &options{
 		maxResults:     defaultMaxResults,
@@ -295,10 +311,11 @@ func NewKnowledgeSearchTool(kb knowledge.Knowledge, opts ...Option) tool.Tool {
 }
 
 // KnowledgeSearchRequestWithFilter represents the input with filter for the knowledge search tool.
+// 表示带过滤条件的知识搜索输入。
 type KnowledgeSearchRequestWithFilter struct {
-	Query          string                                 `json:"query,omitempty" jsonschema:"description=The search query to find relevant information in the knowledge base. Can be empty when using only filters."`
-	Filter         *searchfilter.UniversalFilterCondition `json:"filter,omitempty" jsonschema:"description=Filter conditions to apply to the search query. Use lowercase operators eq ne gt gte lt lte in not in like not like between and or."`
-	IncludeContent *bool                                  `json:"include_content,omitempty" jsonschema:"description=Whether to include full document content in the response. Default depends on the tool; graph tools default to false to keep responses compact."`
+	Query          string                                 `json:"query,omitempty" jsonschema:"description=The search query to find relevant information in the knowledge base. Can be empty when using only filters." desc:"查询内容"`
+	Filter         *searchfilter.UniversalFilterCondition `json:"filter,omitempty" jsonschema:"description=Filter conditions to apply to the search query. Use lowercase operators eq ne gt gte lt lte in not in like not like between and or." desc:"过滤条件"`
+	IncludeContent *bool                                  `json:"include_content,omitempty" jsonschema:"description=Whether to include full document content in the response. Default depends on the tool; graph tools default to false to keep responses compact." desc:"是否包含节点正文"`
 }
 
 // NewAgenticFilterSearchTool creates a knowledge search tool with dynamic agent-controlled filtering.
@@ -308,6 +325,8 @@ type KnowledgeSearchRequestWithFilter struct {
 //   - kb: The knowledge base to search
 //   - agenticFilterInfo: Available metadata fields and values, e.g., {"category": ["doc", "tutorial"]}
 //   - opts: Optional static filters (WithFilter/WithConditionedFilter) always applied
+//
+// 创建可由智能体根据用户查询动态构造过滤条件的工具；指定目标知识库、可用元数据字段和值，另可配置始终生效的静态过滤器。
 func NewAgenticFilterSearchTool(
 	kb knowledge.Knowledge,
 	agenticFilterInfo map[string][]any,
@@ -323,6 +342,7 @@ func NewAgenticFilterSearchTool(
 	}
 	searchFunc := func(ctx context.Context, req *KnowledgeSearchRequestWithFilter) (*KnowledgeSearchResponse, error) {
 		// Query can be empty when using only filters for metadata-based retrieval
+		// 仅按元数据过滤时查询文本可为空。
 		if req.Query == "" && req.Filter == nil {
 			return nil, errors.New("at least one of query or filter must be provided")
 		}
@@ -356,6 +376,7 @@ func NewAgenticFilterSearchTool(
 
 		// Set search mode based on whether query is provided
 		// When query is empty, use filter-only search mode
+		// 根据是否提供查询文本选择搜索模式，空查询只做过滤。
 		if req.Query == "" {
 			searchReq.SearchMode = vectorstore.SearchModeFilter
 		}
@@ -472,6 +493,7 @@ func composeAgenticToolDescription(toolDescription, filterInfo string) string {
 // nil processor returns resp unchanged, so callers can always write
 // `return applyPostProcessor(ctx, resp, opt.postProcessor), nil` without an
 // extra nil check.
+// 对响应执行可选后处理；处理器为 nil 时原样返回，调用方无需额外判空。
 func applyPostProcessor(ctx context.Context, resp *KnowledgeSearchResponse, p ResultPostProcessor) *KnowledgeSearchResponse {
 	if p == nil {
 		return resp
@@ -480,6 +502,7 @@ func applyPostProcessor(ctx context.Context, resp *KnowledgeSearchResponse, p Re
 }
 
 // convertSearchResults converts knowledge.SearchResult to KnowledgeSearchResponse.
+// 将知识库搜索结果转换为工具响应。
 func convertSearchResults(
 	result *knowledge.SearchResult,
 	excludeKeys map[string]struct{},
@@ -510,6 +533,7 @@ func convertSearchResults(
 }
 
 // convertMetadataToFilterCondition converts a metadata map to UniversalFilterCondition.
+// 将元数据映射转换为通用过滤条件。
 func convertMetadataToFilterCondition(metadata map[string]any) *searchfilter.UniversalFilterCondition {
 	if len(metadata) == 0 {
 		return nil
@@ -540,6 +564,7 @@ func convertMetadataToFilterCondition(metadata map[string]any) *searchfilter.Uni
 // mergeFilterConditions merges multiple filter conditions using AND logic.
 // All non-nil conditions are combined with AND operator.
 // Returns nil if all conditions are nil.
+// 用逻辑与合并所有非 nil 条件，全部为 nil 时返回 nil。
 func mergeFilterConditions(
 	conditions ...*searchfilter.UniversalFilterCondition,
 ) *searchfilter.UniversalFilterCondition {
@@ -565,6 +590,7 @@ func mergeFilterConditions(
 
 // filterMetadata removes internal metadata keys with MetaPrefix from the metadata map.
 // Keys present in excludeKeys are additionally stripped, regardless of prefix.
+// 删除带内部前缀的元数据键，额外排除列表中的键不论前缀也一并删除。
 func filterMetadata(metadata map[string]any, excludeKeys map[string]struct{}) map[string]any {
 	if metadata == nil {
 		return nil
@@ -591,6 +617,7 @@ func generateAgenticFilterPrompt(agenticFilterInfo map[string][]any) string {
 	}
 
 	// Build list of valid filter keys
+	// 构建有效过滤键列表。
 	keys := make([]string, 0, len(agenticFilterInfo))
 	for k := range agenticFilterInfo {
 		keys = append(keys, k)
@@ -619,6 +646,7 @@ Available Filter Values:
 `, agenticFilterPromptIntro, keysStr)
 
 	// Separate keys with and without predefined values
+	// 按是否有预定义值分组。
 	var keysWithValues []string
 	var keysWithoutValues []string
 	for k, v := range agenticFilterInfo {
@@ -630,6 +658,7 @@ Available Filter Values:
 	}
 
 	// Print keys with predefined values first
+	// 先输出有预定义值的键。
 	if len(keysWithValues) > 0 {
 		fmt.Fprintf(&b, "\nFields with predefined values (use exact values only):\n")
 		for _, line := range keysWithValues {
@@ -638,6 +667,7 @@ Available Filter Values:
 	}
 
 	// Print keys without predefined values
+	// 输出没有预定义值的键。
 	if len(keysWithoutValues) > 0 {
 		fmt.Fprintf(&b, "\nFields accepting any value:\n")
 		for _, k := range keysWithoutValues {

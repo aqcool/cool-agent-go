@@ -20,6 +20,7 @@ import (
 )
 
 // testingInterface defines the common interface between *testing.T and *testing.B
+// 定义单元测试与基准测试共用的接口。
 type testingInterface interface {
 	Helper()
 	Fatalf(format string, args ...any)
@@ -28,6 +29,7 @@ type testingInterface interface {
 // newTestPDF programmatically generates a small PDF containing the text
 // "Hello World" using gofpdf. Generating ensures the file is well-formed
 // and parsable by ledongthuc/pdf, avoiding brittle handcrafted bytes.
+// 用 gofpdf 生成包含 Hello World 的小型 PDF，保证格式正确且可由 ledongthuc/pdf 解析，避免手工拼接字节带来的问题。
 func newTestPDF(t testingInterface) []byte {
 	t.Helper()
 
@@ -44,6 +46,7 @@ func newTestPDF(t testingInterface) []byte {
 }
 
 // createTempPDF creates a temporary PDF file for testing
+// 创建供测试使用的临时 PDF。
 func createTempPDF(t *testing.T, data []byte) string {
 	t.Helper()
 	tmp, err := os.CreateTemp(t.TempDir(), "sample-*.pdf")
@@ -58,6 +61,7 @@ func createTempPDF(t *testing.T, data []byte) string {
 }
 
 // mockTransformer implements transformer.Transformer for testing
+// 测试用的模拟转换器。
 type mockTransformer struct{}
 
 func (m *mockTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -73,8 +77,8 @@ func (m *mockTransformer) Name() string {
 }
 
 type errorTransformer struct {
-	preprocessErr  error
-	postprocessErr error
+	preprocessErr  error `desc:"预处理错误"`
+	postprocessErr error `desc:"后处理错误"`
 }
 
 func (e *errorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -97,9 +101,9 @@ func TestReader_TransformerErrors(t *testing.T) {
 	data := newTestPDF(t)
 
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -116,6 +120,7 @@ func TestReader_TransformerErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Test ReadFromReader path
+			// 测试从输入流读取的路径。
 			rdr := New(reader.WithTransformers(tt.transformer))
 			_, err := rdr.ReadFromReader("test", bytes.NewReader(data))
 			if err == nil {
@@ -125,6 +130,7 @@ func TestReader_TransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile path (text-only)
+			// 测试从文件仅读取文本的路径。
 			tmpPath := createTempPDF(t, data)
 			_, err = rdr.ReadFromFile(tmpPath)
 			if err == nil {
@@ -143,6 +149,7 @@ func TestReader_WithTransformers(t *testing.T) {
 	rdr := New(reader.WithTransformers(mockT))
 
 	// Test ReadFromReader
+	// 测试从输入流读取。
 	docs, err := rdr.ReadFromReader("test", bytes.NewReader(data))
 	if err != nil {
 		t.Fatalf("ReadFromReader with transformer failed: %v", err)
@@ -152,6 +159,7 @@ func TestReader_WithTransformers(t *testing.T) {
 	}
 
 	// Test ReadFromFile (text-only)
+	// 测试仅提取文件文本。
 	tmpPath := createTempPDF(t, data)
 	docs, err = rdr.ReadFromFile(tmpPath)
 	if err != nil {
@@ -168,9 +176,9 @@ func TestReader_OCRTransformerErrors(t *testing.T) {
 	mockOCR := &mockOCRExtractor{}
 
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -192,6 +200,7 @@ func TestReader_OCRTransformerErrors(t *testing.T) {
 			)
 
 			// Test ReadFromReader path (with OCR)
+			// 测试从输入流读取并执行 OCR。
 			_, err := rdr.ReadFromReader("test", bytes.NewReader(data))
 			if err == nil {
 				t.Error("ReadFromReader expected error, got nil")
@@ -200,6 +209,7 @@ func TestReader_OCRTransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile path (with OCR)
+			// 测试从文件读取并执行 OCR。
 			_, err = rdr.ReadFromFile(tmpPath)
 			if err == nil {
 				t.Error("ReadFromFile expected error, got nil")
@@ -214,9 +224,9 @@ func TestReader_ReadFromReader(t *testing.T) {
 	data := newTestPDF(t)
 
 	tests := []struct {
-		name    string
-		opts    []reader.Option
-		cleanup func()
+		name    string          `desc:"测试用例名称"`
+		opts    []reader.Option `desc:"配置选项"`
+		cleanup func()          `desc:"清理函数"`
 	}{
 		{
 			name: "without OCR",
@@ -261,8 +271,8 @@ func TestReader_ReadFromFile(t *testing.T) {
 	filePath := createTempPDF(t, data)
 
 	tests := []struct {
-		name string
-		opts []reader.Option
+		name string          `desc:"测试用例名称"`
+		opts []reader.Option `desc:"配置选项"`
 	}{
 		{
 			name: "without OCR",
@@ -299,6 +309,7 @@ func TestReader_ReadFromFile(t *testing.T) {
 }
 
 // mockChunker returns a single chunk without modification.
+// 将原文作为单个块直接返回。
 type mockChunker struct{}
 
 func (mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -306,6 +317,7 @@ func (mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
 }
 
 // errChunker always fails, used to exercise error path.
+// 始终返回错误，用于覆盖异常路径。
 type errChunker struct{}
 
 func (errChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -359,8 +371,9 @@ func TestReader_Name(t *testing.T) {
 }
 
 // mockOCRExtractor is a mock OCR extractor for testing
+// 测试用的模拟 OCR 提取器。
 type mockOCRExtractor struct {
-	extractTextCalled int
+	extractTextCalled int `desc:"是否调用过文字提取方法"`
 }
 
 func (m *mockOCRExtractor) ExtractText(ctx context.Context, imageData []byte, opts ...ocr.Option) (string, error) {
@@ -381,6 +394,7 @@ func (m *mockOCRExtractor) Close() error {
 }
 
 // BenchmarkReader_ReadFromReader benchmarks PDF processing from io.Reader
+// 对输入流中的 PDF 处理进行基准测试。
 func BenchmarkReader_ReadFromReader(b *testing.B) {
 	data := newTestPDF(b)
 
@@ -421,6 +435,7 @@ func BenchmarkReader_ReadFromReader(b *testing.B) {
 }
 
 // BenchmarkReader_File benchmarks file-based PDF processing
+// 对文件形式的 PDF 处理进行基准测试。
 func BenchmarkReader_File(b *testing.B) {
 	data := newTestPDF(b)
 	tmp, err := os.CreateTemp(b.TempDir(), "benchmark-*.pdf")
@@ -459,11 +474,12 @@ func BenchmarkReader_File(b *testing.B) {
 }
 
 // TestReader_ErrorHandling tests error handling in various scenarios
+// 测试多种场景下的错误处理。
 func TestReader_ErrorHandling(t *testing.T) {
 	tests := []struct {
-		name    string
-		fn      func(reader.Reader) error
-		wantErr string
+		name    string                    `desc:"测试用例名称"`
+		fn      func(reader.Reader) error `desc:"处理函数"`
+		wantErr string                    `desc:"是否预期出错"`
 	}{
 		{
 			name: "invalid PDF data",
@@ -514,17 +530,20 @@ func TestReader_ErrorHandling(t *testing.T) {
 }
 
 // TestReader_ResourceCleanup tests that resources are properly cleaned up
+// 验证资源能正确释放。
 func TestReader_ResourceCleanup(t *testing.T) {
 	mockOCR := &mockOCRExtractor{}
 	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
 
 	// Test that Close() is called on OCR extractor
+	// 检查是否关闭了 OCR 提取器。
 	err := rdr.Close()
 	if err != nil {
 		t.Fatalf("Close() failed: %v", err)
 	}
 
 	// Test Close() on reader without OCR
+	// 测试关闭未配置 OCR 的读取器。
 	rdr2 := New().(*Reader)
 	err = rdr2.Close()
 	if err != nil {
@@ -533,6 +552,7 @@ func TestReader_ResourceCleanup(t *testing.T) {
 }
 
 // TestReader_SupportedExtensions tests the SupportedExtensions method
+// 测试读取器支持的文件扩展名。
 func TestReader_SupportedExtensions(t *testing.T) {
 	rdr := New().(*Reader)
 	exts := rdr.SupportedExtensions()
@@ -542,10 +562,12 @@ func TestReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestReader_ReadFromURLWithContext tests URL reading with context
+// 测试带上下文的 URL 读取。
 func TestReader_ReadFromURLWithContext(t *testing.T) {
 	data := newTestPDF(t)
 
 	// Test successful download
+	// 测试下载成功的情况。
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/pdf")
 		_, _ = w.Write(data)
@@ -562,6 +584,7 @@ func TestReader_ReadFromURLWithContext(t *testing.T) {
 	}
 
 	// Test with HTTP error status
+	// 测试 HTTP 错误状态码。
 	errorServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
@@ -573,8 +596,11 @@ func TestReader_ReadFromURLWithContext(t *testing.T) {
 	}
 
 	// Test with context cancellation
+	// 测试上下文取消。
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // Cancel immediately
+	// Cancel immediately
+	// 立即取消。
+	cancel()
 	_, err = rdr.ReadFromURLWithContext(ctx, server.URL+"/sample.pdf")
 	if err == nil {
 		t.Fatalf("expected error for cancelled context")
@@ -582,13 +608,14 @@ func TestReader_ReadFromURLWithContext(t *testing.T) {
 }
 
 // TestReader_ReadFromFileWithContext tests file reading with context
+// 测试带上下文的文件读取。
 func TestReader_ReadFromFileWithContext(t *testing.T) {
 	data := newTestPDF(t)
 	filePath := createTempPDF(t, data)
 
 	tests := []struct {
-		name string
-		opts []reader.Option
+		name string          `desc:"测试用例名称"`
+		opts []reader.Option `desc:"配置选项"`
 	}{
 		{
 			name: "without OCR",
@@ -623,12 +650,13 @@ func TestReader_ReadFromFileWithContext(t *testing.T) {
 }
 
 // TestReader_ExtractFileNameFromURL tests URL filename extraction edge cases
+// 测试从 URL 提取文件名的边界情况。
 func TestReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		url      string
-		expected string
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"https://example.com/docs/file.pdf?x=1#top", "file"},
 		{"https://example.com/file.pdf", "file"},
@@ -637,6 +665,7 @@ func TestReader_ExtractFileNameFromURL(t *testing.T) {
 		// Edge cases - when URL has no file or is malformed, default to "pdf_document"
 		// However, looking at the implementation, it returns empty string for these cases
 		// Let's test what it actually does
+		// 地址缺少文件名或格式不正确时，原本预期使用默认名称，实际实现返回空字符串；此处验证实际行为。
 		{"https://example.com/", ""},
 		{"", ""},
 	}
@@ -650,10 +679,12 @@ func TestReader_ExtractFileNameFromURL(t *testing.T) {
 }
 
 // TestReader_ChunkingStrategies tests different chunking configurations
+// 测试不同的分块配置。
 func TestReader_ChunkingStrategies(t *testing.T) {
 	data := newTestPDF(t)
 
 	// Test with custom chunk size and overlap
+	// 同时指定块大小和重叠量。
 	rdr := New(
 		reader.WithChunk(true),
 		reader.WithChunkSize(100),
@@ -668,6 +699,7 @@ func TestReader_ChunkingStrategies(t *testing.T) {
 	}
 
 	// Test with only chunk size
+	// 仅指定块大小。
 	rdr2 := New(
 		reader.WithChunk(true),
 		reader.WithChunkSize(50),
@@ -681,6 +713,7 @@ func TestReader_ChunkingStrategies(t *testing.T) {
 	}
 
 	// Test with only overlap (should use default chunk size)
+	// 仅指定重叠量，应使用默认块大小。
 	rdr3 := New(
 		reader.WithChunk(true),
 		reader.WithChunkOverlap(10),
@@ -695,35 +728,45 @@ func TestReader_ChunkingStrategies(t *testing.T) {
 }
 
 // TestReader_ContextCancellation tests that context cancellation works correctly
+// 验证取消上下文是否生效。
 func TestReader_ContextCancellation(t *testing.T) {
 	// Create a mock OCR that respects context
+	// 创建响应上下文取消的模拟 OCR 提取器。
 	mockOCR := &mockOCRExtractor{}
 	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
 	defer rdr.Close()
 
 	// Create context that will be cancelled
+	// 创建可取消的上下文。
 	ctx, cancel := context.WithCancel(context.Background())
 
 	// Cancel context immediately
+	// 立即取消上下文。
 	cancel()
 
 	// Try to read with cancelled context
 	// Should return context.Canceled error or file not found
+	// 使用已取消的上下文读取，预期上下文已取消或文件不存在。
 	_, err := rdr.ReadFromFileWithContext(ctx, "/tmp/nonexistent.pdf")
 	// We expect an error (either context cancelled or file not found)
+	// 预期出错，原因可能是上下文已取消或文件不存在。
 	if err == nil {
 		t.Fatal("expected error with cancelled context")
 	}
 }
 
 // TestReader_ChunkDocumentNilStrategy tests chunkDocument with nil strategy
+// 测试未提供分块策略时的文档分块。
 func TestReader_ChunkDocumentNilStrategy(t *testing.T) {
 	data := newTestPDF(t)
 
 	// Create reader with chunking enabled but force nil strategy
+	// 启用分块但强制将策略设为 nil。
 	rdr := &Reader{
-		chunk:            true,
-		chunkingStrategy: nil, // Force nil
+		chunk: true,
+		// Force nil
+		// 强制设为空指针。
+		chunkingStrategy: nil,
 	}
 
 	docs, err := rdr.ReadFromReader("test", bytes.NewReader(data))
@@ -731,16 +774,19 @@ func TestReader_ChunkDocumentNilStrategy(t *testing.T) {
 		t.Fatalf("ReadFromReader with nil strategy failed: %v", err)
 	}
 	// Should still work because chunkDocument creates default strategy
+	// 分块方法会创建默认策略，因此仍应能工作。
 	if len(docs) == 0 {
 		t.Fatalf("expected at least one document")
 	}
 }
 
 // TestReader_ReadFromReaderIOError tests error handling when reading from reader
+// 测试从输入流读取时的 I/O 错误处理。
 func TestReader_ReadFromReaderIOError(t *testing.T) {
 	rdr := New(reader.WithChunk(false))
 
 	// Create a reader that always returns error
+	// 创建始终报错的读取器。
 	errReader := &errorReader{err: errors.New("read error")}
 
 	_, err := rdr.ReadFromReader("test", errReader)
@@ -750,8 +796,9 @@ func TestReader_ReadFromReaderIOError(t *testing.T) {
 }
 
 // errorReader is a reader that always returns an error
+// 始终返回错误的读取器。
 type errorReader struct {
-	err error
+	err error `desc:"错误"`
 }
 
 func (e *errorReader) Read(p []byte) (n int, err error) {
@@ -759,11 +806,13 @@ func (e *errorReader) Read(p []byte) (n int, err error) {
 }
 
 // TestReader_ExtractTextFromReaderAlreadyReadSeeker tests extractTextFromReader with io.ReadSeeker
+// 测试对支持定位的输入流提取文本。
 func TestReader_ExtractTextFromReaderAlreadyReadSeeker(t *testing.T) {
 	data := newTestPDF(t)
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	// Pass a ReadSeeker directly
+	// 直接传入可定位的读取器。
 	docs, err := rdr.extractTextFromReader(bytes.NewReader(data), "test")
 	if err != nil {
 		t.Fatalf("extractTextFromReader failed: %v", err)
@@ -774,12 +823,14 @@ func TestReader_ExtractTextFromReaderAlreadyReadSeeker(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromReaderNonReadSeeker tests extractTextFromReader with regular io.Reader
+// 测试对普通输入流提取文本。
 func TestReader_ExtractTextFromReaderNonReadSeeker(t *testing.T) {
 	data := newTestPDF(t)
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	// Create a buffer (which is NOT a ReadSeeker by default in this context)
 	// We'll wrap it to ensure it's treated as io.Reader only
+	// 包装缓冲区以确保只暴露 io.Reader 接口。
 	buf := &limitedReader{r: bytes.NewReader(data), n: int64(len(data))}
 
 	docs, err := rdr.extractTextFromReader(buf, "test")
@@ -792,9 +843,10 @@ func TestReader_ExtractTextFromReaderNonReadSeeker(t *testing.T) {
 }
 
 // limitedReader wraps io.Reader to ensure it's not treated as ReadSeeker
+// 包装输入流，避免被识别为可定位的读取器。
 type limitedReader struct {
-	r io.Reader
-	n int64
+	r io.Reader `desc:"读取器"`
+	n int64     `desc:"数量参数"`
 }
 
 func (l *limitedReader) Read(p []byte) (n int, err error) {
@@ -802,11 +854,14 @@ func (l *limitedReader) Read(p []byte) (n int, err error) {
 }
 
 // TestReader_ExtractTextFromPDFReaderEmptyPages tests PDF with pages that have no text
+// 测试包含无文字页面的 PDF。
 func TestReader_ExtractTextFromPDFReaderEmptyPages(t *testing.T) {
 	// Create a PDF with an empty page
+	// 创建含空白页的 PDF。
 	pdf := fpdf.New("P", "mm", "A4", "")
 	pdf.AddPage()
 	// Don't add any text
+	// 不添加文字。
 
 	var buf bytes.Buffer
 	if err := pdf.Output(&buf); err != nil {
@@ -819,32 +874,38 @@ func TestReader_ExtractTextFromPDFReaderEmptyPages(t *testing.T) {
 		t.Fatalf("ReadFromReader with empty pages failed: %v", err)
 	}
 	// Should still return a document, possibly with empty or minimal content
+	// 仍应返回文档，但内容可能为空或很少。
 	if len(docs) == 0 {
 		t.Fatalf("expected at least one document")
 	}
 }
 
 // TestReader_BuildDefaultChunkingStrategy tests the chunking strategy builder
+// 测试默认分块策略构造函数。
 func TestReader_BuildDefaultChunkingStrategy(t *testing.T) {
 	// Test with both size and overlap
+	// 同时设置大小和重叠量。
 	strategy1 := buildDefaultChunkingStrategy(100, 20)
 	if strategy1 == nil {
 		t.Fatal("expected non-nil strategy")
 	}
 
 	// Test with only size
+	// 只设置大小。
 	strategy2 := buildDefaultChunkingStrategy(100, 0)
 	if strategy2 == nil {
 		t.Fatal("expected non-nil strategy")
 	}
 
 	// Test with only overlap
+	// 只设置重叠量。
 	strategy3 := buildDefaultChunkingStrategy(0, 20)
 	if strategy3 == nil {
 		t.Fatal("expected non-nil strategy")
 	}
 
 	// Test with neither (should still create valid strategy)
+	// 两者均未设置时也应生成有效策略。
 	strategy4 := buildDefaultChunkingStrategy(0, 0)
 	if strategy4 == nil {
 		t.Fatal("expected non-nil strategy")
@@ -852,16 +913,19 @@ func TestReader_BuildDefaultChunkingStrategy(t *testing.T) {
 }
 
 // TestReader_ReadFromFileTextOnlyError tests error handling in text-only path
+// 测试纯文本读取路径的错误处理。
 func TestReader_ReadFromFileTextOnlyError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	// Test with invalid file path
+	// 测试无效文件路径。
 	_, err := rdr.readFromFileTextOnly("/nonexistent/file.pdf", "test")
 	if err == nil {
 		t.Fatal("expected error for nonexistent file")
 	}
 
 	// Test with directory instead of file
+	// 用目录代替文件进行测试。
 	_, err = rdr.readFromFileTextOnly(t.TempDir(), "test")
 	if err == nil {
 		t.Fatal("expected error for directory")
@@ -869,10 +933,12 @@ func TestReader_ReadFromFileTextOnlyError(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromReadSeekerError tests error handling in extractTextFromReadSeeker
+// 测试从可定位读取器提取文本时的错误处理。
 func TestReader_ExtractTextFromReadSeekerError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	// Create a ReadSeeker that fails on Seek
+	// 创建定位操作失败的读取器。
 	badSeeker := &badReadSeeker{}
 	_, err := rdr.extractTextFromReadSeeker(badSeeker)
 	if err == nil {
@@ -881,6 +947,7 @@ func TestReader_ExtractTextFromReadSeekerError(t *testing.T) {
 }
 
 // badReadSeeker implements io.ReadSeeker but always fails
+// 实现可定位读取接口但操作总是失败。
 type badReadSeeker struct{}
 
 func (b *badReadSeeker) Read(p []byte) (n int, err error) {
@@ -892,6 +959,7 @@ func (b *badReadSeeker) Seek(offset int64, whence int) (int64, error) {
 }
 
 // TestReader_WithOCRContextCancellation tests OCR processing with context cancellation
+// 测试 OCR 处理期间取消上下文。
 func TestReader_WithOCRContextCancellation(t *testing.T) {
 	data := newTestPDF(t)
 	filePath := createTempPDF(t, data)
@@ -910,6 +978,7 @@ func TestReader_WithOCRContextCancellation(t *testing.T) {
 }
 
 // TestReader_WithRealPDF tests reading from a real PDF file with images
+// 测试读取含图片的真实 PDF 文件。
 func TestReader_WithRealPDF(t *testing.T) {
 	realPDFPath := "test_data/trpc-go.pdf"
 
@@ -918,8 +987,8 @@ func TestReader_WithRealPDF(t *testing.T) {
 	}
 
 	tests := []struct {
-		name string
-		opts []reader.Option
+		name string          `desc:"测试用例名称"`
+		opts []reader.Option `desc:"配置选项"`
 	}{
 		{
 			name: "without OCR",
@@ -960,6 +1029,7 @@ func TestReader_WithRealPDF(t *testing.T) {
 }
 
 // TestReader_OCRImageExtraction tests OCR with actual image extraction
+// 测试实际提取图片并识别文字。
 func TestReader_OCRImageExtraction(t *testing.T) {
 	realPDFPath := "test_data/trpc-go.pdf"
 
@@ -986,6 +1056,7 @@ func TestReader_OCRImageExtraction(t *testing.T) {
 }
 
 // TestReader_OCRFromReader tests OCR processing from io.Reader
+// 测试对输入流执行 OCR。
 func TestReader_OCRFromReader(t *testing.T) {
 	realPDFPath := "test_data/trpc-go.pdf"
 
@@ -1013,6 +1084,7 @@ func TestReader_OCRFromReader(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromPageNullPage tests extractTextFromPage with null page
+// 测试对空页面提取文本。
 func TestReader_ExtractTextFromPageNullPage(t *testing.T) {
 	pdf := fpdf.New("P", "mm", "A4", "")
 	pdf.SetFont("Helvetica", "", 12)
@@ -1039,6 +1111,7 @@ func TestReader_ExtractTextFromPageNullPage(t *testing.T) {
 }
 
 // TestReader_GetImageDataFromPDFCPUImageNoReader tests getImageDataFromPDFCPUImage error path
+// 测试从 pdfcpu 图像对象读取数据时缺少读取器的错误路径。
 func TestReader_GetImageDataFromPDFCPUImageNoReader(t *testing.T) {
 	rdr := New().(*Reader)
 
@@ -1056,6 +1129,7 @@ func TestReader_GetImageDataFromPDFCPUImageNoReader(t *testing.T) {
 }
 
 // TestReader_GetImageDataFromPDFCPUImageWithReader tests getImageDataFromPDFCPUImage success path
+// 测试通过图像对象的读取器成功读取数据。
 func TestReader_GetImageDataFromPDFCPUImageWithReader(t *testing.T) {
 	rdr := New().(*Reader)
 
@@ -1074,6 +1148,7 @@ func TestReader_GetImageDataFromPDFCPUImageWithReader(t *testing.T) {
 }
 
 // TestReader_CombinedOptions tests multiple options together
+// 测试多个选项组合使用。
 func TestReader_CombinedOptions(t *testing.T) {
 	mockOCR := &mockOCRExtractor{}
 	customChunker := &mockChunker{}
@@ -1106,6 +1181,7 @@ func TestReader_CombinedOptions(t *testing.T) {
 }
 
 // TestReader_ExtractContentByPageError tests extractContentByPage error handling
+// 测试逐页提取内容时的错误处理。
 func TestReader_ExtractContentByPageError(t *testing.T) {
 	rdr := New(reader.WithOCRExtractor(&mockOCRExtractor{})).(*Reader)
 	defer rdr.Close()
@@ -1118,6 +1194,7 @@ func TestReader_ExtractContentByPageError(t *testing.T) {
 }
 
 // TestReader_ExtractContentByPageContextCancellation tests context cancellation in extractContentByPage
+// 测试逐页提取期间取消上下文。
 func TestReader_ExtractContentByPageContextCancellation(t *testing.T) {
 	realPDFPath := "test_data/trpc-go.pdf"
 
@@ -1144,12 +1221,13 @@ func TestReader_ExtractContentByPageContextCancellation(t *testing.T) {
 }
 
 // TestReader_ExtractFileNameFromURLEdgeCases tests edge cases in extractFileNameFromURL
+// 测试解析 URL 文件名的边界情况。
 func TestReader_ExtractFileNameFromURLEdgeCases(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		url      string
-		expected string
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"", ""},
 		{"/", ""},
@@ -1168,6 +1246,7 @@ func TestReader_ExtractFileNameFromURLEdgeCases(t *testing.T) {
 }
 
 // TestReader_ReadFromFileTextOnlyPDFError tests PDF parsing error in readFromFileTextOnly
+// 测试纯文本读取路径中的 PDF 解析错误。
 func TestReader_ReadFromFileTextOnlyPDFError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
@@ -1188,6 +1267,7 @@ func TestReader_ReadFromFileTextOnlyPDFError(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromReadSeekerPDFError tests PDF parsing error in extractTextFromReadSeeker
+// 测试可定位读取器路径中的 PDF 解析错误。
 func TestReader_ExtractTextFromReadSeekerPDFError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
@@ -1199,6 +1279,7 @@ func TestReader_ExtractTextFromReadSeekerPDFError(t *testing.T) {
 }
 
 // TestReader_ReadFromURLWithContextHTTPError tests HTTP request error
+// 测试 HTTP 请求失败。
 func TestReader_ReadFromURLWithContextHTTPError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
@@ -1209,6 +1290,7 @@ func TestReader_ReadFromURLWithContextHTTPError(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromReaderBothPaths tests both paths in extractTextFromReader
+// 测试从输入流提取文本的两条路径。
 func TestReader_ExtractTextFromReaderBothPaths(t *testing.T) {
 	data := newTestPDF(t)
 	rdr := New(reader.WithChunk(false)).(*Reader)
@@ -1232,6 +1314,7 @@ func TestReader_ExtractTextFromReaderBothPaths(t *testing.T) {
 }
 
 // TestReader_ReadFromURLContextError tests ReadFromURL with context error
+// 测试按 URL 读取时上下文出错。
 func TestReader_ReadFromURLContextError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
@@ -1250,6 +1333,7 @@ func TestReader_ReadFromURLContextError(t *testing.T) {
 }
 
 // TestReader_ReadFromFileTextOnlyStatError tests stat error in readFromFileTextOnly
+// 测试只读文本时获取文件状态失败。
 func TestReader_ReadFromFileTextOnlyStatError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
@@ -1261,6 +1345,7 @@ func TestReader_ReadFromFileTextOnlyStatError(t *testing.T) {
 }
 
 // TestReader_ExtractTextFromPDFReaderPageError tests extractTextFromPDFReader with page error
+// 测试 PDF 页面出错时的文本提取。
 func TestReader_ExtractTextFromPDFReaderPageError(t *testing.T) {
 	data := newTestPDF(t)
 	rdr := New(reader.WithChunk(false)).(*Reader)

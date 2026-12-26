@@ -1,4 +1,5 @@
 // Package age provides an Apache AGE backed graph store.
+// age 包提供基于 Apache AGE 的图存储。
 package age
 
 import (
@@ -30,14 +31,16 @@ var (
 )
 
 // Store is an Apache AGE graph backend.
+// 基于 Apache AGE 的图存储后端。
 type Store struct {
-	client     postgres.Client
-	option     options
-	labelMu    sync.Mutex
-	edgeLabels map[string]struct{}
+	client     postgres.Client     `desc:"服务客户端"`
+	option     options             `desc:"配置选项"`
+	labelMu    sync.Mutex          `desc:"保护标签缓存的锁"`
+	edgeLabels map[string]struct{} `desc:"边标签集合"`
 }
 
 // New creates an Apache AGE graph store.
+// 创建 Apache AGE 图存储。
 func New(opts ...Option) (*Store, error) {
 	option := defaultOptions
 	for _, opt := range opts {
@@ -169,6 +172,7 @@ func edgeTypes(edges []*graph.Edge) ([]string, error) {
 }
 
 // AddNodes inserts or updates graph nodes in AGE.
+// 在 AGE 中插入或更新节点。
 func (s *Store) AddNodes(
 	ctx context.Context,
 	nodes []*graph.Node,
@@ -201,6 +205,7 @@ func (s *Store) AddNodes(
 }
 
 // AddEdges inserts or updates graph edges in AGE.
+// 在 AGE 中插入或更新边。
 func (s *Store) AddEdges(
 	ctx context.Context,
 	edges []*graph.Edge,
@@ -248,6 +253,7 @@ func (s *Store) AddEdges(
 }
 
 // Traverse runs a graph traversal from one or more start nodes.
+// 从一个或多个起始节点遍历图。
 func (s *Store) Traverse(ctx context.Context, query *graph.TraverseQuery) (*graph.TraverseResult, error) {
 	if query == nil {
 		return nil, errors.New("age: traverse query is required")
@@ -294,6 +300,7 @@ func (s *Store) Traverse(ctx context.Context, query *graph.TraverseQuery) (*grap
 
 				// MaxNodes and Truncated describe node result completeness.
 				// Edges are bounded by the same value only to keep topology compact.
+				// 节点数上限和截断标志描述节点结果是否完整。边数使用同一上限只是为了控制图的规模。
 				edgeCypher := traverseEdgeQueryCypher(startID, pattern, maxNodes)
 				resultEdges, err := s.queryEdges(ctx, tx, edgeCypher)
 				if err != nil {
@@ -318,6 +325,7 @@ func (s *Store) Traverse(ctx context.Context, query *graph.TraverseQuery) (*grap
 }
 
 // FindPaths finds paths between two graph nodes.
+// 在两个图节点间查找路径。
 func (s *Store) FindPaths(ctx context.Context, query *graph.PathQuery) (*graph.PathResult, error) {
 	if query == nil {
 		return nil, errors.New("age: path query is required")
@@ -344,6 +352,7 @@ func (s *Store) FindPaths(ctx context.Context, query *graph.PathQuery) (*graph.P
 		for i, pattern := range patterns {
 			// A previous pattern exactly filled the limit without overflow;
 			// probe remaining patterns (including current) to set truncated.
+			// 上一模式刚好达到上限但未溢出，继续探测包括当前模式在内的剩余模式，以确定是否截断。
 			if len(paths) >= maxPaths {
 				return s.probeMorePaths(ctx, tx, query.FromID, query.ToID, patterns[i:], &truncated)
 			}
@@ -369,6 +378,7 @@ func (s *Store) FindPaths(ctx context.Context, query *graph.PathQuery) (*graph.P
 			}
 			// Current pattern filled the limit; probe later patterns if
 			// truncation was not already detected by overflow above.
+			// 当前模式刚好达到上限；若尚未检测到溢出，则继续检查后续模式。
 			if len(paths) >= maxPaths {
 				if !truncated && i+1 < len(patterns) {
 					return s.probeMorePaths(ctx, tx, query.FromID, query.ToID, patterns[i+1:], &truncated)
@@ -442,6 +452,7 @@ func traverseEdgeQueryCypher(startID, pattern string, maxNodes int) string {
 }
 
 // Close closes the graph client.
+// 关闭图客户端。
 func (s *Store) Close() error {
 	if s.client != nil {
 		return s.client.Close()
@@ -491,11 +502,11 @@ func (s *Store) cypherSQL(cypher, columns string) string {
 }
 
 type agPath struct {
-	nodeIDs   []string
-	edgeIDs   []string
-	fromIDs   []string
-	toIDs     []string
-	edgeTypes []string
+	nodeIDs   []string `desc:"节点标识列表"`
+	edgeIDs   []string `desc:"边标识列表"`
+	fromIDs   []string `desc:"起点标识列表"`
+	toIDs     []string `desc:"终点标识列表"`
+	edgeTypes []string `desc:"边类型列表"`
 }
 
 func (s *Store) queryAgPaths(ctx context.Context, tx *sql.Tx, cypher string) ([]*agPath, error) {
@@ -879,6 +890,7 @@ func parseAgString(raw string) string {
 	}
 	// AGE returns string agtype values in JSON-quoted form (e.g. "\"hello\\nworld\"").
 	// Use json.Unquote via json.Unmarshal to correctly handle escape sequences.
+	// AGE 以 JSON 引号包裹字符串类型的 agtype 值，通过 JSON 反序列化正确处理转义序列。
 	if len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"' {
 		var unquoted string
 		if err := json.Unmarshal([]byte(value), &unquoted); err == nil {

@@ -13,7 +13,7 @@ import (
 )
 
 type defaultAnalyzer struct {
-	fset *token.FileSet
+	fset *token.FileSet `desc:"源码位置集合"`
 }
 
 func newDefaultAnalyzer() *defaultAnalyzer {
@@ -22,6 +22,7 @@ func newDefaultAnalyzer() *defaultAnalyzer {
 
 // Analyze derives graph edges for a package. Full directory parsing provides
 // type information, which enables cross-package calls and interface edges.
+// 为包推导关系边。完整目录解析提供类型信息，可据此识别跨包调用和接口关系。
 func (a *defaultAnalyzer) Analyze(input *analyzeInput, nodeSet map[string]bool) ([]*codeast.Edge, error) {
 	if input == nil || input.pkg == nil {
 		return nil, nil

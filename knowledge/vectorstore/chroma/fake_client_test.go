@@ -13,49 +13,49 @@ import (
 )
 
 type memRecord struct {
-	id        string
-	document  string
-	embedding []float32
-	metadata  map[string]any
+	id        string         `desc:"标识符"`
+	document  string         `desc:"文档数据"`
+	embedding []float32      `desc:"嵌入向量"`
+	metadata  map[string]any `desc:"元数据"`
 }
 
 type fakeClient struct {
-	mu sync.Mutex
+	mu sync.Mutex `desc:"保护共享状态的锁"`
 
-	bound      bool
-	missing    bool
-	records    map[string]*memRecord
-	collection string
-	info       storage.CollectionInfo
+	bound      bool                   `desc:"边界值"`
+	missing    bool                   `desc:"缺失项"`
+	records    map[string]*memRecord  `desc:"数据记录"`
+	collection string                 `desc:"文档集合"`
+	info       storage.CollectionInfo `desc:"相关信息"`
 
-	lastAdd    storage.RecordBatch
-	lastUpdate storage.RecordBatch
-	lastUpsert storage.RecordBatch
-	lastGet    storage.GetParams
-	lastQuery  storage.QueryParams
-	lastSearch storage.SearchParams
-	lastDelete storage.DeleteParams
+	lastAdd    storage.RecordBatch  `desc:"最近的添加请求"`
+	lastUpdate storage.RecordBatch  `desc:"最近的更新请求"`
+	lastUpsert storage.RecordBatch  `desc:"最近的插入或更新请求"`
+	lastGet    storage.GetParams    `desc:"最近的读取请求"`
+	lastQuery  storage.QueryParams  `desc:"最近的查询请求"`
+	lastSearch storage.SearchParams `desc:"最近的检索请求"`
+	lastDelete storage.DeleteParams `desc:"最近的删除请求"`
 
-	getOrCreateCalls                                                                                           int
-	getCollectionCalls                                                                                         int
-	addCalls, getCalls, updateCalls, upsertCalls, deleteCalls, queryCalls, searchCalls, countCalls, closeCalls int
+	getOrCreateCalls                                                                                           int `desc:"获取或创建集合的调用记录"`
+	getCollectionCalls                                                                                         int `desc:"获取集合的调用记录"`
+	addCalls, getCalls, updateCalls, upsertCalls, deleteCalls, queryCalls, searchCalls, countCalls, closeCalls int `desc:"各存储操作的调用次数"`
 
-	closeErr         error
-	getOrCreateErr   error
-	getCollectionErr error
-	upsertErr        error
-	getErr           error
-	updateErr        error
-	queryErr         error
-	searchErr        error
-	deleteErr        error
-	countErr         error
+	closeErr         error `desc:"关闭时返回的错误"`
+	getOrCreateErr   error `desc:"获取或创建集合的错误"`
+	getCollectionErr error `desc:"获取集合的错误"`
+	upsertErr        error `desc:"插入或更新错误"`
+	getErr           error `desc:"读取错误"`
+	updateErr        error `desc:"更新错误"`
+	queryErr         error `desc:"查询错误"`
+	searchErr        error `desc:"检索错误"`
+	deleteErr        error `desc:"删除错误"`
+	countErr         error `desc:"计数错误"`
 
-	getNil       bool
-	fullPageGets int
-	repeatPage   bool
-	deleteNoop   bool
-	batchSize    int
+	getNil       bool `desc:"是否模拟读取返回空值"`
+	fullPageGets int  `desc:"整页读取次数"`
+	repeatPage   bool `desc:"是否重复返回同一页"`
+	deleteNoop   bool `desc:"是否模拟删除未生效"`
+	batchSize    int  `desc:"每批处理数量"`
 }
 
 func newFakeClient() *fakeClient {
@@ -181,6 +181,7 @@ func (f *fakeClient) upsertLocked(rec storage.RecordBatch) {
 		}
 		if i < len(rec.Metadatas) && rec.Metadatas[i] != nil {
 			// Match Chroma /upsert: metadata is merged; null deletes a key.
+			// 模拟 Chroma 写入语义：合并元数据，null 删除对应键。
 			r.metadata = mergeMetadata(r.metadata, rec.Metadatas[i])
 		}
 	}
@@ -278,6 +279,7 @@ func (f *fakeClient) Delete(_ context.Context, p storage.DeleteParams) error {
 	// self-hosted 1.5.3: when ids are combined with where or where_document,
 	// only records matching every selector are deleted (intersection), like
 	// the server's Filter(ids, where, where_document).
+	// 按云端和自托管 1.5.3 验证过的行为模拟删除：同时指定标识和过滤条件时只删除所有选择器的交集。
 	ids := make(map[string]struct{}, len(p.IDs))
 	for _, id := range p.IDs {
 		ids[id] = struct{}{}
@@ -308,8 +310,8 @@ func (f *fakeClient) Query(_ context.Context, p storage.QueryParams) (*storage.Q
 	}
 	q := p.QueryEmbeddings[0]
 	type scored struct {
-		r    *memRecord
-		dist float32
+		r    *memRecord `desc:"读取器"`
+		dist float32    `desc:"距离"`
 	}
 	var hits []scored
 	for _, r := range f.records {

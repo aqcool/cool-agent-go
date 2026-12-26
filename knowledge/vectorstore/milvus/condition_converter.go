@@ -25,11 +25,13 @@ var comparisonOperators = map[string]string{
 }
 
 // milvusFilterConverter converts searchfilter conditions to Milvus expressions
+// 将搜索过滤条件转为 Milvus 表达式。
 type milvusFilterConverter struct {
-	metadataFieldName string
+	metadataFieldName string `desc:"元数据字段名"`
 }
 
 // newMilvusFilterConverter creates a new milvusFilterConverter.
+// 创建 Milvus 过滤转换器。
 func newMilvusFilterConverter(metadataFieldName string) *milvusFilterConverter {
 	return &milvusFilterConverter{
 		metadataFieldName: metadataFieldName,
@@ -37,8 +39,8 @@ func newMilvusFilterConverter(metadataFieldName string) *milvusFilterConverter {
 }
 
 type convertResult struct {
-	exprStr string
-	params  map[string]any
+	exprStr string         `desc:"表达式文本"`
+	params  map[string]any `desc:"参数集合"`
 }
 
 func (c *milvusFilterConverter) Convert(cond *searchfilter.UniversalFilterCondition) (*convertResult, error) {
@@ -186,6 +188,7 @@ func (c *milvusFilterConverter) convertBetweenCondition(
 
 // convertFieldName converts metadata.xxx fields to Milvus JSON field path.
 // e.g., metadata.topic -> metadata["topic"]
+// 将点分元数据字段转为 Milvus JSON 字段路径。
 func (c *milvusFilterConverter) convertFieldName(field string) string {
 	if actualField, ok := strings.CutPrefix(field, source.MetadataFieldPrefix); ok {
 		return fmt.Sprintf("%s[\"%s\"]", c.metadataFieldName, actualField)
@@ -195,6 +198,7 @@ func (c *milvusFilterConverter) convertFieldName(field string) string {
 
 // convertParamName converts field name to a valid Milvus template parameter name.
 // Milvus template parameters don't support '.' character, so we replace it with '_'.
+// Milvus 模板参数不支持点号，转换字段名时将其替换为下划线。
 func (c *milvusFilterConverter) convertParamName(field string, counter *int) string {
 	*counter++
 	return fmt.Sprintf("%s_%d", strings.ReplaceAll(field, ".", "_"), *counter)
@@ -206,6 +210,7 @@ func (c *milvusFilterConverter) convertParamName(field string, counter *int) str
 // - Numeric values (int, float) should not be quoted
 // - Boolean values should not be quoted
 // - Time values should be converted to Unix timestamp and not be quoted
+// 按 Milvus 规则格式化过滤值：字符串加引号，数值和布尔值不加引号，时间转为不带引号的 Unix 时间戳。
 func formatValue(value any) string {
 	switch v := value.(type) {
 	case string:
@@ -229,6 +234,7 @@ func formatValue(value any) string {
 }
 
 // escapeDoubleQuotes escapes double quotes in a string for use in Milvus expressions.
+// 转义字符串中的双引号以用于 Milvus 表达式。
 func escapeDoubleQuotes(s string) string {
 	return strings.ReplaceAll(s, "\"", "\\\"")
 }

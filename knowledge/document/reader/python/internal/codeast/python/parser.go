@@ -1,4 +1,5 @@
 // Package python provides Python AST parsing via an embedded Python script.
+// python 包通过内嵌脚本解析 Python 语法树。
 package python
 
 import (
@@ -21,15 +22,18 @@ import (
 var embeddedScript string
 
 // Parser wraps the embedded Python AST parser script.
+// 封装内嵌的 Python 语法树解析脚本。
 type Parser struct {
-	pythonPath     string
-	extractImports bool
+	pythonPath     string `desc:"Python 解释器路径"`
+	extractImports bool   `desc:"是否提取导入信息"`
 }
 
 // Option configures the Python parser.
+// 用于配置 Python 解析器。
 type Option func(*Parser)
 
 // WithPythonPath sets the python interpreter path.
+// 指定 Python 解释器路径。
 func WithPythonPath(path string) Option {
 	return func(p *Parser) {
 		p.pythonPath = path
@@ -37,6 +41,7 @@ func WithPythonPath(path string) Option {
 }
 
 // WithExtractImports enables/disables extracting file-level imports.
+// 控制是否提取文件级导入信息。
 func WithExtractImports(enabled bool) Option {
 	return func(p *Parser) {
 		p.extractImports = enabled
@@ -50,6 +55,7 @@ func init() {
 }
 
 // NewParser creates a new Python AST parser.
+// 创建 Python 语法树解析器。
 func NewParser(opts ...Option) *Parser {
 	p := &Parser{
 		pythonPath:     "python3",
@@ -63,6 +69,7 @@ func NewParser(opts ...Option) *Parser {
 
 // ParseDirectory walks dirPath, parses every .py file, and returns a merged
 // result containing all nodes and edges. It implements codeast.DirectoryParser.
+// 遍历目录，解析全部 .py 文件，合并并返回所有节点和边，实现目录解析接口。
 func (p *Parser) ParseDirectory(dirPath string, opts ...codeast.ParseOption) (*codeast.Result, error) {
 	absDir, err := filepath.Abs(dirPath)
 	if err != nil {
@@ -82,6 +89,7 @@ func (p *Parser) ParseDirectory(dirPath string, opts ...codeast.ParseOption) (*c
 	// interpreter is reported as codeast.ErrParserUnavailable so aggregating
 	// callers (e.g. repo graph source) can skip Python instead of failing the
 	// whole read; it also avoids spawning one doomed subprocess per file.
+	// 启动工作协程前只探测一次解释器。缺失或过旧时返回 ErrParserUnavailable，使仓库图源可跳过 Python 而不影响其他语言，也避免每个文件各启动一个必然失败的进程。
 	if err := p.probeAvailable(); err != nil {
 		return nil, err
 	}
@@ -161,8 +169,8 @@ func collectPythonFiles(absDir string, includeSet map[string]struct{}) ([]string
 }
 
 type parseFileResult struct {
-	result *codeast.Result
-	err    error
+	result *codeast.Result `desc:"处理结果"`
+	err    error           `desc:"错误"`
 }
 
 func mergeResults(results []parseFileResult, absDir string) (*codeast.Result, error) {
@@ -224,6 +232,7 @@ func mergeResults(results []parseFileResult, absDir string) (*codeast.Result, er
 
 // ParseContent parses Python source content and returns AST nodes and edges.
 // The name parameter is used as the file identifier (typically the file path).
+// 解析 Python 源码并返回语法树节点和边。name 用作文件标识，通常是文件路径。
 func (p *Parser) ParseContent(name, content string) (*codeast.Result, error) {
 	tmpFile, err := os.CreateTemp("", "pyparse-*.py")
 	if err != nil {
@@ -242,11 +251,13 @@ func (p *Parser) ParseContent(name, content string) (*codeast.Result, error) {
 }
 
 // ParseFileAt parses a Python file at the given path.
+// 解析给定路径下的 Python 文件。
 func (p *Parser) ParseFileAt(filePath, modulePath string) (*codeast.Result, error) {
 	return p.parseFile(filePath, modulePath, filePath)
 }
 
 // ParseFileInfo returns file-level metadata without full AST parsing.
+// 无需完整解析语法树即可取得文件级元数据。
 func (p *Parser) ParseFileInfo(name, content string) (*codeast.FileInfo, error) {
 	result, err := p.ParseContent(name, content)
 	if err != nil {
@@ -259,6 +270,7 @@ func (p *Parser) ParseFileInfo(name, content string) (*codeast.FileInfo, error) 
 // (Python 3.9+, required by ast.unparse) with a single lightweight subprocess.
 // Both a missing interpreter and a too-old one are reported as
 // codeast.ErrParserUnavailable.
+// 启动一个轻量子进程检查解释器是否存在且满足 ast.unparse 所需的 Python 3.9 及以上版本；否则返回 ErrParserUnavailable。
 func (p *Parser) probeAvailable() error {
 	cmd := exec.Command(p.pythonPath, "-c", "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)") //nolint:gosec
 	if err := cmd.Run(); err != nil {
@@ -357,6 +369,7 @@ func (p *Parser) convertResult(raw pythonResult, reportedPath, modulePath string
 }
 
 // BuildNodeEmbeddingText generates embedding text for a Python AST node.
+// 生成 Python 语法树节点的嵌入文本。
 func BuildNodeEmbeddingText(node *codeast.Node) string {
 	if node == nil {
 		return ""
@@ -377,30 +390,30 @@ func BuildNodeEmbeddingText(node *codeast.Node) string {
 }
 
 type pythonResult struct {
-	Nodes []pythonNode `json:"nodes"`
-	Edges []pythonEdge `json:"edges"`
+	Nodes []pythonNode `json:"nodes" desc:"图节点"`
+	Edges []pythonEdge `json:"edges" desc:"图的边"`
 }
 
 type pythonNode struct {
-	ID        string         `json:"id"`
-	Name      string         `json:"name"`
-	FullName  string         `json:"full_name"`
-	Type      string         `json:"type"`
-	Package   string         `json:"package"`
-	Imports   []string       `json:"imports"`
-	Signature string         `json:"signature"`
-	Comment   string         `json:"comment"`
-	Code      string         `json:"code"`
-	FilePath  string         `json:"file_path"`
-	LineStart int            `json:"line_start"`
-	LineEnd   int            `json:"line_end"`
-	Metadata  map[string]any `json:"metadata"`
+	ID        string         `json:"id" desc:"唯一标识"`
+	Name      string         `json:"name" desc:"名称"`
+	FullName  string         `json:"full_name" desc:"完整限定名"`
+	Type      string         `json:"type" desc:"类型"`
+	Package   string         `json:"package" desc:"所属包"`
+	Imports   []string       `json:"imports" desc:"导入的包"`
+	Signature string         `json:"signature" desc:"声明签名"`
+	Comment   string         `json:"comment" desc:"源码注释"`
+	Code      string         `json:"code" desc:"代码片段"`
+	FilePath  string         `json:"file_path" desc:"文件路径"`
+	LineStart int            `json:"line_start" desc:"起始行号"`
+	LineEnd   int            `json:"line_end" desc:"结束行号"`
+	Metadata  map[string]any `json:"metadata" desc:"附加元数据"`
 }
 
 type pythonEdge struct {
-	FromID string `json:"from_id"`
-	ToID   string `json:"to_id"`
-	Type   string `json:"type"`
+	FromID string `json:"from_id" desc:"起点节点标识"`
+	ToID   string `json:"to_id" desc:"终点节点标识"`
+	Type   string `json:"type" desc:"类型"`
 }
 
 func mapEntityType(t string) codeast.EntityType {
@@ -446,6 +459,7 @@ func mapRelationType(t string) codeast.RelationType {
 }
 
 // fileToModule converts a file path to a Python module path.
+// 将文件路径转换为 Python 模块路径。
 func fileToModule(filePath, baseModule string) string {
 	modulePath := strings.TrimSuffix(filePath, ".py")
 	modulePath = strings.ReplaceAll(modulePath, string(filepath.Separator), ".")

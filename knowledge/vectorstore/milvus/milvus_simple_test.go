@@ -18,45 +18,49 @@ import (
 )
 
 type mockClient struct {
-	HasCollectionFn    func(ctx context.Context, option client.HasCollectionOption, callOptions ...grpc.CallOption) (has bool, err error)
-	CreateCollectionFn func(ctx context.Context, option client.CreateCollectionOption, callOptions ...grpc.CallOption) error
-	LoadCollectionFn   func(ctx context.Context, option client.LoadCollectionOption, callOptions ...grpc.CallOption) (client.LoadTask, error)
-	InsertFn           func(ctx context.Context, option client.InsertOption, callOptions ...grpc.CallOption) (client.InsertResult, error)
-	UpsertFn           func(ctx context.Context, option client.UpsertOption, callOptions ...grpc.CallOption) (client.UpsertResult, error)
-	QueryFn            func(ctx context.Context, option client.QueryOption, callOptions ...grpc.CallOption) (client.ResultSet, error)
-	DeleteFn           func(ctx context.Context, option client.DeleteOption, callOptions ...grpc.CallOption) (client.DeleteResult, error)
-	SearchFn           func(ctx context.Context, option client.SearchOption, callOptions ...grpc.CallOption) ([]client.ResultSet, error)
-	HybridSearchFn     func(ctx context.Context, option client.HybridSearchOption, callOptions ...grpc.CallOption) ([]client.ResultSet, error)
-	CloseFn            func(ctx context.Context) error
+	HasCollectionFn    func(ctx context.Context, option client.HasCollectionOption, callOptions ...grpc.CallOption) (has bool, err error)      `desc:"检查集合是否存在的函数"`
+	CreateCollectionFn func(ctx context.Context, option client.CreateCollectionOption, callOptions ...grpc.CallOption) error                   `desc:"创建集合的函数"`
+	LoadCollectionFn   func(ctx context.Context, option client.LoadCollectionOption, callOptions ...grpc.CallOption) (client.LoadTask, error)  `desc:"加载集合的函数"`
+	InsertFn           func(ctx context.Context, option client.InsertOption, callOptions ...grpc.CallOption) (client.InsertResult, error)      `desc:"插入函数"`
+	UpsertFn           func(ctx context.Context, option client.UpsertOption, callOptions ...grpc.CallOption) (client.UpsertResult, error)      `desc:"插入或更新函数"`
+	QueryFn            func(ctx context.Context, option client.QueryOption, callOptions ...grpc.CallOption) (client.ResultSet, error)          `desc:"查询函数"`
+	DeleteFn           func(ctx context.Context, option client.DeleteOption, callOptions ...grpc.CallOption) (client.DeleteResult, error)      `desc:"删除函数"`
+	SearchFn           func(ctx context.Context, option client.SearchOption, callOptions ...grpc.CallOption) ([]client.ResultSet, error)       `desc:"检索函数"`
+	HybridSearchFn     func(ctx context.Context, option client.HybridSearchOption, callOptions ...grpc.CallOption) ([]client.ResultSet, error) `desc:"混合检索函数"`
+	CloseFn            func(ctx context.Context) error                                                                                         `desc:"关闭函数"`
 
 	// In-memory storage
-	documents map[string]*mockDocument
-	mu        sync.RWMutex
+	// 内存存储。
+	documents map[string]*mockDocument `desc:"文档列表"`
+	mu        sync.RWMutex             `desc:"保护共享状态的锁"`
 
 	// Call tracking
-	insertCalls       int
-	upsertCalls       int
-	queryCalls        int
-	deleteCalls       int
-	searchCalls       int
-	hybridSearchCalls int
-	closeCalls        int
+	// 跟踪调用。
+	insertCalls       int `desc:"插入调用记录"`
+	upsertCalls       int `desc:"插入或更新调用记录"`
+	queryCalls        int `desc:"查询调用记录"`
+	deleteCalls       int `desc:"删除调用记录"`
+	searchCalls       int `desc:"检索调用记录"`
+	hybridSearchCalls int `desc:"混合检索调用记录"`
+	closeCalls        int `desc:"关闭调用记录"`
 
 	// Error simulation
-	insertError       error
-	upsertError       error
-	queryError        error
-	deleteError       error
-	searchError       error
-	hybridSearchError error
+	// 模拟错误。
+	insertError       error `desc:"插入错误"`
+	upsertError       error `desc:"插入或更新错误"`
+	queryError        error `desc:"查询错误"`
+	deleteError       error `desc:"删除错误"`
+	searchError       error `desc:"检索错误"`
+	hybridSearchError error `desc:"混合检索错误"`
 }
 
 type mockDocument struct {
-	doc    *document.Document
-	vector []float64
+	doc    *document.Document `desc:"文档"`
+	vector []float64          `desc:"向量数据"`
 }
 
 // newMockClient creates a new mock client for testing
+// 创建测试用模拟客户端。
 func newMockClient() *mockClient {
 	return &mockClient{
 		documents: make(map[string]*mockDocument),
@@ -64,6 +68,7 @@ func newMockClient() *mockClient {
 }
 
 // AddDocument adds a document to the mock storage
+// 向模拟存储添加文档。
 func (m *mockClient) AddDocument(id string, doc *document.Document, vector []float64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -74,6 +79,7 @@ func (m *mockClient) AddDocument(id string, doc *document.Document, vector []flo
 }
 
 // GetDocumentCount returns the number of documents in storage
+// 返回存储中的文档数。
 func (m *mockClient) GetDocumentCount() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -81,6 +87,7 @@ func (m *mockClient) GetDocumentCount() int {
 }
 
 // GetInsertCalls returns the number of insert calls
+// 返回插入调用次数。
 func (m *mockClient) GetInsertCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -88,6 +95,7 @@ func (m *mockClient) GetInsertCalls() int {
 }
 
 // GetUpsertCalls returns the number of upsert calls
+// 返回插入或更新调用次数。
 func (m *mockClient) GetUpsertCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -95,6 +103,7 @@ func (m *mockClient) GetUpsertCalls() int {
 }
 
 // GetQueryCalls returns the number of query calls
+// 返回查询调用次数。
 func (m *mockClient) GetQueryCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -102,6 +111,7 @@ func (m *mockClient) GetQueryCalls() int {
 }
 
 // GetDeleteCalls returns the number of delete calls
+// 返回删除调用次数。
 func (m *mockClient) GetDeleteCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -109,6 +119,7 @@ func (m *mockClient) GetDeleteCalls() int {
 }
 
 // GetSearchCalls returns the number of search calls
+// 返回搜索调用次数。
 func (m *mockClient) GetSearchCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -116,6 +127,7 @@ func (m *mockClient) GetSearchCalls() int {
 }
 
 // GetCloseCalls returns the number of close calls
+// 返回关闭调用次数。
 func (m *mockClient) GetCloseCalls() int {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -123,6 +135,7 @@ func (m *mockClient) GetCloseCalls() int {
 }
 
 // SetInsertError sets the error to return for insert operations
+// 设置插入操作返回的错误。
 func (m *mockClient) SetInsertError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -130,6 +143,7 @@ func (m *mockClient) SetInsertError(err error) {
 }
 
 // SetUpsertError sets the error to return for upsert operations
+// 设置插入或更新操作返回的错误。
 func (m *mockClient) SetUpsertError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -137,6 +151,7 @@ func (m *mockClient) SetUpsertError(err error) {
 }
 
 // SetQueryError sets the error to return for query operations
+// 设置查询操作返回的错误。
 func (m *mockClient) SetQueryError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -144,6 +159,7 @@ func (m *mockClient) SetQueryError(err error) {
 }
 
 // SetHybridSearchError sets the error to return for hybrid search operations
+// 设置混合搜索返回的错误。
 func (m *mockClient) SetHybridSearchError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -151,6 +167,7 @@ func (m *mockClient) SetHybridSearchError(err error) {
 }
 
 // SetDeleteError sets the error to return for delete operations
+// 设置删除操作返回的错误。
 func (m *mockClient) SetDeleteError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -158,6 +175,7 @@ func (m *mockClient) SetDeleteError(err error) {
 }
 
 // SetSearchError sets the error to return for search operations
+// 设置搜索操作返回的错误。
 func (m *mockClient) SetSearchError(err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -234,6 +252,7 @@ func (m *mockClient) Query(ctx context.Context, option client.QueryOption, callO
 	}
 
 	// Return documents from storage
+	// 返回存储中的文档。
 	var docs []*mockDocument
 	for _, doc := range m.documents {
 		docs = append(docs, doc)
@@ -278,14 +297,18 @@ func (m *mockClient) Search(ctx context.Context, option client.SearchOption, cal
 	}
 
 	// Perform similarity search
+	// 执行相似度搜索。
 	var docs []*mockDocument
 	for _, doc := range m.documents {
 		docs = append(docs, doc)
 	}
 
 	// Sort by similarity (mock implementation)
+	// 模拟按相似度排序。
 	sort.Slice(docs, func(i, j int) bool {
-		return true // Keep original order for simplicity
+		// Keep original order for simplicity
+		// 为简化实现保留原顺序。
+		return true
 	})
 
 	if len(docs) == 0 {
@@ -310,6 +333,7 @@ func (m *mockClient) HybridSearch(ctx context.Context, option client.HybridSearc
 	}
 
 	// Return all documents for hybrid search
+	// 混合搜索返回全部文档。
 	var docs []*mockDocument
 	for _, doc := range m.documents {
 		docs = append(docs, doc)
@@ -335,6 +359,7 @@ func (m *mockClient) Close(ctx context.Context) error {
 }
 
 // buildResultSet builds a ResultSet from mock documents
+// 根据模拟文档构造结果集。
 func (m *mockClient) buildResultSet(docs []*mockDocument) client.ResultSet {
 	if len(docs) == 0 {
 		return client.ResultSet{}
@@ -358,7 +383,9 @@ func (m *mockClient) buildResultSet(docs []*mockDocument) client.ResultSet {
 		}
 		createdAts[i] = doc.doc.CreatedAt.Unix()
 		updatedAts[i] = doc.doc.UpdatedAt.Unix()
-		scores[i] = 0.95 // Mock score
+		// Mock score
+		// 模拟分数。
+		scores[i] = 0.95
 		vectors[i] = doc.vector
 	}
 

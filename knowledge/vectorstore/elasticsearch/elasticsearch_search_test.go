@@ -14,14 +14,17 @@ import (
 )
 
 // TestVectorStore_Search tests Search method with various scenarios
+// 测试各种场景下的搜索方法。
 func TestVectorStore_Search(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(*mockClient, *VectorStore) // Added *VectorStore for setup that needs Add
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *vectorstore.SearchResult)
+		name  string                   `desc:"测试用例名称"`
+		query *vectorstore.SearchQuery `desc:"查询条件"`
+		// Added *VectorStore for setup that needs Add
+		// 为需要预先添加文档的准备步骤传入存储指针。
+		setupMock func(*mockClient, *VectorStore)             `desc:"设置模拟行为的函数"`
+		wantErr   bool                                        `desc:"是否预期出错"`
+		errMsg    string                                      `desc:"错误消息"`
+		validate  func(*testing.T, *vectorstore.SearchResult) `desc:"校验函数"`
 	}{
 		{
 			name: "success_vector_search",
@@ -66,7 +69,9 @@ func TestVectorStore_Search(t *testing.T) {
 		{
 			name: "wrong_dimension",
 			query: &vectorstore.SearchQuery{
-				Vector:     []float64{0.1, 0.2}, // Only 2 dimensions, expected 3
+				// Only 2 dimensions, expected 3
+				// 只有两维，预期三维。
+				Vector:     []float64{0.1, 0.2},
 				SearchMode: vectorstore.SearchModeVector,
 			},
 			wantErr: true,
@@ -79,7 +84,9 @@ func TestVectorStore_Search(t *testing.T) {
 				SearchMode: vectorstore.SearchModeVector,
 			},
 			setupMock: func(mc *mockClient, vs *VectorStore) {
-				mc.SetSearchHits([]map[string]any{}) // Empty results
+				// Empty results
+				// 结果为空。
+				mc.SetSearchHits([]map[string]any{})
 			},
 			validate: func(t *testing.T, result *vectorstore.SearchResult) {
 				require.NotNil(t, result)
@@ -109,6 +116,7 @@ func TestVectorStore_Search(t *testing.T) {
 			setupMock: func(mc *mockClient, vs *VectorStore) {
 				ctx := context.Background()
 				// Add documents with varying similarity scores
+				// 添加相似度分数不同的文档。
 				for i := 0; i < 5; i++ {
 					doc := &document.Document{
 						ID:      fmt.Sprintf("score_%d", i),
@@ -120,6 +128,7 @@ func TestVectorStore_Search(t *testing.T) {
 			validate: func(t *testing.T, result *vectorstore.SearchResult) {
 				require.NotNil(t, result)
 				// All results should have score >= minScore
+				// 所有结果分数应不低于最低分。
 				for _, res := range result.Results {
 					assert.GreaterOrEqual(t, res.Score, 0.8)
 				}
@@ -151,6 +160,7 @@ func TestVectorStore_Search(t *testing.T) {
 			validate: func(t *testing.T, result *vectorstore.SearchResult) {
 				require.NotNil(t, result)
 				// Could add more specific assertions if needed
+				// 可按需补充更具体的断言。
 			},
 		},
 		{

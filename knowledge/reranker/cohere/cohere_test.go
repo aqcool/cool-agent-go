@@ -112,7 +112,9 @@ func TestCohereReranker_TopN(t *testing.T) {
 
 	reranked, err := r.Rerank(context.Background(), query, results)
 	assert.NoError(t, err)
-	assert.Len(t, reranked, 1) // Should be truncated to TopN=1
+	// Should be truncated to TopN=1
+	// 应只保留首条结果。
+	assert.Len(t, reranked, 1)
 	assert.Equal(t, "D0", reranked[0].Document.Content)
 }
 

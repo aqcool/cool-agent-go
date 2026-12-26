@@ -15,8 +15,8 @@ import (
 )
 
 type errorTransformer struct {
-	preprocessErr  error
-	postprocessErr error
+	preprocessErr  error `desc:"预处理错误"`
+	postprocessErr error `desc:"后处理错误"`
 }
 
 func (e *errorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -37,9 +37,9 @@ func (e *errorTransformer) Name() string { return "ErrorTransformer" }
 
 func TestTextReader_TransformerErrors(t *testing.T) {
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -58,6 +58,7 @@ func TestTextReader_TransformerErrors(t *testing.T) {
 			rdr := New(reader.WithTransformers(tt.transformer))
 
 			// Test ReadFromReader
+			// 测试从输入流读取。
 			_, err := rdr.ReadFromReader("test", strings.NewReader("content"))
 			if err == nil {
 				t.Error("ReadFromReader expected error, got nil")
@@ -66,6 +67,7 @@ func TestTextReader_TransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile
+			// 测试从文件读取。
 			tmp, _ := os.CreateTemp(t.TempDir(), "*.txt")
 			tmp.WriteString("content")
 			tmp.Close()
@@ -83,6 +85,7 @@ func TestTextReader_WithTransformers(t *testing.T) {
 	data := "hello\nworld"
 
 	// Create a simple char filter
+	// 创建简单的字符过滤器。
 	filter := transform.NewCharFilter("\n")
 
 	rdr := New(
@@ -100,6 +103,7 @@ func TestTextReader_WithTransformers(t *testing.T) {
 	}
 
 	// Expect "helloworld" because newline is removed
+	// 移除换行后应得到 helloworld。
 	if docs[0].Content != "helloworld" {
 		t.Errorf("expected 'helloworld', got '%s'", docs[0].Content)
 	}
@@ -134,11 +138,12 @@ func TestTextReader_WithTransformers_Error(t *testing.T) {
 	// For Postprocess error, we need a transformer that passes Preprocess but fails Postprocess.
 	// We can reuse mockErrorTransformer but we need to control when it fails.
 	// Or just create a struct with fields.
+	// 要测试后处理错误，转换器必须通过预处理而在后处理阶段失败。可复用能控制失败阶段的模拟转换器，也可用结构体字段控制。
 }
 
 type mockSpecificErrorTransformer struct {
-	failPre  bool
-	failPost bool
+	failPre  bool `desc:"是否模拟预处理失败"`
+	failPost bool `desc:"是否模拟后处理失败"`
 }
 
 func (m *mockSpecificErrorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -234,9 +239,9 @@ func TestTextReader_ChunkError(t *testing.T) {
 
 func TestTextReader_InvalidChunkConfig(t *testing.T) {
 	tests := []struct {
-		name    string
-		options []reader.Option
-		wantErr error
+		name    string          `desc:"测试用例名称"`
+		options []reader.Option `desc:"配置选项"`
+		wantErr error           `desc:"是否预期出错"`
 	}{
 		{
 			name:    "negative chunk size",
@@ -270,6 +275,7 @@ func TestTextReader_InvalidChunkConfig(t *testing.T) {
 }
 
 // TestTextReader_SupportedExtensions verifies the list of supported extensions.
+// 检查文本读取器支持的扩展名。
 func TestTextReader_SupportedExtensions(t *testing.T) {
 	rdr := New()
 	exts := rdr.SupportedExtensions()
@@ -279,6 +285,7 @@ func TestTextReader_SupportedExtensions(t *testing.T) {
 	}
 
 	// Check for common text extensions
+	// 检查常见文本文件扩展名。
 	expectedExts := map[string]bool{
 		".txt":  false,
 		".text": false,
@@ -298,6 +305,7 @@ func TestTextReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestTextReader_ReadFromFileError verifies error handling for non-existent files.
+// 测试文本文件不存在时的错误处理。
 func TestTextReader_ReadFromFileError(t *testing.T) {
 	rdr := New()
 	_, err := rdr.ReadFromFile("/nonexistent/path/file.txt")
@@ -307,12 +315,13 @@ func TestTextReader_ReadFromFileError(t *testing.T) {
 }
 
 // TestTextReader_ReadFromURLErrors verifies error handling for invalid URLs.
+// 测试文本地址无效时的错误处理。
 func TestTextReader_ReadFromURLErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		url  string
+		name string `desc:"测试用例名称"`
+		url  string `desc:"资源地址"`
 	}{
 		{"invalid_scheme_ftp", "ftp://example.com/file.txt"},
 		{"invalid_scheme_file", "file:///local/file.txt"},
@@ -330,11 +339,14 @@ func TestTextReader_ReadFromURLErrors(t *testing.T) {
 }
 
 // TestTextReader_ChunkDocumentDefaultStrategy verifies default chunking strategy initialization.
+// 验证文本默认分块策略的初始化。
 func TestTextReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 	// Create reader with chunking enabled but no strategy provided
+	// 创建启用分块但未指定策略的读取器。
 	rdr := New(reader.WithChunk(true))
 
 	// Read from reader should trigger chunkDocument with default strategy
+	// 从输入流读取时应使用默认策略进行文档分块。
 	docs, err := rdr.ReadFromReader("test", strings.NewReader("test content"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -345,13 +357,14 @@ func TestTextReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 }
 
 // TestTextReader_ExtractFileNameFromURL tests URL filename extraction.
+// 测试从文本地址提取文件名。
 func TestTextReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		name     string
-		url      string
-		expected string
+		name     string `desc:"测试用例名称"`
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"simple_filename", "https://example.com/document.txt", "document"},
 		{"with_query_params", "https://example.com/file.txt?v=1", "file"},

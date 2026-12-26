@@ -1,4 +1,5 @@
 // Package tcvector provides search and filter functionality for cool-agent-go.
+// 为框架提供搜索和过滤功能。
 package tcvector
 
 import (
@@ -22,9 +23,11 @@ var comparisonOperators = map[string]string{
 }
 
 // tcVectorConverter converts a filter condition to a TC Vector query.
+// 将过滤条件转为腾讯云向量数据库查询。
 type tcVectorConverter struct{}
 
 // Convert converts a filter condition to an TC Vector query filter.
+// 将过滤条件转为腾讯云向量数据库查询过滤器。
 func (c *tcVectorConverter) Convert(cond *searchfilter.UniversalFilterCondition) (*tcvectordb.Filter, error) {
 	defer func() {
 		if r := recover(); r != nil {

@@ -9,10 +9,10 @@ import (
 
 func Test_pgVectorConverter_convertCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter condConvertResult
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter condConvertResult                      `desc:"预期过滤条件"`
 	}{
 		{
 			name: "equal operator with string value",
@@ -359,10 +359,10 @@ func Test_pgVectorConverter_convertCondition(t *testing.T) {
 
 func Test_pgVectorConverter_buildLogicalCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter condConvertResult
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter condConvertResult                      `desc:"预期过滤条件"`
 	}{
 		{
 			name: "logical AND operator",
@@ -477,10 +477,10 @@ func Test_pgVectorConverter_buildLogicalCondition(t *testing.T) {
 
 func Test_pgVectorConverter_buildInCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter condConvertResult
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter condConvertResult                      `desc:"预期过滤条件"`
 	}{
 		{
 			name: "in operator with string values",
@@ -582,10 +582,10 @@ func Test_pgVectorConverter_buildInCondition(t *testing.T) {
 
 func Test_pgVectorConverter_buildComparisonCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter condConvertResult
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter condConvertResult                      `desc:"预期过滤条件"`
 	}{
 		{
 			name: "equal operator with string value",

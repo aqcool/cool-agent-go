@@ -16,10 +16,11 @@ import (
 )
 
 // mockPostgresClient implements postgres.Client for testing.
+// 测试用的模拟 PostgreSQL 客户端。
 type mockPostgresClient struct {
-	execFn  func(ctx context.Context, query string, args ...any) (sql.Result, error)
-	txFn    func(ctx context.Context, fn postgres.TxFunc) error
-	closeFn func() error
+	execFn  func(ctx context.Context, query string, args ...any) (sql.Result, error) `desc:"执行语句的函数"`
+	txFn    func(ctx context.Context, fn postgres.TxFunc) error                      `desc:"执行事务的函数"`
+	closeFn func() error                                                             `desc:"关闭连接的函数"`
 }
 
 func (m *mockPostgresClient) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
@@ -57,8 +58,9 @@ func newTestStore(client postgres.Client) *Store {
 
 // sqlmockClient wraps a sqlmock-backed *sql.DB as a postgres.Client.
 // It provides real *sql.Tx objects to the transaction functions.
+// 将基于 sqlmock 的数据库连接包装成 PostgreSQL 客户端，向事务函数提供真实的事务对象。
 type sqlmockClient struct {
-	db *sql.DB
+	db *sql.DB `desc:"数据库连接"`
 }
 
 func (c *sqlmockClient) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
@@ -295,9 +297,9 @@ func TestRelationshipPatternsRejectsCombinationExplosion(t *testing.T) {
 
 func TestValidateIdentifier(t *testing.T) {
 	tests := []struct {
-		name    string
-		value   string
-		wantErr bool
+		name    string `desc:"测试用例名称"`
+		value   string `desc:"取值"`
+		wantErr bool   `desc:"是否预期出错"`
 	}{
 		{"simple alpha", "Node", false},
 		{"lowercase", "node", false},
@@ -337,8 +339,8 @@ func TestValidateIdentifierErrorMessage(t *testing.T) {
 
 func TestCypherString(t *testing.T) {
 	tests := []struct {
-		input string
-		want  string
+		input string `desc:"输入数据"`
+		want  string `desc:"预期结果"`
 	}{
 		{"hello", `"hello"`},
 		{"", `""`},
@@ -360,9 +362,9 @@ func TestCypherString(t *testing.T) {
 
 func TestCypherKey(t *testing.T) {
 	tests := []struct {
-		name string
-		key  string
-		want string
+		name string `desc:"测试用例名称"`
+		key  string `desc:"键名"`
+		want string `desc:"预期结果"`
 	}{
 		{"valid identifier", "kind", "kind"},
 		{"underscore prefix", "_type", "_type"},
@@ -392,9 +394,9 @@ func TestCypherValueNil(t *testing.T) {
 
 func TestCypherValueScalars(t *testing.T) {
 	tests := []struct {
-		name  string
-		input any
-		want  string
+		name  string `desc:"测试用例名称"`
+		input any    `desc:"输入数据"`
+		want  string `desc:"预期结果"`
 	}{
 		{"integer", 42, "42"},
 		{"float", 3.14, "3.14"},
@@ -484,9 +486,9 @@ func TestCypherReflectValueDereferencesPointer(t *testing.T) {
 
 func TestParseAgString(t *testing.T) {
 	tests := []struct {
-		name  string
-		input string
-		want  string
+		name  string `desc:"测试用例名称"`
+		input string `desc:"输入数据"`
+		want  string `desc:"预期结果"`
 	}{
 		{"simple value", `"hello"::agtype`, "hello"},
 		{"null value", `null::agtype`, ""},
@@ -508,11 +510,11 @@ func TestParseAgString(t *testing.T) {
 
 func TestParseAgMetadata(t *testing.T) {
 	tests := []struct {
-		name    string
-		input   string
-		wantNil bool
-		wantKey string
-		wantVal any
+		name    string `desc:"测试用例名称"`
+		input   string `desc:"输入数据"`
+		wantNil bool   `desc:"是否预期为空"`
+		wantKey string `desc:"预期键名"`
+		wantVal any    `desc:"预期值"`
 	}{
 		{"null value", "null::agtype", true, "", nil},
 		{"bare null", "null", true, "", nil},
@@ -542,8 +544,8 @@ func TestParseAgMetadata(t *testing.T) {
 
 func TestParseAgStringListEmpty(t *testing.T) {
 	tests := []struct {
-		name  string
-		input string
+		name  string `desc:"测试用例名称"`
+		input string `desc:"输入数据"`
 	}{
 		{"empty brackets", "[]::agtype"},
 		{"empty string", ""},
@@ -653,12 +655,12 @@ func TestUniqueEdgesEmpty(t *testing.T) {
 
 func TestRelationshipPattern(t *testing.T) {
 	tests := []struct {
-		name      string
-		direction graph.Direction
-		edgeTypes []string
-		depth     int
-		want      string
-		wantErr   bool
+		name      string          `desc:"测试用例名称"`
+		direction graph.Direction `desc:"遍历方向"`
+		edgeTypes []string        `desc:"边类型列表"`
+		depth     int             `desc:"遍历深度"`
+		want      string          `desc:"预期结果"`
+		wantErr   bool            `desc:"是否预期出错"`
 	}{
 		{"out no types", graph.DirectionOut, nil, 3, `-[*1..3]->`, false},
 		{"in no types", graph.DirectionIn, nil, 2, `<-[*1..2]-`, false},
@@ -686,10 +688,10 @@ func TestRelationshipPattern(t *testing.T) {
 
 func TestRelationshipSegment(t *testing.T) {
 	tests := []struct {
-		name      string
-		direction graph.Direction
-		edgeType  string
-		want      string
+		name      string          `desc:"测试用例名称"`
+		direction graph.Direction `desc:"遍历方向"`
+		edgeType  string          `desc:"边类型"`
+		want      string          `desc:"预期结果"`
 	}{
 		{"out", graph.DirectionOut, "CALLS", `-[:CALLS]->`},
 		{"in", graph.DirectionIn, "CALLS", `<-[:CALLS]-`},
@@ -709,10 +711,10 @@ func TestRelationshipSegment(t *testing.T) {
 
 func TestEdgeTypeFilter(t *testing.T) {
 	tests := []struct {
-		name    string
-		types   []string
-		want    string
-		wantErr bool
+		name    string   `desc:"测试用例名称"`
+		types   []string `desc:"类型列表"`
+		want    string   `desc:"预期结果"`
+		wantErr bool     `desc:"是否预期出错"`
 	}{
 		{"empty types", nil, "", false},
 		{"single type", []string{"CALLS"}, ":CALLS", false},
@@ -736,10 +738,10 @@ func TestEdgeTypeFilter(t *testing.T) {
 
 func TestNormalizeEdgeTypes(t *testing.T) {
 	tests := []struct {
-		name    string
-		types   []string
-		want    []string
-		wantErr bool
+		name    string   `desc:"测试用例名称"`
+		types   []string `desc:"类型列表"`
+		want    []string `desc:"预期结果"`
+		wantErr bool     `desc:"是否预期出错"`
 	}{
 		{"nil input", nil, []string{}, false},
 		{"empty input", []string{}, []string{}, false},
@@ -763,7 +765,7 @@ func TestNormalizeEdgeTypes(t *testing.T) {
 
 func TestPowInt(t *testing.T) {
 	tests := []struct {
-		base, exp, want int
+		base, exp, want int `desc:"底数、指数和预期结果"`
 	}{
 		{2, 0, 1},
 		{2, 1, 2},
@@ -800,10 +802,10 @@ func TestBuildEdgeTypeSequencesZeroRemaining(t *testing.T) {
 
 func TestRelationshipPatternForSequence(t *testing.T) {
 	tests := []struct {
-		name      string
-		direction graph.Direction
-		types     []string
-		want      string
+		name      string          `desc:"测试用例名称"`
+		direction graph.Direction `desc:"遍历方向"`
+		types     []string        `desc:"类型列表"`
+		want      string          `desc:"预期结果"`
 	}{
 		{"single out", graph.DirectionOut, []string{"CALLS"}, `-[:CALLS]->`},
 		{"multi out", graph.DirectionOut, []string{"CALLS", "METHOD"}, `-[:CALLS]->(:Node)-[:METHOD]->`},
@@ -956,9 +958,9 @@ func TestPathQueryCypherFormat(t *testing.T) {
 
 func TestNewInvalidGraphName(t *testing.T) {
 	tests := []struct {
-		name      string
-		graphName string
-		wantErr   string
+		name      string `desc:"测试用例名称"`
+		graphName string `desc:"图名称"`
+		wantErr   string `desc:"是否预期出错"`
 	}{
 		{"empty graph name", "", "graph name is required"},
 		{"invalid characters", "my-graph", "invalid graph name"},
@@ -1693,8 +1695,8 @@ func TestFilterEdgesByNodesNilEdgeInSlice(t *testing.T) {
 
 func TestParseAgStringNullVariants(t *testing.T) {
 	tests := []struct {
-		input string
-		want  string
+		input string `desc:"输入数据"`
+		want  string `desc:"预期结果"`
 	}{
 		{"null::agtype", ""},
 		{" null ::agtype", ""},
@@ -2199,6 +2201,7 @@ func TestTraverseNotTruncatedWhenOnlyEdgesOverflow(t *testing.T) {
 
 	// sqlmock does not enforce the SQL LIMIT in traverseEdgeQueryCypher.
 	// These extra rows verify edge-only overflow does not set node truncation.
+	// sqlmock 不执行查询中的行数限制，利用额外行验证仅边溢出不会设置节点截断标志。
 	edgeRows := sqlmock.NewRows([]string{"id", "from_id", "to_id", "edge_type", "metadata"}).
 		AddRow(`"e1"::agtype`, `"a"::agtype`, `"b"::agtype`, `"CALLS"`, `null::agtype`).
 		AddRow(`"e2"::agtype`, `"a"::agtype`, `"b"::agtype`, `"IMPORTS"`, `null::agtype`).

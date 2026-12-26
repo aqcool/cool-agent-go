@@ -15,8 +15,8 @@ import (
 )
 
 type errorTransformer struct {
-	preprocessErr  error
-	postprocessErr error
+	preprocessErr  error `desc:"预处理错误"`
+	postprocessErr error `desc:"后处理错误"`
 }
 
 func (e *errorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -37,9 +37,9 @@ func (e *errorTransformer) Name() string { return "ErrorTransformer" }
 
 func TestCSVReader_TransformerErrors(t *testing.T) {
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -59,6 +59,7 @@ func TestCSVReader_TransformerErrors(t *testing.T) {
 			csvData := "col1,col2\nval1,val2"
 
 			// Test ReadFromReader
+			// 测试从输入流读取。
 			_, err := rdr.ReadFromReader("test", strings.NewReader(csvData))
 			if err == nil {
 				t.Error("ReadFromReader expected error, got nil")
@@ -67,6 +68,7 @@ func TestCSVReader_TransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile
+			// 测试从文件读取。
 			tmp, _ := os.CreateTemp(t.TempDir(), "*.csv")
 			tmp.WriteString(csvData)
 			tmp.Close()
@@ -84,7 +86,10 @@ func TestCSVReader_WithTransformers(t *testing.T) {
 	data := "name,age\nAlice,30\n"
 
 	// Transformer that changes "Alice" to "Bob"
-	t1 := transform.NewCharDedup(",") // Dummy transform to verify integration
+	// 将 Alice 替换为 Bob 的转换器。
+	// Dummy transform to verify integration
+	// 用简单转换验证集成效果。
+	t1 := transform.NewCharDedup(",")
 
 	rdr := New(reader.WithTransformers(t1))
 	docs, err := rdr.ReadFromReader("test", strings.NewReader(data))
@@ -111,6 +116,7 @@ func TestCSVReader_Read_NoChunk(t *testing.T) {
 		t.Fatalf("expected 1 document, got %d", len(docs))
 	}
 	// csvToText should replace commas with " | ".
+	// 转换后的文本应以两侧带空格的竖线替换逗号。
 	if !strings.Contains(docs[0].Content, "Alice | 30") {
 		t.Errorf("converted content mismatch: %s", docs[0].Content)
 	}
@@ -121,7 +127,9 @@ func TestCSVReader_Read_NoChunk(t *testing.T) {
 
 func TestCSVReader_ChunkingAndHelpers(t *testing.T) {
 	data := "a,b,c\n1,2,3\n4,5,6\n"
-	rdr := New().(*Reader) // default chunking enabled
+	// default chunking enabled
+	// 默认开启分块。
+	rdr := New().(*Reader)
 
 	docs, err := rdr.ReadFromReader("sheet", strings.NewReader(data))
 	if err != nil {
@@ -132,6 +140,7 @@ func TestCSVReader_ChunkingAndHelpers(t *testing.T) {
 	}
 
 	// Test helper methods.
+	// 测试辅助方法。
 	txt, err := rdr.csvToText("foo,bar")
 	if err != nil {
 		t.Fatalf("csvToText unexpected error: %v", err)
@@ -192,6 +201,7 @@ func TestCSVReader_InvalidCSV(t *testing.T) {
 }
 
 // mockErrorChunker implements chunking.Strategy returning error.
+// 总是返回错误的模拟分块策略。
 type mockErrorChunker struct{}
 
 func (m mockErrorChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -210,6 +220,7 @@ func TestCSVReader_ChunkError(t *testing.T) {
 }
 
 // mockChunker implements chunking.Strategy returning doc unchanged to test custom strategy path.
+// 原样返回文档的模拟分块器，用于测试自定义策略分支。
 type mockChunker struct{}
 
 func (m mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -227,16 +238,20 @@ func TestCSVReader_ReadFromFileAndURL(t *testing.T) {
 	tmp.Close()
 
 	rdr := New(
-		reader.WithCustomChunkingStrategy(mockChunker{}), // provided, ensures branch taken
+		// provided, ensures branch taken
+		// 提供此值以确保进入该分支。
+		reader.WithCustomChunkingStrategy(mockChunker{}),
 	)
 
 	// Test ReadFromFile
+	// 测试从文件读取。
 	docs, err := rdr.ReadFromFile(tmp.Name())
 	if err != nil || len(docs) != 1 {
 		t.Fatalf("ReadFromFile error: %v len=%d", err, len(docs))
 	}
 
 	// Test ReadFromURL using httptest server.
+	// 用 httptest 服务测试从 URL 读取。
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/csv")
 		_, _ = w.Write([]byte(data))
@@ -253,6 +268,7 @@ func TestCSVReader_ReadFromFileAndURL(t *testing.T) {
 }
 
 // TestCSVReader_SupportedExtensions verifies the list of supported extensions.
+// 检查 CSV 读取器支持的扩展名。
 func TestCSVReader_SupportedExtensions(t *testing.T) {
 	rdr := New()
 	exts := rdr.SupportedExtensions()
@@ -262,6 +278,7 @@ func TestCSVReader_SupportedExtensions(t *testing.T) {
 	}
 
 	// CSV reader should support .csv extension
+	// 应支持 .csv 扩展名。
 	found := false
 	for _, ext := range exts {
 		if ext == ".csv" {
@@ -276,6 +293,7 @@ func TestCSVReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestCSVReader_ReadFromFileError verifies error handling for non-existent files.
+// 测试 CSV 文件不存在时的错误处理。
 func TestCSVReader_ReadFromFileError(t *testing.T) {
 	rdr := New()
 	_, err := rdr.ReadFromFile("/nonexistent/path/file.csv")
@@ -285,12 +303,13 @@ func TestCSVReader_ReadFromFileError(t *testing.T) {
 }
 
 // TestCSVReader_ReadFromURLErrors verifies error handling for invalid URLs.
+// 测试 CSV 地址无效时的错误处理。
 func TestCSVReader_ReadFromURLErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		url  string
+		name string `desc:"测试用例名称"`
+		url  string `desc:"资源地址"`
 	}{
 		{"invalid_scheme_ftp", "ftp://example.com/data.csv"},
 		{"invalid_scheme_file", "file:///local/data.csv"},
@@ -308,6 +327,7 @@ func TestCSVReader_ReadFromURLErrors(t *testing.T) {
 }
 
 // TestCSVReader_ChunkDocumentDefaultStrategy verifies default chunking strategy initialization.
+// 检查 CSV 默认分块策略的初始化。
 func TestCSVReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 	rdr := New(reader.WithChunk(true))
 
@@ -375,13 +395,14 @@ func TestCSVReader_OverlapPreservesRecordSeparator(t *testing.T) {
 }
 
 // TestCSVReader_ExtractFileNameFromURL tests URL filename extraction.
+// 测试从 CSV 地址提取文件名。
 func TestCSVReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		name     string
-		url      string
-		expected string
+		name     string `desc:"测试用例名称"`
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"simple_filename", "https://example.com/data.csv", "data"},
 		{"with_query_params", "https://example.com/export.csv?format=csv", "export"},

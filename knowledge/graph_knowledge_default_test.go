@@ -19,13 +19,13 @@ import (
 )
 
 type stubGraphStore struct {
-	mu           sync.Mutex
-	nodes        []*graph.Node
-	edges        []*graph.Edge
-	traverseReq  *graph.TraverseQuery
-	traverseResp *graph.TraverseResult
-	pathReq      *graph.PathQuery
-	pathResp     *graph.PathResult
+	mu           sync.Mutex            `desc:"保护共享状态的锁"`
+	nodes        []*graph.Node         `desc:"图节点"`
+	edges        []*graph.Edge         `desc:"图的边"`
+	traverseReq  *graph.TraverseQuery  `desc:"图遍历请求"`
+	traverseResp *graph.TraverseResult `desc:"图遍历响应"`
+	pathReq      *graph.PathQuery      `desc:"路径查询请求"`
+	pathResp     *graph.PathResult     `desc:"路径查询响应"`
 }
 
 func (s *stubGraphStore) AddNodes(
@@ -73,7 +73,7 @@ func (s *stubGraphStore) FindPaths(
 func (s *stubGraphStore) Close() error { return nil }
 
 type stubGraphSource struct {
-	data *graph.Data
+	data *graph.Data `desc:"输入数据"`
 }
 
 func (s *stubGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
@@ -95,8 +95,8 @@ func (stubGraphEmbedder) GetDimensions() int {
 }
 
 type recordingGraphEmbedder struct {
-	mu    sync.Mutex
-	texts []string
+	mu    sync.Mutex `desc:"保护共享状态的锁"`
+	texts []string   `desc:"文本列表"`
 }
 
 func (e *recordingGraphEmbedder) GetEmbedding(ctx context.Context, text string) ([]float64, error) {
@@ -116,8 +116,8 @@ func (e *recordingGraphEmbedder) GetDimensions() int {
 }
 
 type fixedScoreGraphVectorStore struct {
-	score float64
-	doc   *document.Document
+	score float64            `desc:"检索得分"`
+	doc   *document.Document `desc:"文档"`
 }
 
 func (s *fixedScoreGraphVectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
@@ -265,9 +265,9 @@ func TestNewGraphLoadConfig_DefaultConcurrency(t *testing.T) {
 func TestBuiltinGraphKnowledge_LoadGraphSourceRequiresConsistentBackends(t *testing.T) {
 	src := &stubGraphSource{data: &graph.Data{}}
 	tests := []struct {
-		name string
-		gk   *BuiltinGraphKnowledge
-		want string
+		name string                 `desc:"测试用例名称"`
+		gk   *BuiltinGraphKnowledge `desc:"图知识库"`
+		want string                 `desc:"预期结果"`
 	}{
 		{
 			name: "missing graph store",
@@ -456,8 +456,8 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAndVectorSeeds(t *testing.T) {
 }
 
 type failingGraphEmbedder struct {
-	failAfter int
-	count     int64
+	failAfter int   `desc:"触发失败前的成功次数"`
+	count     int64 `desc:"计数"`
 }
 
 func (e *failingGraphEmbedder) GetEmbedding(ctx context.Context, text string) ([]float64, error) {
@@ -540,9 +540,9 @@ func TestNewGraphKnowledgeOptions(t *testing.T) {
 	emb := stubGraphEmbedder{}
 
 	tests := []struct {
-		name  string
-		opts  []GraphKnowledgeOption
-		check func(t *testing.T, gk *BuiltinGraphKnowledge)
+		name  string                                        `desc:"测试用例名称"`
+		opts  []GraphKnowledgeOption                        `desc:"配置选项"`
+		check func(t *testing.T, gk *BuiltinGraphKnowledge) `desc:"检查函数"`
 	}{
 		{
 			name: "no options leaves all fields nil",
@@ -613,9 +613,9 @@ func TestNewGraphKnowledgeOptions(t *testing.T) {
 
 func TestGraphLoadOptions(t *testing.T) {
 	tests := []struct {
-		name  string
-		opts  []GraphLoadOption
-		check func(t *testing.T, cfg *graphLoadConfig)
+		name  string                                   `desc:"测试用例名称"`
+		opts  []GraphLoadOption                        `desc:"配置选项"`
+		check func(t *testing.T, cfg *graphLoadConfig) `desc:"检查函数"`
 	}{
 		{
 			name: "WithGraphLoadProgress enables progress",
@@ -674,10 +674,10 @@ func TestBuiltinGraphKnowledge_SearchEdgeCases(t *testing.T) {
 	)
 
 	tests := []struct {
-		name    string
-		gk      *BuiltinGraphKnowledge
-		req     *SearchRequest
-		wantErr string
+		name    string                 `desc:"测试用例名称"`
+		gk      *BuiltinGraphKnowledge `desc:"图知识库"`
+		req     *SearchRequest         `desc:"请求参数"`
+		wantErr string                 `desc:"是否预期出错"`
 	}{
 		{
 			name:    "nil request",
@@ -796,17 +796,17 @@ func TestBuiltinGraphKnowledge_FindPathsDelegates(t *testing.T) {
 }
 
 type namedStubGraphSource struct {
-	stubGraphSource
-	name string
+	stubGraphSource `desc:"模拟图数据源"`
+	name            string `desc:"名称"`
 }
 
 func (s *namedStubGraphSource) Name() string { return s.name }
 
 func TestGraphSourceName(t *testing.T) {
 	tests := []struct {
-		name string
-		src  source.GraphSource
-		want string
+		name string             `desc:"测试用例名称"`
+		src  source.GraphSource `desc:"输入源"`
+		want string             `desc:"预期结果"`
 	}{
 		{
 			name: "unnamed source returns default",
@@ -841,13 +841,14 @@ func TestGraphSourceName(t *testing.T) {
 }
 
 // --- stubs for error paths ---
+// 用于错误分支的测试替身。
 
 type failingGraphStore struct {
-	stubGraphStore
-	addNodesErr error
-	addEdgesErr error
-	nodeCount   int
-	failAfterN  int
+	stubGraphStore `desc:"模拟图存储"`
+	addNodesErr    error `desc:"写入节点时的错误"`
+	addEdgesErr    error `desc:"写入边时的错误"`
+	nodeCount      int   `desc:"节点数量"`
+	failAfterN     int   `desc:"触发失败前的处理数量"`
 }
 
 func (s *failingGraphStore) AddNodes(ctx context.Context, nodes []*graph.Node) error {
@@ -876,7 +877,7 @@ func (s *failingGraphStore) AddEdges(ctx context.Context, edges []*graph.Edge) e
 }
 
 type failingGraphSource struct {
-	err error
+	err error `desc:"错误"`
 }
 
 func (s *failingGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
@@ -890,7 +891,7 @@ func (s *nilDataGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadG
 }
 
 type emptyResultVectorStore struct {
-	fixedScoreGraphVectorStore
+	fixedScoreGraphVectorStore `desc:"返回指定得分的模拟向量存储"`
 }
 
 func (s *emptyResultVectorStore) Search(
@@ -901,7 +902,7 @@ func (s *emptyResultVectorStore) Search(
 }
 
 type nilResultVectorStore struct {
-	fixedScoreGraphVectorStore
+	fixedScoreGraphVectorStore `desc:"返回指定得分的模拟向量存储"`
 }
 
 func (s *nilResultVectorStore) Search(
@@ -912,9 +913,9 @@ func (s *nilResultVectorStore) Search(
 }
 
 type failingVectorStore struct {
-	fixedScoreGraphVectorStore
-	searchErr error
-	addErr    error
+	fixedScoreGraphVectorStore `desc:"返回指定得分的模拟向量存储"`
+	searchErr                  error `desc:"检索错误"`
+	addErr                     error `desc:"添加时的错误"`
 }
 
 func (s *failingVectorStore) Search(
@@ -932,7 +933,7 @@ func (s *failingVectorStore) Add(ctx context.Context, doc *document.Document, em
 }
 
 type duplicateResultVectorStore struct {
-	fixedScoreGraphVectorStore
+	fixedScoreGraphVectorStore `desc:"返回指定得分的模拟向量存储"`
 }
 
 func (s *duplicateResultVectorStore) Search(
@@ -949,6 +950,7 @@ func (s *duplicateResultVectorStore) Search(
 }
 
 // --- Search error path tests ---
+// 搜索失败路径测试。
 
 func TestBuiltinGraphKnowledge_SearchEmptyResults(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1086,6 +1088,7 @@ func TestBuiltinGraphKnowledge_SearchResultFields(t *testing.T) {
 }
 
 // --- LoadGraphSource error path tests ---
+// 图数据源导入失败路径测试。
 
 func TestBuiltinGraphKnowledge_LoadGraphSourceNilSource(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1249,6 +1252,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceNamedSource(t *testing.T) {
 }
 
 // --- addGraphNodes / addGraphEdges error tests ---
+// 节点和边写入错误测试。
 
 func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesError(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1318,6 +1322,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesBatchError(t *testing.T) {
 }
 
 // --- indexGraphDataDocuments error test ---
+// 图文档索引失败测试。
 
 func TestBuiltinGraphKnowledge_LoadGraphSourceIndexError(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1361,6 +1366,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceIndexErrorConcurrent(t *testing.T)
 }
 
 // --- graphDataDocuments / graphNodeFromDocument edge cases ---
+// 图数据与文档互转的边界情况。
 
 func TestGraphDataDocuments_NilAndEmptyNodes(t *testing.T) {
 	docs := graphDataDocuments(nil)
@@ -1396,6 +1402,7 @@ func TestGraphNodeFromDocument_EdgeCases(t *testing.T) {
 }
 
 // --- truncateGraphDataContent edge cases ---
+// 截断图数据内容的边界情况。
 
 func TestTruncateGraphDataContent_NilData(t *testing.T) {
 	truncateGraphDataContent(nil)
@@ -1410,6 +1417,7 @@ func TestTruncateGraphDataContent_NilNodes(t *testing.T) {
 }
 
 // --- graphSeedEmbeddingText edge cases ---
+// 构造图种子嵌入文本的边界情况。
 
 func TestGraphSeedEmbeddingText_NilDoc(t *testing.T) {
 	text := graphSeedEmbeddingText(nil)
@@ -1470,6 +1478,7 @@ func TestGraphSeedEmbeddingText_EmptyContentNoMetadataFields(t *testing.T) {
 }
 
 // --- graphSeedMetadataString edge cases ---
+// 图种子元数据转字符串的边界情况。
 
 func TestGraphSeedMetadataString_EdgeCases(t *testing.T) {
 	if v := graphSeedMetadataString(nil, "any"); v != "" {
@@ -1487,6 +1496,7 @@ func TestGraphSeedMetadataString_EdgeCases(t *testing.T) {
 }
 
 // --- convertSearchFilter ---
+// 搜索过滤条件转换。
 
 func TestConvertSearchFilter(t *testing.T) {
 	if f := convertSearchFilter(nil); f != nil {
@@ -1508,6 +1518,7 @@ func TestConvertSearchFilter(t *testing.T) {
 }
 
 // --- resolvePositiveInt ---
+// 解析正整数配置。
 
 func TestResolvePositiveInt(t *testing.T) {
 	if v := resolvePositiveInt(10, 5); v != 10 {
@@ -1522,6 +1533,7 @@ func TestResolvePositiveInt(t *testing.T) {
 }
 
 // --- cloneMetadata ---
+// 复制元数据。
 
 func TestCloneMetadata(t *testing.T) {
 	if m := cloneMetadata(nil); m != nil {
@@ -1539,6 +1551,7 @@ func TestCloneMetadata(t *testing.T) {
 }
 
 // --- runGraphBatches edge cases ---
+// 分批处理图数据的边界情况。
 
 func TestRunGraphBatches_ZeroTotal(t *testing.T) {
 	err := runGraphBatches(context.Background(), 0, 10, 2,
@@ -1611,6 +1624,7 @@ func TestRunGraphBatches_ContextCancelled(t *testing.T) {
 }
 
 // --- addGraphDocument edge cases ---
+// 添加单篇图文档的边界情况。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentNilDoc(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1655,6 +1669,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentEmbeddingError(t *testing.T) {
 }
 
 // --- readGraphSourceData with showProgress ---
+// 显示进度时读取图源数据。
 
 func TestReadGraphSourceData_WithProgress(t *testing.T) {
 	src := &stubGraphSource{data: &graph.Data{
@@ -1696,6 +1711,7 @@ func TestReadGraphSourceData_NilData(t *testing.T) {
 }
 
 // --- truncateGraphSeedContent ---
+// 截断图种子内容。
 
 func TestTruncateGraphSeedContent_ShortContent(t *testing.T) {
 	s := truncateGraphSeedContent("hello")
@@ -1731,6 +1747,7 @@ func TestTruncateGraphSeedContent_EmptyContent(t *testing.T) {
 }
 
 // --- LoadGraphSource with concurrency=1 but showProgress=true ---
+// 启用进度显示且并发数为 1 时导入图源。
 
 func TestBuiltinGraphKnowledge_AddGraphNodesLowConcurrencyProgress(t *testing.T) {
 	store := &stubGraphStore{}
@@ -1783,6 +1800,7 @@ func TestBuiltinGraphKnowledge_AddGraphEdgesLowConcurrencyProgress(t *testing.T)
 }
 
 // --- Search with MaxResults custom value ---
+// 指定结果数量上限后搜索。
 
 func TestBuiltinGraphKnowledge_SearchRespectsMaxResults(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1809,6 +1827,7 @@ func TestBuiltinGraphKnowledge_SearchRespectsMaxResults(t *testing.T) {
 }
 
 // --- Context cancellation during addGraphDocuments ---
+// 批量添加图文档期间取消上下文。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsContextCancel(t *testing.T) {
 	docs := make([]*document.Document, 20)
@@ -1835,6 +1854,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsContextCancel(t *testing.T) {
 }
 
 // --- storeGraphData edge cases ---
+// 写入图数据的边界情况。
 
 func TestBuiltinGraphKnowledge_StoreGraphDataNodesOnly(t *testing.T) {
 	store := &stubGraphStore{}
@@ -1877,6 +1897,7 @@ func TestBuiltinGraphKnowledge_StoreGraphDataEmpty(t *testing.T) {
 }
 
 // --- indexGraphDataDocuments ---
+// 为图文档建立索引。
 
 func TestBuiltinGraphKnowledge_IndexGraphDataDocumentsEmpty(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -1922,6 +1943,7 @@ func TestBuiltinGraphKnowledge_IndexGraphDataDocumentsWithProgress(t *testing.T)
 }
 
 // --- addGraphNodes / addGraphEdges direct path (concurrency<=1, no progress) ---
+// 并发度不超过 1 且不显示进度时直接写入节点和边。
 
 func TestBuiltinGraphKnowledge_AddGraphNodesDirectPath(t *testing.T) {
 	store := &stubGraphStore{}
@@ -1998,6 +2020,7 @@ func TestBuiltinGraphKnowledge_AddGraphEdgesConcurrentNoProgress(t *testing.T) {
 }
 
 // --- runGraphBatches with batchSize <= 0 ---
+// 批大小非正时运行图批处理。
 
 func TestRunGraphBatches_ZeroBatchSizeUsesTotal(t *testing.T) {
 	var calls int
@@ -2037,6 +2060,7 @@ func TestRunGraphBatches_NegativeBatchSizeUsesTotal(t *testing.T) {
 }
 
 // --- addGraphDocuments concurrency capped to docs length ---
+// 添加图文档时并发数不超过文档数。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrencyCapToDocs(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -2057,6 +2081,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrencyCapToDocs(t *testing.
 }
 
 // --- graphSeedEmbeddingText builder.Len()==0 fallback ---
+// 构造器为空时使用备用嵌入文本。
 
 func TestGraphSeedEmbeddingText_EmptyFieldsWithMetadataAndContent(t *testing.T) {
 	doc := &document.Document{
@@ -2085,8 +2110,11 @@ func TestGraphSeedEmbeddingText_AllEmptyReturnsEmptyContent(t *testing.T) {
 }
 
 // --- graphSeedMetadataString with fmt.Stringer ---
+// 测试实现了 fmt.Stringer 的元数据值。
 
-type testStringer struct{ val string }
+type testStringer struct {
+	val string `desc:"取值"`
+}
 
 func (s testStringer) String() string { return s.val }
 
@@ -2099,6 +2127,7 @@ func TestGraphSeedMetadataString_Stringer(t *testing.T) {
 }
 
 // --- graphSeedEmbeddingText with metadata name fallback ---
+// 构造嵌入文本时回退到元数据中的名称。
 
 func TestGraphSeedEmbeddingText_MetadataNameFallback(t *testing.T) {
 	doc := &document.Document{
@@ -2116,6 +2145,7 @@ func TestGraphSeedEmbeddingText_MetadataNameFallback(t *testing.T) {
 }
 
 // --- addGraphDocuments sequential with nil doc ---
+// 顺序写入时遇到 nil 文档。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialSkipsNil(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -2136,10 +2166,11 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialSkipsNil(t *testing.T)
 }
 
 // --- LoadGraphSource with readGraphOpts passed through ---
+// 加载时透传图读取选项。
 
 type recordingGraphSource struct {
-	data *graph.Data
-	opts []source.ReadGraphOption
+	data *graph.Data              `desc:"输入数据"`
+	opts []source.ReadGraphOption `desc:"配置选项"`
 }
 
 func (s *recordingGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
@@ -2169,6 +2200,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourcePassesReadGraphOpts(t *testing.T) 
 }
 
 // --- storeGraphData with progress and concurrent node/edge errors ---
+// 显示进度并发写入图节点和边时的错误处理。
 
 func TestBuiltinGraphKnowledge_StoreGraphDataAddNodesErrorWithProgress(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -2205,6 +2237,7 @@ func TestBuiltinGraphKnowledge_StoreGraphDataAddEdgesErrorWithProgress(t *testin
 }
 
 // --- runGraphBatches with concurrency > batches (worker cap) ---
+// 并发数大于批次数时限制工作协程数量。
 
 func TestRunGraphBatches_ConcurrencyExceedsBatches(t *testing.T) {
 	var calls int64
@@ -2224,6 +2257,7 @@ func TestRunGraphBatches_ConcurrencyExceedsBatches(t *testing.T) {
 }
 
 // --- addGraphDocuments concurrent with progress ---
+// 并发添加图文档时报告进度。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentWithProgress(t *testing.T) {
 	gk := NewGraphKnowledge(
@@ -2250,6 +2284,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentWithProgress(t *testin
 }
 
 // --- reportGraphDocumentProgress specific branches ---
+// 图文档进度报告的特定分支。
 
 func TestBuiltinGraphKnowledge_ReportGraphDocumentProgressSteps(t *testing.T) {
 	gk := &BuiltinGraphKnowledge{}
@@ -2269,6 +2304,7 @@ func TestBuiltinGraphKnowledge_ReportGraphDocumentProgressNoProgress(t *testing.
 }
 
 // --- Search with SearchMode set ---
+// 设置检索模式后搜索。
 
 func TestBuiltinGraphKnowledge_SearchWithSearchMode(t *testing.T) {
 	doc := &document.Document{ID: "sm-1", Name: "SM1", Content: "search mode content"}
@@ -2290,6 +2326,7 @@ func TestBuiltinGraphKnowledge_SearchWithSearchMode(t *testing.T) {
 }
 
 // --- Search with filter and query both set ---
+// 同时指定过滤条件和查询文本。
 
 func TestBuiltinGraphKnowledge_SearchWithFilterAndQuery(t *testing.T) {
 	doc := &document.Document{ID: "fq-1", Name: "FQ1", Content: "filtered query content"}
@@ -2315,6 +2352,7 @@ func TestBuiltinGraphKnowledge_SearchWithFilterAndQuery(t *testing.T) {
 }
 
 // --- addGraphDocuments concurrent error detected after dispatch completes ---
+// 任务分发完毕后检测到并发写入错误。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentLateError(t *testing.T) {
 	docs := []*document.Document{
@@ -2336,6 +2374,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentLateError(t *testing.T
 }
 
 // --- addGraphDocuments sequential error path ---
+// 顺序添加图文档时的错误路径。
 
 func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialError(t *testing.T) {
 	docs := []*document.Document{
@@ -2357,6 +2396,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialError(t *testing.T) {
 }
 
 // --- graphSeedEmbeddingText with content but no id in builder ---
+// 构造器中有正文但没有标识时生成嵌入文本。
 
 func TestGraphSeedEmbeddingText_ContentWithCodePrefix(t *testing.T) {
 	doc := &document.Document{
@@ -2375,13 +2415,14 @@ func TestGraphSeedEmbeddingText_ContentWithCodePrefix(t *testing.T) {
 }
 
 // --- validateGraphSource ---
+// 校验图数据源。
 
 func TestBuiltinGraphKnowledge_ValidateGraphSource(t *testing.T) {
 	tests := []struct {
-		name    string
-		gk      *BuiltinGraphKnowledge
-		src     source.GraphSource
-		wantErr string
+		name    string                 `desc:"测试用例名称"`
+		gk      *BuiltinGraphKnowledge `desc:"图知识库"`
+		src     source.GraphSource     `desc:"输入源"`
+		wantErr string                 `desc:"是否预期出错"`
 	}{
 		{
 			name:    "nil source",

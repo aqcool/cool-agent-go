@@ -15,9 +15,9 @@ func applyOptions(opts ...Option) options {
 
 func TestOptionFunctions(t *testing.T) {
 	tests := []struct {
-		name      string
-		opt       Option
-		checkFunc func(t *testing.T, o options)
+		name      string                        `desc:"测试用例名称"`
+		opt       Option                        `desc:"配置选项"`
+		checkFunc func(t *testing.T, o options) `desc:"校验函数"`
 	}{
 		{
 			name: "WithGraphName sets graphName",
@@ -66,11 +66,11 @@ func TestOptionFunctions(t *testing.T) {
 
 func TestBuilderOptions(t *testing.T) {
 	tests := []struct {
-		name       string
-		opts       options
-		wantLen    int
-		wantNil    bool
-		wantErrSub string
+		name       string  `desc:"测试用例名称"`
+		opts       options `desc:"配置选项"`
+		wantLen    int     `desc:"预期长度"`
+		wantNil    bool    `desc:"是否预期为空"`
+		wantErrSub string  `desc:"预期错误消息片段"`
 	}{
 		{
 			name:       "neither DSN nor instance returns error",

@@ -11,15 +11,15 @@ import (
 )
 
 type extractInput struct {
-	fileNode     *ast.FileNode
-	result       parserpkg.Result
-	fileName     string
-	protoPackage string
-	syntax       string
-	goPackage    string
-	javaPackage  string
-	imports      []string
-	lines        []string
+	fileNode     *ast.FileNode    `desc:"文件节点"`
+	result       parserpkg.Result `desc:"处理结果"`
+	fileName     string           `desc:"文件名"`
+	protoPackage string           `desc:"协议定义的包名"`
+	syntax       string           `desc:"语法版本"`
+	goPackage    string           `desc:"Go 包名"`
+	javaPackage  string           `desc:"Java 包名"`
+	imports      []string         `desc:"导入项"`
+	lines        []string         `desc:"源码行"`
 }
 
 type defaultExtractor struct{}
@@ -48,16 +48,16 @@ func (e *defaultExtractor) Extract(input *extractInput) ([]*codeast.Node, error)
 }
 
 type entityExtractor struct {
-	fileNode        *ast.FileNode
-	result          parserpkg.Result
-	fileName        string
-	protoPackage    string
-	syntax          string
-	goPackage       string
-	javaPackage     string
-	imports         []string
-	lines           []string
-	allServiceNames []string
+	fileNode        *ast.FileNode    `desc:"文件节点"`
+	result          parserpkg.Result `desc:"处理结果"`
+	fileName        string           `desc:"文件名"`
+	protoPackage    string           `desc:"协议定义的包名"`
+	syntax          string           `desc:"语法版本"`
+	goPackage       string           `desc:"Go 包名"`
+	javaPackage     string           `desc:"Java 包名"`
+	imports         []string         `desc:"导入项"`
+	lines           []string         `desc:"源码行"`
+	allServiceNames []string         `desc:"全部服务名称"`
 }
 
 func (e *entityExtractor) extract() []*codeast.Node {

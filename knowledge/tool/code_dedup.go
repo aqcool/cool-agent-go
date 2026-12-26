@@ -13,6 +13,7 @@ import (
 // tracked per invocation. When the cap is exceeded, the oldest-inserted keys
 // are evicted. This is a safety net against pathological prompts that loop
 // through a code search tool many times within a single user turn.
+// 限制单次调用跟踪的唯一代码块键数，超限淘汰最早插入的键，避免单轮反复搜索导致内存持续增长。
 const defaultMaxDedupKeysPerInvocation = 1024
 
 const codeDedupRuntimeStateKey = "tool:code_search:dedup_state"
@@ -21,23 +22,26 @@ const codeDedupRuntimeStateKey = "tool:code_search:dedup_state"
 // It stores the per-turn state on the invocation itself, so the dedup cache
 // naturally disappears when the invocation finishes instead of accumulating on
 // the long-lived tool instance.
+// 在调用实例上记录已见代码块键，随本轮调用结束而释放，避免长期驻留在工具实例上。
 type codeDedupStore struct {
-	mu sync.Mutex
+	mu sync.Mutex `desc:"保护共享状态的锁"`
 	// maxKeys caps the number of unique keys tracked per invocation. When
 	// <= 0, defaultMaxDedupKeysPerInvocation is used.
-	maxKeys int
+	// 单次调用可跟踪的唯一键上限，非正值使用默认上限。
+	maxKeys int `desc:"键数量上限"`
 }
 
 type dedupEntry struct {
-	mu   sync.Mutex
-	keys map[string]dedupKeyState
+	mu   sync.Mutex               `desc:"保护共享状态的锁"`
+	keys map[string]dedupKeyState `desc:"键列表"`
 	// order tracks insertion order so that we can evict the oldest keys when
 	// the per-invocation cap is reached.
-	order []string
+	// 记录插入顺序，达到上限时淘汰最早的键。
+	order []string `desc:"处理顺序"`
 }
 
 type dedupKeyState struct {
-	hasContent bool
+	hasContent bool `desc:"是否包含正文"`
 }
 
 func newCodeDedupStore() *codeDedupStore {
@@ -46,6 +50,7 @@ func newCodeDedupStore() *codeDedupStore {
 
 // newCodeDedupStoreWithCap creates a dedup store with a custom per-invocation
 // key cap. Non-positive values fall back to defaultMaxDedupKeysPerInvocation.
+// 创建可指定单次调用键数上限的去重存储，非正值使用默认值。
 func newCodeDedupStoreWithCap(maxKeys int) *codeDedupStore {
 	return &codeDedupStore{maxKeys: maxKeys}
 }
@@ -64,6 +69,8 @@ func newCodeDedupStoreWithCap(maxKeys int) *codeDedupStore {
 //     LLM that all top results were duplicates and that it should vary the
 //     query/filter/repo before searching again. Callers must therefore handle
 //     the empty-documents case without treating it as a failure.
+//
+// 过滤本轮已返回的文档。全部为新文档时保留原列表并报告数量；部分重复时只保留新文档并报告省略数；全部重复时返回非 nil 的空切片并提示模型更换查询、过滤条件或仓库，不应视为失败。
 func (s *codeDedupStore) filter(ctx context.Context, resp *KnowledgeSearchResponse) *KnowledgeSearchResponse {
 	if resp == nil || len(resp.Documents) == 0 {
 		return resp
@@ -72,6 +79,7 @@ func (s *codeDedupStore) filter(ctx context.Context, resp *KnowledgeSearchRespon
 	if !ok || invocation == nil {
 		// No invocation context means we cannot safely scope the dedup set;
 		// fall back to a no-op rather than leaking state across requests.
+		// 缺少调用上下文时直接放行，避免在不同请求间共享去重状态。
 		return resp
 	}
 
@@ -105,6 +113,7 @@ func (s *codeDedupStore) filter(ctx context.Context, resp *KnowledgeSearchRespon
 		}
 		if len(entry.order) > maxKeys {
 			// Evict the oldest key to bound memory usage.
+			// 淘汰最早插入的键以限制内存使用。
 			oldest := entry.order[0]
 			entry.order = entry.order[1:]
 			delete(entry.keys, oldest)
@@ -161,6 +170,7 @@ func (s *codeDedupStore) loadOrCreate(invocation *agent.Invocation) *dedupEntry 
 //
 // Returns an empty string when none of the keys are present, in which case
 // the caller should keep the document without deduplication.
+// 优先使用文档标识作为稳定键，以兼容图节点生成的标识；否则可加仓库前缀，依次尝试符号全名、文件路径加行范围、单独文件路径。均缺失时返回空键，保留文档不去重。
 func codeDedupKey(doc *DocumentResult) string {
 	if doc == nil {
 		return ""
@@ -204,6 +214,7 @@ func stringFromMeta(md map[string]any, key string) (string, bool) {
 // scalarFromMeta stringifies simple scalar values (int/float/string) so that
 // they can be composed into a deterministic dedup key. Non-scalar values fall
 // back to fmt.Sprint which is still deterministic for our purposes.
+// 将简单标量转为字符串以构造稳定的去重键，其他值回退到 fmt.Sprint。
 func scalarFromMeta(md map[string]any, key string) (string, bool) {
 	v, ok := md[key]
 	if !ok || v == nil {
@@ -218,11 +229,13 @@ func scalarFromMeta(md map[string]any, key string) (string, bool) {
 		return fmt.Sprintf("%d", t), true
 	case float64:
 		// JSON numbers decode as float64; keep int form when possible.
+		// JSON 数字解码为 float64，能表示为整数时保留整数形式。
 		if t == float64(int64(t)) {
 			return fmt.Sprintf("%d", int64(t)), true
 		}
 		// Use the shortest representation that preserves full float64 precision
 		// so that two distinct values never collapse onto the same dedup key.
+		// 使用能保留 float64 完整精度的最短表示，避免不同值生成相同去重键。
 		return strconv.FormatFloat(t, 'f', -1, 64), true
 	default:
 		return fmt.Sprint(v), true

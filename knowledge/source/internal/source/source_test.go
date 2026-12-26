@@ -16,6 +16,7 @@ import (
 type mockChunkingStrategy struct{}
 
 // ... existing code ...
+// 此处为已有代码。
 type mockTransformer struct{}
 
 func (m *mockTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -31,7 +32,7 @@ func (m *mockTransformer) Name() string {
 }
 
 type mockReader struct {
-	exts []string
+	exts []string `desc:"文件扩展名列表"`
 }
 
 func (m *mockReader) ReadFromReader(string, io.Reader) ([]*document.Document, error) {
@@ -96,8 +97,8 @@ func TestGetFileType(t *testing.T) {
 	goFileType := currentFileTypeForTest(".go", "go")
 	pythonFileType := currentFileTypeForTest(".py", "python")
 	cases := []struct {
-		path string
-		want string
+		path string `desc:"路径"`
+		want string `desc:"预期结果"`
 	}{
 		{"data.txt", "text"},
 		{"foo.pdf", "pdf"},
@@ -118,10 +119,11 @@ func TestGetFileType(t *testing.T) {
 
 func TestGetFileTypeUnknownExtension(t *testing.T) {
 	// Test files with unknown extensions that should fallback to text
+	// 测试未知扩展名回退到文本类型。
 	unknownExtCases := []struct {
-		name string
-		path string
-		want string
+		name string `desc:"测试用例名称"`
+		path string `desc:"路径"`
+		want string `desc:"预期结果"`
 	}{
 		{"log_with_numeric_suffix", "app.log.123213", "text"},
 		{"log_with_date_suffix", "app.log.20250121", "text"},
@@ -144,9 +146,10 @@ func TestGetFileTypeAllExtensions(t *testing.T) {
 	goFileType := currentFileTypeForTest(".go", "go")
 	pythonFileType := currentFileTypeForTest(".py", "python")
 	// Test all supported extensions via GetFileType function
+	// 通过文件类型检测函数测试所有支持的扩展名。
 	cases := []struct {
-		ext  string
-		want string
+		ext  string `desc:"文件扩展名"`
+		want string `desc:"预期结果"`
 	}{
 		{".txt", "text"},
 		{".text", "text"},
@@ -175,11 +178,12 @@ func TestGetFileTypeFromContentType(t *testing.T) {
 	goFileType := currentFileTypeForTest(".go", "go")
 	pythonFileType := currentFileTypeForTest(".py", "python")
 	cases := []struct {
-		contentType string
-		fileName    string
-		want        string
+		contentType string `desc:"内容类型"`
+		fileName    string `desc:"文件名"`
+		want        string `desc:"预期结果"`
 	}{
 		// Content type based detection
+		// 按内容类型检测。
 		{"text/html; charset=utf-8", "", "text"},
 		{"text/plain", "", "text"},
 		{"text/plain; charset=utf-8", "", "text"},
@@ -192,6 +196,7 @@ func TestGetFileTypeFromContentType(t *testing.T) {
 		{"application/vnd.openxmlformats-officedocument.wordprocessingml.document", "", "docx"},
 
 		// File extension based detection
+		// 按文件扩展名检测。
 		{"", "file.md", "markdown"},
 		{"", "file.markdown", "markdown"},
 		{"", "file.txt", "text"},
@@ -208,6 +213,7 @@ func TestGetFileTypeFromContentType(t *testing.T) {
 		{"", "fallback.unknown", "text"},
 
 		// Content type takes precedence over file extension
+		// 内容类型优先于扩展名。
 		{"application/json", "file.txt", "json"},
 		{"text/csv", "file.json", "csv"},
 	}
@@ -239,11 +245,12 @@ func TestGetFileTypePythonWhenReaderRegistered(t *testing.T) {
 
 func TestGetFileTypeFromContentTypeUnknownExtension(t *testing.T) {
 	// Test files with unknown extensions when content type is not available
+	// 测试缺少内容类型且扩展名未知的文件。
 	unknownExtCases := []struct {
-		name        string
-		contentType string
-		fileName    string
-		want        string
+		name        string `desc:"测试用例名称"`
+		contentType string `desc:"内容类型"`
+		fileName    string `desc:"文件名"`
+		want        string `desc:"预期结果"`
 	}{
 		{"log_with_numeric_suffix", "", "app.log.123213", "text"},
 		{"log_with_date_suffix", "", "app.log.20250121", "text"},
@@ -265,9 +272,11 @@ func TestGetReadersWithChunkConfig(t *testing.T) {
 	readers := GetReadersWithChunkConfig(128, 16)
 
 	// Ensure reader keys match.
+	// 确保读取器键一致。
 	require.Equal(t, len(readersDefault), len(readers))
 
 	// Verify that requesting zero config returns default map object count.
+	// 验证零值配置返回的映射条目数与默认值一致。
 	readersZero := GetReadersWithChunkConfig(0, 0)
 	require.Equal(t, len(readersDefault), len(readersZero))
 }
@@ -425,10 +434,10 @@ func TestBuildReaderOptions(t *testing.T) {
 
 func TestResolveFileType(t *testing.T) {
 	tests := []struct {
-		name         string
-		overrideType string
-		detectedType string
-		expected     string
+		name         string `desc:"测试用例名称"`
+		overrideType string `desc:"手动指定的类型"`
+		detectedType string `desc:"自动检测的类型"`
+		expected     string `desc:"预期结果"`
 	}{
 		{"override takes precedence", "json", "text", "json"},
 		{"empty override uses detected", "", "markdown", "markdown"},

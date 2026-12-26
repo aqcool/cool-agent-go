@@ -12,10 +12,10 @@ import (
 
 func TestToAnySlice(t *testing.T) {
 	tests := []struct {
-		name string
-		in   any
-		want []any
-		ok   bool
+		name string `desc:"测试用例名称"`
+		in   any    `desc:"输入值"`
+		want []any  `desc:"预期结果"`
+		ok   bool   `desc:"是否成功"`
 	}{
 		{"[]any", []any{"a", 1}, []any{"a", 1}, true},
 		{"[]string", []string{"a", "b"}, []any{"a", "b"}, true},
@@ -43,34 +43,39 @@ func TestToConditionSlice(t *testing.T) {
 	c := searchfilter.Equal("f", 1)
 
 	// []*UniversalFilterCondition.
+	// 通用过滤条件指针切片。
 	got, err := toConditionSlice([]*searchfilter.UniversalFilterCondition{c})
 	require.NoError(t, err)
 	assert.Len(t, got, 1)
 
 	// []UniversalFilterCondition (value).
+	// 通用过滤条件值切片。
 	got, err = toConditionSlice([]searchfilter.UniversalFilterCondition{*c})
 	require.NoError(t, err)
 	assert.Len(t, got, 1)
 
 	// []any.
+	// 任意值切片。
 	got, err = toConditionSlice([]any{c})
 	require.NoError(t, err)
 	assert.Len(t, got, 1)
 
 	// []any with invalid element.
+	// 含无效元素的任意值切片。
 	_, err = toConditionSlice([]any{"bad"})
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "must be *UniversalFilterCondition")
 
 	// invalid type.
+	// 类型无效。
 	_, err = toConditionSlice("bad")
 	require.Error(t, err)
 }
 
 func TestFormatLiteralAllTypes(t *testing.T) {
 	tests := []struct {
-		in   any
-		want string
+		in   any    `desc:"输入值"`
+		want string `desc:"预期结果"`
 	}{
 		{false, "false"},
 		{int8(1), "1"},
@@ -93,15 +98,18 @@ func TestFormatInEdgeCases(t *testing.T) {
 	allowed := map[string]struct{}{"f": {}}
 
 	// Scalar wraps to single element.
+	// 标量包装为单元素切片。
 	got, err := formatIn("f", "IN", "x", allowed)
 	require.NoError(t, err)
 	assert.Equal(t, "f IN ('x')", got)
 
 	// nil.
+	// 空值。
 	_, err = formatIn("f", "IN", nil, allowed)
 	require.Error(t, err)
 
 	// Invalid literal.
+	// 字面量无效。
 	_, err = formatIn("f", "IN", []any{struct{}{}}, allowed)
 	require.Error(t, err)
 }
@@ -110,12 +118,14 @@ func TestFormatBetweenEdgeCases(t *testing.T) {
 	allowed := map[string]struct{}{"f": {}}
 
 	// Wrong element count.
+	// 元素数量错误。
 	_, err := formatBetween("f", []any{1}, allowed)
 	require.Error(t, err)
 	_, err = formatBetween("f", []any{1, 2, 3}, allowed)
 	require.Error(t, err)
 
 	// Non-slice value.
+	// 非切片值。
 	_, err = formatBetween("f", "x", allowed)
 	require.Error(t, err)
 }
@@ -125,6 +135,7 @@ func TestFormatLogicalEdgeCases(t *testing.T) {
 
 	// A single subcondition keeps its parentheses so an inner OR cannot escape
 	// its scope when the result is AND-combined by a caller.
+	// 单个子条件也保留括号，避免与外层 AND 组合时内部 OR 超出作用域。
 	got, err := formatLogical([]*searchfilter.UniversalFilterCondition{
 		searchfilter.Equal("f", 1),
 	}, "AND", allowed)
@@ -132,30 +143,36 @@ func TestFormatLogicalEdgeCases(t *testing.T) {
 	assert.Equal(t, "(f = 1)", got)
 
 	// Empty conditions.
+	// 空条件列表。
 	_, err = formatLogical([]*searchfilter.UniversalFilterCondition{}, "AND", allowed)
 	require.Error(t, err)
 
 	// Invalid value type.
+	// 值类型无效。
 	_, err = formatLogical("bad", "AND", allowed)
 	require.Error(t, err)
 }
 
 func TestPredicateAnd(t *testing.T) {
 	// A single predicate keeps its parentheses so callers can AND-append it.
+	// 单个谓词也保留括号以便追加 AND。
 	got, args := literalPredicate("a > 0").whereClause()
 	assert.Equal(t, " WHERE a > 0", got)
 	assert.Nil(t, args)
 
 	// Arguments follow the order of their SQL fragments.
+	// 参数顺序与 SQL 片段顺序一致。
 	got, args = literalPredicate("k = ?").and(predicate{sql: "id IN (?)", args: []any{"a"}}).whereClause()
 	assert.Equal(t, " WHERE (k = ?) AND (id IN (?))", got)
 	assert.Equal(t, []any{"a"}, args)
 
 	// An existing clause may contain a top-level OR, which must stay grouped.
+	// 已有子句可能含顶层 OR，须保持分组。
 	got, _ = literalPredicate("a > 0").and(literalPredicate("b = 1 OR c = 2")).whereClause()
 	assert.Equal(t, " WHERE (a > 0) AND (b = 1 OR c = 2)", got)
 
 	// Empty predicates drop out instead of producing dangling ANDs.
+	// 忽略空谓词，避免出现多余的 AND。
 	empty := literalPredicate("")
 	assert.True(t, empty.empty())
 	got, _ = empty.and(literalPredicate("")).whereClause()
@@ -164,8 +181,8 @@ func TestPredicateAnd(t *testing.T) {
 
 func TestToFloat64AllTypes(t *testing.T) {
 	tests := []struct {
-		in   any
-		want float64
+		in   any     `desc:"输入值"`
+		want float64 `desc:"预期结果"`
 	}{
 		{int(1), 1},
 		{int8(2), 2},
@@ -200,6 +217,7 @@ func TestScanMetadataRow(t *testing.T) {
 		FilterFieldSpec{Name: "category", Type: FilterFieldString},
 	))
 	// The filter column is Nullable, so the row carries a pointer value.
+	// 过滤列可空，行中保存指针值。
 	category := "news"
 	rows := newMockRows([][]any{{"doc1", `{"x":1,"category":"news"}`, &category}})
 	require.True(t, rows.Next())

@@ -11,10 +11,10 @@ const (
 )
 
 type options struct {
-	dsn          string
-	instanceName string
+	dsn          string `desc:"数据库连接字符串"`
+	instanceName string `desc:"实例名称"`
 
-	graphName string
+	graphName string `desc:"图名称"`
 }
 
 var defaultOptions = options{
@@ -22,9 +22,11 @@ var defaultOptions = options{
 }
 
 // Option configures an AGE graph store.
+// 配置 AGE 图存储的选项。
 type Option func(*options)
 
 // WithGraphName sets the Apache AGE graph name.
+// 设置 Apache AGE 的图名称。
 func WithGraphName(name string) Option {
 	return func(o *options) {
 		o.graphName = name
@@ -32,6 +34,7 @@ func WithGraphName(name string) Option {
 }
 
 // WithClientDSN sets the PostgreSQL DSN used for the AGE backend.
+// 设置 AGE 后端使用的 PostgreSQL 连接字符串。
 func WithClientDSN(dsn string) Option {
 	return func(o *options) {
 		o.dsn = dsn
@@ -39,6 +42,7 @@ func WithClientDSN(dsn string) Option {
 }
 
 // WithPostgresInstance uses a registered postgres instance from storage/postgres.
+// 使用已在存储包中注册的 PostgreSQL 实例。
 func WithPostgresInstance(instanceName string) Option {
 	return func(o *options) {
 		o.instanceName = instanceName

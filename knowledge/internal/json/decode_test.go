@@ -27,7 +27,9 @@ func TestUnmarshal(t *testing.T) {
 			}
 		})
 	}
-	var typed struct{ ID int64 }
+	var typed struct {
+		ID int64 `desc:"唯一标识"`
+	}
 	if err := Unmarshal([]byte("{\"ID\":9007199254740993} \n\t"), &typed); err != nil {
 		t.Fatal(err)
 	}

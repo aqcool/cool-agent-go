@@ -24,8 +24,10 @@ func TestIdToUUID(t *testing.T) {
 		id := "my-document-id"
 		result := idToUUID(id)
 		// Should be a valid UUID format
+		// 应为有效 UUID 格式。
 		assert.Regexp(t, `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`, result)
 		// Should be deterministic
+		// 应可确定性复现。
 		assert.Equal(t, result, idToUUID(id))
 	})
 
@@ -45,9 +47,9 @@ func TestIdToUUID(t *testing.T) {
 func TestToFloat32Slice(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		input    []float64
-		expected []float32
+		name     string    `desc:"测试用例名称"`
+		input    []float64 `desc:"输入数据"`
+		expected []float32 `desc:"预期结果"`
 	}{
 		{
 			name:     "empty slice",
@@ -100,9 +102,9 @@ func TestPtrHelpers(t *testing.T) {
 func TestPointIDToStr(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		input    *qdrant.PointId
-		expected string
+		name     string          `desc:"测试用例名称"`
+		input    *qdrant.PointId `desc:"输入数据"`
+		expected string          `desc:"预期结果"`
 	}{
 		{
 			name:     "nil",
@@ -134,8 +136,8 @@ func TestPointIDToStr(t *testing.T) {
 func TestStringsToPointIDs(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name  string
-		input []string
+		name  string   `desc:"测试用例名称"`
+		input []string `desc:"输入数据"`
 	}{
 		{
 			name:  "empty",
@@ -161,6 +163,7 @@ func TestStringsToPointIDs(t *testing.T) {
 			assert.Equal(t, len(tt.input), len(result))
 			for i, id := range tt.input {
 				// The point ID should be the UUID-converted version
+				// 数据点标识应为转换后的 UUID。
 				assert.Equal(t, idToUUID(id), pointIDToStr(result[i]))
 			}
 		})
@@ -170,10 +173,10 @@ func TestStringsToPointIDs(t *testing.T) {
 func TestGetPayloadString(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		payload  map[string]*qdrant.Value
-		key      string
-		expected string
+		name     string                   `desc:"测试用例名称"`
+		payload  map[string]*qdrant.Value `desc:"数据载荷"`
+		key      string                   `desc:"键名"`
+		expected string                   `desc:"预期结果"`
 	}{
 		{
 			name:     "nil payload",
@@ -224,10 +227,10 @@ func TestGetPayloadString(t *testing.T) {
 func TestGetPayloadInt64(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		payload  map[string]*qdrant.Value
-		key      string
-		expected int64
+		name     string                   `desc:"测试用例名称"`
+		payload  map[string]*qdrant.Value `desc:"数据载荷"`
+		key      string                   `desc:"键名"`
+		expected int64                    `desc:"预期结果"`
 	}{
 		{
 			name:     "nil payload",
@@ -278,9 +281,9 @@ func TestGetPayloadInt64(t *testing.T) {
 func TestExtractPayloadMetadata(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		payload  map[string]*qdrant.Value
-		expected map[string]any
+		name     string                   `desc:"测试用例名称"`
+		payload  map[string]*qdrant.Value `desc:"数据载荷"`
+		expected map[string]any           `desc:"预期结果"`
 	}{
 		{
 			name:     "nil payload",
@@ -331,9 +334,9 @@ func TestExtractPayloadMetadata(t *testing.T) {
 func TestConvertValueToAny(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		value    *qdrant.Value
-		expected any
+		name     string        `desc:"测试用例名称"`
+		value    *qdrant.Value `desc:"取值"`
+		expected any           `desc:"预期结果"`
 	}{
 		{
 			name:     "nil",
@@ -404,9 +407,9 @@ func TestConvertValueToAny(t *testing.T) {
 func TestConvertStructToMap(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		input    *qdrant.Struct
-		expected map[string]any
+		name     string         `desc:"测试用例名称"`
+		input    *qdrant.Struct `desc:"输入数据"`
+		expected map[string]any `desc:"预期结果"`
 	}{
 		{
 			name:     "nil struct",
@@ -453,9 +456,9 @@ func TestConvertStructToMap(t *testing.T) {
 func TestExtractVectorData(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		vector   *qdrant.VectorOutput
-		expected []float64
+		name     string               `desc:"测试用例名称"`
+		vector   *qdrant.VectorOutput `desc:"向量数据"`
+		expected []float64            `desc:"预期结果"`
 	}{
 		{
 			name:     "nil vector",
@@ -500,11 +503,11 @@ func TestExtractVectorData(t *testing.T) {
 func TestMetadataToCondition(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name           string
-		filter         map[string]any
-		expectNil      bool
-		expectedOp     string
-		expectedFields int
+		name           string         `desc:"测试用例名称"`
+		filter         map[string]any `desc:"过滤条件"`
+		expectNil      bool           `desc:"是否预期为空"`
+		expectedOp     string         `desc:"预期运算符"`
+		expectedFields int            `desc:"预期字段"`
 	}{
 		{
 			name:      "nil filter",
@@ -673,8 +676,10 @@ func TestToPoint(t *testing.T) {
 
 		require.NotNil(t, point)
 		// Point ID is the UUID-converted version
+		// 数据点标识为转换后的 UUID。
 		assert.Equal(t, idToUUID("test-id"), pointIDToStr(point.Id))
 		// Original ID is stored in payload
+		// 原始标识保存在载荷中。
 		assert.Equal(t, "test-id", getPayloadString(point.Payload, fieldID))
 		assert.NotNil(t, point.Vectors)
 		assert.NotNil(t, point.Payload)
@@ -727,6 +732,7 @@ func TestToPoint(t *testing.T) {
 		emb := []float64{1.0, 2.0}
 
 		// This should not panic - time.Time is converted to Unix timestamp
+		// 时间值会转为 Unix 时间戳，不应触发 panic。
 		point := toPoint(doc, emb)
 
 		require.NotNil(t, point)
@@ -760,7 +766,9 @@ func TestPayloadToDocument(t *testing.T) {
 		doc := payloadToDocument(qdrant.NewID("point-id"), payload)
 
 		require.NotNil(t, doc)
-		assert.Equal(t, "original-id", doc.ID) // Uses original ID from payload
+		// Uses original ID from payload
+		// 使用载荷中的原始标识。
+		assert.Equal(t, "original-id", doc.ID)
 		assert.Equal(t, "test-name", doc.Name)
 		assert.Equal(t, "test-content", doc.Content)
 		assert.Equal(t, time.Unix(createdAt, 0), doc.CreatedAt)
@@ -774,7 +782,9 @@ func TestPayloadToDocument(t *testing.T) {
 		doc := payloadToDocument(qdrant.NewID("point-id"), payload)
 
 		require.NotNil(t, doc)
-		assert.Equal(t, "point-id", doc.ID) // Falls back to point ID
+		// Falls back to point ID
+		// 回退到数据点标识。
+		assert.Equal(t, "point-id", doc.ID)
 		assert.Empty(t, doc.Name)
 		assert.Empty(t, doc.Content)
 	})
@@ -847,6 +857,7 @@ func TestToSearchResult(t *testing.T) {
 func TestPointIDToStr_UnknownType(t *testing.T) {
 	t.Parallel()
 	// Test with an empty PointId (no type set)
+	// 测试未设置类型的空数据点标识。
 	pt := &qdrant.PointId{}
 	result := pointIDToStr(pt)
 	assert.Equal(t, "", result)
@@ -855,6 +866,7 @@ func TestPointIDToStr_UnknownType(t *testing.T) {
 func TestExtractPayloadMetadata_NonStruct(t *testing.T) {
 	t.Parallel()
 	// Test when metadata field exists but is not a struct
+	// 测试元数据字段存在但并非结构体的情况。
 	payload := map[string]*qdrant.Value{
 		fieldMetadata: {Kind: &qdrant.Value_StringValue{StringValue: "not a struct"}},
 	}
@@ -886,6 +898,7 @@ func TestConvertValueToAny_NestedStruct(t *testing.T) {
 func TestPayloadToDocument_WithOriginalID(t *testing.T) {
 	t.Parallel()
 	// Test that original_id from payload is used instead of point ID
+	// 验证优先使用载荷中的原始标识而非数据点标识。
 	payload := map[string]*qdrant.Value{
 		fieldID:      {Kind: &qdrant.Value_StringValue{StringValue: "original-doc-id"}},
 		fieldName:    {Kind: &qdrant.Value_StringValue{StringValue: "doc-name"}},
@@ -954,6 +967,7 @@ func TestSanitizeValue_Array(t *testing.T) {
 func TestSanitizeValue_OtherType(t *testing.T) {
 	t.Parallel()
 	// Other types should be returned as-is
+	// 其他类型应原样返回。
 	result := sanitizeValue(42)
 	assert.Equal(t, 42, result)
 
@@ -967,6 +981,7 @@ func TestSanitizeValue_OtherType(t *testing.T) {
 func TestConvertValueToAny_NilKind(t *testing.T) {
 	t.Parallel()
 	// Value with nil Kind
+	// 类型信息为 nil 的值。
 	value := &qdrant.Value{Kind: nil}
 	result := convertValueToAny(value)
 	assert.Nil(t, result)
@@ -975,6 +990,7 @@ func TestConvertValueToAny_NilKind(t *testing.T) {
 func TestExtractVectorData_NonDenseType(t *testing.T) {
 	t.Parallel()
 	// Test with empty vector output (no data, no dense vector)
+	// 测试无数据且无稠密向量的空向量输出。
 	vector := &qdrant.VectorOutput{}
 	result := extractVectorData(vector)
 	assert.Nil(t, result)
@@ -983,6 +999,7 @@ func TestExtractVectorData_NonDenseType(t *testing.T) {
 func TestPayloadToDocument_NoOriginalID(t *testing.T) {
 	t.Parallel()
 	// When no original ID is present, use point ID
+	// 没有原始标识时使用数据点标识。
 	payload := map[string]*qdrant.Value{
 		fieldName:    {Kind: &qdrant.Value_StringValue{StringValue: "doc-name"}},
 		fieldContent: {Kind: &qdrant.Value_StringValue{StringValue: "doc-content"}},

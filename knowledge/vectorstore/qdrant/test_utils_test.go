@@ -68,50 +68,54 @@ func newTestVectorStoreWithBM25(mock *mockClient) *VectorStore {
 }
 
 type mockClient struct {
-	mu sync.RWMutex
+	mu sync.RWMutex `desc:"保护共享状态的锁"`
 
 	// Storage
-	documents map[string]*mockDoc
+	// 存储数据。
+	documents map[string]*mockDoc `desc:"文档列表"`
 
 	// Function overrides
-	CollectionExistsFn  func(ctx context.Context, name string) (bool, error)
-	GetCollectionInfoFn func(ctx context.Context, name string) (*qdrant.CollectionInfo, error)
-	CreateCollectionFn  func(ctx context.Context, req *qdrant.CreateCollection) error
-	DeleteCollectionFn  func(ctx context.Context, name string) error
-	UpsertFn            func(ctx context.Context, req *qdrant.UpsertPoints) (*qdrant.UpdateResult, error)
-	GetFn               func(ctx context.Context, req *qdrant.GetPoints) ([]*qdrant.RetrievedPoint, error)
-	DeleteFn            func(ctx context.Context, req *qdrant.DeletePoints) (*qdrant.UpdateResult, error)
-	SetPayloadFn        func(ctx context.Context, req *qdrant.SetPayloadPoints) (*qdrant.UpdateResult, error)
-	QueryFn             func(ctx context.Context, req *qdrant.QueryPoints) ([]*qdrant.ScoredPoint, error)
-	CountFn             func(ctx context.Context, req *qdrant.CountPoints) (uint64, error)
-	ScrollFn            func(ctx context.Context, req *qdrant.ScrollPoints) ([]*qdrant.RetrievedPoint, error)
-	CloseFn             func() error
+	// 函数覆盖项。
+	CollectionExistsFn  func(ctx context.Context, name string) (bool, error)                                  `desc:"检查集合存在性的函数"`
+	GetCollectionInfoFn func(ctx context.Context, name string) (*qdrant.CollectionInfo, error)                `desc:"读取集合信息的函数"`
+	CreateCollectionFn  func(ctx context.Context, req *qdrant.CreateCollection) error                         `desc:"创建集合的函数"`
+	DeleteCollectionFn  func(ctx context.Context, name string) error                                          `desc:"删除集合的函数"`
+	UpsertFn            func(ctx context.Context, req *qdrant.UpsertPoints) (*qdrant.UpdateResult, error)     `desc:"插入或更新函数"`
+	GetFn               func(ctx context.Context, req *qdrant.GetPoints) ([]*qdrant.RetrievedPoint, error)    `desc:"读取函数"`
+	DeleteFn            func(ctx context.Context, req *qdrant.DeletePoints) (*qdrant.UpdateResult, error)     `desc:"删除函数"`
+	SetPayloadFn        func(ctx context.Context, req *qdrant.SetPayloadPoints) (*qdrant.UpdateResult, error) `desc:"设置载荷的函数"`
+	QueryFn             func(ctx context.Context, req *qdrant.QueryPoints) ([]*qdrant.ScoredPoint, error)     `desc:"查询函数"`
+	CountFn             func(ctx context.Context, req *qdrant.CountPoints) (uint64, error)                    `desc:"计数函数"`
+	ScrollFn            func(ctx context.Context, req *qdrant.ScrollPoints) ([]*qdrant.RetrievedPoint, error) `desc:"分页遍历函数"`
+	CloseFn             func() error                                                                          `desc:"关闭函数"`
 
 	// Call counters
-	upsertCalls           int
-	getCalls              int
-	deleteCalls           int
-	deleteCollectionCalls int
-	setPayloadCalls       int
-	queryCalls            int
-	countCalls            int
-	scrollCalls           int
-	closeCalls            int
+	// 调用计数器。
+	upsertCalls           int `desc:"插入或更新调用记录"`
+	getCalls              int `desc:"读取调用记录"`
+	deleteCalls           int `desc:"删除调用记录"`
+	deleteCollectionCalls int `desc:"删除集合的调用记录"`
+	setPayloadCalls       int `desc:"设置载荷的调用记录"`
+	queryCalls            int `desc:"查询调用记录"`
+	countCalls            int `desc:"计数调用记录"`
+	scrollCalls           int `desc:"分页遍历的调用记录"`
+	closeCalls            int `desc:"关闭调用记录"`
 
 	// Error injection
-	upsertError           error
-	getError              error
-	deleteError           error
-	deleteCollectionError error
-	setPayloadError       error
-	queryError            error
-	countError            error
-	scrollError           error
+	// 错误注入。
+	upsertError           error `desc:"插入或更新错误"`
+	getError              error `desc:"读取错误"`
+	deleteError           error `desc:"删除错误"`
+	deleteCollectionError error `desc:"删除集合错误"`
+	setPayloadError       error `desc:"设置载荷错误"`
+	queryError            error `desc:"查询错误"`
+	countError            error `desc:"计数错误"`
+	scrollError           error `desc:"分页遍历错误"`
 }
 
 type mockDoc struct {
-	doc       *document.Document
-	embedding []float64
+	doc       *document.Document `desc:"文档"`
+	embedding []float64          `desc:"嵌入向量"`
 }
 
 func newMockClient() *mockClient {
@@ -148,6 +152,7 @@ func (m *mockClient) DeleteCollection(ctx context.Context, name string) error {
 	}
 
 	// Clear all documents (simulate collection deletion)
+	// 清空所有文档以模拟删除集合。
 	m.documents = make(map[string]*mockDoc)
 	return nil
 }
@@ -276,11 +281,13 @@ func (m *mockClient) SetPayload(ctx context.Context, req *qdrant.SetPayloadPoint
 	}
 
 	// Update payload for matching documents
+	// 更新匹配文档的载荷。
 	if selector := req.PointsSelector.GetPoints(); selector != nil {
 		for _, id := range selector.Ids {
 			idStr := pointIDToStr(id)
 			if doc, ok := m.documents[idStr]; ok {
 				// Merge new payload into existing document metadata
+				// 将新载荷合并到已有文档元数据中。
 				if doc.doc.Metadata == nil {
 					doc.doc.Metadata = make(map[string]any)
 				}
@@ -386,6 +393,7 @@ func (m *mockClient) Close() error {
 }
 
 // extractVectorFromInput extracts a float64 vector from Qdrant Vectors (input type).
+// 从 Qdrant 输入向量中提取双精度向量。
 func extractVectorFromInput(vectors *qdrant.Vectors) []float64 {
 	if vectors == nil {
 		return nil

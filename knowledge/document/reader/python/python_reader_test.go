@@ -30,11 +30,11 @@ func newDirectoryReader(t *testing.T) directoryReader {
 }
 
 type testTransformer struct {
-	preErr      error
-	postErr     error
-	preCalled   bool
-	postCalled  bool
-	metadataKey string
+	preErr      error  `desc:"预处理错误"`
+	postErr     error  `desc:"后处理错误"`
+	preCalled   bool   `desc:"是否调用预处理"`
+	postCalled  bool   `desc:"是否调用后处理"`
+	metadataKey string `desc:"元数据键"`
 }
 
 func (t *testTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -269,9 +269,9 @@ func TestReadFromDirectoryReturnsErrorWhenAllFilesFail(t *testing.T) {
 
 func TestFileToModulePathInitFiles(t *testing.T) {
 	tests := []struct {
-		relPath    string
-		baseModule string
-		want       string
+		relPath    string `desc:"相对路径"`
+		baseModule string `desc:"基础模块"`
+		want       string `desc:"预期结果"`
 	}{
 		{relPath: "__init__.py", baseModule: "pkg", want: "pkg"},
 		{relPath: filepath.Join("sub", "__init__.py"), baseModule: "pkg", want: "pkg.sub"},

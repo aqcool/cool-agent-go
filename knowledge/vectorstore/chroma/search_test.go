@@ -18,9 +18,9 @@ func seedDocs(t *testing.T, vs *VectorStore) {
 	t.Helper()
 	ctx := context.Background()
 	docs := []struct {
-		id, name, content string
-		md                map[string]any
-		emb               []float64
+		id, name, content string         `desc:"文档标识、名称和正文"`
+		md                map[string]any `desc:"文档元数据"`
+		emb               []float64      `desc:"嵌入向量"`
 	}{
 		{"sem", "semantic", "unrelated body", map[string]any{"category": "guide", "lang": "zh", "n": 1}, []float64{1, 0, 0}},
 		{"kw", "keyword", "vector database intro", map[string]any{"category": "other", "lang": "en", "n": 5}, []float64{0, 1, 0}},
@@ -698,10 +698,10 @@ func TestSearchErrors(t *testing.T) {
 	ctx := context.Background()
 	sparse := WithSparseSearch(stubSparseEmbedder{indices: []int{1}, values: []float64{1}})
 	tests := []struct {
-		name string
-		vs   *VectorStore
-		q    *vectorstore.SearchQuery
-		want string
+		name string                   `desc:"测试用例名称"`
+		vs   *VectorStore             `desc:"向量存储"`
+		q    *vectorstore.SearchQuery `desc:"查询参数"`
+		want string                   `desc:"预期结果"`
 	}{
 		{name: "nil query", vs: testVectorStore(newFakeClient()), q: nil, want: "query is required"},
 		{name: "unsupported mode", vs: testVectorStore(newFakeClient()), q: &vectorstore.SearchQuery{SearchMode: 99, Vector: []float64{1, 0, 0}}, want: "unsupported SearchMode"},

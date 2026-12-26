@@ -14,8 +14,8 @@ import (
 )
 
 type errorTransformer struct {
-	preprocessErr  error
-	postprocessErr error
+	preprocessErr  error `desc:"预处理错误"`
+	postprocessErr error `desc:"后处理错误"`
 }
 
 func (e *errorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -36,9 +36,9 @@ func (e *errorTransformer) Name() string { return "ErrorTransformer" }
 
 func TestMarkdownReader_TransformerErrors(t *testing.T) {
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -57,6 +57,7 @@ func TestMarkdownReader_TransformerErrors(t *testing.T) {
 			rdr := New(reader.WithTransformers(tt.transformer))
 
 			// Test ReadFromReader
+			// 测试从输入流读取。
 			_, err := rdr.ReadFromReader("test", strings.NewReader("# Title"))
 			if err == nil {
 				t.Error("ReadFromReader expected error, got nil")
@@ -65,6 +66,7 @@ func TestMarkdownReader_TransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile
+			// 测试从文件读取。
 			tmp, _ := os.CreateTemp(t.TempDir(), "*.md")
 			tmp.WriteString("# Title")
 			tmp.Close()
@@ -82,6 +84,7 @@ func TestMarkdownReader_WithTransformers(t *testing.T) {
 	data := "# Title\n\nContent"
 
 	// Create a simple char filter
+	// 创建简单的字符过滤器。
 	filter := transform.NewCharFilter("\n")
 
 	rdr := New(
@@ -99,14 +102,15 @@ func TestMarkdownReader_WithTransformers(t *testing.T) {
 	}
 
 	// Expect "# TitleContent" because newline is removed
+	// 移除换行后，标题和正文应连成一行。
 	if docs[0].Content != "# TitleContent" {
 		t.Errorf("expected '# TitleContent', got '%s'", docs[0].Content)
 	}
 }
 
 type mockSpecificErrorTransformer struct {
-	failPre  bool
-	failPost bool
+	failPre  bool `desc:"是否模拟预处理失败"`
+	failPost bool `desc:"是否模拟后处理失败"`
 }
 
 func (m *mockSpecificErrorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -211,6 +215,7 @@ func TestMarkdownReader_ChunkError(t *testing.T) {
 }
 
 // TestMarkdownReader_SupportedExtensions verifies the list of supported extensions.
+// 检查 Markdown 读取器支持的扩展名。
 func TestMarkdownReader_SupportedExtensions(t *testing.T) {
 	rdr := New()
 	exts := rdr.SupportedExtensions()
@@ -220,6 +225,7 @@ func TestMarkdownReader_SupportedExtensions(t *testing.T) {
 	}
 
 	// Markdown reader should support .md and .markdown extensions
+	// 应支持 .md 和 .markdown 扩展名。
 	expectedExts := map[string]bool{
 		".md":       false,
 		".markdown": false,
@@ -239,6 +245,7 @@ func TestMarkdownReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestMarkdownReader_ReadFromFileError verifies error handling for non-existent files.
+// 检查 Markdown 文件不存在时的错误处理。
 func TestMarkdownReader_ReadFromFileError(t *testing.T) {
 	rdr := New()
 	_, err := rdr.ReadFromFile("/nonexistent/path/file.md")
@@ -248,12 +255,13 @@ func TestMarkdownReader_ReadFromFileError(t *testing.T) {
 }
 
 // TestMarkdownReader_ReadFromURLErrors verifies error handling for invalid URLs.
+// 检查 Markdown 地址无效时的错误处理。
 func TestMarkdownReader_ReadFromURLErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		url  string
+		name string `desc:"测试用例名称"`
+		url  string `desc:"资源地址"`
 	}{
 		{"invalid_scheme_ftp", "ftp://example.com/file.md"},
 		{"invalid_scheme_file", "file:///local/file.md"},
@@ -271,6 +279,7 @@ func TestMarkdownReader_ReadFromURLErrors(t *testing.T) {
 }
 
 // TestMarkdownReader_ChunkDocumentDefaultStrategy verifies default chunking strategy initialization.
+// 检查 Markdown 默认分块策略的初始化。
 func TestMarkdownReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 	rdr := New(reader.WithChunk(true))
 
@@ -284,13 +293,14 @@ func TestMarkdownReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 }
 
 // TestMarkdownReader_ExtractFileNameFromURL tests URL filename extraction.
+// 测试从 Markdown 地址提取文件名。
 func TestMarkdownReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		name     string
-		url      string
-		expected string
+		name     string `desc:"测试用例名称"`
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"simple_filename", "https://example.com/README.md", "README"},
 		{"with_query_params", "https://example.com/doc.md?v=1", "doc"},

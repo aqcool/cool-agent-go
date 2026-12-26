@@ -27,16 +27,16 @@ const (
 )
 
 type parseProfile struct {
-	moduleDir string
-	packages  int
-	files     int
-	nodes     int
-	edges     int
-	load      time.Duration
-	extract   time.Duration
-	analyze   time.Duration
-	total     time.Duration
-	fallback  bool
+	moduleDir string        `desc:"模块目录"`
+	packages  int           `desc:"包列表"`
+	files     int           `desc:"文件列表"`
+	nodes     int           `desc:"图节点"`
+	edges     int           `desc:"图的边"`
+	load      time.Duration `desc:"加载阶段"`
+	extract   time.Duration `desc:"提取阶段"`
+	analyze   time.Duration `desc:"分析阶段"`
+	total     time.Duration `desc:"合计"`
+	fallback  bool          `desc:"回退处理"`
 }
 
 func TestParseCoolAgentGoRepositoryIntegration(t *testing.T) {
@@ -205,8 +205,8 @@ func profileParseModules(
 	}
 
 	type job struct {
-		index int
-		path  string
+		index int    `desc:"索引"`
+		path  string `desc:"路径"`
 	}
 	jobs := make(chan job)
 	errCh := make(chan error, 1)

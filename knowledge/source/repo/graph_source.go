@@ -2,7 +2,7 @@ package repo
 
 import (
 	"context"
-	//nolint:gosec // Used only for stable graph IDs, not cryptographic security.
+	//nolint:gosec // Used only for stable graph IDs, not cryptographic security. 仅生成稳定的图标识，不用于安全用途。
 	"crypto/sha1"
 	"encoding/hex"
 	"errors"
@@ -19,22 +19,25 @@ import (
 )
 
 // codeLanguageSpec describes one programming language for graph source parsing.
+// 描述图数据源解析的一种编程语言。
 type codeLanguageSpec struct {
-	fileType   string
-	ext        string
-	skipSuffix string
-	skipPrefix string
-	skipNames  []string
+	fileType   string   `desc:"文件类型"`
+	ext        string   `desc:"文件扩展名"`
+	skipSuffix string   `desc:"排除的文件后缀"`
+	skipPrefix string   `desc:"排除的文件前缀"`
+	skipNames  []string `desc:"跳过的文件名"`
 }
 
 // supportedCodeLanguages lists all languages that ReadGraph can parse when a
 // DirectoryParser is registered and matching files exist in the repository.
+// 列出已注册目录解析器且仓库存在匹配文件时可进行图解析的语言。
 var supportedCodeLanguages = []codeLanguageSpec{
 	{fileType: codeast.FileTypeGo, ext: ".go", skipSuffix: "_test.go"},
 	{fileType: codeast.FileTypePython, ext: ".py", skipPrefix: "test_", skipNames: []string{"conftest.py", "setup.py"}},
 }
 
 // ReadGraph reads repository code as graph-native data.
+// 将仓库代码读取为原生图数据。
 func (s *Source) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
 	parseConcurrency := source.ReadGraphParseConcurrency(opts)
 	if parseConcurrency <= 0 {
@@ -83,6 +86,7 @@ func (s *Source) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) 
 			// The parser is registered but its runtime dependency (e.g. an
 			// external interpreter) is unavailable. Skip this language rather
 			// than failing the whole graph read, which may be mostly Go.
+			// 解析器已注册但运行依赖不可用时跳过该语言，避免影响以 Go 等其他语言为主的仓库。
 			if errors.Is(err, codeast.ErrParserUnavailable) {
 				slog.Warn("repo graph parser runtime unavailable; skipping language",
 					"file_type", lang.fileType, "files", len(allowed), "error", err)
@@ -107,6 +111,7 @@ func (s *Source) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) 
 }
 
 // allowedGoPaths returns the Go-specific allowed paths for backward compatibility.
+// 为向后兼容返回 Go 专用的允许路径。
 func (s *Source) allowedGoPaths(repoRoot, rootToScan string) (map[string]struct{}, error) {
 	return s.allowedCodePaths(repoRoot, rootToScan, supportedCodeLanguages[0])
 }
@@ -189,6 +194,7 @@ func (s *Source) graphDataFromCodeAST(
 	}
 
 	// Build indexes for fuzzy symbol resolution (handles Python re-export paths).
+	// 构建模糊符号解析索引，支持 Python 重新导出路径。
 	shortNameIndex := buildShortNameIndex(keptSymbols)
 
 	for _, astEdge := range result.Edges {
@@ -299,6 +305,7 @@ func repoGraphNodeKey(namespace, kind, value string) string {
 
 func generatedGraphID(kind, key string) string {
 	// #nosec G401 -- this is a deterministic graph ID, not a security hash.
+	// 此处用于生成确定性图标识，并非安全哈希。
 	sum := sha1.Sum([]byte(key))
 	return kind + ":" + hex.EncodeToString(sum[:12])
 }
@@ -320,6 +327,7 @@ func cloneAnyMap(metadata map[string]any) map[string]any {
 
 // readDocumentNodes scans the directory for files matching s.docExtensions and
 // converts each document chunk into a document-scoped graph.Node.
+// 扫描扩展名匹配的文件，将每个文档分块转换为文档范围的图节点。
 func (s *Source) readDocumentNodes(
 	ctx context.Context,
 	rootToScan string,
@@ -438,6 +446,7 @@ func graphNodeFromDocumentChunk(
 
 // buildShortNameIndex creates a mapping from the last segment of a symbol ID
 // (e.g. "AgentABC" from "pkg.mod.AgentABC") to all matching full IDs.
+// 按符号标识的最后一段建立索引，记录所有匹配的完整标识。
 func buildShortNameIndex(keptSymbols map[string]struct{}) map[string][]string {
 	index := make(map[string][]string, len(keptSymbols))
 	for id := range keptSymbols {
@@ -453,6 +462,7 @@ func buildShortNameIndex(keptSymbols map[string]struct{}) map[string][]string {
 // It first tries exact match, then falls back to prefix-based short-name matching.
 // Fuzzy matching requires both a short-name hit AND a package-prefix relationship,
 // preventing false-positive edges from unrelated symbols that share a name.
+// 先精确匹配，再按短名称和包路径前缀查找规范标识；两者都匹配才可建边，避免关联无关的同名符号。
 func resolveSymbolID(rawID string, keptSymbols map[string]struct{}, shortNameIndex map[string][]string) string {
 	if _, ok := keptSymbols[rawID]; ok {
 		return rawID
@@ -461,6 +471,7 @@ func resolveSymbolID(rawID string, keptSymbols map[string]struct{}, shortNameInd
 	// Require path context for fuzzy matching. A bare short name like "BaseModel"
 	// (no dot) has no package information to anchor the match and could incorrectly
 	// resolve to an unrelated symbol that happens to share the same name.
+	// 模糊匹配必须有路径上下文，只有短名称时无法区分不同包的同名符号。
 	if !strings.Contains(rawID, ".") {
 		return ""
 	}
@@ -478,6 +489,7 @@ func resolveSymbolID(rawID string, keptSymbols map[string]struct{}, shortNameInd
 	// of the candidate's full path. This handles Python re-export paths where
 	// e.g. "pkg.abc.AgentABC" should match "pkg.abc._agent.AgentABC", but rejects
 	// "external.Client" -> "pkg.Client" where packages are unrelated.
+	// 原始包路径须是候选路径的前缀，允许 Python 重新导出时省略内部模块，但拒绝无关包。
 	prefix := symbolPrefix(rawID)
 	if prefix == "" {
 		return ""
@@ -486,7 +498,9 @@ func resolveSymbolID(rawID string, keptSymbols map[string]struct{}, shortNameInd
 	for _, c := range candidates {
 		if strings.HasPrefix(c, prefix+".") {
 			if matched != "" {
-				return "" // ambiguous
+				// ambiguous
+				// 存在歧义。
+				return ""
 			}
 			matched = c
 		}

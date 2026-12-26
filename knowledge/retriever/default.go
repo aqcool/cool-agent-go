@@ -11,17 +11,20 @@ import (
 )
 
 // DefaultRetriever implements the complete RAG pipeline.
+// 实现完整的检索增强生成流程。
 type DefaultRetriever struct {
-	embedder      embedder.Embedder
-	vectorStore   vectorstore.VectorStore
-	queryEnhancer query.Enhancer
-	reranker      reranker.Reranker
+	embedder      embedder.Embedder       `desc:"文本嵌入器"`
+	vectorStore   vectorstore.VectorStore `desc:"向量存储"`
+	queryEnhancer query.Enhancer          `desc:"查询增强器"`
+	reranker      reranker.Reranker       `desc:"结果重排器"`
 }
 
 // Option represents a functional option for configuring DefaultRetriever.
+// 配置默认检索器的函数式选项。
 type Option func(*DefaultRetriever)
 
 // WithEmbedder sets the embedder for the retriever.
+// 设置检索器使用的向量化器。
 func WithEmbedder(e embedder.Embedder) Option {
 	return func(dr *DefaultRetriever) {
 		dr.embedder = e
@@ -29,6 +32,7 @@ func WithEmbedder(e embedder.Embedder) Option {
 }
 
 // WithVectorStore sets the vector store for the retriever.
+// 设置检索器使用的向量存储。
 func WithVectorStore(vs vectorstore.VectorStore) Option {
 	return func(dr *DefaultRetriever) {
 		dr.vectorStore = vs
@@ -36,6 +40,7 @@ func WithVectorStore(vs vectorstore.VectorStore) Option {
 }
 
 // WithQueryEnhancer sets the query enhancer for the retriever.
+// 设置查询增强器。
 func WithQueryEnhancer(qe query.Enhancer) Option {
 	return func(dr *DefaultRetriever) {
 		dr.queryEnhancer = qe
@@ -43,6 +48,7 @@ func WithQueryEnhancer(qe query.Enhancer) Option {
 }
 
 // WithReranker sets the reranker for the retriever.
+// 设置重排器。
 func WithReranker(r reranker.Reranker) Option {
 	return func(dr *DefaultRetriever) {
 		dr.reranker = r
@@ -50,6 +56,7 @@ func WithReranker(r reranker.Reranker) Option {
 }
 
 // New creates a new default retriever with the given options.
+// 按选项创建默认检索器。
 func New(opts ...Option) *DefaultRetriever {
 	dr := &DefaultRetriever{}
 
@@ -61,12 +68,15 @@ func New(opts ...Option) *DefaultRetriever {
 }
 
 // Retrieve implements the Retriever interface by executing the complete RAG pipeline.
+// 执行完整的检索增强生成流程，实现检索器接口。
 func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, error) {
 	// Step 1: Enhance query (if enhancer is available).
+	// 第一步：有增强器时增强查询。
 	finalQuery := q.Text
 	if dr.queryEnhancer != nil && shouldEnhanceQuery(q) {
 		// Create query request with full context.
 		// No conversion needed as both use the same type from query package
+		// 使用完整上下文构造查询请求，双方共用查询包中的类型，无需转换。
 		queryReq := &query.Request{
 			Query:     q.Text,
 			History:   q.History,
@@ -84,6 +94,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 	}
 
 	// Step 2: Generate embedding.
+	// 第二步：生成向量。
 	var embedding []float64
 	if dr.embedder != nil && finalQuery != "" {
 		var err error
@@ -94,6 +105,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 	}
 
 	// Step 3: Search vector store.
+	// 第三步：搜索向量存储。
 	searchResults, err := dr.vectorStore.Search(ctx, &vectorstore.SearchQuery{
 		Query:      finalQuery,
 		Vector:     embedding,
@@ -107,6 +119,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 	}
 
 	// Step 4: Convert to reranker format.
+	// 第四步：转为重排器所需格式。
 	rerankerResults := make([]*reranker.Result, len(searchResults.Results))
 	for i, doc := range searchResults.Results {
 		rerankerResults[i] = &reranker.Result{
@@ -116,6 +129,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 	}
 
 	// Step 5: Rerank results (if reranker is available).
+	// 第五步：有重排器时重排结果。
 	if dr.reranker != nil {
 		rerankerResults, err = dr.reranker.Rerank(ctx, &reranker.Query{
 			Text:       q.Text,
@@ -130,6 +144,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 	}
 
 	// Step 6: Convert back to retriever format.
+	// 第六步：转回检索器结果格式。
 	finalResults := make([]*RelevantDocument, len(rerankerResults))
 	for i, result := range rerankerResults {
 		finalResults[i] = &RelevantDocument{
@@ -144,8 +159,10 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 }
 
 // Close implements the Retriever interface.
+// 实现检索器的关闭方法。
 func (dr *DefaultRetriever) Close() error {
 	// Close components if they support closing.
+	// 关闭支持关闭操作的组件。
 	return nil
 }
 
@@ -154,6 +171,7 @@ func shouldEnhanceQuery(q *Query) bool {
 }
 
 // convertQueryFilter converts retriever.QueryFilter to vectorstore.SearchFilter.
+// 在查询层与检索层之间转换过滤条件。
 func convertQueryFilter(qf *QueryFilter) *vectorstore.SearchFilter {
 	if qf == nil {
 		return nil

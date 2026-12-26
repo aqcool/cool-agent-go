@@ -10,23 +10,30 @@ import (
 
 // SparseVector is a Chroma sparse embedding. Indices and Values must have the
 // same length; Indices must be unique, strictly increasing, and fit in int32.
+// 表示 Chroma 稀疏向量；索引和权重等长，索引须唯一、严格递增且在 int32 范围内。
 type SparseVector struct {
 	// Indices contains the non-zero dimensions in strictly increasing order.
-	Indices []int
+	// 严格递增的非零维度索引。
+	Indices []int `desc:"稀疏向量索引"`
 	// Values contains one finite weight for each entry in Indices.
-	Values []float64
+	// 每个索引对应一个有限权重。
+	Values []float64 `desc:"稀疏向量分量值"`
 }
 
 // SparseEmbedder turns documents and queries into sparse vectors in one
 // compatible vector space. Implementations must be safe for concurrent use.
+// 将文档与查询编码到兼容的稀疏向量空间，实现须支持并发。
 type SparseEmbedder interface {
 	// EmbedDocument returns the sparse encoding of a stored document.
+	// 返回存储文档的稀疏编码。
 	EmbedDocument(ctx context.Context, text string) (SparseVector, error)
 	// EmbedQuery returns the sparse encoding of a search query.
+	// 返回搜索查询的稀疏编码。
 	EmbedQuery(ctx context.Context, text string) (SparseVector, error)
 }
 
 // knnQuery returns an explicitly embedded sparse $knn query payload.
+// 返回显式指定稀疏向量的近邻查询数据。
 func (vs *VectorStore) knnQuery(ctx context.Context, query string) (any, error) {
 	if vs.opts.sparseEmbedder == nil {
 		return nil, fmt.Errorf("chroma: sparse search is not configured")
@@ -62,6 +69,7 @@ func sparseVectorValue(vec SparseVector) (map[string]any, error) {
 		}
 	}
 	// Copy into non-nil slices so an empty vector encodes as "[]", not "null".
+	// 复制到非 nil 切片，确保空向量编码为数组而非 null。
 	indices := make([]int, len(vec.Indices))
 	copy(indices, vec.Indices)
 	values := make([]float64, len(vec.Values))

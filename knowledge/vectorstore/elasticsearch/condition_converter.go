@@ -1,4 +1,5 @@
 // Package elasticsearch provides Elasticsearch-based vector storage implementation.
+// 提供基于 Elasticsearch 的向量存储。
 package elasticsearch
 
 import (
@@ -14,11 +15,13 @@ import (
 )
 
 // esConverter converts a filter condition to an Elasticsearch query.
+// 将过滤条件转为 Elasticsearch 查询。
 type esConverter struct {
-	metadataFieldName string
+	metadataFieldName string `desc:"元数据字段名"`
 }
 
 // convertFieldName converts metadata.xxx fields to ES field path.
+// 将元数据字段转为 Elasticsearch 字段路径。
 func (c *esConverter) convertFieldName(field string) string {
 	if strings.HasPrefix(field, source.MetadataFieldPrefix) {
 		actualField := strings.TrimPrefix(field, source.MetadataFieldPrefix)
@@ -28,6 +31,7 @@ func (c *esConverter) convertFieldName(field string) string {
 }
 
 // Convert converts a filter condition to an Elasticsearch query filter.
+// 将过滤条件转为 Elasticsearch 查询过滤器。
 func (c *esConverter) Convert(cond *searchfilter.UniversalFilterCondition) (types.QueryVariant, error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -91,6 +95,7 @@ func (c *esConverter) buildLogicalCondition(cond *searchfilter.UniversalFilterCo
 		}, nil
 	}
 	// OperatorOr
+	// 逻辑或运算符。
 	return &types.Query{
 		Bool: &types.BoolQuery{
 			Should: queries,

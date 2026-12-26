@@ -17,8 +17,8 @@ import (
 )
 
 type errorTransformer struct {
-	preprocessErr  error
-	postprocessErr error
+	preprocessErr  error `desc:"预处理错误"`
+	postprocessErr error `desc:"后处理错误"`
 }
 
 func (e *errorTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -39,9 +39,9 @@ func (e *errorTransformer) Name() string { return "ErrorTransformer" }
 
 func TestJSONReader_TransformerErrors(t *testing.T) {
 	tests := []struct {
-		name        string
-		transformer *errorTransformer
-		wantErr     string
+		name        string            `desc:"测试用例名称"`
+		transformer *errorTransformer `desc:"文档转换器"`
+		wantErr     string            `desc:"是否预期出错"`
 	}{
 		{
 			name:        "preprocess error",
@@ -61,6 +61,7 @@ func TestJSONReader_TransformerErrors(t *testing.T) {
 			jsonData := `{"key":"val"}`
 
 			// Test ReadFromReader
+			// 测试从输入流读取。
 			_, err := rdr.ReadFromReader("test", strings.NewReader(jsonData))
 			if err == nil {
 				t.Error("ReadFromReader expected error, got nil")
@@ -69,6 +70,7 @@ func TestJSONReader_TransformerErrors(t *testing.T) {
 			}
 
 			// Test ReadFromFile
+			// 测试从文件读取。
 			tmp, _ := os.CreateTemp(t.TempDir(), "*.json")
 			tmp.WriteString(jsonData)
 			tmp.Close()
@@ -85,7 +87,9 @@ func TestJSONReader_TransformerErrors(t *testing.T) {
 func TestJSONReader_WithTransformers(t *testing.T) {
 	data := `{"key":"val"}`
 
-	t1 := transform.NewCharFilter("\n") // Dummy transform
+	// Dummy transform
+	// 用于测试的简单转换。
+	t1 := transform.NewCharFilter("\n")
 
 	rdr := New(reader.WithTransformers(t1))
 	docs, err := rdr.ReadFromReader("test", strings.NewReader(data))
@@ -112,6 +116,7 @@ func TestJSONReadFromReaderNoChunk(t *testing.T) {
 		t.Fatalf("expected 1 document, got %d", len(docs))
 	}
 	// jsonToText should pretty-print JSON, so content will have newlines and spaces.
+	// 格式化后的 JSON 应包含换行和空格。
 	if !strings.Contains(docs[0].Content, "\"name\": \"Alice\"") {
 		t.Errorf("pretty JSON content mismatch: %s", docs[0].Content)
 	}
@@ -122,9 +127,9 @@ func TestJSONReadFromReaderNoChunk(t *testing.T) {
 
 func TestJSONReaderRejectsNegativeChunkConfig(t *testing.T) {
 	tests := []struct {
-		name    string
-		option  reader.Option
-		wantErr error
+		name    string        `desc:"测试用例名称"`
+		option  reader.Option `desc:"配置选项"`
+		wantErr error         `desc:"是否预期出错"`
 	}{
 		{
 			name:    "negative chunk size",
@@ -184,6 +189,7 @@ func TestJSONReader_FileAndURL(t *testing.T) {
 }
 
 // mockChunker returns err to ensure chunkDocument path executed.
+// 模拟分块器返回错误，确认进入文档分块路径。
 type errChunker struct{}
 
 func (e errChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -201,6 +207,7 @@ func TestJSONReader_jsonToTextError(t *testing.T) {
 func TestJSONReader_CustomChunkerError(t *testing.T) {
 	rdr := New(reader.WithCustomChunkingStrategy(errChunker{}))
 	// use simple valid json
+	// 使用简单且合法的 JSON。
 	docs, err := rdr.ReadFromReader("n", strings.NewReader(`{"a":1}`))
 	if err == nil {
 		t.Fatalf("expected chunker error, got nil")
@@ -208,10 +215,13 @@ func TestJSONReader_CustomChunkerError(t *testing.T) {
 	if docs != nil {
 		t.Fatalf("expected nil docs on error")
 	}
-	_ = http.MethodGet // silence unused import due to build tags
+	// silence unused import due to build tags
+	// 避免构建标签导致导入项未使用。
+	_ = http.MethodGet
 }
 
 // TestJSONReader_SupportedExtensions verifies the list of supported extensions.
+// 检查 JSON 读取器支持的扩展名。
 func TestJSONReader_SupportedExtensions(t *testing.T) {
 	rdr := New()
 	exts := rdr.SupportedExtensions()
@@ -221,6 +231,7 @@ func TestJSONReader_SupportedExtensions(t *testing.T) {
 	}
 
 	// JSON reader should support .json extension
+	// 应支持 .json 扩展名。
 	found := false
 	for _, ext := range exts {
 		if ext == ".json" {
@@ -235,6 +246,7 @@ func TestJSONReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestJSONReader_ReadFromFileError verifies error handling for non-existent files.
+// 测试 JSON 文件不存在时的错误处理。
 func TestJSONReader_ReadFromFileError(t *testing.T) {
 	rdr := New()
 	_, err := rdr.ReadFromFile("/nonexistent/path/file.json")
@@ -244,12 +256,13 @@ func TestJSONReader_ReadFromFileError(t *testing.T) {
 }
 
 // TestJSONReader_ReadFromURLErrors verifies error handling for invalid URLs.
+// 测试 JSON 地址无效时的错误处理。
 func TestJSONReader_ReadFromURLErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		url  string
+		name string `desc:"测试用例名称"`
+		url  string `desc:"资源地址"`
 	}{
 		{"invalid_scheme_ftp", "ftp://example.com/data.json"},
 		{"invalid_scheme_file", "file:///local/data.json"},
@@ -267,6 +280,7 @@ func TestJSONReader_ReadFromURLErrors(t *testing.T) {
 }
 
 // TestJSONReader_ChunkDocumentDefaultStrategy verifies default chunking strategy initialization.
+// 验证 JSON 默认分块策略的初始化。
 func TestJSONReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 	rdr := New(reader.WithChunk(true))
 
@@ -281,13 +295,14 @@ func TestJSONReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 }
 
 // TestJSONReader_ExtractFileNameFromURL tests URL filename extraction.
+// 测试从 JSON 地址提取文件名。
 func TestJSONReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		name     string
-		url      string
-		expected string
+		name     string `desc:"测试用例名称"`
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"simple_filename", "https://api.example.com/data.json", "data"},
 		{"with_query_params", "https://api.example.com/api.json?key=value", "api"},

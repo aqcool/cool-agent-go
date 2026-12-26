@@ -14,12 +14,14 @@ import "fmt"
 // comparisons, leave args empty. Conditions whose values are bound as
 // placeholders, such as IDs and keyword matches, append to it in the order the
 // placeholders appear.
+// 统一保存不含 WHERE 前缀的谓词及位置参数，仅组装最终语句时添加前缀。元数据等内联字面量无参数，标识和关键词等绑定值按占位符顺序追加。
 type predicate struct {
-	sql  string
-	args []any
+	sql  string `desc:"待执行的 SQL"`
+	args []any  `desc:"调用参数"`
 }
 
 // empty reports whether the predicate carries no condition at all.
+// 判断谓词是否完全没有条件。
 func (p predicate) empty() bool {
 	return p.sql == ""
 }
@@ -27,6 +29,7 @@ func (p predicate) empty() bool {
 // and combines the predicate with others using AND, appending their arguments
 // in the same order as their SQL. Each side keeps its parentheses, so a
 // top-level OR in any of them cannot escape its scope.
+// 用 AND 组合谓词，按 SQL 顺序追加参数；各部分保留括号，避免顶层 OR 超出作用域。
 func (p predicate) and(others ...predicate) predicate {
 	parts := make([]string, 0, 1+len(others))
 	args := make([]any, 0, len(p.args))
@@ -50,6 +53,7 @@ func (p predicate) and(others ...predicate) predicate {
 // whereClause renders the predicate as a " WHERE ..." clause and returns the
 // arguments it needs. The clause is empty when the predicate is empty, which
 // lets callers skip a full scan instead of filtering on a constant true.
+// 生成 WHERE 子句及所需参数；空谓词返回空子句，使调用方可跳过全表扫描。
 func (p predicate) whereClause() (string, []any) {
 	if p.empty() {
 		return "", nil
@@ -59,6 +63,7 @@ func (p predicate) whereClause() (string, []any) {
 
 // literalPredicate builds a predicate from an expression that already carries
 // its values, so it needs no bound arguments.
+// 用已内联值的表达式构建无绑定参数的谓词。
 func literalPredicate(expr string) predicate {
 	if expr == "" {
 		return predicate{}
@@ -68,6 +73,7 @@ func literalPredicate(expr string) predicate {
 
 // idPredicate builds an "id IN (?, ...)" predicate, binding the IDs as
 // placeholders.
+// 构建标识集合条件，通过占位符绑定标识。
 func (vs *VectorStore) idPredicate(ids []string) predicate {
 	if len(ids) == 0 {
 		return predicate{}
@@ -86,6 +92,7 @@ func (vs *VectorStore) idPredicate(ids []string) predicate {
 
 // keywordPredicate builds the case-insensitive substring match used by keyword
 // and hybrid search, binding the query text as a placeholder.
+// 构建关键词和混合搜索使用的忽略大小写子串匹配，以占位符绑定查询文本。
 func (vs *VectorStore) keywordPredicate(query string) predicate {
 	return predicate{
 		sql:  fmt.Sprintf("positionCaseInsensitive(%s, ?) > 0", vs.option.contentFieldName),

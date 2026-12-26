@@ -20,6 +20,7 @@
 // - Normalize: Whether to normalize embeddings
 // - Truncate: Text truncation behavior
 // - Embed Route: Choose between /embed and /embed_all endpoints
+// huggingface 包提供兼容 Hugging Face 的嵌入实现。TEI 是为多种 Transformer 嵌入模型优化的高性能推理服务。默认的 /embed 返回池化结果，/embed_all 返回未经池化的全部向量。可按示例配置服务地址、输出维数、归一化、文本截断方式及接口路径。
 package huggingface
 
 import (
@@ -37,32 +38,41 @@ import (
 )
 
 // Verify that Embedder implements the embedder.Embedder interface.
+// 检查嵌入器是否满足通用嵌入接口。
 var _ embedder.Embedder = (*Embedder)(nil)
 
 const (
 	// DefaultDimensions is the default embedding dimension.
+	// 默认嵌入维数。
 	DefaultDimensions = 1024
 
 	// DefaultBaseURL is the default base URL for the Text-Embeddings-Inference API.
+	// TEI 接口默认基础地址。
 	DefaultBaseURL = "http://localhost:8080"
 )
 
 // Embedder implements the embedder.Embedder interface for Hugging Face Text-Embeddings-Inference API.
+// 通过 Hugging Face TEI 实现文本嵌入接口。
 type Embedder struct {
-	baseURL             string
-	dimensions          int
-	normalize           bool
-	promptName          string
-	truncate            bool
-	truncationDirection TruncateDirection
-	embedRoute          EmbedRoute
-	client              *http.Client
+	baseURL             string            `desc:"服务基础地址"`
+	dimensions          int               `desc:"向量维数"`
+	normalize           bool              `desc:"是否归一化向量"`
+	promptName          string            `desc:"提示模板名称"`
+	truncate            bool              `desc:"是否截断过长输入"`
+	truncationDirection TruncateDirection `desc:"输入截断方向"`
+	embedRoute          EmbedRoute        `desc:"嵌入接口路径"`
+	client              *http.Client      `desc:"服务客户端"`
 
-	serverAddress *string // for telemetry
-	serverPort    *int    // for telemetry
+	// for telemetry
+	// 用于遥测。
+	serverAddress *string `desc:"服务地址"`
+	// for telemetry
+	// 用于遥测。
+	serverPort *int `desc:"服务端口"`
 }
 
 // TruncateDirection represents the truncation direction for the embedding.
+// 嵌入输入的截断方向。
 type TruncateDirection string
 
 var (
@@ -71,18 +81,25 @@ var (
 )
 
 // EmbedRoute represents the route for the embedding request.
+// 嵌入请求使用的接口路径。
 type EmbedRoute string
 
 const (
-	EmbedDefault EmbedRoute = "/embed"     // default
-	EmbedAll     EmbedRoute = "/embed_all" // get all embeddings without pooling
+	// default
+	// 默认选项。
+	EmbedDefault EmbedRoute = "/embed"
+	// get all embeddings without pooling
+	// 获取未经池化的所有向量。
+	EmbedAll EmbedRoute = "/embed_all"
 )
 
 // Option represents a functional option for configuring the Embedder.
+// 配置嵌入器的函数式选项。
 type Option func(*Embedder)
 
 // WithBaseURL sets the base URL for the Text-Embeddings-Inference API.
 // Such as "http://localhost:8080".
+// 设置 TEI 服务基础地址，例如本机的 8080 端口。
 func WithBaseURL(baseURL string) Option {
 	return func(e *Embedder) {
 		e.baseURL = baseURL
@@ -90,6 +107,7 @@ func WithBaseURL(baseURL string) Option {
 }
 
 // WithDimensions sets the number of dimensions for the embedding.
+// 设置输出向量维数。
 func WithDimensions(dimensions int) Option {
 	return func(e *Embedder) {
 		e.dimensions = dimensions
@@ -97,6 +115,7 @@ func WithDimensions(dimensions int) Option {
 }
 
 // WithNormalize sets whether to normalize the embeddings.
+// 设置是否归一化向量。
 func WithNormalize(normalize bool) Option {
 	return func(e *Embedder) {
 		e.normalize = normalize
@@ -104,6 +123,7 @@ func WithNormalize(normalize bool) Option {
 }
 
 // WithPromptName sets the name of the prompt to use.
+// 设置提示模板名称。
 func WithPromptName(promptName string) Option {
 	return func(e *Embedder) {
 		e.promptName = promptName
@@ -111,6 +131,7 @@ func WithPromptName(promptName string) Option {
 }
 
 // WithTruncate sets whether to truncate the text.
+// 设置是否截断文本。
 func WithTruncate(truncate bool) Option {
 	return func(e *Embedder) {
 		e.truncate = truncate
@@ -118,6 +139,7 @@ func WithTruncate(truncate bool) Option {
 }
 
 // WithTruncationDirection sets the truncation direction for the embedding.
+// 设置生成嵌入前的文本截断方向。
 func WithTruncationDirection(truncationDirection TruncateDirection) Option {
 	return func(e *Embedder) {
 		e.truncationDirection = truncationDirection
@@ -125,6 +147,7 @@ func WithTruncationDirection(truncationDirection TruncateDirection) Option {
 }
 
 // WithEmbedRoute sets the route for the embedding request.
+// 设置嵌入请求的接口路径。
 func WithEmbedRoute(embed EmbedRoute) Option {
 	return func(e *Embedder) {
 		e.embedRoute = embed
@@ -132,6 +155,7 @@ func WithEmbedRoute(embed EmbedRoute) Option {
 }
 
 // WithClient sets the HTTP client to use for requests.
+// 设置发送请求所用的 HTTP 客户端。
 func WithClient(client *http.Client) Option {
 	return func(e *Embedder) {
 		e.client = client
@@ -139,19 +163,20 @@ func WithClient(client *http.Client) Option {
 }
 
 type requestBody struct {
-	Dimensions          int               `json:"dimensions,omitempty"`
-	Inputs              string            `json:"inputs,omitempty"`
-	Normalize           bool              `json:"normalize,omitempty"`
-	PromptName          string            `json:"prompt_name,omitempty"`
-	Truncate            bool              `json:"truncate,omitempty"`
-	TruncationDirection TruncateDirection `json:"truncation_direction,omitempty"`
+	Dimensions          int               `json:"dimensions,omitempty" desc:"向量维数"`
+	Inputs              string            `json:"inputs,omitempty" desc:"输入列表"`
+	Normalize           bool              `json:"normalize,omitempty" desc:"是否归一化"`
+	PromptName          string            `json:"prompt_name,omitempty" desc:"提示模板名称"`
+	Truncate            bool              `json:"truncate,omitempty" desc:"是否允许截断"`
+	TruncationDirection TruncateDirection `json:"truncation_direction,omitempty" desc:"截断方向"`
 }
 
 type embedResponse struct {
-	Embeddings [][]float64 `json:"embeddings"`
+	Embeddings [][]float64 `json:"embeddings" desc:"嵌入向量列表"`
 }
 
 // New creates a new hugging face Embedder instance
+// 创建 Hugging Face 嵌入器实例。
 func New(opts ...Option) *Embedder {
 	e := &Embedder{
 		baseURL:             DefaultBaseURL,
@@ -168,6 +193,7 @@ func New(opts ...Option) *Embedder {
 }
 
 // GetEmbedding generates an embedding vector for the given text.
+// 为给定文本生成嵌入向量。
 func (e *Embedder) GetEmbedding(ctx context.Context, text string) ([]float64, error) {
 	response, err := e.response(ctx, text)
 	if err != nil {
@@ -189,6 +215,7 @@ func (e *Embedder) GetEmbedding(ctx context.Context, text string) ([]float64, er
 // GetEmbeddingWithUsage generates an embedding vector for the given text
 // and returns usage information if available.
 // TEI don't provide usage information
+// 生成向量并在可用时返回用量信息；TEI 不提供用量。
 func (e *Embedder) GetEmbeddingWithUsage(ctx context.Context, text string) ([]float64, map[string]any, error) {
 	embedding, err := e.GetEmbedding(ctx, text)
 	return embedding, map[string]any{}, err
@@ -196,6 +223,7 @@ func (e *Embedder) GetEmbeddingWithUsage(ctx context.Context, text string) ([]fl
 
 // GetDimensions returns the dimensionality of the embeddings produced by this embedder.
 // Returns 0 if dimensions are not known or configurable.
+// 返回嵌入器生成的向量维数；未知或不可配置时返回零。
 func (e *Embedder) GetDimensions() int {
 	return e.dimensions
 }

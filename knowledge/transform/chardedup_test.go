@@ -11,10 +11,10 @@ import (
 
 func TestCharDedup_Preprocess(t *testing.T) {
 	tests := []struct {
-		name         string
-		charsToDedup []string
-		input        []*document.Document
-		expected     []*document.Document
+		name         string               `desc:"测试用例名称"`
+		charsToDedup []string             `desc:"需要合并重复项的字符"`
+		input        []*document.Document `desc:"输入数据"`
+		expected     []*document.Document `desc:"预期结果"`
 	}{
 		{
 			name:         "Dedup spaces",
@@ -49,8 +49,10 @@ func TestCharDedup_Preprocess(t *testing.T) {
 			},
 		},
 		{
-			name:         "Empty string param",
-			charsToDedup: []string{""}, // Should be ignored
+			name: "Empty string param",
+			// Should be ignored
+			// 应忽略。
+			charsToDedup: []string{""},
 			input: []*document.Document{
 				{Content: "Hello   World"},
 			},
@@ -128,6 +130,7 @@ func TestCharDedup_MetadataPreservation(t *testing.T) {
 	assert.Equal(t, "value", result[0].Metadata["key"])
 
 	// Modify result metadata to verify it's a copy
+	// 修改结果元数据以确认它是副本。
 	result[0].Metadata["key"] = "new_value"
 	assert.Equal(t, "value", input[0].Metadata["key"])
 }

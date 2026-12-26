@@ -18,15 +18,18 @@ Rules:
 - If the question is already a clear, standalone query, return it as is.`
 
 // LLMEnhancer uses a language model to rewrite queries for better retrieval.
+// 使用语言模型改写查询以改善检索效果。
 type LLMEnhancer struct {
-	model        model.Model
-	systemPrompt string
+	model        model.Model `desc:"模型"`
+	systemPrompt string      `desc:"系统提示词"`
 }
 
 // LLMEnhancerOption configures an LLMEnhancer.
+// 配置语言模型查询增强器。
 type LLMEnhancerOption func(*LLMEnhancer)
 
 // WithSystemPrompt overrides the default system prompt.
+// 覆盖默认系统提示词。
 func WithSystemPrompt(prompt string) LLMEnhancerOption {
 	return func(e *LLMEnhancer) {
 		e.systemPrompt = prompt
@@ -34,6 +37,7 @@ func WithSystemPrompt(prompt string) LLMEnhancerOption {
 }
 
 // NewLLMEnhancer creates a query enhancer that uses an LLM to rewrite queries.
+// 创建使用大语言模型改写查询的增强器。
 func NewLLMEnhancer(m model.Model, opts ...LLMEnhancerOption) *LLMEnhancer {
 	e := &LLMEnhancer{
 		model:        m,
@@ -46,6 +50,7 @@ func NewLLMEnhancer(m model.Model, opts ...LLMEnhancerOption) *LLMEnhancer {
 }
 
 // EnhanceQuery rewrites the query using the LLM with conversation context.
+// 结合对话上下文用大语言模型改写查询。
 func (e *LLMEnhancer) EnhanceQuery(ctx context.Context, req *Request) (*Enhanced, error) {
 	if req == nil || req.Query == "" {
 		return &Enhanced{}, nil

@@ -1,4 +1,5 @@
 // Package elasticsearch provides Elasticsearch-based vector storage implementation.
+// 提供基于 Elasticsearch 的向量存储。
 package elasticsearch
 
 import (
@@ -10,10 +11,10 @@ import (
 
 func Test_esConverter_convertCondition(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "string value",
@@ -273,10 +274,10 @@ func Test_esConverter_convertCondition(t *testing.T) {
 
 func Test_esConverter_convertNotEqual(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "string value",
@@ -351,10 +352,10 @@ func Test_esConverter_convertNotEqual(t *testing.T) {
 
 func Test_esConverter_convertEqual(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "test1",
@@ -428,10 +429,10 @@ func Test_esConverter_convertEqual(t *testing.T) {
 
 func Test_esConverter_convertRange(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "test1",
@@ -525,10 +526,10 @@ func Test_esConverter_convertRange(t *testing.T) {
 
 func Test_esConverter_buildComparisonCondition(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "equal operator with string value",
@@ -668,10 +669,10 @@ func Test_esConverter_buildComparisonCondition(t *testing.T) {
 }
 func Test_esConverter_buildLogicalCondition(t *testing.T) {
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		want      string
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		want      string                                 `desc:"预期结果"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "logical AND operator",

@@ -16,6 +16,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 
 	// Import readers to register them
+	// 导入读取器以完成注册。
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/docx"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
@@ -24,7 +25,7 @@ import (
 )
 
 type mockChunkingStrategy struct {
-	name string
+	name string `desc:"名称"`
 }
 
 func (m *mockChunkingStrategy) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -46,8 +47,8 @@ func (m *mockOCRExtractor) Close() error {
 }
 
 type recordingExtractor struct {
-	format string
-	err    error
+	format string `desc:"内容格式"`
+	err    error  `desc:"错误"`
 }
 
 func (r *recordingExtractor) Extract(ctx context.Context, data []byte, opts ...extractor.Option) (*extractor.Result, error) {
@@ -71,7 +72,7 @@ func (r *recordingExtractor) SupportedFormats() []string {
 func (r *recordingExtractor) Close() error { return nil }
 
 type captureReader struct {
-	lastName string
+	lastName string `desc:"最近使用的名称"`
 }
 
 func (c *captureReader) ReadFromReader(name string, r io.Reader) ([]*document.Document, error) {
@@ -93,14 +94,18 @@ func (c *captureReader) SupportedExtensions() []string { return []string{".md"} 
 
 // TestReadDocuments verifies Directory Source with and without
 // custom chunk configuration.
+// 验证目录源在默认和自定义分块配置下的读取行为。
 func TestReadDocuments(t *testing.T) {
 	ctx := context.Background()
 
 	tmpDir := t.TempDir()
 	// Create two small files to ensure multiple documents are produced.
+	// 创建两个小文件，确保生成多篇文档。
 	for i := 0; i < 2; i++ {
 		filePath := filepath.Join(tmpDir, "file"+strconv.Itoa(i)+".txt")
-		content := strings.Repeat("0123456789", 5) // 50 chars
+		// 50 chars
+		// 50 个字符。
+		content := strings.Repeat("0123456789", 5)
 		if err := os.WriteFile(filePath, []byte(content), 0600); err != nil {
 			t.Fatalf("failed to write temp file: %v", err)
 		}
@@ -133,12 +138,15 @@ func TestReadDocuments(t *testing.T) {
 		if len(docs) == 0 {
 			t.Fatalf("expected documents, got 0")
 		}
-		_ = docs // ensure docs produced with custom chunk config.
+		// ensure docs produced with custom chunk config.
+		// 确保自定义分块配置能生成文档。
+		_ = docs
 	})
 }
 
 // TestGetFilePaths verifies recursive and non-recursive traversal as well as
 // extension filtering.
+// 验证递归与非递归遍历以及扩展名过滤。
 func TestGetFilePaths(t *testing.T) {
 	tmpDir := t.TempDir()
 
@@ -148,6 +156,7 @@ func TestGetFilePaths(t *testing.T) {
 	//   file2.md
 	//   sub/
 	//     nested.txt
+	// 临时目录包含两个文件和一个带嵌套文件的子目录。
 
 	mustWrite := func(path, content string) {
 		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
@@ -166,6 +175,7 @@ func TestGetFilePaths(t *testing.T) {
 	mustWrite(nested, strings.Repeat("x", 10))
 
 	// Non-recursive: should only see root files.
+	// 非递归时应只看到根目录文件。
 	srcNonRec := New([]string{tmpDir}, WithRecursive(false))
 	paths, err := srcNonRec.getFilePaths(tmpDir)
 	if err != nil {
@@ -176,6 +186,7 @@ func TestGetFilePaths(t *testing.T) {
 	}
 
 	// Recursive: should include nested file.
+	// 递归时应包含嵌套文件。
 	srcRec := New([]string{tmpDir}, WithRecursive(true))
 	paths, err = srcRec.getFilePaths(tmpDir)
 	if err != nil {
@@ -186,6 +197,7 @@ func TestGetFilePaths(t *testing.T) {
 	}
 
 	// Extension filter: only *.md.
+	// 只保留扩展名为 .md 的文件。
 	srcFilter := New([]string{tmpDir}, WithFileExtensions([]string{".md"}))
 	paths, err = srcFilter.getFilePaths(tmpDir)
 	if err != nil {
@@ -197,6 +209,7 @@ func TestGetFilePaths(t *testing.T) {
 }
 
 // TestReadDocuments_Basic ensures documents are returned without error.
+// 确保成功返回文档且不报错。
 func TestReadDocuments_Basic(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -220,6 +233,7 @@ func TestReadDocuments_Basic(t *testing.T) {
 }
 
 // TestNameAndMetadata verifies functional options related to name and metadata.
+// 验证名称和元数据相关的函数式选项。
 func TestNameAndMetadata(t *testing.T) {
 	const customName = "my-dir-src"
 	meta := map[string]any{"k": "v"}
@@ -277,6 +291,7 @@ func TestSource_FileExtensionFilter(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
 	// create files .txt and .json
+	// 创建 .txt 和 .json 文件。
 	os.WriteFile(filepath.Join(root, "a.txt"), []byte("x"), 0o600)
 	os.WriteFile(filepath.Join(root, "b.json"), []byte("{}"), 0o600)
 
@@ -308,6 +323,7 @@ func TestSource_Recursive(t *testing.T) {
 }
 
 // TestWithMetadataValue verifies the WithMetadataValue option.
+// 验证单项元数据选项。
 func TestWithMetadataValue(t *testing.T) {
 	const metaKey = "test_key"
 	const metaValue = "test_value"
@@ -320,6 +336,7 @@ func TestWithMetadataValue(t *testing.T) {
 }
 
 // TestSetMetadata verifies the SetMetadata method.
+// 验证元数据设置方法。
 func TestSetMetadata(t *testing.T) {
 	src := New([]string{"dummy"})
 
@@ -334,6 +351,7 @@ func TestSetMetadata(t *testing.T) {
 }
 
 // TestSetMetadataMultiple verifies setting multiple metadata values.
+// 验证设置多项元数据。
 func TestSetMetadataMultiple(t *testing.T) {
 	src := New([]string{"dummy"})
 
@@ -355,6 +373,7 @@ func TestSetMetadataMultiple(t *testing.T) {
 }
 
 // TestGetMetadata verifies GetMetadata returns a copy of metadata.
+// 验证获取的是元数据副本。
 func TestGetMetadata(t *testing.T) {
 	meta := map[string]any{
 		"key1": "value1",
@@ -366,6 +385,7 @@ func TestGetMetadata(t *testing.T) {
 	retrieved := src.GetMetadata()
 
 	// Verify metadata values match
+	// 验证元数据值一致。
 	for k, expectedValue := range meta {
 		if actualValue, ok := retrieved[k]; !ok || actualValue != expectedValue {
 			t.Errorf("GetMetadata()[%s] = %v, want %v", k, actualValue, expectedValue)
@@ -373,6 +393,7 @@ func TestGetMetadata(t *testing.T) {
 	}
 
 	// Verify modifying returned metadata doesn't affect original
+	// 验证修改返回值不影响原元数据。
 	retrieved["new_key"] = "new_value"
 	if _, ok := src.metadata["new_key"]; ok {
 		t.Error("GetMetadata() should return a copy, not reference")
@@ -380,6 +401,7 @@ func TestGetMetadata(t *testing.T) {
 }
 
 // TestReadDocumentsWithEmptyDirPath verifies behavior with empty directory path.
+// 验证目录路径为空时的行为。
 func TestReadDocumentsWithEmptyDirPath(t *testing.T) {
 	ctx := context.Background()
 	src := New([]string{})
@@ -394,6 +416,7 @@ func TestReadDocumentsWithEmptyDirPath(t *testing.T) {
 }
 
 // TestReadDocumentsWithEmptyStringInPaths verifies behavior with empty string in paths.
+// 验证路径列表含空字符串时的行为。
 func TestReadDocumentsWithEmptyStringInPaths(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -403,6 +426,7 @@ func TestReadDocumentsWithEmptyStringInPaths(t *testing.T) {
 	}
 
 	// Mix empty string with valid path
+	// 混合空字符串和有效路径。
 	src := New([]string{"", tmpDir})
 	docs, err := src.ReadDocuments(ctx)
 	if err != nil {
@@ -414,6 +438,7 @@ func TestReadDocumentsWithEmptyStringInPaths(t *testing.T) {
 }
 
 // TestReadDocumentsWithNonexistentDir verifies error handling for nonexistent directory.
+// 验证目录不存在时的错误处理。
 func TestReadDocumentsWithNonexistentDir(t *testing.T) {
 	ctx := context.Background()
 	src := New([]string{"/nonexistent/directory/path"})
@@ -425,6 +450,7 @@ func TestReadDocumentsWithNonexistentDir(t *testing.T) {
 }
 
 // TestReadDocumentsEmptyDirectory verifies behavior with empty directory.
+// 验证读取空目录的行为。
 func TestReadDocumentsEmptyDirectory(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -437,6 +463,7 @@ func TestReadDocumentsEmptyDirectory(t *testing.T) {
 }
 
 // TestProcessFileError verifies error handling in processFile.
+// 验证处理文件时的错误处理。
 func TestProcessFileError(t *testing.T) {
 	tmpDir := t.TempDir()
 	filePath := filepath.Join(tmpDir, "test.unsupported")
@@ -446,15 +473,18 @@ func TestProcessFileError(t *testing.T) {
 
 	src := New([]string{tmpDir})
 	// This should skip the unsupported file type and continue
+	// 应跳过不支持的文件类型并继续。
 	docs, err := src.ReadDocuments(context.Background())
 	if err != nil {
 		t.Logf("got expected error for unsupported file type: %v", err)
 	}
 	// Either error or empty docs is acceptable for unsupported files
+	// 不支持的文件可返回错误或空文档列表。
 	_ = docs
 }
 
 // TestWithMetadataValueNilMetadata verifies WithMetadataValue initializes metadata map.
+// 验证设置单项元数据时会初始化映射。
 func TestWithMetadataValueNilMetadata(t *testing.T) {
 	src := &Source{}
 	opt := WithMetadataValue("key", "value")
@@ -466,12 +496,14 @@ func TestWithMetadataValueNilMetadata(t *testing.T) {
 }
 
 // TestReadDocumentsMultipleDirs verifies reading from multiple directories.
+// 验证从多个目录读取。
 func TestReadDocumentsMultipleDirs(t *testing.T) {
 	ctx := context.Background()
 	tmpDir1 := t.TempDir()
 	tmpDir2 := t.TempDir()
 
 	// Create files in both directories
+	// 在两个目录中分别创建文件。
 	if err := os.WriteFile(filepath.Join(tmpDir1, "file1.txt"), []byte("content1"), 0o600); err != nil {
 		t.Fatalf("failed to write file: %v", err)
 	}
@@ -491,6 +523,7 @@ func TestReadDocumentsMultipleDirs(t *testing.T) {
 }
 
 // TestReadDocumentsAbsolutePathInMetadata verifies absolute path is set in metadata.
+// 验证元数据中记录了绝对路径。
 func TestReadDocumentsAbsolutePathInMetadata(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -510,12 +543,14 @@ func TestReadDocumentsAbsolutePathInMetadata(t *testing.T) {
 	}
 
 	// Check URI has file:// scheme
+	// 检查 URI 使用 file:// 协议。
 	if uri, ok := docs[0].Metadata[source.MetaURI].(string); !ok || !strings.HasPrefix(uri, "file://") {
 		t.Errorf("expected file:// URI, got %v", uri)
 	}
 }
 
 // TestWithCustomChunkingStrategy verifies the WithCustomChunkingStrategy option.
+// 验证自定义分块策略选项。
 func TestWithCustomChunkingStrategy(t *testing.T) {
 	strategy := &mockChunkingStrategy{name: "test-strategy"}
 	src := New([]string{"dummy"}, WithCustomChunkingStrategy(strategy))
@@ -526,6 +561,7 @@ func TestWithCustomChunkingStrategy(t *testing.T) {
 }
 
 // TestWithOCRExtractor verifies the WithOCRExtractor option.
+// 验证文字识别器选项。
 func TestWithOCRExtractor(t *testing.T) {
 	extractor := &mockOCRExtractor{}
 	src := New([]string{"dummy"}, WithOCRExtractor(extractor))
@@ -536,6 +572,7 @@ func TestWithOCRExtractor(t *testing.T) {
 }
 
 // TestProcessFileNotRegular verifies error handling when path is not a regular file.
+// 验证路径不是普通文件时的错误处理。
 func TestProcessFileNotRegular(t *testing.T) {
 	tmpDir := t.TempDir()
 	subDir := filepath.Join(tmpDir, "subdir")
@@ -552,10 +589,11 @@ func TestProcessFileNotRegular(t *testing.T) {
 }
 
 // TestWithFileReaderType verifies the WithFileReaderType option.
+// 验证文件读取器类型选项。
 func TestWithFileReaderType(t *testing.T) {
 	tests := []struct {
-		name           string
-		fileReaderType source.FileReaderType
+		name           string                `desc:"测试用例名称"`
+		fileReaderType source.FileReaderType `desc:"指定的文件读取器类型"`
 	}{
 		{
 			name:           "markdown_reader_type",
@@ -587,12 +625,14 @@ func TestWithFileReaderType(t *testing.T) {
 }
 
 // TestFileReaderTypeOverridesDetection verifies that WithFileReaderType overrides automatic file type detection.
+// 验证显式指定读取器类型会覆盖自动检测结果。
 func TestFileReaderTypeOverridesDetection(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
 	t.Run("txt_files_with_json_reader", func(t *testing.T) {
 		// Create directory with .txt files containing JSON content
+		// 创建目录并写入内容为 JSON 的 .txt 文件。
 		subDir := filepath.Join(tmpDir, "json_as_txt")
 		os.Mkdir(subDir, 0755)
 
@@ -603,6 +643,7 @@ func TestFileReaderTypeOverridesDetection(t *testing.T) {
 		}
 
 		// Use JSON reader type to force JSON parsing for all files
+		// 强制使用 JSON 读取器解析所有文件。
 		src := New([]string{subDir}, WithFileReaderType(source.FileReaderTypeJSON))
 		docs, err := src.ReadDocuments(ctx)
 		if err != nil {
@@ -615,6 +656,7 @@ func TestFileReaderTypeOverridesDetection(t *testing.T) {
 
 	t.Run("txt_files_with_markdown_reader", func(t *testing.T) {
 		// Create directory with .txt files containing markdown content
+		// 创建目录并写入内容为 Markdown 的 .txt 文件。
 		subDir := filepath.Join(tmpDir, "md_as_txt")
 		os.Mkdir(subDir, 0755)
 
@@ -625,6 +667,7 @@ func TestFileReaderTypeOverridesDetection(t *testing.T) {
 		}
 
 		// Use Markdown reader type
+		// 使用 Markdown 读取器。
 		src := New([]string{subDir}, WithFileReaderType(source.FileReaderTypeMarkdown))
 		docs, err := src.ReadDocuments(ctx)
 		if err != nil {
@@ -660,6 +703,7 @@ func TestFileReaderTypeOverridesDetection(t *testing.T) {
 }
 
 // TestFileReaderTypeWithChunking verifies WithFileReaderType works with chunking options.
+// 验证指定读取器类型与分块选项可组合使用。
 func TestFileReaderTypeWithChunking(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -695,15 +739,18 @@ func TestFileReaderTypeWithChunking(t *testing.T) {
 }
 
 // TestFileReaderTypeWithRecursive verifies WithFileReaderType works with recursive option.
+// 验证指定读取器类型与递归选项可组合使用。
 func TestFileReaderTypeWithRecursive(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
 
 	// Create nested directory structure
+	// 创建嵌套目录。
 	subDir := filepath.Join(tmpDir, "sub")
 	os.Mkdir(subDir, 0755)
 
 	// Create files at both levels
+	// 在两层目录中都创建文件。
 	os.WriteFile(filepath.Join(tmpDir, "root.txt"), []byte(`{"root": true}`), 0600)
 	os.WriteFile(filepath.Join(subDir, "nested.txt"), []byte(`{"nested": true}`), 0600)
 
@@ -722,6 +769,7 @@ func TestFileReaderTypeWithRecursive(t *testing.T) {
 }
 
 // TestExtractAndRead_ExtractionError verifies error propagation when ExtractFromReader fails.
+// 验证从输入流提取失败时的错误传递。
 func TestExtractAndRead_ExtractionError(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -736,11 +784,13 @@ func TestExtractAndRead_ExtractionError(t *testing.T) {
 	_, err := src.ReadDocuments(ctx)
 	if err != nil {
 		// Error is logged but processing continues; no error expected at top level
+		// 记录错误后继续处理，顶层不应报错。
 		t.Logf("got error (may be expected): %v", err)
 	}
 }
 
 // TestExtractAndRead_UnknownFormat verifies error when extracted format has no reader.
+// 验证提取格式无对应读取器时的错误。
 func TestExtractAndRead_UnknownFormat(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -759,6 +809,7 @@ func TestExtractAndRead_UnknownFormat(t *testing.T) {
 }
 
 // TestReadWithReader_NoReaderAvailable verifies error when no reader is available for file type.
+// 验证文件类型无可用读取器时的错误。
 func TestReadWithReader_NoReaderAvailable(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -769,6 +820,7 @@ func TestReadWithReader_NoReaderAvailable(t *testing.T) {
 
 	src := New([]string{tmpDir})
 	// Remove the text reader to trigger "no reader available" error
+	// 移除文本读取器以触发无可用读取器的错误。
 	delete(src.readers, "text")
 	_, err := src.ReadDocuments(ctx)
 	if err != nil {
@@ -777,6 +829,7 @@ func TestReadWithReader_NoReaderAvailable(t *testing.T) {
 }
 
 // TestReadDocuments_ReadFileError verifies error propagation when ReadFromFile fails.
+// 验证读取文件失败时的错误传递。
 func TestReadDocuments_ReadFileError(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -787,6 +840,7 @@ func TestReadDocuments_ReadFileError(t *testing.T) {
 
 	src := New([]string{tmpDir})
 	// Replace the text reader with one that always fails
+	// 替换为始终失败的文本读取器。
 	src.readers["text"] = &failReader{}
 	_, err := src.ReadDocuments(ctx)
 	if err != nil {
@@ -795,6 +849,7 @@ func TestReadDocuments_ReadFileError(t *testing.T) {
 }
 
 // failReader is a reader that always returns an error.
+// 始终返回错误的读取器。
 type failReader struct{}
 
 func (f *failReader) ReadFromReader(name string, r io.Reader) ([]*document.Document, error) {
@@ -814,6 +869,7 @@ func (f *failReader) Name() string { return "fail" }
 func (f *failReader) SupportedExtensions() []string { return []string{".txt"} }
 
 // mockTransformer is a simple Transformer implementation for testing.
+// 供测试使用的简单转换器。
 type mockTransformer struct{}
 
 func (m *mockTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -827,6 +883,7 @@ func (m *mockTransformer) Postprocess(docs []*document.Document) ([]*document.Do
 func (m *mockTransformer) Name() string { return "mock" }
 
 // TestWithTransformers verifies the WithTransformers option.
+// 验证转换器选项。
 func TestWithTransformers(t *testing.T) {
 	ctx := context.Background()
 	tmpDir := t.TempDir()
@@ -836,18 +893,21 @@ func TestWithTransformers(t *testing.T) {
 	}
 
 	// Verify WithTransformers with empty list
+	// 验证传入空转换器列表。
 	src := New([]string{tmpDir}, WithTransformers())
 	if len(src.transformers) != 0 {
 		t.Errorf("expected 0 transformers, got %d", len(src.transformers))
 	}
 
 	// Verify WithTransformers with actual transformer
+	// 验证传入实际转换器。
 	src2 := New([]string{tmpDir}, WithTransformers(&mockTransformer{}))
 	if len(src2.transformers) != 1 {
 		t.Errorf("expected 1 transformer, got %d", len(src2.transformers))
 	}
 
 	// Verify it works end-to-end
+	// 验证端到端流程。
 	docs, err := src2.ReadDocuments(ctx)
 	if err != nil {
 		t.Fatalf("ReadDocuments with transformer failed: %v", err)

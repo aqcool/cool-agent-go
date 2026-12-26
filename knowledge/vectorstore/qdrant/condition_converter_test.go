@@ -166,8 +166,8 @@ func TestFilterConverter_InOperatorEmptySlice(t *testing.T) {
 	converter := newFilterConverter()
 
 	tests := []struct {
-		name  string
-		value any
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
 	}{
 		{"empty []string", []string{}},
 		{"empty []int", []int{}},
@@ -227,6 +227,7 @@ func TestFilterConverter_BetweenOperatorInvalidValue(t *testing.T) {
 	converter := newFilterConverter()
 
 	// Not an array
+	// 不是数组。
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorBetween,
 		Field:    "metadata.age",
@@ -237,6 +238,7 @@ func TestFilterConverter_BetweenOperatorInvalidValue(t *testing.T) {
 	assert.Error(t, err)
 
 	// Array with wrong length
+	// 数组长度错误。
 	cond2 := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorBetween,
 		Field:    "metadata.age",
@@ -415,8 +417,8 @@ func TestFilterConverter_MatchConditionTypes(t *testing.T) {
 	converter := newFilterConverter()
 
 	tests := []struct {
-		name  string
-		value any
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
 	}{
 		{"string", "test"},
 		{"int", 42},
@@ -446,13 +448,14 @@ func TestFilterConverter_MatchConditionTypes(t *testing.T) {
 // TestFilterConverter_FloatEqualityUsesRange verifies that float equality
 // uses Range condition (gte=lte) instead of Match, since Qdrant's Match
 // doesn't support float values.
+// 验证浮点相等使用上下界相同的范围条件，因为精确匹配不支持浮点数。
 func TestFilterConverter_FloatEqualityUsesRange(t *testing.T) {
 	t.Parallel()
 	converter := newFilterConverter()
 
 	tests := []struct {
-		name  string
-		value any
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
 	}{
 		{"float32", float32(3.14)},
 		{"float64", float64(3.14)},
@@ -472,12 +475,14 @@ func TestFilterConverter_FloatEqualityUsesRange(t *testing.T) {
 			require.Len(t, filter.Must, 1)
 
 			// Verify it uses Range condition, not Match
+			// 验证使用范围而非精确匹配。
 			fieldCond := filter.Must[0].GetField()
 			require.NotNil(t, fieldCond, "expected Field condition")
 			require.NotNil(t, fieldCond.Range, "expected Range condition for float equality")
 			require.Nil(t, fieldCond.Match, "expected no Match condition for float")
 
 			// Verify gte == lte (equality via range)
+			// 验证上下界相等以表示等值条件。
 			require.NotNil(t, fieldCond.Range.Gte)
 			require.NotNil(t, fieldCond.Range.Lte)
 			assert.Equal(t, *fieldCond.Range.Gte, *fieldCond.Range.Lte)
@@ -490,8 +495,8 @@ func TestFilterConverter_ResolveField(t *testing.T) {
 	converter := newFilterConverter()
 
 	tests := []struct {
-		input    string
-		expected string
+		input    string `desc:"输入数据"`
+		expected string `desc:"预期结果"`
 	}{
 		{"metadata.category", "metadata.category"},
 		{"metadata.nested.field", "metadata.nested.field"},
@@ -510,9 +515,9 @@ func TestFilterConverter_ResolveField(t *testing.T) {
 func TestToFloat64Ptr(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		input    any
-		expected *float64
+		name     string   `desc:"测试用例名称"`
+		input    any      `desc:"输入数据"`
+		expected *float64 `desc:"预期结果"`
 	}{
 		{"nil", nil, nil},
 		{"float64", float64(3.14), ptrFloat64(3.14)},
@@ -580,6 +585,7 @@ func TestFilterConverter_InOperatorMixedTypes(t *testing.T) {
 	converter := newFilterConverter()
 
 	// Mixed types should fallback to OR filter
+	// 混合类型应回退到逻辑或过滤。
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorIn,
 		Field:    "metadata.mixed",
@@ -611,6 +617,7 @@ func TestFilterConverter_InOperatorReflection(t *testing.T) {
 	converter := newFilterConverter()
 
 	// Test with custom slice type that requires reflection
+	// 测试需要反射的自定义切片类型。
 	type CustomInt int
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorIn,
@@ -658,6 +665,7 @@ func TestFilterConverter_NestedLogicalWithError(t *testing.T) {
 	converter := newFilterConverter()
 
 	// Nested AND with an invalid operator should propagate error
+	// 嵌套逻辑与中的无效运算符应向上传递错误。
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorAnd,
 		Value: []*searchfilter.UniversalFilterCondition{
@@ -688,6 +696,7 @@ func TestFilterConverter_NestedOrWithError(t *testing.T) {
 	converter := newFilterConverter()
 
 	// Nested OR with an invalid subcondition
+	// 含无效子条件的嵌套逻辑或。
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorOr,
 		Value: []*searchfilter.UniversalFilterCondition{
@@ -697,7 +706,9 @@ func TestFilterConverter_NestedOrWithError(t *testing.T) {
 					{
 						Operator: searchfilter.OperatorBetween,
 						Field:    "metadata.age",
-						Value:    "invalid", // Should be array with 2 elements
+						// Should be array with 2 elements
+						// 应为含两个元素的数组。
+						Value: "invalid",
 					},
 				},
 			},
@@ -727,7 +738,9 @@ func TestFilterConverter_InOperatorEmptyReflectSlice(t *testing.T) {
 	t.Parallel()
 	converter := newFilterConverter()
 
-	type CustomType struct{ Value int }
+	type CustomType struct {
+		Value int `desc:"比较值"`
+	}
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorIn,
 		Field:    "metadata.custom",
@@ -759,6 +772,7 @@ func TestFilterConverter_AndWithNilConditionResult(t *testing.T) {
 	converter := newFilterConverter()
 
 	// AND with a nil value condition should skip it
+	// 逻辑与应跳过值为 nil 的条件。
 	cond := &searchfilter.UniversalFilterCondition{
 		Operator: searchfilter.OperatorAnd,
 		Value: []*searchfilter.UniversalFilterCondition{
@@ -770,7 +784,9 @@ func TestFilterConverter_AndWithNilConditionResult(t *testing.T) {
 			{
 				Operator: searchfilter.OperatorEqual,
 				Field:    "metadata.field",
-				Value:    nil, // This results in nil condition
+				// This results in nil condition
+				// 此处产生 nil 条件。
+				Value: nil,
 			},
 		},
 	}
@@ -779,6 +795,7 @@ func TestFilterConverter_AndWithNilConditionResult(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, filter)
 	// Only the non-nil condition should be in the result
+	// 结果中只应包含非 nil 条件。
 	assert.Len(t, filter.Must, 1)
 }
 
@@ -787,8 +804,8 @@ func TestFilterConverter_NotInOperatorEmptySlice(t *testing.T) {
 	converter := newFilterConverter()
 
 	tests := []struct {
-		name  string
-		value any
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
 	}{
 		{"empty []string", []string{}},
 		{"empty []int", []int{}},
@@ -807,6 +824,7 @@ func TestFilterConverter_NotInOperatorEmptySlice(t *testing.T) {
 			filter, err := converter.Convert(cond)
 			require.NoError(t, err)
 			// NotIn with empty slice should return nil (no filter needed)
+			// 排除空集合时无须过滤，应返回 nil。
 			assert.Nil(t, filter, "NotIn with empty slice should return nil")
 		})
 	}

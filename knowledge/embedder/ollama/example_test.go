@@ -10,6 +10,7 @@ import (
 )
 
 // ExampleNew demonstrates how to create a new Ollama embedder with default settings.
+// 演示按默认配置创建 Ollama 嵌入器。
 func ExampleNew() {
 	embedder := ollama.New()
 	fmt.Printf("Created embedder with model: %d dimensions\n", embedder.GetDimensions())
@@ -17,6 +18,7 @@ func ExampleNew() {
 }
 
 // ExampleNew_customOptions demonstrates how to create an Ollama embedder with custom options.
+// 演示用自定义选项创建 Ollama 嵌入器。
 func ExampleNew_customOptions() {
 	embedder := ollama.New(
 		ollama.WithModel("llama3.2:latest"),
@@ -32,6 +34,7 @@ func ExampleNew_customOptions() {
 }
 
 // ExampleEmbedder_GetEmbedding demonstrates how to get an embedding for a given text.
+// 演示为指定文本获取向量。
 func ExampleEmbedder_GetEmbedding() {
 	embedder := ollama.New()
 	embedding, err := embedder.GetEmbedding(context.Background(), "Why is the sky blue?")
@@ -44,6 +47,7 @@ func ExampleEmbedder_GetEmbedding() {
 }
 
 // ExampleEmbedder_GetEmbedding_withUseEmbeddings demonstrates how to get an embedding for a given text with useEmbeddings(/api/embeddings).
+// 演示通过 /api/embeddings 获取文本向量。
 func ExampleEmbedder_GetEmbedding_withUseEmbeddings() {
 	embedder := ollama.New(ollama.WithUseEmbeddings())
 	embedding, err := embedder.GetEmbedding(context.Background(), "Why is the sky blue?")
@@ -56,6 +60,7 @@ func ExampleEmbedder_GetEmbedding_withUseEmbeddings() {
 }
 
 // ExampleEmbedder_GetEmbeddingWithUsage demonstrates how to get an embedding for a given text with usage information.
+// 演示为指定文本获取向量和用量信息。
 func ExampleEmbedder_GetEmbeddingWithUsage() {
 	embedder := ollama.New()
 	embedding, usage, err := embedder.GetEmbeddingWithUsage(context.Background(), "Why is the sky blue?")
@@ -73,9 +78,11 @@ func ExampleEmbedder_GetEmbeddingWithUsage() {
 }
 
 // ExampleEmbedder_batchProcessing demonstrates processing multiple texts.
+// 演示处理多条文本。
 func ExampleEmbedder_batchProcessing() {
 	embedder := ollama.New()
 	// Process multiple texts.
+	// 处理多条文本。
 	texts := []string{
 		"Machine learning is a subset of artificial intelligence.",
 		"Deep learning uses neural networks with multiple layers.",
@@ -98,11 +105,12 @@ func ExampleEmbedder_batchProcessing() {
 }
 
 // ExampleEmbedder_differentModels demonstrates using different embedding models.
+// 演示使用不同的嵌入模型。
 func ExampleEmbedder_differentModels() {
 	models := []struct {
-		name       string
-		model      string
-		dimensions int
+		name       string `desc:"测试用例名称"`
+		model      string `desc:"模型"`
+		dimensions int    `desc:"向量维数"`
 	}{
 		{"Small model", "llama3.2:latest", 1536},
 		{"Large model", "gpt-oss:20b", 3072},

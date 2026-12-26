@@ -1,4 +1,5 @@
 // Package chunking provides document chunking strategies and utilities.
+// chunking 包提供文档分块策略和辅助工具。
 package chunking
 
 import (
@@ -17,15 +18,18 @@ import (
 
 // JSONChunking implements a chunking strategy optimized for JSON documents.
 // JSON text inputs retain their numeric literals without float64 conversion.
+// 针对 JSON 文档分块，文本输入中的数字保留原始写法，不转换为 float64。
 type JSONChunking struct {
-	maxChunkSize int
-	minChunkSize int
+	maxChunkSize int `desc:"最大分块大小"`
+	minChunkSize int `desc:"最小分块大小"`
 }
 
 // JSONOption represents a functional option for configuring JSONChunking.
+// 配置 JSON 分块策略的函数式选项。
 type JSONOption func(*JSONChunking)
 
 // WithJSONChunkSize sets the maximum serialized size of each chunk in bytes.
+// 以字节为单位设置每块序列化后的大小上限。
 func WithJSONChunkSize(size int) JSONOption {
 	const minChunkSize = 50
 	const margin = 200
@@ -36,6 +40,7 @@ func WithJSONChunkSize(size int) JSONOption {
 }
 
 // WithJSONMinChunkSize sets the minimum serialized size of each chunk in bytes.
+// 以字节为单位设置每块序列化后的大小下限。
 func WithJSONMinChunkSize(size int) JSONOption {
 	return func(j *JSONChunking) {
 		j.minChunkSize = size
@@ -43,6 +48,7 @@ func WithJSONMinChunkSize(size int) JSONOption {
 }
 
 // NewJSONChunking creates a new JSON chunking strategy with the given options.
+// 按给定选项创建 JSON 分块策略。
 func NewJSONChunking(opts ...JSONOption) *JSONChunking {
 	j := &JSONChunking{
 		maxChunkSize: 2000,
@@ -55,27 +61,33 @@ func NewJSONChunking(opts ...JSONOption) *JSONChunking {
 }
 
 // Chunk splits a JSON document into smaller chunks while preserving structure.
+// 在保留结构的前提下拆分 JSON 文档。
 func (j *JSONChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
 	// Parse JSON content.
+	// 解析 JSON 内容。
 	var jsonData any
 	if err := ijson.Unmarshal([]byte(doc.Content), &jsonData); err != nil {
 		return nil, fmt.Errorf("failed to parse JSON: %w", err)
 	}
 
 	// Convert to map for processing.
+	// 转为映射以便处理。
 	dataMap, ok := jsonData.(map[string]any)
 	if !ok {
 		// If not a map, wrap it in a map for processing.
+		// 根值不是映射时，在外层包装一层映射。
 		dataMap = map[string]any{"content": jsonData}
 	}
 
 	// Split JSON into chunks.
+	// 将 JSON 拆分为多个块。
 	chunks, err := j.splitJSON(dataMap, false)
 	if err != nil {
 		return nil, err
 	}
 
 	// Convert chunks to documents.
+	// 将分块转换为文档。
 	var documents []*document.Document
 	for i, chunk := range chunks {
 		chunkJSON, err := marshalOrderedJSON(chunk)
@@ -92,6 +104,7 @@ func (j *JSONChunking) Chunk(doc *document.Document) ([]*document.Document, erro
 }
 
 // splitJSON recursively splits JSON data into chunks while preserving hierarchy.
+// 递归拆分 JSON 数据并保留层次结构。
 func (j *JSONChunking) splitJSON(
 	data map[string]any,
 	convertLists bool,
@@ -101,6 +114,7 @@ func (j *JSONChunking) splitJSON(
 	}
 
 	// Preprocess data if convertLists is true.
+	// 启用 convertLists 时先预处理数据。
 	if convertLists {
 		processed := j.listToDictPreprocessing(data)
 		if processedMap, ok := processed.(map[string]any); ok {
@@ -109,12 +123,14 @@ func (j *JSONChunking) splitJSON(
 	}
 
 	// Split the JSON data.
+	// 拆分 JSON 数据。
 	chunks, err := j.jsonSplit(data, nil, []map[string]any{{}})
 	if err != nil {
 		return nil, err
 	}
 
 	// Remove empty chunks.
+	// 移除空块。
 	if len(chunks) > 0 && len(chunks[len(chunks)-1]) == 0 {
 		chunks = chunks[:len(chunks)-1]
 	}
@@ -123,6 +139,7 @@ func (j *JSONChunking) splitJSON(
 }
 
 // jsonSplit recursively splits JSON into maximum size dictionaries while preserving structure.
+// 按大小上限递归拆分 JSON 对象并保留其结构。
 func (j *JSONChunking) jsonSplit(
 	data map[string]any,
 	currentPath []string,
@@ -429,6 +446,7 @@ func cloneJSONValue(value any) any {
 }
 
 // jsonSize calculates the size of the serialized JSON object.
+// 计算 JSON 对象序列化后的大小。
 func (j *JSONChunking) jsonSize(data map[string]any) int {
 	jsonBytes, err := marshalOrderedJSON(data)
 	if err != nil {
@@ -438,6 +456,7 @@ func (j *JSONChunking) jsonSize(data map[string]any) int {
 }
 
 // setNestedDict sets a value in a nested dictionary based on the given path.
+// 按给定路径在嵌套映射中赋值。
 func (j *JSONChunking) setNestedDict(d map[string]any, path []string, value any) {
 	current := d
 	for _, key := range path[:len(path)-1] {
@@ -446,6 +465,7 @@ func (j *JSONChunking) setNestedDict(d map[string]any, path []string, value any)
 				current = nestedMap
 			} else {
 				// Create new map if key exists but is not a map.
+				// 键已存在但值不是映射时，新建映射。
 				newMap := map[string]any{}
 				current[key] = newMap
 				current = newMap
@@ -460,10 +480,12 @@ func (j *JSONChunking) setNestedDict(d map[string]any, path []string, value any)
 }
 
 // listToDictPreprocessing converts lists to dictionaries for better chunking.
+// 预先将列表转为映射以便分块。
 func (j *JSONChunking) listToDictPreprocessing(data any) any {
 	switch v := data.(type) {
 	case map[string]any:
 		// Process each key-value pair in the dictionary.
+		// 逐一处理映射中的键值对。
 		result := make(map[string]any)
 		for k, val := range v {
 			result[k] = j.listToDictPreprocessing(val)
@@ -471,6 +493,7 @@ func (j *JSONChunking) listToDictPreprocessing(data any) any {
 		return result
 	case []any:
 		// Convert the list to a dictionary with index-based keys.
+		// 将列表转为以索引为键的映射。
 		result := make(map[string]any)
 		for i, item := range v {
 			result[strconv.Itoa(i)] = j.listToDictPreprocessing(item)
@@ -478,11 +501,13 @@ func (j *JSONChunking) listToDictPreprocessing(data any) any {
 		return result
 	default:
 		// Base case: the item is neither a dict nor a list, so return it unchanged.
+		// 递归终止条件：既非映射也非列表的值原样返回。
 		return data
 	}
 }
 
 // arrayToMap converts an array to a map with index-based keys.
+// 将数组转成以索引为键的映射。
 func (j *JSONChunking) arrayToMap(arr []any) map[string]any {
 	result := make(map[string]any)
 	for i, item := range arr {
@@ -492,6 +517,7 @@ func (j *JSONChunking) arrayToMap(arr []any) map[string]any {
 }
 
 // SplitJSON splits JSON data into chunks and returns them as strings.
+// 拆分 JSON 数据并以字符串形式返回各块。
 func (j *JSONChunking) SplitJSON(data map[string]any, convertLists bool) ([]string, error) {
 	if _, err := json.Marshal(data); err != nil {
 		return nil, fmt.Errorf("invalid JSON data: %w", err)
@@ -514,6 +540,7 @@ func (j *JSONChunking) SplitJSON(data map[string]any, convertLists bool) ([]stri
 }
 
 // SplitJSONString splits a JSON string into chunks.
+// 拆分 JSON 字符串。
 func (j *JSONChunking) SplitJSONString(jsonStr string, convertLists bool) ([]string, error) {
 	var data map[string]any
 	if err := ijson.Unmarshal([]byte(jsonStr), &data); err != nil {
@@ -524,11 +551,13 @@ func (j *JSONChunking) SplitJSONString(jsonStr string, convertLists bool) ([]str
 }
 
 // Name returns the name of this chunking strategy.
+// 返回分块策略名称。
 func (j *JSONChunking) Name() string {
 	return "JSONChunking"
 }
 
 // String returns a string representation of the JSON chunking strategy.
+// 返回 JSON 分块策略的字符串表示。
 func (j *JSONChunking) String() string {
 	return fmt.Sprintf("JSONChunking(maxChunkSize=%d, minChunkSize=%d)",
 		j.maxChunkSize, j.minChunkSize)

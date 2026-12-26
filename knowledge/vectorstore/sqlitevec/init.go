@@ -11,19 +11,23 @@ const (
 )
 
 // initDB checks sqlite-vec availability and creates the schema.
+// 检查 sqlite-vec 是否可用并创建数据库结构。
 func (s *Store) initDB(ctx context.Context) error {
 	// Check that sqlite-vec extension is available.
+	// 检查 sqlite-vec 扩展是否可用。
 	if _, err := s.db.ExecContext(ctx, sqlCheckVecVersion); err != nil {
 		return fmt.Errorf("sqlite-vec is not available: %w", err)
 	}
 
 	// Create the main vec0 table.
+	// 创建 vec0 主表。
 	vecSQL := s.buildCreateVecTableSQL()
 	if _, err := s.db.ExecContext(ctx, vecSQL); err != nil {
 		return fmt.Errorf("create vec0 table %s: %w", s.opts.tableName, err)
 	}
 
 	// Create the metadata index table and its indices.
+	// 创建元数据索引表及其索引。
 	metaStatements := s.buildCreateMetadataTableSQL()
 	for _, stmt := range metaStatements {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
@@ -36,6 +40,7 @@ func (s *Store) initDB(ctx context.Context) error {
 
 // buildCreateVecTableSQL returns the CREATE VIRTUAL TABLE statement for the
 // vec0 main table.
+// 返回创建 vec0 主虚拟表的语句。
 func (s *Store) buildCreateVecTableSQL() string {
 	sql := `CREATE VIRTUAL TABLE IF NOT EXISTS {{VEC_TABLE_NAME}} USING vec0(
   id text primary key,
@@ -53,6 +58,7 @@ func (s *Store) buildCreateVecTableSQL() string {
 
 // buildCreateMetadataTableSQL returns the SQL statements for creating the
 // metadata index table and its indices.
+// 返回创建元数据索引表及相关索引的语句。
 func (s *Store) buildCreateMetadataTableSQL() []string {
 	metaTable := s.opts.metadataTableName
 

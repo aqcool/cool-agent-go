@@ -17,14 +17,15 @@ import (
 )
 
 // TestVectorStore_Add tests the Add method with various scenarios
+// 测试多种场景下的添加操作。
 func TestVectorStore_Add(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		vector    []float64          `desc:"向量数据"`
+		setupMock func(*mockClient)  `desc:"设置模拟行为的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_add_document",
@@ -63,7 +64,9 @@ func TestVectorStore_Add(t *testing.T) {
 				ID:      "test_003",
 				Content: "Test content",
 			},
-			vector:    []float64{1.0, 0.5}, // Only 2 dimensions, expected 3
+			// Only 2 dimensions, expected 3
+			// 只有两维，预期三维。
+			vector:    []float64{1.0, 0.5},
 			setupMock: func(m *mockClient) {},
 			wantErr:   true,
 			errMsg:    "dimension mismatch",
@@ -107,6 +110,7 @@ func TestVectorStore_Add(t *testing.T) {
 				assert.Equal(t, 1, mockClient.GetDocumentCount())
 
 				// Verify stored document
+				// 验证已存储的文档。
 				storedDoc, ok := mockClient.GetDocument(tt.doc.ID)
 				assert.True(t, ok)
 				assert.Equal(t, tt.doc.ID, storedDoc.Id)
@@ -116,19 +120,21 @@ func TestVectorStore_Add(t *testing.T) {
 }
 
 // TestVectorStore_Get tests the Get method
+// 测试读取操作。
 func TestVectorStore_Get(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string            `desc:"测试用例名称"`
+		docID     string            `desc:"文档标识"`
+		setupMock func(*mockClient) `desc:"设置模拟行为的函数"`
+		wantErr   bool              `desc:"是否预期出错"`
+		errMsg    string            `desc:"错误消息"`
 	}{
 		{
 			name:  "success_get_existing_document",
 			docID: "test_001",
 			setupMock: func(m *mockClient) {
 				// Pre-populate with a document
+				// 预先填入一篇文档。
 				doc := &document.Document{
 					ID:       "test_001",
 					Name:     "Test Doc",
@@ -200,14 +206,15 @@ func TestVectorStore_Get(t *testing.T) {
 }
 
 // TestVectorStore_Update tests the Update method
+// 测试更新操作。
 func TestVectorStore_Update(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		vector    []float64          `desc:"向量数据"`
+		setupMock func(*mockClient)  `desc:"设置模拟行为的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_update_document",
@@ -220,6 +227,7 @@ func TestVectorStore_Update(t *testing.T) {
 			vector: []float64{0.9, 0.6, 0.3},
 			setupMock: func(m *mockClient) {
 				// Pre-add the document
+				// 预先添加该文档。
 				doc := &document.Document{
 					ID:      "test_001",
 					Name:    "Original Name",
@@ -255,6 +263,7 @@ func TestVectorStore_Update(t *testing.T) {
 			vector: []float64{1.0, 0.5, 0.2},
 			setupMock: func(m *mockClient) {
 				// Pre-add the document
+				// 预先添加该文档。
 				vs := newVectorStoreWithMockClient(m,
 					WithDatabase("test_db"),
 					WithCollection("test_collection"),
@@ -266,6 +275,7 @@ func TestVectorStore_Update(t *testing.T) {
 				}
 				_ = vs.Add(context.Background(), doc, []float64{1.0, 0.5, 0.2})
 				// Set update error after adding
+				// 添加后设置更新错误。
 				m.SetUpdateError(errors.New("update failed"))
 			},
 			wantErr: true,
@@ -294,6 +304,7 @@ func TestVectorStore_Update(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 				// Update uses Upsert internally
+				// 更新内部使用插入或替换操作。
 				assert.Greater(t, mockClient.GetUpsertCalls(), 0)
 			}
 		})
@@ -301,19 +312,21 @@ func TestVectorStore_Update(t *testing.T) {
 }
 
 // TestVectorStore_Delete tests the Delete method
+// 测试删除操作。
 func TestVectorStore_Delete(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string            `desc:"测试用例名称"`
+		docID     string            `desc:"文档标识"`
+		setupMock func(*mockClient) `desc:"设置模拟行为的函数"`
+		wantErr   bool              `desc:"是否预期出错"`
+		errMsg    string            `desc:"错误消息"`
 	}{
 		{
 			name:  "success_delete_existing_document",
 			docID: "test_001",
 			setupMock: func(m *mockClient) {
 				// Pre-add a document
+				// 预先添加一篇文档。
 				doc := &document.Document{
 					ID:      "test_001",
 					Content: "Test content",
@@ -369,6 +382,7 @@ func TestVectorStore_Delete(t *testing.T) {
 				require.NoError(t, err)
 				assert.Equal(t, 1, mockClient.GetDeleteCalls())
 				// Verify document was deleted
+				// 验证文档已被删除。
 				if initialCount > 0 {
 					assert.Equal(t, initialCount-1, mockClient.GetDocumentCount())
 				}
@@ -378,6 +392,7 @@ func TestVectorStore_Delete(t *testing.T) {
 }
 
 // TestVectorStore_AddMultipleDocuments tests adding multiple documents
+// 测试添加多篇文档。
 func TestVectorStore_AddMultipleDocuments(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -388,8 +403,8 @@ func TestVectorStore_AddMultipleDocuments(t *testing.T) {
 
 	ctx := context.Background()
 	docs := []struct {
-		doc    *document.Document
-		vector []float64
+		doc    *document.Document `desc:"文档"`
+		vector []float64          `desc:"向量数据"`
 	}{
 		{
 			doc: &document.Document{
@@ -421,16 +436,19 @@ func TestVectorStore_AddMultipleDocuments(t *testing.T) {
 	}
 
 	// Add all documents
+	// 添加所有文档。
 	for _, d := range docs {
 		err := vs.Add(ctx, d.doc, d.vector)
 		require.NoError(t, err)
 	}
 
 	// Verify all documents were added
+	// 验证所有文档均已添加。
 	assert.Equal(t, 3, mockClient.GetDocumentCount())
 	assert.Equal(t, 3, mockClient.GetUpsertCalls())
 
 	// Verify each document can be retrieved
+	// 验证每篇文档都能被读取。
 	for _, d := range docs {
 		retrievedDoc, retrievedVector, err := vs.Get(ctx, d.doc.ID)
 		require.NoError(t, err)
@@ -441,6 +459,7 @@ func TestVectorStore_AddMultipleDocuments(t *testing.T) {
 }
 
 // TestVectorStore_UpdateNonExistentDocument tests updating a document that doesn't exist
+// 测试更新不存在的文档。
 func TestVectorStore_UpdateNonExistentDocument(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -458,15 +477,18 @@ func TestVectorStore_UpdateNonExistentDocument(t *testing.T) {
 
 	// Update should fail for non-existent document
 	// Real implementation requires document to exist
+	// 实际实现要求文档已存在，因此更新不存在的文档应失败。
 	err := vs.Update(context.Background(), doc, vector)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not found document")
 
 	// Verify no document was created
+	// 验证没有创建文档。
 	assert.Equal(t, 0, mockClient.GetDocumentCount())
 }
 
 // TestVectorStore_ConcurrentOperations tests concurrent add/get/delete operations
+// 测试并发添加、读取和删除。
 func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -482,6 +504,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	errChan := make(chan error, numGoroutines)
 
 	// Concurrent adds
+	// 并发添加。
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
 		go func(idx int) {
@@ -498,19 +521,23 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	}
 
 	// Wait for all goroutines
+	// 等待所有协程结束。
 	wg.Wait()
 	close(errChan)
 
 	// Check for errors
+	// 检查错误。
 	for err := range errChan {
 		t.Errorf("concurrent operation failed: %v", err)
 	}
 
 	// Verify all operations completed successfully
+	// 验证所有操作成功完成。
 	assert.Equal(t, numGoroutines, mockClient.GetUpsertCalls())
 	assert.Equal(t, numGoroutines, mockClient.GetDocumentCount())
 
 	// Verify each document exists
+	// 逐篇验证文档存在。
 	for i := 0; i < numGoroutines; i++ {
 		docID := fmt.Sprintf("doc_%d", i)
 		_, ok := mockClient.GetDocument(docID)
@@ -519,10 +546,11 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 }
 
 // TestVectorStore_MetadataHandling tests various metadata scenarios
+// 测试各种元数据处理场景。
 func TestVectorStore_MetadataHandling(t *testing.T) {
 	tests := []struct {
-		name     string
-		metadata map[string]any
+		name     string         `desc:"测试用例名称"`
+		metadata map[string]any `desc:"元数据"`
 	}{
 		{
 			name: "simple_metadata",
@@ -569,6 +597,7 @@ func TestVectorStore_MetadataHandling(t *testing.T) {
 			require.NoError(t, err)
 
 			// Verify document was stored
+			// 验证文档已存储。
 			storedDoc, ok := mockClient.GetDocument(doc.ID)
 			assert.True(t, ok)
 			assert.Equal(t, doc.ID, storedDoc.Id)
@@ -577,20 +606,23 @@ func TestVectorStore_MetadataHandling(t *testing.T) {
 }
 
 // TestVectorStore_Add_EdgeCases tests edge cases for Add method
+// 测试添加操作的边界情况。
 func TestVectorStore_Add_EdgeCases(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		vector    []float64          `desc:"向量数据"`
+		setupMock func(*mockClient)  `desc:"设置模拟行为的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "very_long_content",
 			doc: &document.Document{
-				ID:      "long_doc",
-				Content: string(make([]byte, 100000)), // 100KB content
+				ID: "long_doc",
+				// 100KB content
+				// 大小为 100 KB 的内容。
+				Content: string(make([]byte, 100000)),
 			},
 			vector:    []float64{1.0, 0.5, 0.2},
 			setupMock: func(m *mockClient) {},
@@ -635,6 +667,7 @@ func TestVectorStore_Add_EdgeCases(t *testing.T) {
 			vector: []float64{1.0, 0.5, 0.2},
 			setupMock: func(m *mockClient) {
 				// Pre-add document with same ID
+				// 预先添加相同标识的文档。
 				vs := newVectorStoreWithMockClient(m,
 					WithDatabase("test_db"),
 					WithCollection("test_collection"),
@@ -646,7 +679,9 @@ func TestVectorStore_Add_EdgeCases(t *testing.T) {
 				}
 				_ = vs.Add(context.Background(), doc, []float64{0.8, 0.6, 0.3})
 			},
-			wantErr: false, // Upsert should replace
+			// Upsert should replace
+			// 写入应替换原文档。
+			wantErr: false,
 		},
 	}
 
@@ -676,6 +711,7 @@ func TestVectorStore_Add_EdgeCases(t *testing.T) {
 }
 
 // TestVectorStore_Get_ByBatch tests batch getting documents
+// 测试批量读取文档。
 func TestVectorStore_Get_ByBatch(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -687,6 +723,7 @@ func TestVectorStore_Get_ByBatch(t *testing.T) {
 	ctx := context.Background()
 
 	// Add multiple documents
+	// 添加多篇文档。
 	numDocs := 10
 	for i := 0; i < numDocs; i++ {
 		doc := &document.Document{
@@ -699,6 +736,7 @@ func TestVectorStore_Get_ByBatch(t *testing.T) {
 	}
 
 	// Get each document
+	// 逐篇获取文档。
 	for i := 0; i < numDocs; i++ {
 		docID := fmt.Sprintf("batch_doc_%d", i)
 		doc, vector, err := vs.Get(ctx, docID)
@@ -710,6 +748,7 @@ func TestVectorStore_Get_ByBatch(t *testing.T) {
 }
 
 // TestVectorStore_Update_PartialFields tests partial field updates
+// 测试局部字段更新。
 func TestVectorStore_Update_PartialFields(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -721,6 +760,7 @@ func TestVectorStore_Update_PartialFields(t *testing.T) {
 	ctx := context.Background()
 
 	// Add initial document
+	// 添加初始文档。
 	originalDoc := &document.Document{
 		ID:       "update_test",
 		Name:     "Original Name",
@@ -731,9 +771,9 @@ func TestVectorStore_Update_PartialFields(t *testing.T) {
 	require.NoError(t, err)
 
 	tests := []struct {
-		name   string
-		update *document.Document
-		vector []float64
+		name   string             `desc:"测试用例名称"`
+		update *document.Document `desc:"更新内容"`
+		vector []float64          `desc:"向量数据"`
 	}{
 		{
 			name: "update_name_only",
@@ -780,6 +820,7 @@ func TestVectorStore_Update_PartialFields(t *testing.T) {
 }
 
 // TestVectorStore_Delete_Multiple tests deleting multiple documents
+// 测试删除多个文档。
 func TestVectorStore_Delete_Multiple(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -791,6 +832,7 @@ func TestVectorStore_Delete_Multiple(t *testing.T) {
 	ctx := context.Background()
 
 	// Add multiple documents
+	// 添加多篇文档。
 	numDocs := 5
 	for i := 0; i < numDocs; i++ {
 		doc := &document.Document{
@@ -806,21 +848,25 @@ func TestVectorStore_Delete_Multiple(t *testing.T) {
 	assert.Equal(t, numDocs, initialCount)
 
 	// Delete documents one by one
+	// 逐篇删除文档。
 	for i := 0; i < numDocs; i++ {
 		docID := fmt.Sprintf("delete_test_%d", i)
 		err := vs.Delete(ctx, docID)
 		require.NoError(t, err)
 
 		// Verify document is deleted
+		// 验证文档已删除。
 		_, ok := mockClient.GetDocument(docID)
 		assert.False(t, ok, "document %s should be deleted", docID)
 	}
 
 	// Verify all documents are deleted
+	// 验证所有文档都已删除。
 	assert.Equal(t, 0, mockClient.GetDocumentCount())
 }
 
 // TestVectorStore_ConcurrentReadWrite tests concurrent read and write operations
+// 测试并发读写。
 func TestVectorStore_ConcurrentReadWrite(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -835,6 +881,7 @@ func TestVectorStore_ConcurrentReadWrite(t *testing.T) {
 	var wg sync.WaitGroup
 
 	// Concurrent writes
+	// 并发写入。
 	for i := 0; i < numOperations; i++ {
 		wg.Add(1)
 		go func(idx int) {
@@ -849,12 +896,14 @@ func TestVectorStore_ConcurrentReadWrite(t *testing.T) {
 	}
 
 	// Concurrent reads (reading existing documents)
+	// 并发读取已有文档。
 	for i := 0; i < numOperations/2; i++ {
 		wg.Add(1)
 		go func(idx int) {
 			defer wg.Done()
 			docID := fmt.Sprintf("concurrent_doc_%d", idx)
 			// Try to get the document (might not exist yet)
+			// 尝试读取可能尚未创建的文档。
 			_, _, _ = vs.Get(ctx, docID)
 		}(i)
 	}
@@ -862,10 +911,12 @@ func TestVectorStore_ConcurrentReadWrite(t *testing.T) {
 	wg.Wait()
 
 	// Verify all writes completed
+	// 验证全部写入已完成。
 	assert.GreaterOrEqual(t, mockClient.GetDocumentCount(), 1)
 }
 
 // TestVectorStore_ContextTimeout tests operations with context timeout
+// 测试上下文超时的操作。
 func TestVectorStore_ContextTimeout(t *testing.T) {
 	mockClient := newMockClient()
 	vs := newVectorStoreWithMockClient(mockClient,
@@ -875,10 +926,12 @@ func TestVectorStore_ContextTimeout(t *testing.T) {
 	)
 
 	// Create a context with very short timeout
+	// 创建超时时间很短的上下文。
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Nanosecond)
 	defer cancel()
 
 	// Wait for context to expire
+	// 等待上下文超时。
 	time.Sleep(10 * time.Millisecond)
 
 	doc := &document.Document{
@@ -889,23 +942,28 @@ func TestVectorStore_ContextTimeout(t *testing.T) {
 
 	// Note: Mock doesn't check context timeout
 	// Real implementation should return context.DeadlineExceeded
+	// 模拟实现不检查超时，实际实现应返回超过截止时间的错误。
 	err := vs.Add(ctx, doc, vector)
-	_ = err // Mock doesn't handle timeout
+	// Mock doesn't handle timeout
+	// 模拟实现不处理超时。
+	_ = err
 }
 
 // TestVectorStore_Count tests the Count method with various scenarios
+// 测试多种场景下的计数操作。
 func TestVectorStore_Count(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient, *VectorStore)
-		wantCount int
-		wantErr   bool
-		errMsg    string
+		name      string                          `desc:"测试用例名称"`
+		setupMock func(*mockClient, *VectorStore) `desc:"设置模拟行为的函数"`
+		wantCount int                             `desc:"预期计数"`
+		wantErr   bool                            `desc:"是否预期出错"`
+		errMsg    string                          `desc:"错误消息"`
 	}{
 		{
 			name: "count_empty_store",
 			setupMock: func(m *mockClient, vs *VectorStore) {
 				// Empty store
+				// 空存储。
 			},
 			wantCount: 0,
 			wantErr:   false,
@@ -931,9 +989,10 @@ func TestVectorStore_Count(t *testing.T) {
 			setupMock: func(m *mockClient, vs *VectorStore) {
 				ctx := context.Background()
 				// Add documents with metadata
+				// 添加带元数据的文档。
 				docs := []struct {
-					id       string
-					metadata map[string]any
+					id       string         `desc:"标识符"`
+					metadata map[string]any `desc:"元数据"`
 				}{
 					{"doc1", map[string]any{"category": "AI"}},
 					{"doc2", map[string]any{"category": "AI"}},
@@ -948,7 +1007,9 @@ func TestVectorStore_Count(t *testing.T) {
 					_ = vs.Add(ctx, doc, []float64{1.0, 0.5, 0.2})
 				}
 			},
-			wantCount: 3, // Count all regardless of filter in mock
+			// Count all regardless of filter in mock
+			// 模拟实现忽略过滤器，统计全部文档。
+			wantCount: 3,
 			wantErr:   false,
 		},
 	}
@@ -980,14 +1041,15 @@ func TestVectorStore_Count(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter tests the DeleteByFilter method
+// 测试按过滤条件删除。
 func TestVectorStore_DeleteByFilter(t *testing.T) {
 	tests := []struct {
-		name             string
-		setupMock        func(*mockClient, *VectorStore)
-		deleteOpts       func() []vectorstore.DeleteOption
-		wantErr          bool
-		errMsg           string
-		validateAfterDel func(*testing.T, *mockClient, *VectorStore)
+		name             string                                      `desc:"测试用例名称"`
+		setupMock        func(*mockClient, *VectorStore)             `desc:"设置模拟行为的函数"`
+		deleteOpts       func() []vectorstore.DeleteOption           `desc:"删除选项"`
+		wantErr          bool                                        `desc:"是否预期出错"`
+		errMsg           string                                      `desc:"错误消息"`
+		validateAfterDel func(*testing.T, *mockClient, *VectorStore) `desc:"删除后的验证函数"`
 	}{
 		{
 			name: "delete_by_document_ids",
@@ -1009,6 +1071,7 @@ func TestVectorStore_DeleteByFilter(t *testing.T) {
 			wantErr: false,
 			validateAfterDel: func(t *testing.T, m *mockClient, vs *VectorStore) {
 				// Verify count decreased
+				// 验证数量减少。
 				count, _ := vs.Count(context.Background())
 				assert.Equal(t, 3, count)
 			},
@@ -1060,14 +1123,15 @@ func TestVectorStore_DeleteByFilter(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata tests the GetMetadata method
+// 测试获取元数据。
 func TestVectorStore_GetMetadata(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient, *VectorStore)
-		getOpts   func() []vectorstore.GetMetadataOption
-		wantCount int
-		wantErr   bool
-		errMsg    string
+		name      string                                 `desc:"测试用例名称"`
+		setupMock func(*mockClient, *VectorStore)        `desc:"设置模拟行为的函数"`
+		getOpts   func() []vectorstore.GetMetadataOption `desc:"读取选项"`
+		wantCount int                                    `desc:"预期计数"`
+		wantErr   bool                                   `desc:"是否预期出错"`
+		errMsg    string                                 `desc:"错误消息"`
 	}{
 		{
 			name: "get_all_metadata",
@@ -1139,6 +1203,7 @@ func TestVectorStore_GetMetadata(t *testing.T) {
 			name: "get_empty_metadata",
 			setupMock: func(m *mockClient, vs *VectorStore) {
 				// No documents added
+				// 未添加文档。
 			},
 			getOpts: func() []vectorstore.GetMetadataOption {
 				return []vectorstore.GetMetadataOption{
@@ -1178,11 +1243,12 @@ func TestVectorStore_GetMetadata(t *testing.T) {
 }
 
 // TestVectorStore_Close tests the Close method
+// 测试关闭操作。
 func TestVectorStore_Close(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient)
-		wantErr   bool
+		name      string            `desc:"测试用例名称"`
+		setupMock func(*mockClient) `desc:"设置模拟行为的函数"`
+		wantErr   bool              `desc:"是否预期出错"`
 	}{
 		{
 			name:      "close_empty_store",
@@ -1193,6 +1259,7 @@ func TestVectorStore_Close(t *testing.T) {
 			name: "close_with_documents",
 			setupMock: func(m *mockClient) {
 				// Just setup mock client, vs will be created in test
+				// 这里只设置模拟客户端，向量存储在测试中创建。
 			},
 			wantErr: false,
 		},
@@ -1223,6 +1290,7 @@ func TestVectorStore_Close(t *testing.T) {
 			}
 
 			// Close again to test idempotency
+			// 再次关闭以测试幂等性。
 			err = vs.Close()
 			require.NoError(t, err)
 		})
@@ -1230,11 +1298,12 @@ func TestVectorStore_Close(t *testing.T) {
 }
 
 // TestCovertToVector32 tests the covertToVector32 helper function
+// 测试向量转为单精度的辅助函数。
 func TestCovertToVector32(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    []float64
-		expected []float32
+		name     string    `desc:"测试用例名称"`
+		input    []float64 `desc:"输入数据"`
+		expected []float32 `desc:"预期结果"`
 	}{
 		{
 			name:     "normal_conversion",
@@ -1267,15 +1336,16 @@ func TestCovertToVector32(t *testing.T) {
 }
 
 // TestTcVectorConverter tests the condition converter
+// 测试条件转换器。
 func TestTcVectorConverter(t *testing.T) {
 	converter := &tcVectorConverter{}
 
 	tests := []struct {
-		name      string
-		condition *searchfilter.UniversalFilterCondition
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *tcvectordb.Filter)
+		name      string                                 `desc:"测试用例名称"`
+		condition *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr   bool                                   `desc:"是否预期出错"`
+		errMsg    string                                 `desc:"错误消息"`
+		validate  func(*testing.T, *tcvectordb.Filter)   `desc:"校验函数"`
 	}{
 		{
 			name:      "nil_condition",
@@ -1390,7 +1460,9 @@ func TestTcVectorConverter(t *testing.T) {
 		{
 			name: "unsupported_operator",
 			condition: &searchfilter.UniversalFilterCondition{
-				Operator: "unsupported_op", // Invalid operator
+				// Invalid operator
+				// 运算符无效。
+				Operator: "unsupported_op",
 				Field:    "field",
 				Value:    "value",
 			},
@@ -1419,6 +1491,7 @@ func TestTcVectorConverter(t *testing.T) {
 }
 
 // TestGetMaxResult tests the getMaxResult helper method
+// 测试获取最大结果数的辅助方法。
 func TestGetMaxResult(t *testing.T) {
 	vs := &VectorStore{
 		option: options{
@@ -1427,9 +1500,9 @@ func TestGetMaxResult(t *testing.T) {
 	}
 
 	tests := []struct {
-		name     string
-		input    int
-		expected int
+		name     string `desc:"测试用例名称"`
+		input    int    `desc:"输入数据"`
+		expected int    `desc:"预期结果"`
 	}{
 		{"zero_uses_default", 0, 10},
 		{"negative_uses_default", -1, 10},
@@ -1446,6 +1519,7 @@ func TestGetMaxResult(t *testing.T) {
 }
 
 // TestDocBuilder tests the document builder function
+// 测试文档构建函数。
 func TestDocBuilder(t *testing.T) {
 	vs := &VectorStore{
 		option: options{
@@ -1458,9 +1532,9 @@ func TestDocBuilder(t *testing.T) {
 	}
 
 	tests := []struct {
-		name     string
-		tcDoc    tcvectordb.Document
-		validate func(*testing.T, *document.Document, []float64, error)
+		name     string                                                 `desc:"测试用例名称"`
+		tcDoc    tcvectordb.Document                                    `desc:"向量数据库文档"`
+		validate func(*testing.T, *document.Document, []float64, error) `desc:"校验函数"`
 	}{
 		{
 			name: "full_document",

@@ -4,9 +4,9 @@ import "testing"
 
 func TestParseConcurrency(t *testing.T) {
 	tests := []struct {
-		name string
-		opts []ParseOption
-		want int
+		name string        `desc:"测试用例名称"`
+		opts []ParseOption `desc:"配置选项"`
+		want int           `desc:"预期结果"`
 	}{
 		{
 			name: "no options returns zero",
@@ -40,10 +40,10 @@ func (stubParser) ParseDirectory(string, ...ParseOption) (*Result, error) { retu
 
 func TestDirectoryParserRegistry(t *testing.T) {
 	tests := []struct {
-		name     string
-		register bool
-		fileType string
-		wantOK   bool
+		name     string `desc:"测试用例名称"`
+		register bool   `desc:"注册函数"`
+		fileType string `desc:"文件类型"`
+		wantOK   bool   `desc:"预期是否成功"`
 	}{
 		{
 			name:     "unregistered type returns false",

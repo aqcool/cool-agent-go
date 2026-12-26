@@ -10,6 +10,7 @@ import (
 )
 
 // ExampleNew demonstrates how to create a new OpenAI embedder with default settings.
+// 演示按默认配置创建 OpenAI 嵌入器。
 func ExampleNew() {
 	embedder := openai.New()
 	fmt.Printf("Created embedder with model: %d dimensions", embedder.GetDimensions())
@@ -17,6 +18,7 @@ func ExampleNew() {
 }
 
 // ExampleNew_customOptions demonstrates how to create an OpenAI embedder with custom options.
+// 演示按自定义配置创建 OpenAI 嵌入器。
 func ExampleNew_customOptions() {
 	embedder := openai.New(
 		openai.WithModel(openai.ModelTextEmbedding3Large),
@@ -31,8 +33,10 @@ func ExampleNew_customOptions() {
 }
 
 // ExampleEmbedder_GetEmbedding demonstrates basic embedding generation.
+// 演示生成嵌入向量的基本步骤。
 func ExampleEmbedder_GetEmbedding() {
 	// Skip this example if no API key is available.
+	// 没有 API 密钥时跳过此示例。
 	apiKey := os.Getenv("OPENAI_API_KEY")
 	if apiKey == "" {
 		fmt.Println("Skipping example: OPENAI_API_KEY not set")
@@ -40,12 +44,14 @@ func ExampleEmbedder_GetEmbedding() {
 	}
 
 	// Create embedder with API key.
+	// 使用 API 密钥创建嵌入器。
 	embedder := openai.New(
 		openai.WithAPIKey(apiKey),
 		openai.WithModel(openai.ModelTextEmbedding3Small),
 	)
 
 	// Generate embedding for some text.
+	// 为示例文本生成向量。
 	ctx := context.Background()
 	text := "The quick brown fox jumps over the lazy dog."
 
@@ -61,6 +67,7 @@ func ExampleEmbedder_GetEmbedding() {
 
 func ExampleEmbedder_getEmbedding() {
 	// Skip this example if no API key is available.
+	// 没有 API 密钥时跳过此示例。
 	apiKey := os.Getenv("OPENAI_API_KEY")
 	if apiKey == "" {
 		fmt.Println("Skipping example: OPENAI_API_KEY not set")
@@ -68,12 +75,14 @@ func ExampleEmbedder_getEmbedding() {
 	}
 
 	// Create embedder.
+	// 创建嵌入器。
 	embedder := openai.New(
 		openai.WithAPIKey(apiKey),
 		openai.WithUser("example-user"),
 	)
 
 	// Generate embedding with usage information.
+	// 生成嵌入向量并取得用量信息。
 	ctx := context.Background()
 	text := "This is a sample text for embedding generation."
 
@@ -90,8 +99,10 @@ func ExampleEmbedder_getEmbedding() {
 }
 
 // ExampleEmbedder_batchProcessing demonstrates processing multiple texts.
+// 演示处理多条文本。
 func ExampleEmbedder_batchProcessing() {
 	// Skip this example if no API key is available.
+	// 没有 API 密钥时跳过此示例。
 	apiKey := os.Getenv("OPENAI_API_KEY")
 	if apiKey == "" {
 		fmt.Println("Skipping example: OPENAI_API_KEY not set")
@@ -99,11 +110,13 @@ func ExampleEmbedder_batchProcessing() {
 	}
 
 	// Create embedder.
+	// 创建嵌入器。
 	embedder := openai.New(
 		openai.WithAPIKey(apiKey),
 	)
 
 	// Process multiple texts.
+	// 处理多条文本。
 	texts := []string{
 		"Machine learning is a subset of artificial intelligence.",
 		"Deep learning uses neural networks with multiple layers.",
@@ -126,15 +139,18 @@ func ExampleEmbedder_batchProcessing() {
 }
 
 // ExampleEmbedder_differentModels demonstrates using different embedding models.
+// 演示使用不同的嵌入模型。
 func ExampleEmbedder_differentModels() {
 	models := []struct {
-		name       string
-		model      string
-		dimensions int
+		name       string `desc:"测试用例名称"`
+		model      string `desc:"模型"`
+		dimensions int    `desc:"向量维数"`
 	}{
 		{"Small model", openai.ModelTextEmbedding3Small, 1536},
 		{"Large model", openai.ModelTextEmbedding3Large, 3072},
-		{"Custom dimensions", openai.ModelTextEmbedding3Small, 512}, // Reduced dimensions
+		// Reduced dimensions
+		// 降低向量维数。
+		{"Custom dimensions", openai.ModelTextEmbedding3Small, 512},
 	}
 
 	for _, m := range models {

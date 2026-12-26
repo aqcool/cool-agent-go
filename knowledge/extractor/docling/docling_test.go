@@ -232,6 +232,7 @@ func TestExtract_ImageExportModeFormField(t *testing.T) {
 		require.NoError(t, err)
 
 		// image_export_mode should be a separate form field, not inside options JSON.
+		// 图像导出模式应作为独立表单字段，不应放入选项 JSON。
 		assert.Equal(t, "placeholder", r.FormValue("image_export_mode"))
 
 		resp := convertDocumentResponse{}
@@ -269,10 +270,10 @@ func TestExtract_ImageExportModeEmbedded(t *testing.T) {
 
 func TestBuildPipelineOptions(t *testing.T) {
 	tests := []struct {
-		name     string
-		ext      *Extractor
-		eopts    *extractor.Options
-		contains []string
+		name     string             `desc:"测试用例名称"`
+		ext      *Extractor         `desc:"文件扩展名"`
+		eopts    *extractor.Options `desc:"提取选项"`
+		contains []string           `desc:"应包含的内容"`
 	}{
 		{
 			name:  "default options",
@@ -315,15 +316,17 @@ func TestBuildPipelineOptions(t *testing.T) {
 }
 
 // Verify that Extractor implements the extractor.Extractor interface at compile time.
+// 在编译期确认实现了内容提取接口。
 var _ extractor.Extractor = (*Extractor)(nil)
 
 // TestDecodeConvertResponse_ConversionFailed verifies error when status is not "success".
+// 检查状态不是 success 时是否报错。
 func TestDecodeConvertResponse_ConversionFailed(t *testing.T) {
 	server := newMockServer(t, func(w http.ResponseWriter, r *http.Request) {
 		resp := convertDocumentResponse{
 			Status: "failure",
 			Errors: []struct {
-				ErrorMessage string `json:"error_message"`
+				ErrorMessage string `json:"error_message" desc:"错误消息"`
 			}{{ErrorMessage: "conversion error detail"}},
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -338,6 +341,7 @@ func TestDecodeConvertResponse_ConversionFailed(t *testing.T) {
 }
 
 // TestDecodeConvertResponse_ConversionFailedNoErrors verifies error when status is not "success" and no error messages.
+// 即使响应没有错误消息，状态不是 success 也应报错。
 func TestDecodeConvertResponse_ConversionFailedNoErrors(t *testing.T) {
 	server := newMockServer(t, func(w http.ResponseWriter, r *http.Request) {
 		resp := convertDocumentResponse{
@@ -355,11 +359,14 @@ func TestDecodeConvertResponse_ConversionFailedNoErrors(t *testing.T) {
 }
 
 // TestPickOutputContent_TextFallbackToMd verifies that text format falls back to md when TextContent is empty.
+// 纯文本内容为空时应退回到 Markdown。
 func TestPickOutputContent_TextFallbackToMd(t *testing.T) {
 	server := newMockServer(t, func(w http.ResponseWriter, r *http.Request) {
 		resp := convertDocumentResponse{}
 		resp.Document.MdContent = "# Fallback MD"
-		resp.Document.TextContent = "" // empty text, should fall back to md
+		// empty text, should fall back to md
+		// 文本为空，应使用 Markdown。
+		resp.Document.TextContent = ""
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(resp)
 	})
@@ -370,16 +377,20 @@ func TestPickOutputContent_TextFallbackToMd(t *testing.T) {
 		extractor.WithOutputFormat(extractor.FormatText))
 	require.NoError(t, err)
 	// Falls back to markdown format
+	// 退回 Markdown 格式。
 	assert.Equal(t, extractor.FormatMarkdown, result.Format)
 	content, _ := io.ReadAll(result.Reader)
 	assert.Equal(t, "# Fallback MD", string(content))
 }
 
 // TestPickOutputContent_MdFallbackToText verifies that md format falls back to text when MdContent is empty.
+// Markdown 为空时应退回到纯文本。
 func TestPickOutputContent_MdFallbackToText(t *testing.T) {
 	server := newMockServer(t, func(w http.ResponseWriter, r *http.Request) {
 		resp := convertDocumentResponse{}
-		resp.Document.MdContent = "" // empty md, should fall back to text
+		// empty md, should fall back to text
+		// Markdown 为空，应使用纯文本。
+		resp.Document.MdContent = ""
 		resp.Document.TextContent = "plain text fallback"
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(resp)
@@ -395,11 +406,13 @@ func TestPickOutputContent_MdFallbackToText(t *testing.T) {
 }
 
 // TestWriteFileRequest_MultipleFormats verifies multiple to_formats fields are written.
+// 验证请求中写入多个目标格式字段。
 func TestWriteFileRequest_MultipleFormats(t *testing.T) {
 	server := newMockServer(t, func(w http.ResponseWriter, r *http.Request) {
 		err := r.ParseMultipartForm(10 << 20)
 		require.NoError(t, err)
 		// Verify do_ocr is not set when OCR is enabled (default)
+		// 默认开启 OCR 时不应设置 do_ocr。
 		assert.Empty(t, r.FormValue("do_ocr"))
 		resp := convertDocumentResponse{}
 		resp.Document.MdContent = "# OK"
@@ -409,6 +422,7 @@ func TestWriteFileRequest_MultipleFormats(t *testing.T) {
 	defer server.Close()
 
 	// OCR enabled (default) - do_ocr field should NOT be written
+	// 默认启用 OCR 时应省略该字段。
 	ext := New(WithEndpoint(server.URL), WithOCR(true))
 	result, err := ext.Extract(context.Background(), []byte("data"))
 	require.NoError(t, err)

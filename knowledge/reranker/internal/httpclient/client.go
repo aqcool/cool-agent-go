@@ -1,4 +1,5 @@
 // Package httpclient provides a common HTTP client for Reranker implementations.
+// 提供重排器共用的 HTTP 客户端。
 package httpclient
 
 import (
@@ -17,11 +18,13 @@ import (
 
 // Client is a shared HTTP client for Cross-Encoder based rerankers.
 // It handles the common logic of sending requests to APIs compatible with Cohere/Infinity.
+// 交叉编码器重排器共用的客户端，负责向兼容 Cohere 或 Infinity 的 API 发送请求。
 type Client struct {
-	client *http.Client
+	client *http.Client `desc:"服务客户端"`
 }
 
 // NewClient creates a new Client.
+// 创建客户端。
 func NewClient(client *http.Client) *Client {
 	if client == nil {
 		client = &http.Client{Timeout: 30 * time.Second}
@@ -30,23 +33,25 @@ func NewClient(client *http.Client) *Client {
 }
 
 // RerankRequest represents the request payload for reranking.
+// 表示重排请求数据。
 type RerankRequest struct {
-	Model     string   `json:"model,omitempty"`
-	Query     string   `json:"query"`
-	Documents []string `json:"documents"`
-	TopN      int      `json:"top_n,omitempty"`
+	Model     string   `json:"model,omitempty" desc:"模型名称"`
+	Query     string   `json:"query" desc:"查询内容"`
+	Documents []string `json:"documents" desc:"文档列表"`
+	TopN      int      `json:"top_n,omitempty" desc:"返回结果数上限"`
 }
 
 type rerankResponse struct {
-	Results []rerankResult `json:"results"`
+	Results []rerankResult `json:"results" desc:"结果列表"`
 }
 
 type rerankResult struct {
-	Index          int     `json:"index"`
-	RelevanceScore float64 `json:"relevance_score"`
+	Index          int     `json:"index" desc:"结果索引"`
+	RelevanceScore float64 `json:"relevance_score" desc:"相关度得分"`
 }
 
 // Rerank performs the reranking request.
+// 发送重排请求。
 func (c *Client) Rerank(
 	ctx context.Context,
 	endpoint string,
@@ -90,6 +95,7 @@ func (c *Client) Rerank(
 	}
 
 	// Map scores back to results
+	// 将分数映射回对应结果。
 	rerankedResults := make([]*reranker.Result, 0, len(apiResp.Results))
 	for _, r := range apiResp.Results {
 		if r.Index >= 0 && r.Index < len(originalResults) {
@@ -103,6 +109,7 @@ func (c *Client) Rerank(
 	}
 
 	// Sort by score descending
+	// 按分数降序排列。
 	sort.Slice(rerankedResults, func(i, j int) bool {
 		return rerankedResults[i].Score > rerankedResults[j].Score
 	})

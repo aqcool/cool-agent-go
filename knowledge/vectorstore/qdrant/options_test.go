@@ -141,7 +141,10 @@ func TestMultipleOptions(t *testing.T) {
 	}
 
 	// Connection options are forwarded to storage layer
-	assert.Len(t, opts.clientBuilderOpts, 4) // host, port, apiKey, tls
+	// 连接选项转发至存储层。
+	// host, port, apiKey, tls
+	// 主机、端口、密钥和 TLS 设置。
+	assert.Len(t, opts.clientBuilderOpts, 4)
 	assert.Equal(t, "test_collection", opts.collectionName)
 	assert.Equal(t, 3072, opts.dimension)
 	assert.Equal(t, DistanceDot, opts.distance)

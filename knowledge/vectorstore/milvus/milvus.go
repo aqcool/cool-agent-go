@@ -1,4 +1,5 @@
 // Package milvus provides a Milvus-based implementation of the VectorStore interface.
+// 提供基于 Milvus 的向量存储实现。
 package milvus
 
 import (
@@ -26,23 +27,29 @@ var _ vectorstore.VectorStore = (*VectorStore)(nil)
 
 var (
 	// errDocumentRequired is the error when document is nil.
+	// 文档为 nil 时返回的错误。
 	errDocumentRequired = errors.New("milvus document is required")
 	// errDocumentIDRequired is the error when document ID is required.
+	// 缺少必填文档标识时返回的错误。
 	errDocumentIDRequired = errors.New("milvus document ID is required")
 	// errIDRequired is the error when ID is required.
+	// 缺少必填标识时返回的错误。
 	errIDRequired = errors.New("milvus id is required")
 	// errQueryRequired is the error when query is required.
+	// 缺少必填查询时返回的错误。
 	errQueryRequired = errors.New("milvus query is required")
 )
 
 // VectorStore is the vector store for Milvus.
+// 基于 Milvus 的向量存储。
 type VectorStore struct {
-	client          milvus.Client
-	option          options
-	filterConverter searchfilter.Converter[*convertResult]
+	client          milvus.Client                          `desc:"服务客户端"`
+	option          options                                `desc:"配置选项"`
+	filterConverter searchfilter.Converter[*convertResult] `desc:"过滤条件转换器"`
 }
 
 // New creates a new Milvus vector store.
+// 创建 Milvus 向量存储。
 func New(ctx context.Context, opts ...Option) (*VectorStore, error) {
 	option := defaultOptions
 	for _, opt := range opts {
@@ -86,6 +93,7 @@ func New(ctx context.Context, opts ...Option) (*VectorStore, error) {
 }
 
 // initCollection initializes the Milvus collection with proper schema and indexes.
+// 使用对应模式和索引初始化集合。
 func (vs *VectorStore) initCollection(ctx context.Context) error {
 	exists, err := vs.client.HasCollection(ctx, client.NewHasCollectionOption(vs.option.collectionName))
 	if err != nil {
@@ -110,8 +118,10 @@ func (vs *VectorStore) initCollection(ctx context.Context) error {
 }
 
 // createCollection creates a new collection with the specified schema.
+// 按指定模式创建集合。
 func (vs *VectorStore) createCollection(ctx context.Context) error {
 	// Define schema
+	// 定义集合模式。
 	schema := &entity.Schema{
 		CollectionName: vs.option.collectionName,
 		Description:    "cool-agent-go documents collection",
@@ -153,6 +163,7 @@ func (vs *VectorStore) createCollection(ctx context.Context) error {
 	}
 	// Add BM25 function for content sparse vector
 	// ref: https://milvus.io/docs/zh/full-text-search.md
+	// 添加 BM25 函数以生成内容稀疏向量，参见上述全文搜索文档。
 	schema.WithFunction(entity.NewFunction().
 		WithName("text_bm25_emb").
 		WithInputFields(vs.option.contentField).
@@ -175,6 +186,7 @@ func (vs *VectorStore) createCollection(ctx context.Context) error {
 }
 
 // Add stores a document with its embedding vector.
+// 存储文档及其向量。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -212,6 +224,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 }
 
 // Get retrieves a document by ID along with its embedding.
+// 按标识读取文档及向量。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errIDRequired
@@ -252,6 +265,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 }
 
 // Update modifies an existing document and its embedding.
+// 修改已有文档及其向量。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -275,6 +289,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 	}
 
 	// Update document using upsert
+	// 通过插入或替换来更新文档。
 	upsertOption := client.NewColumnBasedInsertOption(vs.option.collectionName).WithVarcharColumn(vs.option.idField, []string{doc.ID}).
 		WithVarcharColumn(vs.option.nameField, []string{doc.Name}).
 		WithVarcharColumn(vs.option.contentField, []string{doc.Content}).
@@ -293,6 +308,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 }
 
 // Delete removes a document and its embedding.
+// 删除文档及其向量。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errIDRequired
@@ -309,6 +325,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // Search performs similarity search and returns the most similar documents.
+// 执行相似度搜索并返回最相似的文档。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errQueryRequired
@@ -334,6 +351,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 		return vs.searchByFilter(ctx, query)
 	default:
 		// Default behavior: use vector search if vector is provided, otherwise filter search
+		// 默认有向量时用向量搜索，否则用过滤搜索。
 		if len(query.Vector) > 0 {
 			return vs.searchByVector(ctx, query)
 		}
@@ -342,6 +360,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 }
 
 // searchByVector performs vector similarity search.
+// 执行向量相似度搜索。
 func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	var sp *index.CustomAnnParam
 	if query.MinScore > 0 {
@@ -364,6 +383,7 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 	}
 
 	// Perform search
+	// 执行搜索。
 	searchOption := client.NewSearchOption(vs.option.collectionName, vs.getMaxResults(query.Limit), []entity.Vector{entity.FloatVector(vector)})
 	searchOption.WithANNSField(vs.option.vectorField)
 	if sp != nil {
@@ -385,6 +405,7 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByKeyword performs keyword-based search using BM25.
+// 使用 BM25 进行关键词搜索。
 func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 
 	filterExpr := ""
@@ -406,6 +427,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.S
 	}
 
 	// Perform search
+	// 执行搜索。
 	searchOption := client.NewSearchOption(vs.option.collectionName, vs.getMaxResults(query.Limit), []entity.Vector{entity.Text(query.Query)})
 	searchOption.WithANNSField(vs.option.contentSparseField)
 	if sp != nil {
@@ -427,6 +449,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.S
 }
 
 // searchByHybrid performs hybrid search combining vector and keyword search.
+// 执行结合向量和关键词的混合搜索。
 func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	filterExpr := ""
 	var filterParams map[string]any
@@ -480,6 +503,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByFilter performs filter-based search.
+// 按过滤条件搜索。
 func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	filterExpr := ""
 	var filterParams map[string]any
@@ -493,6 +517,7 @@ func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.Se
 	}
 
 	// Filter-only search requires a non-empty filter expression
+	// 纯过滤搜索要求过滤表达式非空。
 	if filterExpr == "" {
 		return nil, fmt.Errorf("empty filter condition")
 	}
@@ -515,6 +540,7 @@ func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.Se
 }
 
 // DeleteByFilter deletes documents from the vector store based on filter conditions.
+// 根据过滤条件从向量存储删除文档。
 func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	config := vectorstore.ApplyDeleteOptions(opts...)
 
@@ -531,6 +557,7 @@ func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.D
 
 // UpdateByFilter updates documents matching the filter with the specified field values.
 // Note: This method is not supported in milvus implementation.
+// 按条件更新指定字段，Milvus 实现暂不支持。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	return 0, errors.New("milvus: UpdateByFilter is not supported")
 }
@@ -547,6 +574,7 @@ func (vs *VectorStore) validateDeleteConfig(config *vectorstore.DeleteConfig) er
 
 func (vs *VectorStore) deleteAll(ctx context.Context) error {
 	// Delete all documents by using an empty filter (which matches all)
+	// 通过匹配全部记录的空过滤器删除所有文档。
 	deleteOption := client.NewDeleteOption(vs.option.collectionName)
 	deleteOption.WithExpr("")
 	_, err := vs.client.Delete(ctx, deleteOption)
@@ -573,6 +601,7 @@ func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.D
 }
 
 // Count counts the number of documents in the vector store.
+// 统计向量存储中的文档数。
 func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	config := vectorstore.ApplyCountOptions(opts...)
 
@@ -606,6 +635,7 @@ func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOptio
 }
 
 // GetMetadata retrieves metadata from the vector store with pagination support.
+// 分页读取向量存储中的元数据。
 func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadataOption) (map[string]vectorstore.DocumentMetadata, error) {
 	config, err := vectorstore.ApplyGetMetadataOptions(opts...)
 	if err != nil {
@@ -678,6 +708,7 @@ func (vs *VectorStore) queryMetadataBatch(ctx context.Context, limit, offset int
 }
 
 // Close closes the vector store connection.
+// 关闭向量存储连接。
 func (vs *VectorStore) Close() error {
 	if vs.client == nil {
 		return nil
@@ -719,6 +750,7 @@ func (vs *VectorStore) getMaxResults(maxResults int) int {
 
 // buildFilterExpression builds a filter expression from SearchFilter.
 // Returns the filter expression string and parameter map for templated queries.
+// 从搜索过滤器生成模板查询所需的表达式字符串和参数映射。
 func (vs *VectorStore) buildFilterExpression(filter *vectorstore.SearchFilter) (string, map[string]any, error) {
 	if filter == nil {
 		return "", nil, nil
@@ -726,6 +758,7 @@ func (vs *VectorStore) buildFilterExpression(filter *vectorstore.SearchFilter) (
 
 	var filters []*searchfilter.UniversalFilterCondition
 	// Filter by document IDs.
+	// 按文档标识过滤。
 	if len(filter.IDs) > 0 {
 		filters = append(filters, &searchfilter.UniversalFilterCondition{
 			Operator: searchfilter.OperatorIn,
@@ -735,8 +768,10 @@ func (vs *VectorStore) buildFilterExpression(filter *vectorstore.SearchFilter) (
 	}
 
 	// Filter by metadata.
+	// 按元数据过滤。
 	for key, value := range filter.Metadata {
 		// Ensure metadata keys have the correct prefix for the converter
+		// 确保元数据键带有转换器要求的前缀。
 		if !strings.HasPrefix(key, source.MetadataFieldPrefix) {
 			key = source.MetadataFieldPrefix + key
 		}
@@ -770,6 +805,7 @@ func (vs *VectorStore) buildFilterExpression(filter *vectorstore.SearchFilter) (
 
 // buildDeleteFilterExpression milvus delete does not support template parameters
 // so we need to build the filter expression manually
+// Milvus 删除不支持模板参数，需手动构造过滤表达式。
 func (vs *VectorStore) buildDeleteFilterExpression(filter *vectorstore.DeleteConfig) (string, error) {
 	if filter == nil {
 		return "", fmt.Errorf("filter cannot be nil")
@@ -957,6 +993,7 @@ func (vs *VectorStore) convertSearchResult(result []client.ResultSet, searchMode
 	}
 
 	// Normalize scores based on metric type
+	// 按度量类型归一化分数。
 	normalizedScores := vs.normalizeScores(scores, searchMode)
 
 	for i, doc := range docs {
@@ -985,6 +1022,7 @@ func (vs *VectorStore) convertQueryResult(result client.ResultSet, searchMode ve
 
 	// For filter-only queries, Query API doesn't return scores
 	// Assign default score of 1.0 to all documents
+	// 纯过滤查询不返回分数，统一赋予默认分数 1.0。
 	if len(scores) == 0 {
 		for _, doc := range docs {
 			searchResult.Results = append(searchResult.Results, &vectorstore.ScoredDocument{
@@ -996,6 +1034,7 @@ func (vs *VectorStore) convertQueryResult(result client.ResultSet, searchMode ve
 	}
 
 	// Normalize scores based on metric type
+	// 按度量类型归一化分数。
 	normalizedScores := vs.normalizeScores(scores, searchMode)
 
 	for i, doc := range docs {
@@ -1036,6 +1075,7 @@ func convertToFloat32Vector(embedding []float64) []float32 {
 
 // normalizeScores normalizes raw scores based on the metric type and search mode.
 // After normalization, higher scores always indicate better similarity (range [0, 1]).
+// 按度量类型和搜索模式将原始分数归一化到 0 至 1，越大越相似。
 func (vs *VectorStore) normalizeScores(scores []float64, searchMode int) []float64 {
 	if len(scores) == 0 {
 		return scores
@@ -1044,17 +1084,21 @@ func (vs *VectorStore) normalizeScores(scores []float64, searchMode int) []float
 	result := make([]float64, len(scores))
 
 	// Determine metric type based on search mode
+	// 根据搜索模式确定度量类型。
 	var metricType internalknowledge.MetricType
 	switch searchMode {
 	case vectorstore.SearchModeKeyword:
 		// BM25 sparse vector search
+		// BM25 稀疏向量检索。
 		metricType = internalknowledge.MetricTypeBM25
 	case vectorstore.SearchModeHybrid:
 		// Hybrid search scores are already fused by reranker
 		// Use min-max normalization for hybrid results
+		// 混合搜索分数已由重排器融合，使用最小最大值归一化。
 		return internalknowledge.MinMaxNormalize(scores)
 	default:
 		// Vector search - use configured metric type
+		// 向量搜索使用配置的度量类型。
 		metricType = vs.metricTypeToInternal()
 	}
 
@@ -1065,6 +1109,7 @@ func (vs *VectorStore) normalizeScores(scores []float64, searchMode int) []float
 }
 
 // metricTypeToInternal converts Milvus entity.MetricType to internal MetricType.
+// 将 Milvus 度量类型转为内部类型。
 func (vs *VectorStore) metricTypeToInternal() internalknowledge.MetricType {
 	switch vs.option.metricType {
 	case entity.L2:

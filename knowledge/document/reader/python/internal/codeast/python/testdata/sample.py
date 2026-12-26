@@ -5,6 +5,7 @@ from collections import OrderedDict
 
 
 # Configuration constant
+# 配置常量。
 MAX_RETRIES: int = 3
 
 DEFAULT_TIMEOUT = 30

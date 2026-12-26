@@ -10,14 +10,15 @@ import (
 )
 
 // TestUpdateBuilder tests the update builder functionality without database
+// 在不连接数据库的情况下测试更新构建器。
 func TestUpdateBuilder(t *testing.T) {
 	tests := []struct {
-		name             string
-		docID            string
-		fields           map[string]any
-		expectedContains []string
-		expectedLen      int
-		validateArg      func(*testing.T, []any)
+		name             string                  `desc:"测试用例名称"`
+		docID            string                  `desc:"文档标识"`
+		fields           map[string]any          `desc:"字段列表"`
+		expectedContains []string                `desc:"预期包含的内容"`
+		expectedLen      int                     `desc:"预期长度"`
+		validateArg      func(*testing.T, []any) `desc:"参数校验函数"`
 	}{
 		{
 			name:   "basic_update",
@@ -35,6 +36,7 @@ func TestUpdateBuilder(t *testing.T) {
 				assert.Equal(t, "doc1", args[0])
 				// args[1] is timestamp
 				// args[2] and args[3] are the two field values in unspecified order
+				// 第二个参数为时间戳，后两个为顺序不固定的字段值。
 				assert.Contains(t, args, "Updated Name")
 				assert.Contains(t, args, "Updated Content")
 			},
@@ -107,9 +109,11 @@ func TestUpdateBuilder(t *testing.T) {
 			ub := newUpdateBuilder(defaultOptions, tt.docID)
 
 			// Verify initial state
+			// 验证初始状态。
 			assert.Equal(t, tt.docID, ub.args[0])
 
 			// Add fields
+			// 添加字段。
 			for field, value := range tt.fields {
 				ub.addField(field, value)
 			}
@@ -117,12 +121,14 @@ func TestUpdateBuilder(t *testing.T) {
 			sql, args := ub.build()
 
 			// Verify SQL structure contains all expected parts
+			// 验证 SQL 结构包含所有预期部分。
 			for _, expected := range tt.expectedContains {
 				assert.Contains(t, sql, expected, "SQL should contain: %s", expected)
 			}
 			assert.Len(t, args, tt.expectedLen)
 
 			// Validate args
+			// 校验参数。
 			if tt.validateArg != nil {
 				tt.validateArg(t, args)
 			}
@@ -131,18 +137,20 @@ func TestUpdateBuilder(t *testing.T) {
 }
 
 // TestQueryBuilders tests all query builder types with a unified approach
+// 用统一方式测试各种查询构建器。
 func TestQueryBuilders(t *testing.T) {
 	tests := []struct {
-		name             string
-		builderType      vectorstore.SearchMode
-		vectorWeight     float64
-		textWeight       float64
-		setupFunc        func(*queryBuilder)
-		expectedContains []string
-		expectedOrder    string
-		minArgs          int
+		name             string                 `desc:"测试用例名称"`
+		builderType      vectorstore.SearchMode `desc:"构造器类型"`
+		vectorWeight     float64                `desc:"向量检索权重"`
+		textWeight       float64                `desc:"文本检索权重"`
+		setupFunc        func(*queryBuilder)    `desc:"初始化函数"`
+		expectedContains []string               `desc:"预期包含的内容"`
+		expectedOrder    string                 `desc:"预期顺序"`
+		minArgs          int                    `desc:"最少参数数目"`
 	}{
 		// Vector Query Tests
+		// 向量查询测试。
 		{
 			name:        "vector_basic",
 			builderType: vectorstore.SearchModeVector,
@@ -188,6 +196,7 @@ func TestQueryBuilders(t *testing.T) {
 		},
 
 		// Keyword Query Tests
+		// 关键词查询测试。
 		{
 			name:        "keyword_basic",
 			builderType: vectorstore.SearchModeKeyword,
@@ -221,6 +230,7 @@ func TestQueryBuilders(t *testing.T) {
 		},
 
 		// Hybrid Query Tests
+		// 混合查询测试。
 		{
 			name:         "hybrid_with_text",
 			builderType:  vectorstore.SearchModeHybrid,
@@ -262,6 +272,7 @@ func TestQueryBuilders(t *testing.T) {
 		},
 
 		// Filter Query Tests
+		// 过滤查询测试。
 		{
 			name:        "filter_with_ids",
 			builderType: vectorstore.SearchModeFilter,
@@ -298,6 +309,7 @@ func TestQueryBuilders(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Create appropriate builder based on type
+			// 按类型创建相应构建器。
 			var qb *queryBuilder
 			switch tt.builderType {
 			case vectorstore.SearchModeVector:
@@ -313,36 +325,41 @@ func TestQueryBuilders(t *testing.T) {
 			}
 
 			// Verify builder configuration
+			// 验证构建器配置。
 			assert.Equal(t, tt.builderType, qb.searchMode)
 			if tt.expectedOrder != "" {
 				assert.Equal(t, tt.expectedOrder, qb.orderClause)
 			}
 
 			// Setup and build query
+			// 配置并构建查询。
 			tt.setupFunc(qb)
 			sql, args := qb.build(10)
 
 			// Verify SQL structure
+			// 验证 SQL 结构。
 			for _, expected := range tt.expectedContains {
 				assert.Contains(t, sql, expected, "SQL should contain: %s", expected)
 			}
 
 			// Verify arguments
+			// 验证参数。
 			assert.GreaterOrEqual(t, len(args), tt.minArgs)
 		})
 	}
 }
 
 // TestBuildSelectClause tests the dynamic SELECT clause building
+// 测试动态构建 SELECT 子句。
 func TestBuildSelectClause(t *testing.T) {
 	tests := []struct {
-		name                string
-		mode                vectorstore.SearchMode
-		vectorWeight        float64
-		textWeight          float64
-		textQueryPos        int
-		expectedContains    []string
-		expectedNotContains []string
+		name                string                 `desc:"测试用例名称"`
+		mode                vectorstore.SearchMode `desc:"运行模式"`
+		vectorWeight        float64                `desc:"向量检索权重"`
+		textWeight          float64                `desc:"文本检索权重"`
+		textQueryPos        int                    `desc:"文本查询参数位置"`
+		expectedContains    []string               `desc:"预期包含的内容"`
+		expectedNotContains []string               `desc:"预期不包含的内容"`
 	}{
 		{
 			name:             "vector_mode",
@@ -403,11 +420,13 @@ func TestBuildSelectClause(t *testing.T) {
 			selectClause := qb.buildSelectClause()
 
 			// Check expected contains
+			// 检查应包含的内容。
 			for _, expected := range tt.expectedContains {
 				assert.Contains(t, selectClause, expected)
 			}
 
 			// Check expected not contains
+			// 检查不应包含的内容。
 			for _, notExpected := range tt.expectedNotContains {
 				assert.NotContains(t, selectClause, notExpected)
 			}
@@ -416,13 +435,14 @@ func TestBuildSelectClause(t *testing.T) {
 }
 
 // TestQueryBuilderEdgeCases tests edge cases and empty filter handling
+// 测试查询构建器的边界情况及空过滤器处理。
 func TestQueryBuilderEdgeCases(t *testing.T) {
 	tests := []struct {
-		name                string
-		idFilter            []string
-		metadataFilter      map[string]any
-		expectedContains    []string
-		expectedNotContains []string
+		name                string         `desc:"测试用例名称"`
+		idFilter            []string       `desc:"标识过滤条件"`
+		metadataFilter      map[string]any `desc:"元数据过滤条件"`
+		expectedContains    []string       `desc:"预期包含的内容"`
+		expectedNotContains []string       `desc:"预期不包含的内容"`
 	}{
 		{
 			name:                "empty_filters",
@@ -464,17 +484,20 @@ func TestQueryBuilderEdgeCases(t *testing.T) {
 			qb := newVectorQueryBuilder(defaultOptions)
 
 			// Add filters
+			// 添加过滤条件。
 			qb.addIDFilter(tt.idFilter)
 			qb.addMetadataFilter(tt.metadataFilter)
 
 			sql, _ := qb.build(10)
 
 			// Check expected contains
+			// 检查应包含的内容。
 			for _, expected := range tt.expectedContains {
 				assert.Contains(t, sql, expected)
 			}
 
 			// Check expected not contains
+			// 检查不应包含的内容。
 			for _, notExpected := range tt.expectedNotContains {
 				assert.NotContains(t, sql, notExpected)
 			}
@@ -483,14 +506,15 @@ func TestQueryBuilderEdgeCases(t *testing.T) {
 }
 
 // TestMetadataQueryBuilder tests metadata query builder without database
+// 不连接数据库测试元数据查询构建器。
 func TestMetadataQueryBuilder(t *testing.T) {
 	tests := []struct {
-		name             string
-		setupFunc        func(*metadataQueryBuilder)
-		limit            int
-		offset           int
-		expectedContains []string
-		expectedArgs     int
+		name             string                      `desc:"测试用例名称"`
+		setupFunc        func(*metadataQueryBuilder) `desc:"初始化函数"`
+		limit            int                         `desc:"数量上限"`
+		offset           int                         `desc:"偏移量"`
+		expectedContains []string                    `desc:"预期包含的内容"`
+		expectedArgs     int                         `desc:"预期参数"`
 	}{
 		{
 			name:      "basic_query",
@@ -533,7 +557,9 @@ func TestMetadataQueryBuilder(t *testing.T) {
 			expectedContains: []string{
 				"id IN ($1, $2, $3)",
 			},
-			expectedArgs: 5, // id1, id2, id3, limit, offset
+			// id1, id2, id3, limit, offset
+			// 三个标识、数量限制及偏移量。
+			expectedArgs: 5,
 		},
 		{
 			name: "with_metadata_filter",
@@ -545,7 +571,9 @@ func TestMetadataQueryBuilder(t *testing.T) {
 			expectedContains: []string{
 				"metadata @> $1::jsonb",
 			},
-			expectedArgs: 3, // metadata, limit, offset
+			// metadata, limit, offset
+			// 元数据、数量限制及偏移量。
+			expectedArgs: 3,
 		},
 		{
 			name: "with_both_filters",
@@ -559,7 +587,9 @@ func TestMetadataQueryBuilder(t *testing.T) {
 				"id IN ($1, $2)",
 				"metadata @> $3::jsonb",
 			},
-			expectedArgs: 5, // id1, id2, metadata, limit, offset
+			// id1, id2, metadata, limit, offset
+			// 两个标识、元数据、数量限制及偏移量。
+			expectedArgs: 5,
 		},
 	}
 
@@ -571,11 +601,13 @@ func TestMetadataQueryBuilder(t *testing.T) {
 			sql, args := mqb.buildWithPagination(tt.limit, tt.offset)
 
 			// Verify SQL structure
+			// 验证 SQL 结构。
 			for _, expected := range tt.expectedContains {
 				assert.Contains(t, sql, expected)
 			}
 
 			// Verify arguments
+			// 验证参数。
 			assert.Len(t, args, tt.expectedArgs)
 			assert.Equal(t, tt.limit, args[len(args)-2])
 			assert.Equal(t, tt.offset, args[len(args)-1])
@@ -584,12 +616,13 @@ func TestMetadataQueryBuilder(t *testing.T) {
 }
 
 // TestCountQueryBuilder tests count query builder without database
+// 不连接数据库测试计数查询构建器。
 func TestCountQueryBuilder(t *testing.T) {
 	tests := []struct {
-		name         string
-		setupFunc    func(*countQueryBuilder)
-		expectedSQL  string
-		expectedArgs int
+		name         string                   `desc:"测试用例名称"`
+		setupFunc    func(*countQueryBuilder) `desc:"初始化函数"`
+		expectedSQL  string                   `desc:"预期的 SQL 语句"`
+		expectedArgs int                      `desc:"预期参数"`
 	}{
 		{
 			name:         "basic_count",
@@ -629,13 +662,14 @@ func TestCountQueryBuilder(t *testing.T) {
 }
 
 // TestDeleteSQLBuilder tests delete SQL builder without database
+// 不连接数据库测试删除语句构建器。
 func TestDeleteSQLBuilder(t *testing.T) {
 	tests := []struct {
-		name         string
-		setupFunc    func(*deleteSQLBuilder)
-		expectedSQL  string
-		expectedArgs int
-		validateArgs func(*testing.T, []any)
+		name         string                  `desc:"测试用例名称"`
+		setupFunc    func(*deleteSQLBuilder) `desc:"初始化函数"`
+		expectedSQL  string                  `desc:"预期的 SQL 语句"`
+		expectedArgs int                     `desc:"预期参数"`
+		validateArgs func(*testing.T, []any) `desc:"参数校验函数"`
 	}{
 		{
 			name:         "basic_delete",
@@ -705,6 +739,7 @@ func TestDeleteSQLBuilder(t *testing.T) {
 }
 
 // TestBuildUpsertSQL tests the upsert SQL generation
+// 测试插入或更新语句生成。
 func TestBuildUpsertSQL(t *testing.T) {
 	o := defaultOptions
 	o.table = "test_table"
@@ -724,11 +759,12 @@ func TestBuildUpsertSQL(t *testing.T) {
 }
 
 // TestQueryBuilderFilterCondition tests filter condition handling
+// 测试查询构建器处理过滤条件。
 func TestQueryBuilderFilterCondition(t *testing.T) {
 	tests := []struct {
-		name             string
-		condition        *condConvertResult
-		expectedContains []string
+		name             string             `desc:"测试用例名称"`
+		condition        *condConvertResult `desc:"筛选条件"`
+		expectedContains []string           `desc:"预期包含的内容"`
 	}{
 		{
 			name: "simple_condition",
@@ -763,23 +799,29 @@ func TestQueryBuilderFilterCondition(t *testing.T) {
 }
 
 // TestQueryBuilderMultipleFilters tests combining multiple filters
+// 测试组合多个过滤器。
 func TestQueryBuilderMultipleFilters(t *testing.T) {
 	qb := newVectorQueryBuilder(defaultOptions)
 
 	// Add vector
+	// 添加向量。
 	vector := pgvector.NewVector([]float32{0.1, 0.2, 0.3})
 	qb.addVectorArg(vector)
 
 	// Add ID filter
+	// 添加标识过滤器。
 	qb.addIDFilter([]string{"doc1", "doc2"})
 
 	// Add metadata filter
+	// 添加元数据过滤器。
 	qb.addMetadataFilter(map[string]any{"category": "AI", "score": 95})
 
 	// Add score filter
+	// 添加分数过滤器。
 	qb.addScoreFilter(0.8)
 
 	// Add filter condition
+	// 添加过滤条件。
 	qb.addFilterCondition(&condConvertResult{
 		cond: "created_at > $5",
 		args: []any{},
@@ -788,16 +830,19 @@ func TestQueryBuilderMultipleFilters(t *testing.T) {
 	sql, args := qb.build(10)
 
 	// Verify all filters are present
+	// 验证所有过滤条件均存在。
 	require.Contains(t, sql, "id IN")
 	require.Contains(t, sql, "metadata @>")
 	require.Contains(t, sql, ">= 0.800")
 	require.Contains(t, sql, "created_at > $")
 
 	// Verify we have multiple arguments
+	// 验证包含多个参数。
 	assert.GreaterOrEqual(t, len(args), 4, "Should have at least vector + 2 ids + metadata + limit")
 }
 
 // TestUpdateByFilterBuilder tests the updateByFilterBuilder functionality
+// 测试按条件更新构建器。
 func TestUpdateByFilterBuilder(t *testing.T) {
 	t.Run("basic_field_update", func(t *testing.T) {
 		ub := newUpdateByFilterBuilder(defaultOptions)
@@ -811,7 +856,9 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 		assert.Contains(t, sql, "name = $2")
 		assert.Contains(t, sql, "WHERE")
 		assert.Contains(t, sql, "id IN")
-		assert.Len(t, args, 4) // timestamp + name + 2 ids
+		// timestamp + name + 2 ids
+		// 时间戳、名称和两个标识。
+		assert.Len(t, args, 4)
 	})
 
 	t.Run("multiple_fields_update", func(t *testing.T) {
@@ -824,7 +871,9 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 
 		assert.Contains(t, sql, "name = $2")
 		assert.Contains(t, sql, "content = $3")
-		assert.Len(t, args, 4) // timestamp + name + content + 1 id
+		// timestamp + name + content + 1 id
+		// 时间戳、名称、内容和一个标识。
+		assert.Len(t, args, 4)
 	})
 
 	t.Run("metadata_field_update", func(t *testing.T) {
@@ -835,11 +884,21 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 		sql, args := ub.build()
 
 		assert.Contains(t, sql, "jsonb_set")
-		assert.Contains(t, sql, "ARRAY[$2]::text[]") // SQL ARRAY constructor
-		assert.Contains(t, sql, "$3::jsonb")         // parameterized value
-		assert.Len(t, args, 4)                       // timestamp + field + value + 1 id
-		assert.Equal(t, "status", args[1])           // plain string field name
-		assert.Equal(t, `"archived"`, args[2])       // JSON encoded string
+		// SQL ARRAY constructor
+		// SQL 数组构造器。
+		assert.Contains(t, sql, "ARRAY[$2]::text[]")
+		// parameterized value
+		// 参数化的值。
+		assert.Contains(t, sql, "$3::jsonb")
+		// timestamp + field + value + 1 id
+		// 时间戳、字段、值和一个标识。
+		assert.Len(t, args, 4)
+		// plain string field name
+		// 普通字符串字段名。
+		assert.Equal(t, "status", args[1])
+		// JSON encoded string
+		// JSON 编码的字符串。
+		assert.Equal(t, `"archived"`, args[2])
 	})
 
 	t.Run("metadata_field_with_number", func(t *testing.T) {
@@ -851,8 +910,12 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 
 		assert.Contains(t, sql, "jsonb_set")
 		assert.Contains(t, sql, "ARRAY[$2]::text[]")
-		assert.Equal(t, "score", args[1]) // plain string field name
-		assert.Equal(t, "95", args[2])    // JSON encoded number
+		// plain string field name
+		// 普通字符串字段名。
+		assert.Equal(t, "score", args[1])
+		// JSON encoded number
+		// JSON 编码的数字。
+		assert.Equal(t, "95", args[2])
 	})
 
 	t.Run("metadata_field_with_bool", func(t *testing.T) {
@@ -864,8 +927,12 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 
 		assert.Contains(t, sql, "jsonb_set")
 		assert.Contains(t, sql, "ARRAY[$2]::text[]")
-		assert.Equal(t, "active", args[1]) // plain string field name
-		assert.Equal(t, "true", args[2])   // JSON encoded bool
+		// plain string field name
+		// 普通字符串字段名。
+		assert.Equal(t, "active", args[1])
+		// JSON encoded bool
+		// JSON 编码的布尔值。
+		assert.Equal(t, "true", args[2])
 	})
 
 	t.Run("embedding_field_update", func(t *testing.T) {
@@ -876,7 +943,9 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 		sql, args := ub.build()
 
 		assert.Contains(t, sql, "embedding = $2")
-		assert.Len(t, args, 3) // timestamp + embedding + 1 id
+		// timestamp + embedding + 1 id
+		// 时间戳、向量和一个标识。
+		assert.Len(t, args, 3)
 	})
 
 	t.Run("with_metadata_filter", func(t *testing.T) {
@@ -888,7 +957,9 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 
 		assert.Contains(t, sql, "metadata @>")
 		assert.Contains(t, sql, "::jsonb")
-		assert.Len(t, args, 3) // timestamp + name + metadata filter
+		// timestamp + name + metadata filter
+		// 时间戳、名称和元数据过滤器。
+		assert.Len(t, args, 3)
 	})
 
 	t.Run("combined_filters_and_updates", func(t *testing.T) {
@@ -906,6 +977,7 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 		assert.Contains(t, sql, "id IN")
 		assert.Contains(t, sql, "metadata @>")
 		// timestamp + name + path + value + 2 ids + metadata filter
+		// 时间戳、名称、路径、值、两个标识和元数据过滤器。
 		assert.Len(t, args, 7)
 	})
 
@@ -920,14 +992,17 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 		sql, args := ub.build()
 
 		assert.Contains(t, sql, "created_at >")
-		assert.Len(t, args, 3) // timestamp + name + created_at value
+		// timestamp + name + created_at value
+		// 时间戳、名称和创建时间值。
+		assert.Len(t, args, 3)
 	})
 
 	t.Run("metadata_field_with_special_chars", func(t *testing.T) {
 		// With ARRAY[$n] constructor, special characters are safe
+		// 使用参数化数组构造器可安全处理特殊字符。
 		testCases := []struct {
-			field string
-			desc  string
+			field string `desc:"字段名称"`
+			desc  string `desc:"描述信息"`
 		}{
 			{field: "test}", desc: "closing brace"},
 			{field: "test{", desc: "opening brace"},
@@ -940,17 +1015,22 @@ func TestUpdateByFilterBuilder(t *testing.T) {
 			t.Run(tc.desc, func(t *testing.T) {
 				ub := newUpdateByFilterBuilder(defaultOptions)
 				err := ub.addMetadataField(tc.field, "value")
-				assert.NoError(t, err) // parameterized field handles special chars safely
+				// parameterized field handles special chars safely
+				// 参数化字段可安全处理特殊字符。
+				assert.NoError(t, err)
 
 				sql, args := ub.build()
 				assert.Contains(t, sql, "ARRAY[$2]::text[]")
-				assert.Equal(t, tc.field, args[1]) // field preserved as plain string
+				// field preserved as plain string
+				// 字段按普通字符串保留。
+				assert.Equal(t, tc.field, args[1])
 			})
 		}
 	})
 }
 
 // TestRRFRankQueryBuilder tests the RRF rank query builder functionality
+// 测试倒数排名融合的排名查询构建器。
 func TestRRFRankQueryBuilder(t *testing.T) {
 	vector := pgvector.NewVector([]float32{0.1, 0.2, 0.3})
 
@@ -977,7 +1057,9 @@ func TestRRFRankQueryBuilder(t *testing.T) {
 
 		assert.Contains(t, sql, "metadata @>")
 		assert.Contains(t, sql, "LIMIT 30")
-		assert.Len(t, args, 2) // vector + metadata
+		// vector + metadata
+		// 向量和元数据。
+		assert.Len(t, args, 2)
 	})
 
 	t.Run("text_rank_query_basic", func(t *testing.T) {
@@ -1007,7 +1089,9 @@ func TestRRFRankQueryBuilder(t *testing.T) {
 		assert.Contains(t, sql, "metadata @>")
 		assert.Contains(t, sql, "to_tsvector")
 		assert.Contains(t, sql, "LIMIT 30")
-		assert.Len(t, args, 2) // text query + metadata
+		// text query + metadata
+		// 查询文本和元数据。
+		assert.Len(t, args, 2)
 	})
 
 	t.Run("text_rank_query_with_id_filter", func(t *testing.T) {
@@ -1022,7 +1106,9 @@ func TestRRFRankQueryBuilder(t *testing.T) {
 		assert.Contains(t, sql, "id IN")
 		assert.Contains(t, sql, "to_tsvector")
 		assert.Contains(t, sql, "LIMIT 50")
-		assert.Len(t, args, 3) // text query + 2 ids
+		// text query + 2 ids
+		// 查询文本和两个标识。
+		assert.Len(t, args, 3)
 	})
 
 	t.Run("weighted_fusion_mode_unchanged", func(t *testing.T) {
@@ -1041,6 +1127,7 @@ func TestRRFRankQueryBuilder(t *testing.T) {
 }
 
 // TestBuildFetchByIDsQuery tests the fetch-by-IDs query builder
+// 测试按标识读取的查询构建器。
 func TestBuildFetchByIDsQuery(t *testing.T) {
 	t.Run("single_id", func(t *testing.T) {
 		sql := buildFetchByIDsQuery(defaultOptions, 1)

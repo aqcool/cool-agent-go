@@ -1,4 +1,5 @@
 // Package tool provides knowledge search tools for agents.
+// 为智能体提供知识搜索工具。
 package tool
 
 import (
@@ -24,6 +25,7 @@ const (
 // from each document before the result is returned to the LLM. These fields
 // are either verbose (imports), redundant with content (comment, type), or
 // purely internal bookkeeping (chunk index, language, go type kind).
+// 列出返回给模型前从文档中移除的字段，包括冗长的导入列表、与正文重复的注释和类型，以及分块索引、语言等内部信息。
 var defaultCodeSearchExcludedMetadataKeys = []string{
 	"trpc_ast_imports",
 	"trpc_ast_import_count",
@@ -35,26 +37,28 @@ var defaultCodeSearchExcludedMetadataKeys = []string{
 }
 
 // CodeRepoInfo contains repository name and description for the agent.
+// 提供智能体可用的仓库名称和描述。
 type CodeRepoInfo struct {
-	Name        string
-	Description string
+	Name        string `desc:"名称"`
+	Description string `desc:"描述信息"`
 }
 
 // CodeSearchOption configures the code search tool.
+// 配置代码搜索工具。
 type CodeSearchOption func(*codeSearchOptions)
 
 type codeSearchOptions struct {
-	toolName                  string
-	toolDescription           string
-	staticFilter              map[string]any
-	conditionedFilter         *searchfilter.UniversalFilterCondition
-	maxResults                int
-	minScore                  float64
-	repoInfos                 []CodeRepoInfo
-	extraFields               map[string][]any
-	extraExcludeMetadataKeys  []string
-	dedupEnabled              bool
-	maxDedupKeysPerInvocation int
+	toolName                  string                                 `desc:"工具名称"`
+	toolDescription           string                                 `desc:"工具说明"`
+	staticFilter              map[string]any                         `desc:"固定过滤条件"`
+	conditionedFilter         *searchfilter.UniversalFilterCondition `desc:"按条件生成的过滤器"`
+	maxResults                int                                    `desc:"最多返回的结果数"`
+	minScore                  float64                                `desc:"最低相关度得分"`
+	repoInfos                 []CodeRepoInfo                         `desc:"仓库信息"`
+	extraFields               map[string][]any                       `desc:"附加字段"`
+	extraExcludeMetadataKeys  []string                               `desc:"额外排除的元数据键"`
+	dedupEnabled              bool                                   `desc:"是否启用去重"`
+	maxDedupKeysPerInvocation int                                    `desc:"每次调用最多保存的去重键数"`
 }
 
 type sourceProvider interface {
@@ -66,6 +70,7 @@ type repoDescriptorProvider interface {
 }
 
 // CodeEntityTypes contains all available entity types for filtering.
+// 可用于过滤的全部实体类型。
 var CodeEntityTypes = []any{
 	"Function",
 	"Method",
@@ -89,12 +94,14 @@ var CodeEntityTypes = []any{
 }
 
 // CodeScopeTypes contains all available search scope types.
+// 所有可用的搜索范围类型。
 var CodeScopeTypes = []any{
 	"code",
 	"example",
 }
 
 // WithCodeSearchToolName sets the name of the code search tool.
+// 设置代码搜索工具名称。
 func WithCodeSearchToolName(name string) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.toolName = name
@@ -102,6 +109,7 @@ func WithCodeSearchToolName(name string) CodeSearchOption {
 }
 
 // WithCodeSearchToolDescription sets the description of the code search tool.
+// 设置代码搜索工具描述。
 func WithCodeSearchToolDescription(description string) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.toolDescription = description
@@ -109,6 +117,7 @@ func WithCodeSearchToolDescription(description string) CodeSearchOption {
 }
 
 // WithCodeSearchFilter sets a static metadata filter always applied to code search.
+// 设置始终生效的静态元数据过滤器。
 func WithCodeSearchFilter(filter map[string]any) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.staticFilter = filter
@@ -116,6 +125,7 @@ func WithCodeSearchFilter(filter map[string]any) CodeSearchOption {
 }
 
 // WithCodeSearchConditionedFilter sets a static complex filter always applied to code search.
+// 设置始终生效的静态复合过滤器。
 func WithCodeSearchConditionedFilter(filter *searchfilter.UniversalFilterCondition) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.conditionedFilter = filter
@@ -123,6 +133,7 @@ func WithCodeSearchConditionedFilter(filter *searchfilter.UniversalFilterConditi
 }
 
 // WithCodeSearchMaxResults sets the maximum number of code search results.
+// 设置代码搜索结果上限。
 func WithCodeSearchMaxResults(maxResults int) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.maxResults = maxResults
@@ -130,6 +141,7 @@ func WithCodeSearchMaxResults(maxResults int) CodeSearchOption {
 }
 
 // WithCodeSearchMinScore sets the minimum relevance score threshold.
+// 设置最低相关性分数。
 func WithCodeSearchMinScore(minScore float64) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.minScore = minScore
@@ -137,6 +149,7 @@ func WithCodeSearchMinScore(minScore float64) CodeSearchOption {
 }
 
 // WithCodeSearchRepoInfos sets the available repositories with descriptions.
+// 设置可用仓库及其描述。
 func WithCodeSearchRepoInfos(infos []CodeRepoInfo) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.repoInfos = infos
@@ -152,6 +165,7 @@ func WithCodeSearchRepoInfos(infos []CodeRepoInfo) CodeSearchOption {
 // override the built-in value. A warning is logged in that case to avoid
 // silent misconfiguration; callers that intentionally want to customize the
 // set of repository names may ignore the warning.
+// 在内置智能过滤字段上合并额外字段；同名时覆盖内置值并记录警告，有意自定义仓库名时可忽略该警告。
 func WithCodeSearchExtraFilterFields(fields map[string][]any) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.extraFields = fields
@@ -161,6 +175,7 @@ func WithCodeSearchExtraFilterFields(fields map[string][]any) CodeSearchOption {
 // WithCodeSearchExtraExcludeMetadataKeys appends extra metadata keys to be
 // stripped from each returned document, on top of the code-search default
 // exclusion list (imports, language, chunk index, etc.).
+// 在默认排除列表之外追加需从每篇返回文档移除的元数据键。
 func WithCodeSearchExtraExcludeMetadataKeys(keys ...string) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		if len(keys) == 0 {
@@ -176,6 +191,7 @@ func WithCodeSearchExtraExcludeMetadataKeys(keys ...string) CodeSearchOption {
 // multi-round tool use within a single user turn does not keep re-serving the
 // same AST chunk to the LLM. Deduplication state is stored on the invocation's
 // runtime state, so it is automatically scoped to a single user turn.
+// 控制本轮代码搜索去重，默认开启；状态存于调用实例，避免同一轮多次向模型返回相同 AST 分块。
 func WithCodeSearchDedup(enabled bool) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.dedupEnabled = enabled
@@ -187,6 +203,7 @@ func WithCodeSearchDedup(enabled bool) CodeSearchOption {
 // built-in default (defaultMaxDedupKeysPerInvocation) is used. Increasing the
 // cap lets a single user turn surface more distinct chunks before eviction,
 // at the cost of additional memory per in-flight invocation.
+// 设置单次调用的唯一去重键上限，非正值使用默认值；提高上限可延后淘汰，但会增加每个进行中调用的内存占用。
 func WithCodeSearchMaxDedupKeysPerInvocation(n int) CodeSearchOption {
 	return func(o *codeSearchOptions) {
 		o.maxDedupKeysPerInvocation = n
@@ -195,6 +212,7 @@ func WithCodeSearchMaxDedupKeysPerInvocation(n int) CodeSearchOption {
 
 // NewCodeSearchTool creates a code-oriented search tool by reusing the generic
 // agentic filter search flow and exposing AST metadata fields to the model.
+// 复用通用智能过滤搜索流程并向模型公开 AST 元数据，创建代码搜索工具。
 func NewCodeSearchTool(kb knowledge.Knowledge, opts ...CodeSearchOption) tool.Tool {
 	o := &codeSearchOptions{
 		toolName:     defaultCodeSearchToolName,
@@ -256,6 +274,7 @@ func NewCodeSearchTool(kb knowledge.Knowledge, opts ...CodeSearchOption) tool.To
 // Cross-tool references inside descriptions (e.g. "call code_graph_traverse")
 // are automatically adjusted when the set name is customized via
 // WithCodeSearchToolName.
+// 创建代码图工具集，默认前缀为 code_graph，分别追加 _search、_traverse 和 _find_paths。搜索定位符号，遍历和寻路沿调用、方法、字段等关系检查代码；自定义名称时同步更新描述中的工具引用。
 func NewCodeGraphSearchTool(kb knowledge.GraphKnowledge, opts ...CodeSearchOption) tool.ToolSet {
 	o := &codeSearchOptions{
 		toolName:     defaultCodeGraphSearchToolName,
@@ -349,8 +368,9 @@ func codeSearchAgenticFilterInfo(repoInfos []CodeRepoInfo, extraFields map[strin
 // codeGraphNameResolver replaces {{SEARCH_TOOL}}, {{TRAVERSE_TOOL}}, and
 // {{FIND_PATHS_TOOL}} placeholders in description templates with the actual
 // tool names derived from the ToolSet name.
+// 将描述模板中的搜索、遍历和寻路占位符替换为由工具集名称派生的实际名称。
 type codeGraphNameResolver struct {
-	replacer *strings.Replacer
+	replacer *strings.Replacer `desc:"文本替换器"`
 }
 
 func newCodeGraphNameResolver(setName string) *codeGraphNameResolver {
@@ -425,6 +445,7 @@ func deriveCodeRepoInfos(kb knowledge.Knowledge) []CodeRepoInfo {
 // intentionally kept in sync with trpc-ast-rag/prompt_en.txt; when updating
 // one, please update the other in the same change to avoid behavior drift
 // between the standalone RAG prompt and the tool description embedded here.
+// 此处统一定义模型看到的代码搜索提示词；修改时须同步更新 trpc-ast-rag 的英文提示词，避免行为偏差。
 const codeSearchToolDescription = `Search for code entities in the knowledge base using hybrid search.
 Code in the knowledge base is parsed via AST (Abstract Syntax Tree), where each code block corresponds to a complete semantic unit (function, method, struct, class, interface, etc.) with structured metadata (signature, comment, package path, file location, etc.).
 The knowledge base may also contain example code, and it may also contain data from other sources that do not have AST metadata labels.
@@ -521,6 +542,7 @@ This tool keeps track of the AST chunks it has already returned within the curre
 // and {{FIND_PATHS_TOOL}} placeholders that are resolved at runtime by
 // codeGraphNameResolver so that cross-tool references match the actual
 // ToolSet name.
+// 运行时按工具集名称解析描述中的三个工具占位符，使交叉引用与实际名称一致。
 const codeGraphSearchToolDescription = `Search for code graph nodes using hybrid search (semantic query, metadata filter, or both).
 Each node is an AST-parsed code entity (function, method, struct, class, interface, etc.) with structured metadata.
 

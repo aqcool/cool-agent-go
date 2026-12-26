@@ -9,6 +9,7 @@ import (
 )
 
 // TestAllOptions tests all configuration option functions
+// 测试全部配置选项函数。
 func TestAllOptions(t *testing.T) {
 	opt := defaultOptions
 
@@ -70,6 +71,7 @@ func TestAllOptions(t *testing.T) {
 }
 
 // TestOptionsDefaults verifies default option values
+// 验证选项默认值。
 func TestOptionsDefaults(t *testing.T) {
 	opt := defaultOptions
 
@@ -89,6 +91,7 @@ func TestOptionsDefaults(t *testing.T) {
 }
 
 // TestOptionIndependence verifies options don't interfere
+// 验证选项互不干扰。
 func TestOptionIndependence(t *testing.T) {
 	opt1 := defaultOptions
 	opt2 := defaultOptions
@@ -102,6 +105,7 @@ func TestOptionIndependence(t *testing.T) {
 }
 
 // TestMultipleOptions tests applying multiple options together
+// 测试同时应用多个选项。
 func TestMultipleOptions(t *testing.T) {
 	opt := defaultOptions
 

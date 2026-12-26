@@ -75,11 +75,12 @@ func TestWithExtraOptions(t *testing.T) {
 }
 
 // TestAdditionalOptions tests options with 0% coverage
+// 测试此前未覆盖的选项。
 func TestAdditionalOptions(t *testing.T) {
 	tests := []struct {
-		name     string
-		option   Option
-		validate func(*testing.T, *options)
+		name     string                     `desc:"测试用例名称"`
+		option   Option                     `desc:"配置选项"`
+		validate func(*testing.T, *options) `desc:"校验函数"`
 	}{
 		{
 			name:   "WithMetadataField",

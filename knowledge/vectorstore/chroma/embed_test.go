@@ -14,9 +14,9 @@ import (
 )
 
 type stubSparseEmbedder struct {
-	indices []int
-	values  []float64
-	err     error
+	indices []int     `desc:"索引列表"`
+	values  []float64 `desc:"取值列表"`
+	err     error     `desc:"错误"`
 }
 
 func (s stubSparseEmbedder) EmbedDocument(context.Context, string) (SparseVector, error) {
@@ -71,6 +71,7 @@ func TestSparseQueryAndDocumentEmbedding(t *testing.T) {
 // vector serializes with array-valued indices and values. nil slices would
 // JSON-encode as null, which Chroma rejects because both fields must be
 // arrays.
+// 验证空稀疏向量的索引和权重均序列化为数组；nil 切片会编码为服务端拒绝的 null。
 func TestSparseVectorValueEmptyEncodesAsArrays(t *testing.T) {
 	got, err := sparseVectorValue(SparseVector{})
 	if err != nil {
@@ -110,9 +111,9 @@ func TestSparseEmbedderDistinguishesDocumentAndQuery(t *testing.T) {
 
 func TestSparseEmbedderValidation(t *testing.T) {
 	tests := []struct {
-		name string
-		stub stubSparseEmbedder
-		want string
+		name string             `desc:"测试用例名称"`
+		stub stubSparseEmbedder `desc:"测试替身"`
+		want string             `desc:"预期结果"`
 	}{
 		{name: "error", stub: stubSparseEmbedder{err: errors.New("embed failed")}, want: "embed failed"},
 		{name: "length mismatch", stub: stubSparseEmbedder{indices: []int{1, 2}, values: []float64{0.1}}, want: "2 indices and 1 values"},

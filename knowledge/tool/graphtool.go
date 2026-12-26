@@ -25,16 +25,17 @@ const (
 )
 
 // GraphToolOption configures graph knowledge tools.
+// 配置图知识工具。
 type GraphToolOption func(*graphToolOptions)
 
 type graphToolOptions struct {
-	toolName        string
-	toolDescription string
+	toolName        string `desc:"工具名称"`
+	toolDescription string `desc:"工具说明"`
 }
 
 type graphToolSet struct {
-	name  string
-	tools []tool.Tool
+	name  string      `desc:"名称"`
+	tools []tool.Tool `desc:"工具列表"`
 }
 
 // NewGraphToolSet creates the graph search, traverse, and path tools as a
@@ -43,6 +44,7 @@ type graphToolSet struct {
 // tool uses graph-native metadata filter guidance driven by agenticFilterInfo,
 // which declares the metadata fields and enumerated values exposed to the LLM
 // (e.g. {"metadata.category": ["doc", "tutorial"], "content": {}}).
+// 将图搜索、遍历和寻路组合为工具集；默认使用 graph 前缀，搜索根据智能过滤配置向模型说明可用元数据字段及枚举值。
 func NewGraphToolSet(
 	kb knowledge.GraphKnowledge,
 	agenticFilterInfo map[string][]any,
@@ -65,16 +67,19 @@ func NewGraphToolSet(
 }
 
 // Tools returns graph knowledge tools.
+// 返回图知识工具。
 func (s *graphToolSet) Tools(_ context.Context) []tool.Tool {
 	return s.tools
 }
 
 // Close releases resources held by the tool set.
+// 释放工具集持有的资源。
 func (s *graphToolSet) Close() error {
 	return nil
 }
 
 // Name returns the graph tool set name.
+// 返回图工具集名称。
 func (s *graphToolSet) Name() string {
 	if s.name == "" {
 		return defaultGraphToolSetName
@@ -83,6 +88,7 @@ func (s *graphToolSet) Name() string {
 }
 
 // WithGraphToolName sets the graph tool name.
+// 设置图工具名称。
 func WithGraphToolName(name string) GraphToolOption {
 	return func(opts *graphToolOptions) {
 		opts.toolName = name
@@ -90,6 +96,7 @@ func WithGraphToolName(name string) GraphToolOption {
 }
 
 // WithGraphToolDescription sets the graph tool description.
+// 设置图工具描述。
 func WithGraphToolDescription(description string) GraphToolOption {
 	return func(opts *graphToolOptions) {
 		opts.toolDescription = description
@@ -97,27 +104,30 @@ func WithGraphToolDescription(description string) GraphToolOption {
 }
 
 // GraphTraverseRequest is the input for the graph traverse tool.
+// 图遍历工具的输入。
 type GraphTraverseRequest struct {
-	StartIDs       []string `json:"start_ids,omitempty" jsonschema:"description=Required. Graph node IDs to start traversal from. Use graph_search first when IDs are unknown."`
-	Direction      string   `json:"direction,omitempty" jsonschema:"description=Traversal direction: out, in, or both. Default is out,enum=out,enum=in,enum=both"`
-	EdgeTypes      []string `json:"edge_types,omitempty" jsonschema:"description=Optional edge types to follow"`
-	MaxDepth       int      `json:"max_depth,omitempty" jsonschema:"description=Maximum traversal depth. Default is 1"`
-	MaxNodes       int      `json:"max_nodes,omitempty" jsonschema:"description=Maximum number of nodes to return. Default is 100"`
-	IncludeContent bool     `json:"include_content,omitempty" jsonschema:"description=Whether to include full node content in the response. Default false keeps graph responses compact, and you will receive basically node metadata; set true only when the code body is needed."`
+	StartIDs       []string `json:"start_ids,omitempty" jsonschema:"description=Required. Graph node IDs to start traversal from. Use graph_search first when IDs are unknown." desc:"遍历起点标识列表"`
+	Direction      string   `json:"direction,omitempty" jsonschema:"description=Traversal direction: out, in, or both. Default is out,enum=out,enum=in,enum=both" desc:"遍历方向"`
+	EdgeTypes      []string `json:"edge_types,omitempty" jsonschema:"description=Optional edge types to follow" desc:"允许的边类型"`
+	MaxDepth       int      `json:"max_depth,omitempty" jsonschema:"description=Maximum traversal depth. Default is 1" desc:"最大遍历深度"`
+	MaxNodes       int      `json:"max_nodes,omitempty" jsonschema:"description=Maximum number of nodes to return. Default is 100" desc:"最大节点数"`
+	IncludeContent bool     `json:"include_content,omitempty" jsonschema:"description=Whether to include full node content in the response. Default false keeps graph responses compact, and you will receive basically node metadata; set true only when the code body is needed." desc:"是否包含节点正文"`
 }
 
 // GraphFindPathsRequest is the input for the graph find paths tool.
+// 图寻路工具的输入。
 type GraphFindPathsRequest struct {
-	FromID         string   `json:"from_id,omitempty" jsonschema:"description=Required graph node ID where the path starts. Use graph_search first when the ID is unknown."`
-	ToID           string   `json:"to_id,omitempty" jsonschema:"description=Required graph node ID where the path ends. Use graph_search first when the ID is unknown."`
-	Direction      string   `json:"direction,omitempty" jsonschema:"description=Path search direction: out, in, or both. Default is out,enum=out,enum=in,enum=both"`
-	EdgeTypes      []string `json:"edge_types,omitempty" jsonschema:"description=Optional edge types to follow"`
-	MaxDepth       int      `json:"max_depth,omitempty" jsonschema:"description=Maximum path depth. Default is 5"`
-	MaxPaths       int      `json:"max_paths,omitempty" jsonschema:"description=Maximum number of paths to return. Default is 10"`
-	IncludeContent bool     `json:"include_content,omitempty" jsonschema:"description=Whether to include full node content in the response. Default false keeps graph responses compact; set true only when the code body is needed."`
+	FromID         string   `json:"from_id,omitempty" jsonschema:"description=Required graph node ID where the path starts. Use graph_search first when the ID is unknown." desc:"起点节点标识"`
+	ToID           string   `json:"to_id,omitempty" jsonschema:"description=Required graph node ID where the path ends. Use graph_search first when the ID is unknown." desc:"终点节点标识"`
+	Direction      string   `json:"direction,omitempty" jsonschema:"description=Path search direction: out, in, or both. Default is out,enum=out,enum=in,enum=both" desc:"遍历方向"`
+	EdgeTypes      []string `json:"edge_types,omitempty" jsonschema:"description=Optional edge types to follow" desc:"允许的边类型"`
+	MaxDepth       int      `json:"max_depth,omitempty" jsonschema:"description=Maximum path depth. Default is 5" desc:"最大遍历深度"`
+	MaxPaths       int      `json:"max_paths,omitempty" jsonschema:"description=Maximum number of paths to return. Default is 10" desc:"最大路径数"`
+	IncludeContent bool     `json:"include_content,omitempty" jsonschema:"description=Whether to include full node content in the response. Default false keeps graph responses compact; set true only when the code body is needed." desc:"是否包含节点正文"`
 }
 
 // NewGraphTraverseTool creates a tool for traversing graph knowledge.
+// 创建图知识遍历工具。
 func NewGraphTraverseTool(kb knowledge.GraphKnowledge, opts ...GraphToolOption) tool.Tool {
 	options := buildGraphToolOptions(
 		defaultGraphTraverseToolName,
@@ -152,6 +162,7 @@ func NewGraphTraverseTool(kb knowledge.GraphKnowledge, opts ...GraphToolOption) 
 }
 
 // NewGraphFindPathsTool creates a tool for finding paths in graph knowledge.
+// 创建图知识路径查找工具。
 func NewGraphFindPathsTool(kb knowledge.GraphKnowledge, opts ...GraphToolOption) tool.Tool {
 	options := buildGraphToolOptions(
 		defaultGraphFindPathsToolName,

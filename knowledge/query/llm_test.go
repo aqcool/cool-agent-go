@@ -9,10 +9,10 @@ import (
 )
 
 type stubModel struct {
-	content string
-	err     error
-	apiErr  *model.ResponseError
-	capture *model.Request
+	content string               `desc:"正文内容"`
+	err     error                `desc:"错误"`
+	apiErr  *model.ResponseError `desc:"接口错误"`
+	capture *model.Request       `desc:"捕获的调用数据"`
 }
 
 func (s *stubModel) GenerateContent(_ context.Context, req *model.Request) (<-chan *model.Response, error) {
@@ -67,6 +67,7 @@ func TestLLMEnhancer_WithHistory(t *testing.T) {
 		t.Fatalf("expected 'contextualized query', got %q", res.Enhanced)
 	}
 	// system + 2 history + 1 user = 4 messages
+	// 系统消息、两条历史消息和用户消息共 4 条。
 	if len(m.capture.Messages) != 4 {
 		t.Fatalf("expected 4 messages, got %d", len(m.capture.Messages))
 	}
@@ -180,6 +181,7 @@ func TestLLMEnhancer_SkipsNonUserAssistantHistory(t *testing.T) {
 	}
 	// system + user history + assistant history + user query = 4
 	// tool and system history should be skipped
+	// 系统消息、用户和助手的历史消息及当前查询共 4 条，跳过历史工具消息和系统消息。
 	if len(m.capture.Messages) != 4 {
 		t.Fatalf("expected 4 messages (tool/system history skipped), got %d", len(m.capture.Messages))
 	}

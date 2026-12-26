@@ -109,6 +109,7 @@ func TestOr(t *testing.T) {
 
 func TestComplexCondition(t *testing.T) {
 	// (status = "active" AND age > 18) OR (status = "premium" AND age > 21)
+	// 状态为 active 且年龄大于 18，或状态为 premium 且年龄大于 21。
 	cond := Or(
 		And(
 			Equal("status", "active"),
@@ -125,6 +126,7 @@ func TestComplexCondition(t *testing.T) {
 	assert.Len(t, orConditions, 2)
 
 	// First AND condition
+	// 第一组与条件。
 	firstAnd := orConditions[0]
 	assert.Equal(t, OperatorAnd, firstAnd.Operator)
 	firstAndConditions := firstAnd.Value.([]*UniversalFilterCondition)
@@ -135,6 +137,7 @@ func TestComplexCondition(t *testing.T) {
 	assert.Equal(t, 18, firstAndConditions[1].Value)
 
 	// Second AND condition
+	// 第二组与条件。
 	secondAnd := orConditions[1]
 	assert.Equal(t, OperatorAnd, secondAnd.Operator)
 	secondAndConditions := secondAnd.Value.([]*UniversalFilterCondition)
@@ -147,6 +150,7 @@ func TestComplexCondition(t *testing.T) {
 
 func TestNestedConditions(t *testing.T) {
 	// status = "active" AND (age > 18 OR score >= 90)
+	// 状态为 active，且年龄大于 18 或分数至少为 90。
 	cond := And(
 		Equal("status", "active"),
 		Or(
@@ -160,10 +164,12 @@ func TestNestedConditions(t *testing.T) {
 	assert.Len(t, andConditions, 2)
 
 	// First condition: status = "active"
+	// 第一个条件：状态为 active。
 	assert.Equal(t, "status", andConditions[0].Field)
 	assert.Equal(t, OperatorEqual, andConditions[0].Operator)
 
 	// Second condition: (age > 18 OR score >= 90)
+	// 第二个条件：年龄大于 18 或分数至少为 90。
 	orCond := andConditions[1]
 	assert.Equal(t, OperatorOr, orCond.Operator)
 	orConditions := orCond.Value.([]*UniversalFilterCondition)
@@ -176,6 +182,7 @@ func TestNestedConditions(t *testing.T) {
 
 func TestMultipleConditions(t *testing.T) {
 	// Test with multiple conditions in AND
+	// 测试用逻辑与组合多个条件。
 	cond := And(
 		Equal("status", "active"),
 		GreaterThan("age", 18),

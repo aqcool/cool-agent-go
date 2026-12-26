@@ -12,14 +12,15 @@ import (
 )
 
 // TestVectorStore_Search tests the Search method with various scenarios
+// 测试各种搜索场景。
 func TestVectorStore_Search(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(sqlmock.Sqlmock)
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *vectorstore.SearchResult)
+		name      string                                      `desc:"测试用例名称"`
+		query     *vectorstore.SearchQuery                    `desc:"查询条件"`
+		setupMock func(sqlmock.Sqlmock)                       `desc:"设置模拟行为的函数"`
+		wantErr   bool                                        `desc:"是否预期出错"`
+		errMsg    string                                      `desc:"错误消息"`
+		validate  func(*testing.T, *vectorstore.SearchResult) `desc:"校验函数"`
 	}{
 		{
 			name: "success_simple_search",
@@ -37,6 +38,7 @@ func TestVectorStore_Search(t *testing.T) {
 					mapToJSON(map[string]any{"rank": 3}), 1000000, 2000000, 0.70, 0.05, 0.80)
 
 				// Match any SELECT query with LIMIT
+				// 匹配任意带 LIMIT 的 SELECT 查询。
 				mock.ExpectQuery("SELECT .+ FROM documents .+ LIMIT").
 					WillReturnRows(rows)
 			},
@@ -102,14 +104,18 @@ func TestVectorStore_Search(t *testing.T) {
 			// This test documents that dimension validation is enforced at the database level.
 			// When a query vector with wrong dimensions is used, PostgreSQL/pgvector returns
 			// an error like "expected 3 dimensions, not 2".
+			// 验证查询向量维度由数据库校验，维度不符时 PostgreSQL 或 pgvector 返回错误。
 			name: "dimension_mismatch_from_database",
 			query: &vectorstore.SearchQuery{
-				Vector:     []float64{1.0, 0.5}, // 2 dimensions, but table expects 3
+				// 2 dimensions, but table expects 3
+				// 提供两维，但表要求三维。
+				Vector:     []float64{1.0, 0.5},
 				Limit:      5,
 				SearchMode: vectorstore.SearchModeVector,
 			},
 			setupMock: func(mock sqlmock.Sqlmock) {
 				// Simulate PostgreSQL/pgvector dimension mismatch error
+				// 模拟数据库返回向量维度不匹配错误。
 				mock.ExpectQuery("SELECT .+ FROM documents").
 					WillReturnError(errors.New("ERROR: expected 3 dimensions, not 2 (SQLSTATE 22000)"))
 			},
@@ -145,19 +151,23 @@ func TestVectorStore_Search(t *testing.T) {
 }
 
 // TestVectorStore_SearchWithMinScore tests MinScore filtering
+// 测试按最低分过滤。
 func TestVectorStore_SearchWithMinScore(t *testing.T) {
 	t.Run("vector_search_with_min_score", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 		defer tc.Close()
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{1.0, 0.5, 0.2},
-			Limit:      5,
-			MinScore:   0.8, // MinScore > 0 should add score filter
+			Vector: []float64{1.0, 0.5, 0.2},
+			Limit:  5,
+			// MinScore > 0 should add score filter
+			// 最低分大于零时应添加分数过滤条件。
+			MinScore:   0.8,
 			SearchMode: vectorstore.SearchModeVector,
 		}
 
 		// Mock result with high score
+		// 模拟高分结果。
 		rows := mockSearchResultRow("doc_1", "High Score Doc", "Highly relevant content",
 			[]float64{1.0, 0.5, 0.2}, map[string]any{"quality": "high"}, 0.95)
 		tc.mock.ExpectQuery("SELECT .+ FROM documents .+ LIMIT").
@@ -176,10 +186,12 @@ func TestVectorStore_SearchWithMinScore(t *testing.T) {
 		defer tc.Close()
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{1.0, 0.5, 0.2},
-			Query:      "test",
-			Limit:      5,
-			MinScore:   0.75, // MinScore > 0 should add score filter
+			Vector: []float64{1.0, 0.5, 0.2},
+			Query:  "test",
+			Limit:  5,
+			// MinScore > 0 should add score filter
+			// 最低分大于零时应添加分数过滤条件。
+			MinScore:   0.75,
 			SearchMode: vectorstore.SearchModeHybrid,
 		}
 
@@ -197,10 +209,11 @@ func TestVectorStore_SearchWithMinScore(t *testing.T) {
 }
 
 // TestVectorStore_SearchEmptyResults tests handling of queries that return no results
+// 测试查询无结果时的处理。
 func TestVectorStore_SearchEmptyResults(t *testing.T) {
 	tests := []struct {
-		name  string
-		query *vectorstore.SearchQuery
+		name  string                   `desc:"测试用例名称"`
+		query *vectorstore.SearchQuery `desc:"查询条件"`
 	}{
 		{
 			name: "no_matching_documents",
@@ -227,6 +240,7 @@ func TestVectorStore_SearchEmptyResults(t *testing.T) {
 			defer tc.Close()
 
 			// Mock empty result set
+			// 模拟空结果集。
 			emptyRows := sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"})
 			tc.mock.ExpectQuery("SELECT .+ FROM documents").
 				WillReturnRows(emptyRows)
@@ -242,6 +256,7 @@ func TestVectorStore_SearchEmptyResults(t *testing.T) {
 }
 
 // TestVectorStore_SearchByKeyword tests keyword search
+// 测试关键词搜索。
 func TestVectorStore_SearchByKeyword(t *testing.T) {
 	t.Run("keyword_search_without_tsvector", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t, WithEnableTSVector(false))
@@ -254,6 +269,7 @@ func TestVectorStore_SearchByKeyword(t *testing.T) {
 		}
 
 		// Should fall back to filter search
+		// 应回退到过滤搜索。
 		rows := sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"})
 		tc.mock.ExpectQuery("SELECT .+ FROM documents").WillReturnRows(rows)
 
@@ -303,6 +319,7 @@ func TestVectorStore_SearchByKeyword(t *testing.T) {
 }
 
 // TestVectorStore_SearchByHybrid tests hybrid search
+// 测试混合搜索。
 func TestVectorStore_SearchByHybrid(t *testing.T) {
 	t.Run("hybrid_search_with_vector_and_text", func(t *testing.T) {
 		vs, tc := newTestVectorStoreWithTSVector(t, WithIndexDimension(3))
@@ -338,6 +355,7 @@ func TestVectorStore_SearchByHybrid(t *testing.T) {
 		}
 
 		// Should fall back to vector search
+		// 应回退到向量搜索。
 		rows := sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"})
 		tc.mock.ExpectQuery("SELECT .+ FROM documents").WillReturnRows(rows)
 
@@ -370,8 +388,10 @@ func TestVectorStore_SearchByHybrid(t *testing.T) {
 		defer tc.Close()
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{1.0, 0.5, 0.2},
-			Query:      "", // No text query
+			Vector: []float64{1.0, 0.5, 0.2},
+			// No text query
+			// 无文本查询。
+			Query:      "",
 			SearchMode: vectorstore.SearchModeHybrid,
 			Limit:      5,
 		}
@@ -388,6 +408,7 @@ func TestVectorStore_SearchByHybrid(t *testing.T) {
 }
 
 // TestVectorStore_SearchByFilter tests filter-only search
+// 测试纯过滤搜索。
 func TestVectorStore_SearchByFilter(t *testing.T) {
 	t.Run("filter_search_success", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t)
@@ -435,6 +456,7 @@ func TestVectorStore_SearchByFilter(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter tests delete by filter
+// 测试按条件删除。
 func TestVectorStore_DeleteByFilter(t *testing.T) {
 	t.Run("delete_all_documents", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t)
@@ -498,12 +520,15 @@ func TestVectorStore_DeleteByFilter(t *testing.T) {
 }
 
 // TestVectorStore_Search_InvalidMode tests invalid search mode
+// 测试无效搜索模式。
 func TestVectorStore_Search_InvalidMode(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	query := &vectorstore.SearchQuery{
-		SearchMode: 999, // Invalid mode
+		// Invalid mode
+		// 模式无效。
+		SearchMode: 999,
 		Limit:      5,
 	}
 
@@ -515,6 +540,7 @@ func TestVectorStore_Search_InvalidMode(t *testing.T) {
 }
 
 // TestVectorStore_SearchByHybridRRF tests RRF hybrid search with mock DB
+// 使用模拟数据库测试倒数排名融合搜索。
 func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 	t.Run("rrf_basic_vector_and_text", func(t *testing.T) {
 		vs, tc := newTestVectorStoreWithTSVector(t,
@@ -524,9 +550,11 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		defer tc.Close()
 
 		// RRF sub-queries run in parallel goroutines, so disable ordered matching.
+		// 排名子查询由多个协程并行执行，故禁用顺序匹配。
 		tc.mock.MatchExpectationsInOrder(false)
 
 		// Mock vector rank sub-query: returns (id, rank)
+		// 模拟向量排名子查询，返回标识和名次。
 		vectorRankRows := sqlmock.NewRows([]string{"id", "rank"}).
 			AddRow("doc_1", 1).
 			AddRow("doc_2", 2).
@@ -535,6 +563,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(vectorRankRows)
 
 		// Mock text rank sub-query: returns (id, rank)
+		// 模拟文本排名子查询，返回标识和名次。
 		textRankRows := sqlmock.NewRows([]string{"id", "rank"}).
 			AddRow("doc_2", 1).
 			AddRow("doc_1", 2).
@@ -543,6 +572,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(textRankRows)
 
 		// Mock fetch-by-IDs query
+		// 模拟按标识读取文档。
 		fetchRows := sqlmock.NewRows([]string{
 			"id", "name", "content", "embedding", "metadata",
 			"created_at", "updated_at", "vector_score", "text_score", "score",
@@ -570,9 +600,11 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		// doc_2: 1/(60+2) + 1/(60+1) = 1/62 + 1/61
 		// doc_1: 1/(60+1) + 1/(60+2) = 1/61 + 1/62
 		// They have the same score, but order may vary; both should be present
+		// 两篇文档在向量和文本排名中分别为一、二名和二、一名，融合得分相同，顺序可变但均须返回。
 		assert.GreaterOrEqual(t, len(result.Results), 3)
 
 		// Verify all results have RRF scores set
+		// 验证全部结果已设置融合分数。
 		for _, doc := range result.Results {
 			assert.Greater(t, doc.Score, 0.0)
 			assert.Contains(t, doc.Document.Metadata, "cool_agent_go_dense_score")
@@ -589,6 +621,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		defer tc.Close()
 
 		// Only vector rank sub-query expected (no text query)
+		// 没有文本查询，只应执行向量排名子查询。
 		vectorRankRows := sqlmock.NewRows([]string{"id", "rank"}).
 			AddRow("doc_1", 1).
 			AddRow("doc_2", 2)
@@ -596,6 +629,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(vectorRankRows)
 
 		// Mock fetch-by-IDs query
+		// 模拟按标识读取文档。
 		fetchRows := sqlmock.NewRows([]string{
 			"id", "name", "content", "embedding", "metadata",
 			"created_at", "updated_at", "vector_score", "text_score", "score",
@@ -606,8 +640,10 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(fetchRows)
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{0.1, 0.2},
-			Query:      "", // no text query
+			Vector: []float64{0.1, 0.2},
+			// no text query
+			// 无查询文本。
+			Query:      "",
 			Limit:      5,
 			SearchMode: vectorstore.SearchModeHybrid,
 		}
@@ -619,8 +655,10 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 
 		// doc_1 rank=1 => score = 1/(60+1) ≈ 0.01639
 		// doc_2 rank=2 => score = 1/(60+2) ≈ 0.01613
+		// 第一名得分约 0.01639，第二名约 0.01613。
 		assert.Greater(t, result.Results[0].Score, result.Results[1].Score)
 		// text_score should be 0 for all docs
+		// 所有文档的文本分数应为零。
 		for _, doc := range result.Results {
 			assert.Equal(t, 0.0, doc.Document.Metadata["cool_agent_go_sparse_score"])
 		}
@@ -637,6 +675,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		tc.mock.MatchExpectationsInOrder(false)
 
 		// Both sub-queries return empty
+		// 两个子查询均返回空结果。
 		vectorRankRows := sqlmock.NewRows([]string{"id", "rank"})
 		tc.mock.ExpectQuery("SELECT id, ROW_NUMBER.+ORDER BY embedding").
 			WillReturnRows(vectorRankRows)
@@ -725,7 +764,9 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		defer tc.Close()
 
 		query := &vectorstore.SearchQuery{
-			Vector:     nil, // no vector
+			// no vector
+			// 未提供向量。
+			Vector:     nil,
 			Query:      "test",
 			Limit:      5,
 			SearchMode: vectorstore.SearchModeHybrid,
@@ -745,6 +786,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		defer tc.Close()
 
 		// Return many candidates
+		// 返回大量候选。
 		vectorRankRows := sqlmock.NewRows([]string{"id", "rank"}).
 			AddRow("doc_1", 1).
 			AddRow("doc_2", 2).
@@ -755,6 +797,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(vectorRankRows)
 
 		// Mock fetch-by-IDs (only top 2 should be fetched)
+		// 模拟按标识读取，仅应获取前两条。
 		fetchRows := sqlmock.NewRows([]string{
 			"id", "name", "content", "embedding", "metadata",
 			"created_at", "updated_at", "vector_score", "text_score", "score",
@@ -765,9 +808,13 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnRows(fetchRows)
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{0.1, 0.2},
-			Query:      "", // no text
-			Limit:      2,  // only want 2
+			Vector: []float64{0.1, 0.2},
+			// no text
+			// 未提供文本。
+			Query: "",
+			// only want 2
+			// 只取两条。
+			Limit:      2,
 			SearchMode: vectorstore.SearchModeHybrid,
 		}
 
@@ -794,8 +841,10 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 			WillReturnError(errors.New("fetch failed"))
 
 		query := &vectorstore.SearchQuery{
-			Vector:     []float64{0.1, 0.2},
-			Query:      "", // no text
+			Vector: []float64{0.1, 0.2},
+			// no text
+			// 未提供文本。
+			Query:      "",
 			Limit:      5,
 			SearchMode: vectorstore.SearchModeHybrid,
 		}
@@ -818,6 +867,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		// doc_A: vector rank=1, text rank=3
 		// doc_B: vector rank=2, text rank=1
 		// doc_C: vector rank=3, no text match
+		// A 的向量和文本排名为 1、3，B 为 2、1，C 的向量排名为 3 且未命中文本。
 		vectorRankRows := sqlmock.NewRows([]string{"id", "rank"}).
 			AddRow("doc_A", 1).
 			AddRow("doc_B", 2).
@@ -856,11 +906,13 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		// doc_B: 1/(60+2) + 1/(60+1) = 1/62 + 1/61 ≈ 0.03252
 		// doc_A: 1/(60+1) + 1/(60+3) = 1/61 + 1/63 ≈ 0.03228
 		// doc_C: 1/(60+3) + 0         = 1/63       ≈ 0.01587
+		// 预期融合分数：B 约 0.03252，A 约 0.03228，C 约 0.01587。
 		expectedScoreB := 1.0/62.0 + 1.0/61.0
 		expectedScoreA := 1.0/61.0 + 1.0/63.0
 		expectedScoreC := 1.0 / 63.0
 
 		// doc_B should be ranked first (highest combined RRF score)
+		// B 的融合总分最高，应排第一。
 		assert.Equal(t, "doc_B", result.Results[0].Document.ID)
 		assert.InDelta(t, expectedScoreB, result.Results[0].Score, 1e-10)
 
@@ -871,6 +923,7 @@ func TestVectorStore_SearchByHybridRRF(t *testing.T) {
 		assert.InDelta(t, expectedScoreC, result.Results[2].Score, 1e-10)
 
 		// Verify dense/sparse score metadata
+		// 验证稠密和稀疏分数元数据。
 		assert.InDelta(t, 1.0/62.0, result.Results[0].Document.Metadata["cool_agent_go_dense_score"], 1e-10)
 		assert.InDelta(t, 1.0/61.0, result.Results[0].Document.Metadata["cool_agent_go_sparse_score"], 1e-10)
 

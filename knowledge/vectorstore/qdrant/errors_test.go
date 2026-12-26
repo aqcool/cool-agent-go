@@ -35,8 +35,8 @@ func TestInputValidationErrors(t *testing.T) {
 func TestInputValidationErrors_Messages(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		err      error
-		contains string
+		err      error  `desc:"错误"`
+		contains string `desc:"应包含的内容"`
 	}{
 		{errDocumentRequired, "document is required"},
 		{errDocumentIDRequired, "document ID is required"},

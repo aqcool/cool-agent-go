@@ -90,7 +90,9 @@ func TestEnsureCollection(t *testing.T) {
 
 		err := vs.ensureCollection(context.Background())
 
-		require.NoError(t, err) // Should succeed by validating existing collection
+		// Should succeed by validating existing collection
+		// 校验已有集合后应成功。
+		require.NoError(t, err)
 	})
 
 	t.Run("handles AlreadyExists error", func(t *testing.T) {
@@ -259,6 +261,7 @@ func TestValidateCollectionConfig(t *testing.T) {
 							},
 						},
 						// Missing sparse config
+						// 缺少稀疏向量配置。
 					},
 				},
 			}, nil
@@ -347,7 +350,9 @@ func TestValidateVectorConfig(t *testing.T) {
 	t.Run("dimension mismatch", func(t *testing.T) {
 		vs := newTestVectorStore(newMockClient())
 		config := qdrant.NewVectorsConfig(&qdrant.VectorParams{
-			Size:     1536, // different from testDimension
+			// different from testDimension
+			// 不同于测试维度。
+			Size:     1536,
 			Distance: qdrant.Distance_Cosine,
 		})
 
@@ -360,8 +365,10 @@ func TestValidateVectorConfig(t *testing.T) {
 	t.Run("distance mismatch", func(t *testing.T) {
 		vs := newTestVectorStore(newMockClient())
 		config := qdrant.NewVectorsConfig(&qdrant.VectorParams{
-			Size:     testDimension,
-			Distance: qdrant.Distance_Euclid, // different from Cosine
+			Size: testDimension,
+			// different from Cosine
+			// 不同于余弦度量。
+			Distance: qdrant.Distance_Euclid,
 		})
 
 		err := vs.validateVectorConfig(config)

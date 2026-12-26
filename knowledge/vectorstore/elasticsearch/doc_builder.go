@@ -1,4 +1,5 @@
 // Package elasticsearch provides Elasticsearch-based vector storage implementation.
+// 提供基于 Elasticsearch 的向量存储。
 package elasticsearch
 
 import (
@@ -67,11 +68,13 @@ func (vs *VectorStore) docBuilder(hitSource json.RawMessage) (*document.Document
 		return vs.option.docBuilder(hitSource)
 	}
 	// Parse the _source field using our unified esDocument struct.
+	// 使用统一文档结构体解析 _source 字段。
 	var source esDocument
 	if err := json.Unmarshal(hitSource, &source); err != nil {
 		return nil, nil, err
 	}
 	// Create document.
+	// 创建文档。
 	doc := &document.Document{
 		ID:        source.stringField(vs.option.idFieldName),
 		Name:      source.stringField(vs.option.nameFieldName),

@@ -17,14 +17,15 @@ import (
 )
 
 // TestVectorStore_Add tests the Add method with various scenarios
+// 测试多种场景下的添加操作。
 func TestVectorStore_Add(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(sqlmock.Sqlmock)
-		wantErr   bool
-		errMsg    string
+		name      string                `desc:"测试用例名称"`
+		doc       *document.Document    `desc:"文档"`
+		vector    []float64             `desc:"向量数据"`
+		setupMock func(sqlmock.Sqlmock) `desc:"设置模拟行为的函数"`
+		wantErr   bool                  `desc:"是否预期出错"`
+		errMsg    string                `desc:"错误消息"`
 	}{
 		{
 			name: "success_add_document",
@@ -90,14 +91,18 @@ func TestVectorStore_Add(t *testing.T) {
 			// This test documents that dimension validation is enforced at the database level.
 			// When a vector with wrong dimensions is inserted, PostgreSQL/pgvector returns
 			// an error like "expected 3 dimensions, not 2".
+			// 验证插入向量的维度由数据库校验，维度错误时由 PostgreSQL 或 pgvector 报错。
 			name: "dimension_mismatch_from_database",
 			doc: &document.Document{
 				ID:      "test_005",
 				Content: "Test content",
 			},
-			vector: []float64{1.0, 0.5}, // 2 dimensions, but table expects 3
+			// 2 dimensions, but table expects 3
+			// 提供两维，但表要求三维。
+			vector: []float64{1.0, 0.5},
 			setupMock: func(mock sqlmock.Sqlmock) {
 				// Simulate PostgreSQL/pgvector dimension mismatch error
+				// 模拟数据库返回向量维度不匹配错误。
 				mock.ExpectExec("INSERT INTO documents").
 					WillReturnError(errors.New("ERROR: expected 3 dimensions, not 2 (SQLSTATE 22000)"))
 			},
@@ -130,14 +135,15 @@ func TestVectorStore_Add(t *testing.T) {
 }
 
 // TestVectorStore_Get tests the Get method
+// 测试读取操作。
 func TestVectorStore_Get(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(sqlmock.Sqlmock)
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *document.Document, []float64)
+		name      string                                          `desc:"测试用例名称"`
+		docID     string                                          `desc:"文档标识"`
+		setupMock func(sqlmock.Sqlmock)                           `desc:"设置模拟行为的函数"`
+		wantErr   bool                                            `desc:"是否预期出错"`
+		errMsg    string                                          `desc:"错误消息"`
+		validate  func(*testing.T, *document.Document, []float64) `desc:"校验函数"`
 	}{
 		{
 			name:  "success_get_existing_document",
@@ -218,14 +224,15 @@ func TestVectorStore_Get(t *testing.T) {
 }
 
 // TestVectorStore_Update tests the Update method
+// 测试更新操作。
 func TestVectorStore_Update(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(sqlmock.Sqlmock)
-		wantErr   bool
-		errMsg    string
+		name      string                `desc:"测试用例名称"`
+		doc       *document.Document    `desc:"文档"`
+		vector    []float64             `desc:"向量数据"`
+		setupMock func(sqlmock.Sqlmock) `desc:"设置模拟行为的函数"`
+		wantErr   bool                  `desc:"是否预期出错"`
+		errMsg    string                `desc:"错误消息"`
 	}{
 		{
 			name: "success_update_document",
@@ -238,6 +245,7 @@ func TestVectorStore_Update(t *testing.T) {
 			vector: []float64{0.9, 0.6, 0.3},
 			setupMock: func(mock sqlmock.Sqlmock) {
 				// Expect update (6 args: id, updated_at, name, content, embedding, metadata)
+				// 预期更新包含标识、更新时间、名称、内容、向量和元数据六个参数。
 				mock.ExpectExec("UPDATE documents SET").
 					WithArgs(sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
 					WillReturnResult(sqlmock.NewResult(0, 1))
@@ -269,6 +277,7 @@ func TestVectorStore_Update(t *testing.T) {
 			},
 			setupMock: func(mock sqlmock.Sqlmock) {
 				// Expect update (6 args: id, updated_at, name, content, embedding, metadata)
+				// 预期更新包含标识、更新时间、名称、内容、向量和元数据六个参数。
 				mock.ExpectExec("UPDATE documents SET").
 					WithArgs(sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg()).
 					WillReturnResult(sqlmock.NewResult(0, 0))
@@ -279,6 +288,7 @@ func TestVectorStore_Update(t *testing.T) {
 		},
 		{
 			// This test documents that dimension validation is enforced at the database level.
+			// 此测试说明向量维度由数据库校验。
 			name: "dimension_mismatch_from_database",
 			doc: &document.Document{
 				ID:      "test_003",
@@ -286,10 +296,13 @@ func TestVectorStore_Update(t *testing.T) {
 			},
 			setupMock: func(mock sqlmock.Sqlmock) {
 				// Simulate PostgreSQL/pgvector dimension mismatch error
+				// 模拟数据库返回向量维度不匹配错误。
 				mock.ExpectExec("UPDATE documents SET").
 					WillReturnError(errors.New("ERROR: expected 3 dimensions, not 2 (SQLSTATE 22000)"))
 			},
-			vector:  []float64{1.0, 0.5}, // 2 dimensions, but table expects 3
+			// 2 dimensions, but table expects 3
+			// 提供两维，但表要求三维。
+			vector:  []float64{1.0, 0.5},
 			wantErr: true,
 			errMsg:  "expected 3 dimensions, not 2",
 		},
@@ -321,13 +334,14 @@ func TestVectorStore_Update(t *testing.T) {
 }
 
 // TestVectorStore_Delete tests the Delete method
+// 测试删除操作。
 func TestVectorStore_Delete(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(sqlmock.Sqlmock)
-		wantErr   bool
-		errMsg    string
+		name      string                `desc:"测试用例名称"`
+		docID     string                `desc:"文档标识"`
+		setupMock func(sqlmock.Sqlmock) `desc:"设置模拟行为的函数"`
+		wantErr   bool                  `desc:"是否预期出错"`
+		errMsg    string                `desc:"错误消息"`
 	}{
 		{
 			name:  "success_delete_existing_document",
@@ -394,13 +408,14 @@ func TestVectorStore_Delete(t *testing.T) {
 }
 
 // TestVectorStore_Count tests the Count method
+// 测试计数操作。
 func TestVectorStore_Count(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(sqlmock.Sqlmock)
-		wantCount int
-		wantErr   bool
-		errMsg    string
+		name      string                `desc:"测试用例名称"`
+		setupMock func(sqlmock.Sqlmock) `desc:"设置模拟行为的函数"`
+		wantCount int                   `desc:"预期计数"`
+		wantErr   bool                  `desc:"是否预期出错"`
+		errMsg    string                `desc:"错误消息"`
 	}{
 		{
 			name: "count_with_results",
@@ -458,6 +473,7 @@ func TestVectorStore_Count(t *testing.T) {
 }
 
 // TestVectorStore_ConcurrentOperations tests concurrent operations
+// 测试并发操作。
 func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
@@ -466,6 +482,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	numGoroutines := 10
 
 	// Setup mock expectations for concurrent operations
+	// 配置并发操作的模拟预期。
 	for i := 0; i < numGoroutines; i++ {
 		tc.mock.ExpectExec("INSERT INTO documents").
 			WillReturnResult(sqlmock.NewResult(1, 1))
@@ -475,6 +492,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	errChan := make(chan error, numGoroutines)
 
 	// Concurrent adds
+	// 并发添加。
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
 		go func(idx int) {
@@ -494,6 +512,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	close(errChan)
 
 	// Check for errors
+	// 检查错误。
 	for err := range errChan {
 		t.Errorf("concurrent operation failed: %v", err)
 	}
@@ -502,18 +521,21 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 }
 
 // TestVectorStore_EdgeCases tests edge cases
+// 测试边界情况。
 func TestVectorStore_EdgeCases(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(sqlmock.Sqlmock)
+		name      string                `desc:"测试用例名称"`
+		doc       *document.Document    `desc:"文档"`
+		vector    []float64             `desc:"向量数据"`
+		setupMock func(sqlmock.Sqlmock) `desc:"设置模拟行为的函数"`
 	}{
 		{
 			name: "very_long_content",
 			doc: &document.Document{
-				ID:      "long_doc",
-				Content: string(make([]byte, 100000)), // 100KB content
+				ID: "long_doc",
+				// 100KB content
+				// 大小为 100 KB 的内容。
+				Content: string(make([]byte, 100000)),
 			},
 			vector: []float64{1.0, 0.5, 0.2},
 			setupMock: func(mock sqlmock.Sqlmock) {
@@ -568,6 +590,7 @@ func TestVectorStore_EdgeCases(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata tests metadata retrieval
+// 测试读取元数据。
 func TestVectorStore_GetMetadata(t *testing.T) {
 	t.Run("get_metadata_with_limit_and_offset", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t)
@@ -593,6 +616,7 @@ func TestVectorStore_GetMetadata(t *testing.T) {
 
 		// Return a single result which is less than metadataBatchSize
 		// This should not trigger a second query
+		// 仅返回一条结果，不足一批，不应发起第二次查询。
 		rows1 := mockDocumentRow("doc_1", "Test Doc 1", "Content 1",
 			[]float64{1.0, 0.5, 0.2}, map[string]any{"category": "test"})
 		tc.mock.ExpectQuery("SELECT .+ FROM documents .+ LIMIT .+ OFFSET").
@@ -641,6 +665,7 @@ func TestVectorStore_GetMetadata(t *testing.T) {
 }
 
 // TestVectorStore_Update_RowsAffectedError tests Update when RowsAffected returns error
+// 测试更新后获取受影响行数失败的情况。
 func TestVectorStore_Update_RowsAffectedError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
@@ -653,6 +678,7 @@ func TestVectorStore_Update_RowsAffectedError(t *testing.T) {
 	vector := []float64{1.0, 0.5, 0.2}
 
 	// Mock update that succeeds but RowsAffected fails
+	// 模拟更新成功但获取受影响行数失败。
 	tc.mock.ExpectExec("UPDATE documents").
 		WillReturnResult(sqlmock.NewErrorResult(errors.New("rows affected error")))
 
@@ -662,11 +688,13 @@ func TestVectorStore_Update_RowsAffectedError(t *testing.T) {
 }
 
 // TestVectorStore_Delete_RowsAffectedError tests Delete when RowsAffected returns error
+// 测试删除后获取受影响行数失败的情况。
 func TestVectorStore_Delete_RowsAffectedError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Mock delete that succeeds but RowsAffected fails
+	// 模拟删除成功但获取受影响行数失败。
 	tc.mock.ExpectExec("DELETE FROM documents WHERE id").
 		WithArgs("test_001").
 		WillReturnResult(sqlmock.NewErrorResult(errors.New("rows affected error")))
@@ -677,6 +705,7 @@ func TestVectorStore_Delete_RowsAffectedError(t *testing.T) {
 }
 
 // TestVectorStore_SearchByKeyword_EmptyQuery tests searchByKeyword with empty query
+// 测试关键词搜索时查询为空。
 func TestVectorStore_SearchByKeyword_EmptyQuery(t *testing.T) {
 	vs, tc := newTestVectorStoreWithTSVector(t, WithIndexDimension(3))
 	defer tc.Close()
@@ -694,11 +723,13 @@ func TestVectorStore_SearchByKeyword_EmptyQuery(t *testing.T) {
 }
 
 // TestVectorStore_SearchByKeyword_FilterError tests searchByKeyword with filter error
+// 测试关键词搜索中过滤器出错。
 func TestVectorStore_SearchByKeyword_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStoreWithTSVector(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	query := &vectorstore.SearchQuery{
@@ -721,11 +752,13 @@ func TestVectorStore_SearchByKeyword_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_SearchByVector_FilterError tests searchByVector with filter error
+// 测试向量搜索中过滤器出错。
 func TestVectorStore_SearchByVector_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	query := &vectorstore.SearchQuery{
@@ -747,11 +780,13 @@ func TestVectorStore_SearchByVector_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_SearchByHybrid_FilterError tests searchByHybrid with filter error
+// 测试混合搜索中过滤器出错。
 func TestVectorStore_SearchByHybrid_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStoreWithTSVector(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	query := &vectorstore.SearchQuery{
@@ -774,11 +809,13 @@ func TestVectorStore_SearchByHybrid_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_SearchByFilter_FilterError tests searchByFilter with filter error
+// 测试纯过滤搜索中过滤器出错。
 func TestVectorStore_SearchByFilter_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	query := &vectorstore.SearchQuery{
@@ -799,11 +836,13 @@ func TestVectorStore_SearchByFilter_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_ExecuteSearch_ParseError tests executeSearch with document parse error
+// 测试执行搜索时文档解析失败。
 func TestVectorStore_ExecuteSearch_ParseError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Mock query that returns invalid data causing parse error
+	// 模拟查询返回无效数据以触发解析错误。
 	tc.mock.ExpectQuery("SELECT (.+) FROM documents").
 		WillReturnRows(sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"}).
 			AddRow("test_001", "Test", "Content", "invalid_json", "{}", 1000000, 2000000, 0.9, 0.0, 0.9))
@@ -816,6 +855,7 @@ func TestVectorStore_ExecuteSearch_ParseError(t *testing.T) {
 }
 
 // TestVectorStore_DeleteAll tests deleteAll method
+// 测试全部删除方法。
 func TestVectorStore_DeleteAll(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -829,6 +869,7 @@ func TestVectorStore_DeleteAll(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter_Success tests deleteByFilter with successful deletion
+// 测试按条件成功删除。
 func TestVectorStore_DeleteByFilter_Success(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -846,6 +887,7 @@ func TestVectorStore_DeleteByFilter_Success(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter_ExecError tests deleteByFilter with exec error
+// 测试按条件删除时执行失败。
 func TestVectorStore_DeleteByFilter_ExecError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -864,6 +906,7 @@ func TestVectorStore_DeleteByFilter_ExecError(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter_RowsAffectedError tests deleteByFilter when RowsAffected fails
+// 测试按条件删除后获取受影响行数失败。
 func TestVectorStore_DeleteByFilter_RowsAffectedError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -881,6 +924,7 @@ func TestVectorStore_DeleteByFilter_RowsAffectedError(t *testing.T) {
 }
 
 // TestVectorStore_UpdateByFilter tests UpdateByFilter functionality
+// 测试按条件更新。
 func TestVectorStore_UpdateByFilter(t *testing.T) {
 	t.Run("update_name_by_ids", func(t *testing.T) {
 		vs, tc := newTestVectorStore(t)
@@ -1098,11 +1142,13 @@ func TestVectorStore_UpdateByFilter(t *testing.T) {
 }
 
 // TestVectorStore_Count_FilterError tests Count with filter error
+// 测试计数时过滤器出错。
 func TestVectorStore_Count_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	count, err := vs.Count(context.Background(), vectorstore.WithCountFilter(map[string]any{"invalid": "filter"}))
@@ -1112,11 +1158,13 @@ func TestVectorStore_Count_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_Count_ScanError tests Count with scan error
+// 测试计数时扫描失败。
 func TestVectorStore_Count_ScanError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Mock query that returns invalid data type for count
+	// 模拟返回错误类型的计数值。
 	tc.mock.ExpectQuery("SELECT COUNT").
 		WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow("invalid_number"))
 
@@ -1127,11 +1175,13 @@ func TestVectorStore_Count_ScanError(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata_FilterError tests GetMetadata with filter error
+// 测试读取元数据时过滤器出错。
 func TestVectorStore_GetMetadata_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	result, err := vs.GetMetadata(context.Background(),
@@ -1142,12 +1192,14 @@ func TestVectorStore_GetMetadata_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_GetAllMetadata_BatchError tests getAllMetadata with batch error
+// 测试批量获取全部元数据时出错。
 func TestVectorStore_GetAllMetadata_BatchError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
 
 	// Create enough rows to trigger a second batch (metadataBatchSize = 5000)
 	// We'll mock the first batch with exactly 5000 rows to trigger continuation
+	// 模拟第一批恰好返回 5000 行以触发第二批查询。
 	rows := sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"})
 	for i := 0; i < 5000; i++ {
 		rows.AddRow(fmt.Sprintf("test_%d", i), "Test", "Content", "[1.0,0.5,0.2]", `{"key":"value"}`, 1000000, 2000000, 0.0, 0.0, 0.0)
@@ -1156,6 +1208,7 @@ func TestVectorStore_GetAllMetadata_BatchError(t *testing.T) {
 		WillReturnRows(rows)
 
 	// Second batch returns error
+	// 第二批返回错误。
 	tc.mock.ExpectQuery("SELECT (.+) FROM documents").
 		WillReturnError(errors.New("batch query error"))
 
@@ -1171,11 +1224,13 @@ func TestVectorStore_GetAllMetadata_BatchError(t *testing.T) {
 }
 
 // TestVectorStore_QueryMetadataBatch_FilterError tests queryMetadataBatch with filter error
+// 测试分批查询元数据时过滤器出错。
 func TestVectorStore_QueryMetadataBatch_FilterError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Use a mock converter that returns error
+	// 使用返回错误的模拟转换器。
 	vs.filterConverter = &mockFilterConverter{shouldError: true}
 
 	result, err := vs.queryMetadataBatch(context.Background(), 10, 0, nil, map[string]any{"invalid": "filter"})
@@ -1185,11 +1240,13 @@ func TestVectorStore_QueryMetadataBatch_FilterError(t *testing.T) {
 }
 
 // TestVectorStore_QueryMetadataBatch_BuildError tests queryMetadataBatch with build document error
+// 测试分批查询元数据时构建文档失败。
 func TestVectorStore_QueryMetadataBatch_BuildError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Mock query that returns invalid embedding data causing parse error
+	// 模拟无效向量数据引起解析错误。
 	tc.mock.ExpectQuery("SELECT (.+) FROM documents").
 		WillReturnRows(sqlmock.NewRows([]string{"id", "name", "content", "embedding", "metadata", "created_at", "updated_at", "vector_score", "text_score", "score"}).
 			AddRow("test_001", "Test", "Content", "invalid_vector", "{}", 1000000, 2000000, 0.0, 0.0, 0.0))
@@ -1201,6 +1258,7 @@ func TestVectorStore_QueryMetadataBatch_BuildError(t *testing.T) {
 }
 
 // TestVectorStore_QueryMetadataBatch_QueryError tests queryMetadataBatch with query error
+// 测试分批查询元数据时查询失败。
 func TestVectorStore_QueryMetadataBatch_QueryError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -1215,18 +1273,24 @@ func TestVectorStore_QueryMetadataBatch_QueryError(t *testing.T) {
 }
 
 // TestMapToJSON_MarshalError tests mapToJSON with unmarshalable data
+// 测试映射中含无法编码为 JSON 的数据。
 func TestMapToJSON_MarshalError(t *testing.T) {
 	// Create a map with a value that cannot be marshaled to JSON
+	// 创建包含不可编码值的映射。
 	m := map[string]any{
-		"invalid": make(chan int), // channels cannot be marshaled
+		// channels cannot be marshaled
+		// 通道无法编码为 JSON。
+		"invalid": make(chan int),
 	}
 
 	result := mapToJSON(m)
 	// Should return "{}" on marshal error
+	// 编码失败应返回空 JSON 对象。
 	assert.Equal(t, "{}", result)
 }
 
 // TestVectorStore_Update_ExecError tests Update with exec error (line 298)
+// 测试执行更新失败。
 func TestVectorStore_Update_ExecError(t *testing.T) {
 	vs, tc := newTestVectorStore(t, WithIndexDimension(3))
 	defer tc.Close()
@@ -1246,6 +1310,7 @@ func TestVectorStore_Update_ExecError(t *testing.T) {
 }
 
 // TestVectorStore_DeleteAll_Error tests deleteAll with error (line 526)
+// 测试全部删除失败。
 func TestVectorStore_DeleteAll_Error(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -1259,6 +1324,7 @@ func TestVectorStore_DeleteAll_Error(t *testing.T) {
 }
 
 // TestVectorStore_Count_QueryError tests Count with query error (line 568)
+// 测试计数查询失败。
 func TestVectorStore_Count_QueryError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
@@ -1273,11 +1339,13 @@ func TestVectorStore_Count_QueryError(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata_OptionsError tests GetMetadata with options error (line 599)
+// 测试读取元数据时选项无效。
 func TestVectorStore_GetMetadata_OptionsError(t *testing.T) {
 	vs, tc := newTestVectorStore(t)
 	defer tc.Close()
 
 	// Use limit=0 which causes validation error in ApplyGetMetadataOptions
+	// 将数量限制设为零以触发选项校验错误。
 	result, err := vs.GetMetadata(context.Background(), vectorstore.WithGetMetadataLimit(0))
 	require.Error(t, err)
 	assert.Nil(t, result)

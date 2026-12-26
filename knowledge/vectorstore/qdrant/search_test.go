@@ -28,10 +28,10 @@ func TestSearch(t *testing.T) {
 
 	t.Run("routes to correct search mode", func(t *testing.T) {
 		tests := []struct {
-			name       string
-			mode       vectorstore.SearchMode
-			setupMock  func(*mockClient)
-			setupQuery func() *vectorstore.SearchQuery
+			name       string                          `desc:"测试用例名称"`
+			mode       vectorstore.SearchMode          `desc:"运行模式"`
+			setupMock  func(*mockClient)               `desc:"设置模拟行为的函数"`
+			setupQuery func() *vectorstore.SearchQuery `desc:"准备查询的函数"`
 		}{
 			{
 				name: "vector search",
@@ -130,7 +130,9 @@ func TestSearchByVector(t *testing.T) {
 
 		result, err := vs.Search(context.Background(), &vectorstore.SearchQuery{
 			SearchMode: vectorstore.SearchModeVector,
-			Vector:     []float64{0.1, 0.2}, // Only 2 dimensions
+			// Only 2 dimensions
+			// 只有两维。
+			Vector: []float64{0.1, 0.2},
 		})
 
 		require.Error(t, err)
@@ -428,8 +430,10 @@ func TestSearchByHybrid(t *testing.T) {
 
 		result, err := vs.Search(context.Background(), &vectorstore.SearchQuery{
 			SearchMode: vectorstore.SearchModeHybrid,
-			Vector:     []float64{0.1, 0.2}, // Wrong dimension
-			Query:      "test",
+			// Wrong dimension
+			// 维度错误。
+			Vector: []float64{0.1, 0.2},
+			Query:  "test",
 		})
 
 		require.Error(t, err)
@@ -568,6 +572,7 @@ func TestBuildSearchFilter(t *testing.T) {
 		require.NoError(t, err)
 		require.NotNil(t, filter)
 		// Should have both ID and metadata conditions
+		// 应同时包含标识和元数据条件。
 		assert.GreaterOrEqual(t, len(filter.Must), 1)
 	})
 }
@@ -579,6 +584,7 @@ func TestSearchWithResults(t *testing.T) {
 	vs := newTestVectorStore(mock)
 
 	// Add documents
+	// 添加文档。
 	for i := 0; i < 3; i++ {
 		doc := &document.Document{ID: "doc-" + string(rune('1'+i))}
 		err := vs.Add(context.Background(), doc, make([]float64, testDimension))
@@ -586,6 +592,7 @@ func TestSearchWithResults(t *testing.T) {
 	}
 
 	// Search
+	// 搜索操作。
 	result, err := vs.Search(context.Background(), &vectorstore.SearchQuery{
 		SearchMode: vectorstore.SearchModeVector,
 		Vector:     make([]float64, testDimension),

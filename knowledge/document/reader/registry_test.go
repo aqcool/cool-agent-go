@@ -13,11 +13,14 @@ import (
 
 // dummyReader is a lightweight Reader implementation for tests.
 // It does not actually parse files; it only records the last call.
+// 轻量测试读取器，不实际解析文件，仅记录最后一次调用。
 type dummyReader struct {
-	name string
-	exts []string
+	name string   `desc:"名称"`
+	exts []string `desc:"文件扩展名列表"`
 
-	lastFrom string // "reader" | "file" | "url"
+	// "reader" | "file" | "url"
+	// 来源为输入流、文件或 URL。
+	lastFrom string `desc:"上次读取的来源"`
 }
 
 func (d *dummyReader) ReadFromReader(name string, r io.Reader) ([]*document.Document, error) {
@@ -58,16 +61,20 @@ func (d *dummyReader) SupportedExtensions() []string { return d.exts }
 
 func TestRegistry_RegisterAndList(t *testing.T) {
 	// Start from a clean state so tests are hermetic.
+	// 从空注册表开始，避免测试相互影响。
 	ClearRegistry()
 
 	// Register a reader with mixed-case extensions to verify normalization.
+	// 用大小写混合的扩展名注册读取器，验证大小写规范化。
 	r := &dummyReader{name: "dummy", exts: []string{".TXT", ".Md"}}
 	RegisterReader(r.exts, func(opts ...Option) Reader { return r })
 
 	// GetRegisteredExtensions should include normalized lowercase extensions as registered.
+	// 注册表应返回统一转成小写的扩展名。
 	exts := GetRegisteredExtensions()
 	got := strings.Join(exts, ",")
 	// Order is not guaranteed; check by set membership.
+	// 顺序不固定，按集合成员关系检查。
 	hasTxt, hasMd := false, false
 	for _, e := range exts {
 		switch e {
@@ -82,13 +89,14 @@ func TestRegistry_RegisterAndList(t *testing.T) {
 	}
 
 	// Clean up for subsequent tests.
+	// 清理状态以免影响后续测试。
 	ClearRegistry()
 }
 
 func TestExtensionToType(t *testing.T) {
 	cases := []struct {
-		in   string
-		want string
+		in   string `desc:"输入值"`
+		want string `desc:"预期结果"`
 	}{
 		{".txt", "text"},
 		{".text", "text"},
@@ -99,7 +107,9 @@ func TestExtensionToType(t *testing.T) {
 		{".pdf", "pdf"},
 		{".docx", "docx"},
 		{".py", "python"},
-		{".xlsx", "xlsx"}, // unknown -> passthrough without dot
+		// unknown -> passthrough without dot
+		// 未知扩展名去掉前导点后原样返回。
+		{".xlsx", "xlsx"},
 	}
 	for _, c := range cases {
 		if got := extensionToType(c.in); got != c.want {
@@ -109,13 +119,14 @@ func TestExtensionToType(t *testing.T) {
 }
 
 // TestGetReader tests the GetReader function.
+// 测试按扩展名获取读取器。
 func TestGetReader(t *testing.T) {
 	testCases := []struct {
-		name          string
-		setupFn       func()
-		extension     string
-		expectFound   bool
-		expectContent string
+		name          string `desc:"测试用例名称"`
+		setupFn       func() `desc:"测试初始化函数"`
+		extension     string `desc:"文件扩展名"`
+		expectFound   bool   `desc:"预期是否找到"`
+		expectContent string `desc:"预期内容"`
 	}{
 		{
 			name: "get unregistered extension",
@@ -157,6 +168,7 @@ func TestGetReader(t *testing.T) {
 					return &dummyReader{name: "cached-reader", exts: []string{".cached"}}
 				})
 				// First call to cache the instance
+				// 首次调用以缓存实例。
 				_, _ = GetReader(".cached")
 			},
 			extension:     ".cached",
@@ -205,16 +217,18 @@ func TestGetReader(t *testing.T) {
 	}
 
 	// Clean up
+	// 清理测试资源。
 	ClearRegistry()
 }
 
 // TestGetAllReaders tests the GetAllReaders function.
+// 测试获取所有读取器。
 func TestGetAllReaders(t *testing.T) {
 	testCases := []struct {
-		name          string
-		setupFn       func()
-		expectedTypes []string
-		expectedCount int
+		name          string   `desc:"测试用例名称"`
+		setupFn       func()   `desc:"测试初始化函数"`
+		expectedTypes []string `desc:"预期类型列表"`
+		expectedCount int      `desc:"预期数量"`
 	}{
 		{
 			name: "no readers registered",
@@ -277,6 +291,7 @@ func TestGetAllReaders(t *testing.T) {
 					return &dummyReader{name: "markdown-reader", exts: []string{".md"}}
 				})
 				// Pre-cache one reader
+				// 预先缓存一个读取器。
 				_, _ = GetReader(".txt")
 			},
 			expectedTypes: []string{"text", "markdown"},
@@ -302,6 +317,7 @@ func TestGetAllReaders(t *testing.T) {
 			}
 
 			// Verify all readers are non-nil
+			// 检查所有读取器均非 nil。
 			for typeName, reader := range readers {
 				if reader == nil {
 					t.Errorf("GetAllReaders() returned nil reader for type %q", typeName)
@@ -311,19 +327,23 @@ func TestGetAllReaders(t *testing.T) {
 	}
 
 	// Clean up
+	// 清理测试资源。
 	ClearRegistry()
 }
 
 // TestGetReaderConcurrent tests GetReader under concurrent access.
+// 测试并发获取读取器。
 func TestGetReaderConcurrent(t *testing.T) {
 	ClearRegistry()
 
 	// Register a reader
+	// 注册一个读取器。
 	RegisterReader([]string{".concurrent"}, func(opts ...Option) Reader {
 		return &dummyReader{name: "concurrent-reader", exts: []string{".concurrent"}}
 	})
 
 	// Launch multiple goroutines to access the same reader
+	// 启动多个协程访问同一读取器。
 	done := make(chan bool)
 	for i := 0; i < 10; i++ {
 		go func() {
@@ -339,6 +359,7 @@ func TestGetReaderConcurrent(t *testing.T) {
 	}
 
 	// Wait for all goroutines to complete
+	// 等待所有协程完成。
 	for i := 0; i < 10; i++ {
 		<-done
 	}
@@ -347,11 +368,12 @@ func TestGetReaderConcurrent(t *testing.T) {
 }
 
 // TestExtensionToTypeEdgeCases tests edge cases in extensionToType.
+// 测试扩展名转换的边界情况。
 func TestExtensionToTypeEdgeCases(t *testing.T) {
 	testCases := []struct {
-		name     string
-		input    string
-		expected string
+		name     string `desc:"测试用例名称"`
+		input    string `desc:"输入数据"`
+		expected string `desc:"预期结果"`
 	}{
 		{
 			name:     "doc extension",
@@ -387,6 +409,7 @@ func TestExtensionToTypeEdgeCases(t *testing.T) {
 }
 
 // TestRegisterReaderMultipleExtensions tests registering a reader with multiple extensions.
+// 测试为同一读取器注册多个扩展名。
 func TestRegisterReaderMultipleExtensions(t *testing.T) {
 	ClearRegistry()
 
@@ -403,6 +426,7 @@ func TestRegisterReaderMultipleExtensions(t *testing.T) {
 	}
 
 	// Verify all extensions are registered (case-insensitive)
+	// 确认所有扩展名均已注册，忽略大小写。
 	extMap := make(map[string]bool)
 	for _, ext := range registeredExts {
 		extMap[ext] = true

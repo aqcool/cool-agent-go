@@ -8,10 +8,10 @@ import (
 
 func Test_tcVectorConverter_convertCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter string
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter string                                 `desc:"预期过滤条件"`
 	}{
 		{
 			name: "equal operator with string value",
@@ -323,10 +323,10 @@ func Test_tcVectorConverter_convertCondition(t *testing.T) {
 
 func TestTcVectorConverter_buildLogicalCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter string
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter string                                 `desc:"预期过滤条件"`
 	}{
 		{
 			name: "logical AND operator",
@@ -459,10 +459,10 @@ func TestTcVectorConverter_buildLogicalCondition(t *testing.T) {
 
 func TestTcVectorConverter_buildInCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter string
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter string                                 `desc:"预期过滤条件"`
 	}{
 		{
 			name: "in operator with string values",
@@ -555,10 +555,10 @@ func TestTcVectorConverter_buildInCondition(t *testing.T) {
 
 func TestTcVectorConverter_buildComparisonCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		condition  *searchfilter.UniversalFilterCondition
-		wantErr    bool
-		wantFilter string
+		name       string                                 `desc:"测试用例名称"`
+		condition  *searchfilter.UniversalFilterCondition `desc:"筛选条件"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantFilter string                                 `desc:"预期过滤条件"`
 	}{
 		{
 			name: "equal operator with string value",

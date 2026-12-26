@@ -105,10 +105,12 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		require.Len(t, conditions, 2)
 
 		// First condition
+		// 第一个条件。
 		assert.Equal(t, "category", conditions[0].Field)
 		assert.Equal(t, "doc", conditions[0].Value)
 
 		// Second condition (nested OR)
+		// 第二个条件为嵌套的逻辑或。
 		assert.Equal(t, OperatorOr, conditions[1].Operator)
 		orConditions := conditions[1].Value.([]*UniversalFilterCondition)
 		require.Len(t, orConditions, 2)
@@ -136,6 +138,7 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		assert.Equal(t, OperatorIn, decoded.Operator)
 
 		// JSON unmarshaling converts []any to []interface{}
+		// JSON 解码将数组转为任意类型的切片。
 		values := decoded.Value.([]any)
 		require.Len(t, values, 3)
 		assert.Equal(t, "golang", values[0])
@@ -173,7 +176,9 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		err := json.Unmarshal([]byte(jsonStr), &decoded)
 		require.NoError(t, err)
 
-		assert.Equal(t, "eq", decoded.Operator) // Should be normalized to lowercase
+		// Should be normalized to lowercase
+		// 应统一转为小写。
+		assert.Equal(t, "eq", decoded.Operator)
 	})
 
 	t.Run("unmarshal from raw JSON", func(t *testing.T) {
@@ -205,6 +210,7 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 	t.Run("complex nested filter - simulating LLM output", func(t *testing.T) {
 		// Simulate what an LLM might generate for:
 		// "Find documents where (category=doc AND level=advanced) OR (category=tutorial AND level=beginner)"
+		// 模拟大模型为“查找高级文档或入门教程”生成的过滤条件。
 		jsonStr := `{
 			"operator": "or",
 			"value": [
@@ -230,11 +236,13 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		require.NoError(t, err)
 
 		// Verify top-level OR
+		// 验证顶层为逻辑或。
 		assert.Equal(t, OperatorOr, decoded.Operator)
 		orConditions := decoded.Value.([]*UniversalFilterCondition)
 		require.Len(t, orConditions, 2)
 
 		// Verify first AND branch
+		// 验证第一个逻辑与分支。
 		assert.Equal(t, OperatorAnd, orConditions[0].Operator)
 		firstAnd := orConditions[0].Value.([]*UniversalFilterCondition)
 		require.Len(t, firstAnd, 2)
@@ -244,6 +252,7 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		assert.Equal(t, "advanced", firstAnd[1].Value)
 
 		// Verify second AND branch
+		// 验证第二个逻辑与分支。
 		assert.Equal(t, OperatorAnd, orConditions[1].Operator)
 		secondAnd := orConditions[1].Value.([]*UniversalFilterCondition)
 		require.Len(t, secondAnd, 2)
@@ -255,6 +264,7 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 
 	t.Run("round-trip complex nested filter", func(t *testing.T) {
 		// Create a complex filter programmatically
+		// 用代码构建复杂过滤条件。
 		original := &UniversalFilterCondition{
 			Operator: OperatorOr,
 			Value: []*UniversalFilterCondition{
@@ -276,25 +286,30 @@ func TestUniversalFilterCondition_JSON(t *testing.T) {
 		}
 
 		// Marshal to JSON
+		// 编码为 JSON。
 		data, err := json.Marshal(original)
 		require.NoError(t, err)
 
 		// Unmarshal back
+		// 再解码还原。
 		var decoded UniversalFilterCondition
 		err = json.Unmarshal(data, &decoded)
 		require.NoError(t, err)
 
 		// Verify structure is preserved
+		// 验证结构保持不变。
 		assert.Equal(t, OperatorOr, decoded.Operator)
 		orConditions := decoded.Value.([]*UniversalFilterCondition)
 		require.Len(t, orConditions, 2)
 
 		// Verify first branch
+		// 验证第一个分支。
 		firstAnd := orConditions[0].Value.([]*UniversalFilterCondition)
 		assert.Equal(t, "category", firstAnd[0].Field)
 		assert.Equal(t, "doc", firstAnd[0].Value)
 
 		// Verify second branch
+		// 验证第二个分支。
 		secondAnd := orConditions[1].Value.([]*UniversalFilterCondition)
 		assert.Equal(t, "category", secondAnd[0].Field)
 		assert.Equal(t, "tutorial", secondAnd[0].Value)

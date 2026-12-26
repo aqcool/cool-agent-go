@@ -1,4 +1,5 @@
 // Package golang provides internal Go AST parsing for code-aware knowledge ingestion.
+// golang 包提供内部 Go 语法树解析能力，用于按代码结构导入知识。
 package golang
 
 import (
@@ -28,42 +29,45 @@ func init() {
 }
 
 // Parser parses Go source content into code-aware AST nodes.
+// 将 Go 源码解析为包含代码语义的语法树节点。
 type Parser struct {
-	extractor      *defaultExtractor
-	analyzer       *defaultAnalyzer
-	concurrency    int
-	extractImports bool
-	extractEdges   bool
-	includeFiles   []string
+	extractor      *defaultExtractor `desc:"内容提取器"`
+	analyzer       *defaultAnalyzer  `desc:"分析器"`
+	concurrency    int               `desc:"并发数"`
+	extractImports bool              `desc:"是否提取导入信息"`
+	extractEdges   bool              `desc:"是否提取关联边"`
+	includeFiles   []string          `desc:"要包含的文件"`
 }
 
 type extractInput struct {
-	pkg  *parsedPackage
-	fset *token.FileSet
+	pkg  *parsedPackage `desc:"所属包"`
+	fset *token.FileSet `desc:"源码位置集合"`
 }
 
 type analyzeInput struct {
-	pkg        *parsedPackage
-	interfaces []*interfaceType
+	pkg        *parsedPackage   `desc:"所属包"`
+	interfaces []*interfaceType `desc:"接口集合"`
 }
 
 type interfaceType struct {
-	id       string
-	iface    *types.Interface
-	external bool
+	id       string           `desc:"标识符"`
+	iface    *types.Interface `desc:"接口信息"`
+	external bool             `desc:"是否来自外部"`
 }
 
 type parserConfig struct {
-	concurrency    int
-	extractImports bool
-	extractEdges   bool
-	includeFiles   []string
+	concurrency    int      `desc:"并发数"`
+	extractImports bool     `desc:"是否提取导入信息"`
+	extractEdges   bool     `desc:"是否提取关联边"`
+	includeFiles   []string `desc:"要包含的文件"`
 }
 
 // Option is a functional option for configuring the parser.
+// 配置解析器的函数式选项。
 type Option func(*parserConfig)
 
 // WithConcurrency sets the concurrency for parallel extraction.
+// 设置并行提取的并发数。
 func WithConcurrency(n int) Option {
 	return func(c *parserConfig) {
 		if n > 0 {
@@ -73,6 +77,7 @@ func WithConcurrency(n int) Option {
 }
 
 // WithExtractImports enables or disables extracting file-level imports.
+// 控制是否提取文件级导入信息。
 func WithExtractImports(enabled bool) Option {
 	return func(c *parserConfig) {
 		c.extractImports = enabled
@@ -83,6 +88,7 @@ func WithExtractImports(enabled bool) Option {
 // Edge analysis requires type-checked packages and is skipped when disabled,
 // reducing parse time for callers that only need node (symbol) data.
 // Defaults to false; set to true when graph-aware parsing is needed.
+// 控制是否分析关系边。此操作需要经过类型检查的包；只需要符号节点时跳过可减少耗时。默认关闭，需要构建图时再启用。
 func WithEdgeAnalysis(enabled bool) Option {
 	return func(c *parserConfig) {
 		c.extractEdges = enabled
@@ -96,6 +102,7 @@ func withIncludeFiles(files []string) Option {
 }
 
 // NewParser creates a new Go AST parser.
+// 创建 Go 语法树解析器。
 func NewParser(opts ...Option) *Parser {
 	cfg := &parserConfig{
 		concurrency:    100,
@@ -128,6 +135,7 @@ func (p *Parser) withConcurrency(concurrency int) *Parser {
 }
 
 // ParseContent parses Go source content and returns semantic nodes plus reserved edge slots.
+// 解析 Go 源码，返回语义节点和预留的边数据。
 func (p *Parser) ParseContent(name, content string) (*codeast.Result, error) {
 	fset := token.NewFileSet()
 	fileNode, err := goparser.ParseFile(fset, name, content, goparser.ParseComments)
@@ -177,6 +185,7 @@ func (p *Parser) ParseContent(name, content string) (*codeast.Result, error) {
 }
 
 // ParseDirectory parses a Go directory/module and returns semantic nodes across all files.
+// 解析 Go 目录或模块，返回所有文件的语义节点。
 func (p *Parser) ParseDirectory(dirPath string, opts ...codeast.ParseOption) (*codeast.Result, error) {
 	if includeFiles := codeast.ParseIncludeFiles(opts); len(includeFiles) > 0 {
 		next := *p
@@ -197,6 +206,7 @@ func (p *Parser) ParseDirectory(dirPath string, opts ...codeast.ParseOption) (*c
 	// When absDir is not a module root but contains nested sub-modules, it still
 	// belongs to a parent module. Prepend absDir so its own packages are parsed
 	// under that parent module alongside the nested sub-modules.
+	// 当目标目录含嵌套子模块却不是模块根目录时，它仍属于父模块。将该目录放在最前面，以便同时解析父模块中的包和嵌套子模块。
 	if len(modules) > 0 && parseGoModulePath(filepath.Join(absDir, "go.mod")) == "" {
 		if parentModuleDir, _ := findNearestGoModule(absDir); parentModuleDir != "" {
 			modules = append([]string{absDir}, modules...)
@@ -275,8 +285,8 @@ func (p *Parser) parseDirectoryModulesWithConcurrency(
 	}
 
 	type job struct {
-		index int
-		path  string
+		index int    `desc:"索引"`
+		path  string `desc:"路径"`
 	}
 	jobs := make(chan job)
 	errCh := make(chan error, 1)
@@ -452,8 +462,8 @@ func (p *Parser) analyzePackages(parsedPkgs []*parsedPackage, nodeSet map[string
 	}
 
 	type job struct {
-		index int
-		pkg   *parsedPackage
+		index int            `desc:"索引"`
+		pkg   *parsedPackage `desc:"所属包"`
 	}
 	jobs := make(chan job)
 	errCh := make(chan error, 1)
@@ -664,6 +674,7 @@ func (p *Parser) loadPatterns(absDir string) []string {
 	}
 	// Resolve the module that owns absDir (which may be a non-root subdirectory)
 	// so we can exclude includeFiles that belong to a different module.
+	// 找到目标目录所属的模块，即使该目录不是模块根目录，也能排除属于其他模块的指定文件。
 	baseModuleDir, _ := findNearestGoModule(absDir)
 	dirs := make(map[string]struct{})
 	for _, file := range p.includeFiles {
@@ -720,6 +731,7 @@ func (p *Parser) includeFileSet() map[string]struct{} {
 }
 
 // ParseFileInfo extracts file-level metadata without requiring a full semantic extraction result.
+// 只提取文件级元数据，无需完整的语义分析结果。
 func (p *Parser) ParseFileInfo(name, content string) (*codeast.FileInfo, error) {
 	fset := token.NewFileSet()
 	fileNode, err := goparser.ParseFile(fset, name, content, goparser.ParseComments)
@@ -730,18 +742,18 @@ func (p *Parser) ParseFileInfo(name, content string) (*codeast.FileInfo, error) 
 }
 
 type parsedPackage struct {
-	ID        string
-	Name      string
-	Syntax    []*ast.File
-	Fset      *token.FileSet
-	Types     *types.Package
-	TypesInfo *types.Info
-	Imports   map[string]*parsedImport
+	ID        string                   `desc:"唯一标识"`
+	Name      string                   `desc:"名称"`
+	Syntax    []*ast.File              `desc:"语法树"`
+	Fset      *token.FileSet           `desc:"源码位置集合"`
+	Types     *types.Package           `desc:"类型信息"`
+	TypesInfo *types.Info              `desc:"类型检查结果"`
+	Imports   map[string]*parsedImport `desc:"导入的包"`
 }
 
 type parsedImport struct {
-	Name    string
-	PkgPath string
+	Name    string `desc:"名称"`
+	PkgPath string `desc:"包路径"`
 }
 
 func parsedPackageFromPackages(pkg *packages.Package, includeFiles map[string]struct{}) *parsedPackage {
@@ -847,6 +859,7 @@ func buildFileInfo(name string, fileNode *ast.File) *codeast.FileInfo {
 }
 
 // BuildNodeEmbeddingText builds the embedding payload for a parsed Go node.
+// 为解析出的 Go 节点构造嵌入输入。
 func BuildNodeEmbeddingText(node *codeast.Node) string {
 	if node == nil {
 		return ""
@@ -869,6 +882,7 @@ func BuildNodeEmbeddingText(node *codeast.Node) string {
 }
 
 // BuildFileEmbeddingText builds the embedding payload for a whole Go file document.
+// 为整份 Go 文件文档构造嵌入输入。
 func BuildFileEmbeddingText(content, name, packagePath string, imports []string) string {
 	payload := map[string]string{
 		"id":        name,

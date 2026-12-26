@@ -10,6 +10,7 @@ import (
 )
 
 // setupRemoteEmbeddingVectorStore creates a VectorStore with remote embedding enabled for testing.
+// 创建启用远程向量化的测试存储。
 func setupRemoteEmbeddingVectorStore(t *testing.T, extraOpts ...Option) (*VectorStore, *mockClient) {
 	t.Helper()
 	mockClient := newMockClient()
@@ -25,6 +26,7 @@ func setupRemoteEmbeddingVectorStore(t *testing.T, extraOpts ...Option) (*Vector
 }
 
 // setupHybridSearchVectorStore creates a VectorStore with hybrid search enabled for testing.
+// 创建启用混合搜索的测试存储。
 func setupHybridSearchVectorStore(t *testing.T, extraOpts ...Option) (*VectorStore, *mockClient) {
 	t.Helper()
 	vs, mockClient := setupRemoteEmbeddingVectorStore(t, extraOpts...)
@@ -34,13 +36,14 @@ func setupHybridSearchVectorStore(t *testing.T, extraOpts ...Option) (*VectorSto
 }
 
 // TestVectorStore_RemoteEmbedding_VectorSearch tests vector search with remote embedding
+// 测试远程向量化的向量搜索。
 func TestVectorStore_RemoteEmbedding_VectorSearch(t *testing.T) {
 	tests := []struct {
-		name     string
-		query    *vectorstore.SearchQuery
-		wantErr  bool
-		errMsg   string
-		validate func(t *testing.T, result *vectorstore.SearchResult, client *mockClient)
+		name     string                                                                   `desc:"测试用例名称"`
+		query    *vectorstore.SearchQuery                                                 `desc:"查询条件"`
+		wantErr  bool                                                                     `desc:"是否预期出错"`
+		errMsg   string                                                                   `desc:"错误消息"`
+		validate func(t *testing.T, result *vectorstore.SearchResult, client *mockClient) `desc:"校验函数"`
 	}{
 		{
 			name: "search_with_text_only",
@@ -135,13 +138,14 @@ func TestVectorStore_RemoteEmbedding_VectorSearch(t *testing.T) {
 }
 
 // TestVectorStore_RemoteEmbedding_HybridSearch tests hybrid search with remote embedding
+// 测试远程向量化的混合搜索。
 func TestVectorStore_RemoteEmbedding_HybridSearch(t *testing.T) {
 	tests := []struct {
-		name     string
-		query    *vectorstore.SearchQuery
-		wantErr  bool
-		errMsg   string
-		validate func(t *testing.T, result *vectorstore.SearchResult)
+		name     string                                               `desc:"测试用例名称"`
+		query    *vectorstore.SearchQuery                             `desc:"查询条件"`
+		wantErr  bool                                                 `desc:"是否预期出错"`
+		errMsg   string                                               `desc:"错误消息"`
+		validate func(t *testing.T, result *vectorstore.SearchResult) `desc:"校验函数"`
 	}{
 		{
 			name: "hybrid_search_with_text_only",
@@ -204,13 +208,17 @@ func TestVectorStore_RemoteEmbedding_HybridSearch(t *testing.T) {
 }
 
 // TestVectorStore_RemoteEmbedding_FallbackToLocal tests fallback to local embedding
+// 测试回退到本地向量化。
 func TestVectorStore_RemoteEmbedding_FallbackToLocal(t *testing.T) {
 	vs, mockClient := setupRemoteEmbeddingVectorStore(t)
 
 	// When vector is provided, should use local mode even with remote embedding enabled
+	// 即使启用远程向量化，提供向量时也应使用本地模式。
 	query := &vectorstore.SearchQuery{
-		Vector:     []float64{1.0, 0.5, 0.2},
-		Query:      "artificial intelligence", // Text is ignored when vector is provided
+		Vector: []float64{1.0, 0.5, 0.2},
+		// Text is ignored when vector is provided
+		// 已提供向量时忽略文本。
+		Query:      "artificial intelligence",
 		SearchMode: vectorstore.SearchModeVector,
 		Limit:      10,
 	}
@@ -220,17 +228,19 @@ func TestVectorStore_RemoteEmbedding_FallbackToLocal(t *testing.T) {
 	assert.NotNil(t, result)
 
 	// Verify that Search API was called (not SearchByText)
+	// 验证调用向量搜索而非按文本搜索接口。
 	assert.Greater(t, mockClient.GetSearchCalls(), 0)
 }
 
 // TestVectorStore_RemoteEmbedding_Options tests remote embedding configuration options
+// 测试远程向量化配置选项。
 func TestVectorStore_RemoteEmbedding_Options(t *testing.T) {
 	tests := []struct {
-		name            string
-		opts            []Option
-		expectedEnabled bool
-		expectedModel   string
-		expectedFilter  bool
+		name            string   `desc:"测试用例名称"`
+		opts            []Option `desc:"配置选项"`
+		expectedEnabled bool     `desc:"预期是否启用"`
+		expectedModel   string   `desc:"预期模型"`
+		expectedFilter  bool     `desc:"预期过滤条件"`
 	}{
 		{
 			name: "default_options",
@@ -308,12 +318,13 @@ func TestVectorStore_RemoteEmbedding_Options(t *testing.T) {
 }
 
 // TestVectorStore_RemoteEmbedding_SearchModes tests different search modes with remote embedding
+// 测试启用远程向量化后的不同搜索模式。
 func TestVectorStore_RemoteEmbedding_SearchModes(t *testing.T) {
 	tests := []struct {
-		name       string
-		searchMode vectorstore.SearchMode
-		query      string
-		setupVS    func(t *testing.T) *VectorStore
+		name       string                          `desc:"测试用例名称"`
+		searchMode vectorstore.SearchMode          `desc:"检索模式"`
+		query      string                          `desc:"查询条件"`
+		setupVS    func(t *testing.T) *VectorStore `desc:"初始化向量存储的函数"`
 	}{
 		{
 			name:       "keyword_search_mode",
@@ -361,14 +372,15 @@ func TestVectorStore_RemoteEmbedding_SearchModes(t *testing.T) {
 }
 
 // TestVectorStore_RemoteEmbedding_ErrorHandling tests error handling with remote embedding
+// 测试远程向量化的错误处理。
 func TestVectorStore_RemoteEmbedding_ErrorHandling(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient)
-		query     *vectorstore.SearchQuery
-		setupVS   func(t *testing.T, mockClient *mockClient) *VectorStore
-		wantErr   bool
-		errMsg    string
+		name      string                                                  `desc:"测试用例名称"`
+		setupMock func(*mockClient)                                       `desc:"设置模拟行为的函数"`
+		query     *vectorstore.SearchQuery                                `desc:"查询条件"`
+		setupVS   func(t *testing.T, mockClient *mockClient) *VectorStore `desc:"初始化向量存储的函数"`
+		wantErr   bool                                                    `desc:"是否预期出错"`
+		errMsg    string                                                  `desc:"错误消息"`
 	}{
 		{
 			name: "vector_search_error",
@@ -428,7 +440,9 @@ func TestVectorStore_RemoteEmbedding_ErrorHandling(t *testing.T) {
 					WithDatabase("test_db"),
 					WithCollection("test_collection"),
 					WithIndexDimension(3),
-					WithRemoteEmbeddingModel(""), // Disable remote embedding
+					// Disable remote embedding
+					// 关闭远程向量化。
+					WithRemoteEmbeddingModel(""),
 				)
 			},
 			wantErr: true,
@@ -450,6 +464,7 @@ func TestVectorStore_RemoteEmbedding_ErrorHandling(t *testing.T) {
 }
 
 // TestVectorStore_RemoteEmbedding_ModelNameValidation tests model name validation
+// 测试模型名称校验。
 func TestVectorStore_RemoteEmbedding_ModelNameValidation(t *testing.T) {
 	testModels := []string{
 		"bge-base-zh",

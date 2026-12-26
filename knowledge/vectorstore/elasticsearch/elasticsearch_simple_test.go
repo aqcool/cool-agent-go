@@ -17,15 +17,16 @@ import (
 )
 
 // TestNew tests the New function using SetClientBuilder for dependency injection
+// 通过替换客户端构建器注入依赖，测试构造函数。
 func TestNew(t *testing.T) {
 	tests := []struct {
-		name          string
-		opts          []Option
-		setupMock     func() *mockClient
-		builderError  error
-		wantErr       bool
-		errMsg        string
-		validateStore func(*testing.T, *VectorStore)
+		name          string                         `desc:"测试用例名称"`
+		opts          []Option                       `desc:"配置选项"`
+		setupMock     func() *mockClient             `desc:"设置模拟行为的函数"`
+		builderError  error                          `desc:"构造时的错误"`
+		wantErr       bool                           `desc:"是否预期出错"`
+		errMsg        string                         `desc:"错误消息"`
+		validateStore func(*testing.T, *VectorStore) `desc:"存储校验函数"`
 	}{
 		{
 			name: "success_with_existing_index",
@@ -35,7 +36,9 @@ func TestNew(t *testing.T) {
 			},
 			setupMock: func() *mockClient {
 				mc := newMockClient()
-				mc.indexExists = true // Index already exists
+				// Index already exists
+				// 索引已存在。
+				mc.indexExists = true
 				return mc
 			},
 			wantErr: false,
@@ -70,7 +73,9 @@ func TestNew(t *testing.T) {
 			},
 			setupMock: func() *mockClient {
 				mc := newMockClient()
-				mc.indexExists = false // Index doesn't exist, will be created
+				// Index doesn't exist, will be created
+				// 索引不存在，将创建。
+				mc.indexExists = false
 				return mc
 			},
 			wantErr: false,
@@ -79,6 +84,7 @@ func TestNew(t *testing.T) {
 				assert.Equal(t, "new_index", vs.option.indexName)
 				assert.Equal(t, 512, vs.option.vectorDimension)
 				// Verify index was created
+				// 验证索引已创建。
 				mc := vs.client.(*mockClient)
 				assert.True(t, mc.indexExists)
 			},
@@ -138,17 +144,21 @@ func TestNew(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Save original builder
+			// 保存原构建器。
 			originalBuilder := storage.GetClientBuilder()
 			defer storage.SetClientBuilder(originalBuilder)
 
 			// Setup mock builder
+			// 设置模拟构建器。
 			if tt.builderError != nil {
 				// Builder returns error
+				// 构建器返回错误。
 				storage.SetClientBuilder(func(opts ...storage.ClientBuilderOpt) (any, error) {
 					return nil, tt.builderError
 				})
 			} else if tt.setupMock != nil {
 				// Builder returns mock client
+				// 构建器返回模拟客户端。
 				mc := tt.setupMock()
 				storage.SetClientBuilder(func(opts ...storage.ClientBuilderOpt) (any, error) {
 					return mc, nil
@@ -156,6 +166,7 @@ func TestNew(t *testing.T) {
 			}
 
 			// Call New
+			// 调用构造函数。
 			vs, err := New(tt.opts...)
 
 			if tt.wantErr {
@@ -175,13 +186,14 @@ func TestNew(t *testing.T) {
 }
 
 // TestVectorStore_Add tests Add method
+// 测试添加方法。
 func TestVectorStore_Add(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		embedding []float64
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		embedding []float64          `desc:"嵌入向量"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_add_document",
@@ -225,7 +237,9 @@ func TestVectorStore_Add(t *testing.T) {
 				CreatedAt: time.Now(),
 				UpdatedAt: time.Now(),
 			},
-			embedding: []float64{0.1, 0.2}, // Only 2 dimensions, expected 3
+			// Only 2 dimensions, expected 3
+			// 只有两维，预期三维。
+			embedding: []float64{0.1, 0.2},
 			wantErr:   true,
 			errMsg:    "dimension",
 		},
@@ -247,7 +261,9 @@ func TestVectorStore_Add(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			mc := newMockClient()
-			mc.indexExists = true // Skip index creation
+			// Skip index creation
+			// 跳过创建索引。
+			mc.indexExists = true
 			vs := newTestVectorStore(t, mc)
 
 			err := vs.Add(context.Background(), tt.doc, tt.embedding)
@@ -260,6 +276,7 @@ func TestVectorStore_Add(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 				// Verify document was stored
+				// 验证文档已存储。
 				if tt.doc != nil {
 					assert.Equal(t, 1, mc.GetDocCount())
 				}
@@ -269,14 +286,15 @@ func TestVectorStore_Add(t *testing.T) {
 }
 
 // TestVectorStore_Get tests Get method
+// 测试读取方法。
 func TestVectorStore_Get(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupDocs func(*mockClient)
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *document.Document, []float64)
+		name      string                                          `desc:"测试用例名称"`
+		docID     string                                          `desc:"文档标识"`
+		setupDocs func(*mockClient)                               `desc:"准备测试文档的函数"`
+		wantErr   bool                                            `desc:"是否预期出错"`
+		errMsg    string                                          `desc:"错误消息"`
+		validate  func(*testing.T, *document.Document, []float64) `desc:"校验函数"`
 	}{
 		{
 			name:  "success_get_existing_document",
@@ -323,6 +341,7 @@ func TestVectorStore_Get(t *testing.T) {
 					"created_at": "2024-01-01T00:00:00Z",
 					"updated_at": "2024-01-01T00:00:00Z",
 					// embedding missing
+					// 缺少向量。
 				}
 			},
 			wantErr: true,
@@ -357,14 +376,15 @@ func TestVectorStore_Get(t *testing.T) {
 }
 
 // TestVectorStore_Update tests Update method
+// 测试更新方法。
 func TestVectorStore_Update(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		embedding []float64
-		setupDocs func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		embedding []float64          `desc:"嵌入向量"`
+		setupDocs func(*mockClient)  `desc:"准备测试文档的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_update_existing_document",
@@ -429,13 +449,14 @@ func TestVectorStore_Update(t *testing.T) {
 }
 
 // TestVectorStore_Delete tests Delete method
+// 测试删除方法。
 func TestVectorStore_Delete(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupDocs func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string            `desc:"测试用例名称"`
+		docID     string            `desc:"文档标识"`
+		setupDocs func(*mockClient) `desc:"准备测试文档的函数"`
+		wantErr   bool              `desc:"是否预期出错"`
+		errMsg    string            `desc:"错误消息"`
 	}{
 		{
 			name:  "success_delete_existing_document",
@@ -456,7 +477,9 @@ func TestVectorStore_Delete(t *testing.T) {
 			name:      "delete_nonexistent_document",
 			docID:     "nonexistent",
 			setupDocs: func(mc *mockClient) {},
-			wantErr:   false, // ES delete is idempotent
+			// ES delete is idempotent
+			// Elasticsearch 删除操作具有幂等性。
+			wantErr: false,
 		},
 		{
 			name:  "client_error",
@@ -487,6 +510,7 @@ func TestVectorStore_Delete(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 				// Verify document was deleted
+				// 验证文档已被删除。
 				if initialCount > 0 {
 					assert.Equal(t, initialCount-1, mc.GetDocCount())
 				}
@@ -496,13 +520,14 @@ func TestVectorStore_Delete(t *testing.T) {
 }
 
 // TestVectorStore_Count tests Count method
+// 测试计数方法。
 func TestVectorStore_Count(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient)
-		opts      []vectorstore.CountOption
-		wantErr   bool
-		wantCount int
+		name      string                    `desc:"测试用例名称"`
+		setupMock func(*mockClient)         `desc:"设置模拟行为的函数"`
+		opts      []vectorstore.CountOption `desc:"配置选项"`
+		wantErr   bool                      `desc:"是否预期出错"`
+		wantCount int                       `desc:"预期计数"`
 	}{
 		{
 			name: "success_count_all",
@@ -554,12 +579,13 @@ func TestVectorStore_Count(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter tests DeleteByFilter method
+// 测试按条件删除方法。
 func TestVectorStore_DeleteByFilter(t *testing.T) {
 	tests := []struct {
-		name    string
-		opts    []vectorstore.DeleteOption
-		wantErr bool
-		errMsg  string
+		name    string                     `desc:"测试用例名称"`
+		opts    []vectorstore.DeleteOption `desc:"配置选项"`
+		wantErr bool                       `desc:"是否预期出错"`
+		errMsg  string                     `desc:"错误消息"`
 	}{
 		{
 			name: "delete_by_ids",
@@ -620,6 +646,7 @@ func TestVectorStore_DeleteByFilter(t *testing.T) {
 }
 
 // TestVectorStore_ConcurrentOperations tests concurrent access
+// 测试并发访问。
 func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	mc := newMockClient()
 	mc.indexExists = true
@@ -632,6 +659,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	errChan := make(chan error, numGoroutines)
 
 	// Concurrent writes
+	// 并发写入。
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
 		go func(idx int) {
@@ -654,14 +682,17 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	close(errChan)
 
 	// Check for errors
+	// 检查错误。
 	for err := range errChan {
 		t.Errorf("concurrent operation failed: %v", err)
 	}
 
 	// Verify documents were stored
+	// 验证多篇文档已存储。
 	assert.Equal(t, numGoroutines, mc.GetDocCount())
 
 	// Verify each document exists
+	// 逐篇验证文档存在。
 	for i := 0; i < numGoroutines; i++ {
 		docID := fmt.Sprintf("doc_%d", i)
 		doc, emb, err := vs.Get(ctx, docID)

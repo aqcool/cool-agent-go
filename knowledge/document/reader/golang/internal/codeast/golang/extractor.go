@@ -14,8 +14,8 @@ import (
 )
 
 type defaultExtractor struct {
-	concurrency    int
-	extractImports bool
+	concurrency    int  `desc:"并发数"`
+	extractImports bool `desc:"是否提取导入信息"`
 }
 
 func newDefaultExtractor(concurrency int, extractImports bool) *defaultExtractor {

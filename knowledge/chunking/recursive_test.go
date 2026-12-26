@@ -17,6 +17,7 @@ import (
 
 // TestRecursiveChunking_Errors verifies that error conditions are handled
 // correctly when nil or empty documents are provided.
+// 检查 nil 文档和空文档的错误处理。
 func TestRecursiveChunking_Errors(t *testing.T) {
 	rc := NewRecursiveChunking()
 
@@ -32,9 +33,14 @@ func TestRecursiveChunking_Errors(t *testing.T) {
 
 // TestRecursiveChunking_Basic ensures that a large document is split into
 // multiple chunks that respect the configured chunk size with no overlap.
+// 验证无重叠时，大文档拆成多个符合大小限制的块。
 func TestRecursiveChunking_Basic(t *testing.T) {
-	const chunkSize = 50                            // small to keep test data short
-	longText := strings.Repeat("a", chunkSize*3+10) // => 160 bytes
+	// small to keep test data short
+	// 使用较小值以缩短测试数据。
+	const chunkSize = 50
+	// => 160 bytes
+	// 共 160 字节。
+	longText := strings.Repeat("a", chunkSize*3+10)
 
 	doc := &document.Document{
 		Name:    "basic",
@@ -64,6 +70,7 @@ func TestRecursiveChunking_Basic(t *testing.T) {
 			t.Fatalf("chunk %d exceeds size limit: %d > %d", i, len(c.Content), chunkSize)
 		}
 		// All chunks should inherit metadata plus chunk specific ones.
+		// 每块应继承原元数据并包含分块专属信息。
 		if c.Metadata["source"] != "unit-test" {
 			t.Fatalf("metadata not propagated in chunk %d", i)
 		}
@@ -75,6 +82,7 @@ func TestRecursiveChunking_Basic(t *testing.T) {
 
 // TestRecursiveChunking_Overlap confirms that overlap characters are correctly
 // prefixed to all chunks except the first.
+// 验证除首块外的每个块都以重叠字符开头。
 func TestRecursiveChunking_Overlap(t *testing.T) {
 	const (
 		size    = 30
@@ -82,6 +90,7 @@ func TestRecursiveChunking_Overlap(t *testing.T) {
 	)
 
 	// Create a string of 3×size characters to guarantee >1 chunk.
+	// 构造长度为块大小三倍的字符串，确保产生多个块。
 	builder := strings.Builder{}
 	for i := 0; i < size*3; i++ {
 		builder.WriteByte(byte('A' + (i % 26)))
@@ -108,6 +117,7 @@ func TestRecursiveChunking_Overlap(t *testing.T) {
 	}
 
 	// The second chunk must start with `firstTail`.
+	// 第二块必须以首块的尾部内容开头。
 	if got := chunks[1].Content[:len(firstTail)]; got != firstTail {
 		t.Fatalf("expected overlap prefix %q, got %q", firstTail, got)
 	}
@@ -146,13 +156,16 @@ func TestRecursiveChunking_LargeOverlapWithinChunkSize(t *testing.T) {
 // TestRecursiveChunking_NoSeparators exercises the branch where the
 // highest-priority separator is the empty string, triggering a character
 // level split.
+// 测试最高优先级分隔符为空字符串时按字符拆分的分支。
 func TestRecursiveChunking_NoSeparators(t *testing.T) {
 	doc := &document.Document{Content: strings.Repeat("x", 15)}
 
 	rc := NewRecursiveChunking(
 		WithRecursiveChunkSize(5),
 		WithRecursiveOverlap(0),
-		WithRecursiveSeparators([]string{""}), // single empty separator
+		// single empty separator
+		// 只设置一个空分隔符。
+		WithRecursiveSeparators([]string{""}),
 	)
 
 	chunks, err := rc.Chunk(doc)
@@ -161,11 +174,13 @@ func TestRecursiveChunking_NoSeparators(t *testing.T) {
 	}
 
 	// Rune fallback fragments are merged back into full-size chunks.
+	// 按码点拆出的片段会重新合并成完整大小的块。
 	if got, want := len(chunks), 3; got != want {
 		t.Fatalf("expected %d chunks, got %d", want, got)
 	}
 
 	// The first chunk must use the configured budget.
+	// 首块应使用全部指定容量。
 	if got := len(chunks[0].Content); got != 5 {
 		t.Fatalf("expected first chunk size 5, got %d", got)
 	}
@@ -194,14 +209,18 @@ func TestRecursiveChunking_BalancesUnbrokenTail(t *testing.T) {
 
 // TestRecursiveChunking_ForceSplit ensures the fallback branch that forcibly
 // splits text at the chunkSize is executed when no separators remain.
+// 验证耗尽分隔符后按指定块大小强制切分的回退分支。
 func TestRecursiveChunking_ForceSplit(t *testing.T) {
 	const chunkSize = 10
-	text := strings.Repeat("1234567890", 3) // 30 characters
+	// 30 characters
+	// 共 30 个字符。
+	text := strings.Repeat("1234567890", 3)
 
 	doc := &document.Document{Content: text}
 
 	// Use a separator that is NOT present in the text so that after the first
 	// recursion there are no separators left.
+	// 选用原文中不存在的分隔符，确保首次递归后没有剩余分隔符。
 	rc := NewRecursiveChunking(
 		WithRecursiveChunkSize(chunkSize),
 		WithRecursiveOverlap(0),
@@ -225,8 +244,11 @@ func TestRecursiveChunking_ForceSplit(t *testing.T) {
 }
 
 // TestRecursiveChunking_CustomSep tests recursive chunking with custom separators.
+// 测试使用自定义分隔符的递归分块。
 func TestRecursiveChunking_CustomSep(t *testing.T) {
-	text := strings.Repeat("A B C D E F ", 10) // 70 chars
+	// 70 chars
+	// 共 70 个字符。
+	text := strings.Repeat("A B C D E F ", 10)
 	doc := &document.Document{ID: "txt", Content: text}
 
 	rc := NewRecursiveChunking(
@@ -246,6 +268,7 @@ func TestRecursiveChunking_CustomSep(t *testing.T) {
 
 	// Each chunk <= 25 and overlap is at most 3. A natural word boundary may
 	// shorten it instead of cutting through a word.
+	// 每块不超过 25 个字符，重叠不超过 3 个字符；为避免切断单词，实际重叠可能更短。
 	for i, c := range chunks {
 		if len(c.Content) > 25 {
 			t.Fatalf("chunk %d exceeds size limit: %d > 25", i, len(c.Content))
@@ -348,10 +371,10 @@ func TestRecursiveChunking_PreservesWhitespaceBoundaryFragments(t *testing.T) {
 
 func TestRecursiveChunking_PreservesSentenceAtoms(t *testing.T) {
 	tests := []struct {
-		name      string
-		content   string
-		chunkSize int
-		atom      string
+		name      string `desc:"测试用例名称"`
+		content   string `desc:"正文内容"`
+		chunkSize int    `desc:"分块大小"`
+		atom      string `desc:"最小分块单元"`
 	}{
 		{
 			name:      "decimal",
@@ -409,8 +432,11 @@ func TestRecursiveChunking_PreservesSentenceAtoms(t *testing.T) {
 // BenchmarkRecursiveChunking provides a quick performance smoke-test to avoid
 // accidental O(N²) behaviour regressions. It is intentionally lightweight so
 // as not to bloat CI runtime.
+// 通过轻量基准测试排查时间复杂度退化为平方级的情况，避免明显增加持续集成耗时。
 func BenchmarkRecursiveChunking(b *testing.B) {
-	text := strings.Repeat("0123456789", 500) // 5 KB of data
+	// 5 KB of data
+	// 共 5 KB 数据。
+	text := strings.Repeat("0123456789", 500)
 	doc := &document.Document{Content: text}
 	rc := NewRecursiveChunking(
 		WithRecursiveChunkSize(256),
@@ -424,16 +450,17 @@ func BenchmarkRecursiveChunking(b *testing.B) {
 			b.Fatalf("chunking failed: %v", err)
 		}
 		// Reset context to avoid retaining cancelled contexts between runs.
+		// 重置上下文，避免下次运行复用已取消的上下文。
 		_ = ctx
 	}
 }
 
 func TestRecursiveChunking_ConfigValidation(t *testing.T) {
 	tests := []struct {
-		name      string
-		chunkSize int
-		overlap   int
-		wantErr   error
+		name      string `desc:"测试用例名称"`
+		chunkSize int    `desc:"分块大小"`
+		overlap   int    `desc:"相邻分块重叠量"`
+		wantErr   error  `desc:"是否预期出错"`
 	}{
 		{
 			name:      "zero chunk size",

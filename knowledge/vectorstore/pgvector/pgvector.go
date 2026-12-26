@@ -1,4 +1,5 @@
 // Package pgvector provides a PostgreSQL pgvector-based implementation of the VectorStore interface.
+// 提供基于 PostgreSQL 和 pgvector 的向量存储实现。
 package pgvector
 
 import (
@@ -25,19 +26,26 @@ var _ vectorstore.VectorStore = (*VectorStore)(nil)
 
 var (
 	// errDocumentRequired is the error when document is nil.
+	// 文档为 nil 时返回的错误。
 	errDocumentRequired = errors.New("pgvector document is required")
 	// errDocumentIDRequired is the error when document ID is required.
+	// 缺少必填文档标识时返回的错误。
 	errDocumentIDRequired = errors.New("pgvector document ID is required")
 	// errIDRequired is the error when ID is required.
+	// 缺少必填标识时返回的错误。
 	errIDRequired = errors.New("pgvector id is required")
 )
 
 const (
 	// Batch processing constants
-	metadataBatchSize = 5000 // Maximum records per batch when querying all metadata
+	// 批处理常量。
+	// Maximum records per batch when querying all metadata
+	// 读取全部元数据时每批最多记录数。
+	metadataBatchSize = 5000
 )
 
 // SQL templates for better maintainability and safety.
+// 使用 SQL 模板提高可维护性和安全性。
 const (
 	sqlCreateTable = `
 		CREATE TABLE IF NOT EXISTS %s (
@@ -77,13 +85,15 @@ const (
 )
 
 // VectorStore is the vector store for pgvector.
+// 基于 pgvector 的向量存储。
 type VectorStore struct {
-	client          postgres.Client
-	option          options
-	filterConverter searchfilter.Converter[*condConvertResult]
+	client          postgres.Client                            `desc:"服务客户端"`
+	option          options                                    `desc:"配置选项"`
+	filterConverter searchfilter.Converter[*condConvertResult] `desc:"过滤条件转换器"`
 }
 
 // New creates a new pgvector vector store.
+// 创建 pgvector 向量存储。
 func New(opts ...Option) (*VectorStore, error) {
 	option := defaultOptions
 	for _, opt := range opts {
@@ -95,6 +105,7 @@ func New(opts ...Option) (*VectorStore, error) {
 
 	if option.instanceName != "" {
 		// Priority 1: Instance Name
+		// 第一优先级：实例名。
 		var ok bool
 		builderOpts, ok = postgres.GetPostgresInstance(option.instanceName)
 		if !ok {
@@ -102,11 +113,13 @@ func New(opts ...Option) (*VectorStore, error) {
 		}
 	} else if option.dsn != "" {
 		// Priority 2: DSN
+		// 第二优先级：连接串。
 		builderOpts = []postgres.ClientBuilderOpt{
 			postgres.WithClientConnString(option.dsn),
 		}
 	} else if option.host != "" {
 		// Priority 3: Custom Configuration (Host is checked as sufficient condition)
+		// 第三优先级：自定义配置，提供主机即满足条件。
 		encodedUser := url.QueryEscape(option.user)
 		encodedPassword := url.QueryEscape(option.password)
 		connStr := fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
@@ -133,6 +146,7 @@ func New(opts ...Option) (*VectorStore, error) {
 
 	if err := vs.initDB(context.Background()); err != nil {
 		// Close client on initialization failure to prevent resource leak
+		// 初始化失败时关闭客户端以防资源泄漏。
 		_ = client.Close()
 		return nil, err
 	}
@@ -142,12 +156,14 @@ func New(opts ...Option) (*VectorStore, error) {
 
 func (vs *VectorStore) initDB(ctx context.Context) error {
 	// Enable pgvector extension.
+	// 启用 pgvector 扩展。
 	_, err := vs.client.ExecContext(ctx, "CREATE EXTENSION IF NOT EXISTS vector")
 	if err != nil {
 		return fmt.Errorf("pgvector enable extension: %w", err)
 	}
 
 	// Create table if not exists with detailed column comments.
+	// 表不存在时创建并添加详细列注释。
 	createTableSQL := fmt.Sprintf(sqlCreateTable, vs.option.table,
 		vs.option.idFieldName,
 		vs.option.nameFieldName,
@@ -163,11 +179,13 @@ func (vs *VectorStore) initDB(ctx context.Context) error {
 	}
 
 	// Create vector index based on configured type
+	// 按配置的类型创建向量索引。
 	if err := vs.createVectorIndex(ctx); err != nil {
 		return err
 	}
 
 	// If tsvector is enabled, create GIN index for full-text search on content.
+	// 启用文本搜索向量时，为内容创建全文检索 GIN 索引。
 	if vs.option.enableTSVector {
 		textIndexSQL := fmt.Sprintf(sqlCreateTextIndex, vs.option.table, vs.option.table, vs.option.language, vs.option.contentFieldName)
 		_, err = vs.client.ExecContext(ctx, textIndexSQL)
@@ -185,6 +203,7 @@ func (vs *VectorStore) initDB(ctx context.Context) error {
 }
 
 // createVectorIndex creates the appropriate vector index based on configuration.
+// 根据配置创建相应的向量索引。
 func (vs *VectorStore) createVectorIndex(ctx context.Context) error {
 	var indexSQL string
 
@@ -192,6 +211,7 @@ func (vs *VectorStore) createVectorIndex(ctx context.Context) error {
 	case VectorIndexHNSW:
 		// Create HNSW index for fast approximate nearest neighbor search
 		// Using cosine distance operator for semantic similarity
+		// 创建快速近似近邻搜索用的 HNSW 索引，以余弦距离衡量语义相似度。
 		m := defaultHNSWM
 		efConstruction := defaultHNSWEfConstruction
 		if vs.option.hnswParams != nil {
@@ -212,6 +232,7 @@ func (vs *VectorStore) createVectorIndex(ctx context.Context) error {
 	case VectorIndexIVFFlat:
 		// Create IVFFlat index for memory-efficient approximate search
 		// Using cosine distance operator for semantic similarity
+		// 创建节省内存的 IVFFlat 近似搜索索引，以余弦距离衡量语义相似度。
 		lists := defaultIVFFlatLists
 		if vs.option.ivfflatParams != nil && vs.option.ivfflatParams.Lists > 0 {
 			lists = vs.option.ivfflatParams.Lists
@@ -235,6 +256,7 @@ func (vs *VectorStore) createVectorIndex(ctx context.Context) error {
 }
 
 // Add stores a document with its embedding vector.
+// 存储文档及其向量。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -260,6 +282,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 }
 
 // Get retrieves a document by ID along with its embedding.
+// 按标识读取文档及向量。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errIDRequired
@@ -297,6 +320,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 }
 
 // Update modifies an existing document.
+// 修改已有文档。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -306,6 +330,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 	}
 
 	// Build update using updateBuilder.
+	// 使用更新构建器生成更新语句。
 	ub := newUpdateBuilder(vs.option, doc.ID)
 
 	if doc.Name != "" {
@@ -341,6 +366,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 }
 
 // Delete removes a document and its embedding.
+// 删除文档及其向量。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errIDRequired
@@ -364,6 +390,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // Search performs similarity search and returns the most similar documents.
+// 执行相似度搜索并返回最相似的文档。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errors.New("pgvector: query is required")
@@ -382,6 +409,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 	}
 
 	// default is hybrid search
+	// 默认使用混合搜索。
 	switch query.SearchMode {
 	case vectorstore.SearchModeVector:
 		return vs.searchByVector(ctx, query)
@@ -397,21 +425,25 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 }
 
 // searchByVector performs pure vector similarity search
+// 执行纯向量相似度搜索。
 func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if len(query.Vector) == 0 {
 		return nil, errors.New("pgvector: searching with a nil or empty vector is not supported")
 	}
 
 	// Build vector search query
+	// 构建向量搜索查询。
 	qb := newVectorQueryBuilder(vs.option)
 
 	// add vector arg, used above
+	// 添加上方使用的向量参数。
 	qb.addVectorArg(pgvector.NewVector(convertToFloat32Vector(query.Vector)))
 
 	if query.MinScore > 0 {
 		qb.addScoreFilter(query.MinScore)
 	}
 	// Add filters
+	// 添加过滤条件。
 	if err := vs.buildQueryFilter(qb, query.Filter); err != nil {
 		return nil, err
 	}
@@ -421,18 +453,22 @@ func (vs *VectorStore) searchByVector(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByKeyword performs full-text search.
+// 执行全文搜索。
 func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query.Query == "" {
 		return nil, errors.New("pgvector keyword is required for keyword search")
 	}
 
 	// Build keyword search query with full-text search
+	// 用全文检索构建关键词查询。
 	qb := newKeywordQueryBuilder(vs.option)
 
 	// Add keyword and score conditions
+	// 添加关键词和分数条件。
 	qb.addKeywordSearchConditions(query.Query, query.MinScore)
 
 	// Add filters
+	// 添加过滤条件。
 	if err := vs.buildQueryFilter(qb, query.Filter); err != nil {
 		return nil, err
 	}
@@ -443,6 +479,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, query *vectorstore.S
 
 // searchByHybrid combines vector similarity and keyword matching.
 // Dispatches to weighted fusion or RRF based on fusionMode.
+// 结合向量相似度与关键词匹配，按配置分派到加权融合或倒数排名融合。
 func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if len(query.Vector) == 0 {
 		return nil, errors.New("pgvector vector is required for hybrid search")
@@ -456,6 +493,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, query *vectorstore.Se
 }
 
 // searchByHybridWeighted performs hybrid search using weighted score fusion.
+// 使用分数加权融合执行混合搜索。
 func (vs *VectorStore) searchByHybridWeighted(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	vectorWeight := vs.option.vectorWeight
 	textWeight := vs.option.textWeight
@@ -484,17 +522,20 @@ func (vs *VectorStore) searchByHybridWeighted(ctx context.Context, query *vector
 }
 
 // rrfRankedID holds an ID and its rank from a sub-search.
+// 保存子搜索返回的标识及其名次。
 type rrfRankedID struct {
-	id   string
-	rank int
+	id   string `desc:"标识符"`
+	rank int    `desc:"排名"`
 }
 
 // queryRRFRanks builds both branches before starting either query. Only the
 // vector branch orders by distance and needs a key-specific plan.
+// 在发起查询前构建两个分支；仅向量分支按距离排序，需要针对具体键的执行计划。
 func (vs *VectorStore) queryRRFRanks(ctx context.Context, query *vectorstore.SearchQuery, candidateLimit int) ([]rrfRankedID, []rrfRankedID, error) {
 	vector := pgvector.NewVector(convertToFloat32Vector(query.Vector))
 
 	// Build vector rank query.
+	// 构建向量排名查询。
 	vectorRB := newRRFRankQueryBuilder(vs.option)
 	vectorRB.args = append(vectorRB.args, vector)
 	vectorRB.argIndex++
@@ -504,6 +545,7 @@ func (vs *VectorStore) queryRRFRanks(ctx context.Context, query *vectorstore.Sea
 	vectorSQL, vectorArgs := vectorRB.buildVectorRankQuery(candidateLimit)
 
 	// Build text rank query (if text query is provided).
+	// 提供文本查询时构建文本排名查询。
 	hasTextQuery := query.Query != ""
 	var textSQL string
 	var textArgs []any
@@ -519,9 +561,10 @@ func (vs *VectorStore) queryRRFRanks(ctx context.Context, query *vectorstore.Sea
 	}
 
 	// Execute sub-searches in parallel.
+	// 并行执行子搜索。
 	type rankResult struct {
-		ranks []rrfRankedID
-		err   error
+		ranks []rrfRankedID `desc:"各项排名"`
+		err   error         `desc:"错误"`
 	}
 
 	vectorCh := make(chan rankResult, 1)
@@ -557,6 +600,7 @@ func (vs *VectorStore) queryRRFRanks(ctx context.Context, query *vectorstore.Sea
 // searchByHybridRRF performs hybrid search using Reciprocal Rank Fusion.
 // It runs vector and text sub-searches in parallel, fuses ranks in Go, then
 // fetches full documents for the top-N fused results.
+// 并行搜索向量和文本，在 Go 中融合排名，再读取排名靠前的完整文档。
 func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	limit := vs.getMaxResult(query.Limit)
 	rrfK := vs.option.rrfParams.K
@@ -568,9 +612,10 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 	}
 
 	// Fuse ranks using RRF formula: score(d) = sum(1/(k + rank_i))
+	// 按倒数排名公式融合，对各分支的 1/(k+名次) 求和。
 	type rrfScore struct {
-		vectorScore float64
-		textScore   float64
+		vectorScore float64 `desc:"向量检索得分"`
+		textScore   float64 `desc:"文本检索得分"`
 	}
 	scoreMap := make(map[string]*rrfScore)
 
@@ -592,11 +637,12 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 	}
 
 	// Sort by combined RRF score descending.
+	// 按融合总分降序排列。
 	type idScore struct {
-		id          string
-		vectorScore float64
-		textScore   float64
-		score       float64
+		id          string  `desc:"标识符"`
+		vectorScore float64 `desc:"向量检索得分"`
+		textScore   float64 `desc:"文本检索得分"`
+		score       float64 `desc:"检索得分"`
 	}
 	ranked := make([]idScore, 0, len(scoreMap))
 	for id, s := range scoreMap {
@@ -614,8 +660,10 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 	// Note: MinScore is intentionally NOT applied in RRF mode.
 	// RRF scores are rank-based (e.g. ~0.03 for K=60) and incompatible with
 	// the [0,1] similarity score semantics that MinScore expects.
+	// 倒数排名模式刻意不应用最低分；其分数基于名次，常数为 60 时约为 0.03，与 0 到 1 的相似度语义不兼容。
 
 	// Take top N.
+	// 取前 N 条。
 	if len(ranked) > limit {
 		ranked = ranked[:limit]
 	}
@@ -632,6 +680,7 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 	}
 
 	// Fetch full documents by IDs.
+	// 按标识读取完整文档。
 	fetchSQL := buildFetchByIDsQuery(vs.option, len(fetchIDs))
 	docMap := make(map[string]*vectorstore.ScoredDocument)
 
@@ -653,6 +702,7 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 	}
 
 	// Assemble final results in ranked order, attaching RRF scores.
+	// 按排名组装最终结果并附上融合分数。
 	results := make([]*vectorstore.ScoredDocument, 0, len(ranked))
 	for _, r := range ranked {
 		doc, ok := docMap[r.id]
@@ -678,6 +728,7 @@ func (vs *VectorStore) searchByHybridRRF(ctx context.Context, query *vectorstore
 
 // A generic plan cannot select a fixed-key expression index. An approximate
 // vector scan may then discard every candidate during post-filtering.
+// 通用执行计划无法选择固定键表达式索引，近似向量扫描后再过滤可能丢掉全部候选。
 func (vs *VectorStore) queryRows(ctx context.Context, customPlan bool, fn postgres.HandlerFunc, query string, args ...any) error {
 	if !customPlan {
 		return vs.client.Query(ctx, fn, query, args...)
@@ -685,6 +736,7 @@ func (vs *VectorStore) queryRows(ctx context.Context, customPlan bool, fn postgr
 
 	// Avoiding a named statement alone cannot override force_generic_plan.
 	// Keep the setting and the query on the same transaction and connection.
+	// 仅避免命名语句不能覆盖强制通用计划，设置和查询须使用同一事务及连接。
 	return vs.client.Transaction(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, "SET LOCAL plan_cache_mode = force_custom_plan"); err != nil {
 			return fmt.Errorf("set pgvector query plan: %w", err)
@@ -702,6 +754,7 @@ func (vs *VectorStore) queryRows(ctx context.Context, customPlan bool, fn postgr
 }
 
 // executeRankQuery executes a rank query and returns (id, rank) pairs.
+// 执行排名查询并返回标识与名次对。
 func (vs *VectorStore) executeRankQuery(ctx context.Context, query string, args []any, customPlan bool) ([]rrfRankedID, error) {
 	var ranks []rrfRankedID
 	err := vs.queryRows(ctx, customPlan, func(rows *sql.Rows) error {
@@ -722,11 +775,14 @@ func (vs *VectorStore) executeRankQuery(ctx context.Context, query string, args 
 }
 
 // searchByFilter returns documents based on filters only
+// 仅按过滤条件返回文档。
 func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	// Build filter-only search query.
+	// 构建纯过滤查询。
 	qb := newFilterQueryBuilder(vs.option)
 
 	// Add filters
+	// 添加过滤条件。
 	if err := vs.buildQueryFilter(qb, query.Filter); err != nil {
 		return nil, err
 	}
@@ -736,6 +792,7 @@ func (vs *VectorStore) searchByFilter(ctx context.Context, query *vectorstore.Se
 }
 
 // executeSearch executes the search query and returns results.
+// 执行搜索并返回结果。
 func (vs *VectorStore) executeSearch(ctx context.Context, query string, args []any, searchMode vectorstore.SearchMode, customPlan bool) (*vectorstore.SearchResult, error) {
 	result := &vectorstore.SearchResult{
 		Results: make([]*vectorstore.ScoredDocument, 0),
@@ -756,6 +813,7 @@ func (vs *VectorStore) executeSearch(ctx context.Context, query string, args []a
 				id = scoredDoc.Document.ID
 
 				// Extract raw scores from metadata for logging
+				// 从元数据提取原始分数用于日志。
 				vectorScore = scoredDoc.Document.Metadata[source.MetadataDenseScore]
 				textScore = scoredDoc.Document.Metadata[source.MetadataSparseScore]
 				result.Results = append(result.Results, scoredDoc)
@@ -776,6 +834,7 @@ func (vs *VectorStore) executeSearch(ctx context.Context, query string, args []a
 
 // DeleteByFilter deletes documents from the vector store based on filter conditions.
 // It supports deletion by document IDs, metadata filters, or all documents.
+// 按文档标识、元数据过滤条件或全部删除选项移除文档。
 func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	config := vectorstore.ApplyDeleteOptions(opts...)
 
@@ -846,6 +905,7 @@ func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.D
 // Note: id, created_at, updated_at fields cannot be updated via this method.
 // The updated_at field is automatically set to the current timestamp.
 // Returns the number of rows affected.
+// 按条件更新名称、内容、双精度向量或指定元数据子键；不能直接修改标识和时间字段，更新时间自动设为当前时间，返回受影响行数。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	config, err := vectorstore.ApplyUpdateByFilterOptions(opts...)
 	if err != nil {
@@ -853,9 +913,11 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 	}
 
 	// Build update query
+	// 构建更新查询。
 	ub := newUpdateByFilterBuilder(vs.option)
 
 	// Add filter conditions
+	// 添加过滤条件。
 	if err := vs.buildQueryFilter(ub, &vectorstore.SearchFilter{
 		IDs:             config.DocumentIDs,
 		FilterCondition: config.FilterCondition,
@@ -864,6 +926,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 	}
 
 	// Process updates
+	// 处理更新项。
 	for field, value := range config.Updates {
 		if err := vs.addUpdateField(ub, field, value); err != nil {
 			return 0, fmt.Errorf("pgvector update by filter: %w", err)
@@ -871,6 +934,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 	}
 
 	// Build and execute
+	// 构建并执行。
 	updateSQL, args := ub.build()
 	result, err := vs.client.ExecContext(ctx, updateSQL, args...)
 	if err != nil {
@@ -888,12 +952,16 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 
 // addUpdateField adds a field to the update builder.
 // It validates the field name and handles metadata fields specially.
+// 校验字段名并加入更新构建器，元数据字段单独处理。
 func (vs *VectorStore) addUpdateField(ub *updateByFilterBuilder, field string, value any) error {
 	// Fields that cannot be updated
+	// 不可更新的字段。
 	forbiddenFields := map[string]bool{
 		vs.option.idFieldName:        true,
 		vs.option.createdAtFieldName: true,
-		vs.option.updatedAtFieldName: true, // auto-updated
+		// auto-updated
+		// 自动更新。
+		vs.option.updatedAtFieldName: true,
 	}
 
 	if forbiddenFields[field] {
@@ -901,6 +969,7 @@ func (vs *VectorStore) addUpdateField(ub *updateByFilterBuilder, field string, v
 	}
 
 	// Handle embedding field
+	// 处理向量字段。
 	if field == vs.option.embeddingFieldName {
 		embedding, ok := value.([]float64)
 		if !ok {
@@ -911,6 +980,7 @@ func (vs *VectorStore) addUpdateField(ub *updateByFilterBuilder, field string, v
 	}
 
 	// Handle metadata.* fields
+	// 处理元数据子字段。
 	metadataPrefix := vs.option.metadataFieldName + "."
 	if strings.HasPrefix(field, metadataPrefix) {
 		metadataKey := field[len(metadataPrefix):]
@@ -921,6 +991,7 @@ func (vs *VectorStore) addUpdateField(ub *updateByFilterBuilder, field string, v
 	}
 
 	// Handle regular fields (name, content)
+	// 处理名称和内容等普通字段。
 	if field == vs.option.nameFieldName || field == vs.option.contentFieldName {
 		ub.addField(field, value)
 		return nil
@@ -932,10 +1003,12 @@ func (vs *VectorStore) addUpdateField(ub *updateByFilterBuilder, field string, v
 }
 
 // Count counts the number of documents in the vector store.
+// 统计向量存储中的文档数。
 func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	config := vectorstore.ApplyCountOptions(opts...)
 
 	// Create a count query builder
+	// 创建计数查询构建器。
 	cqb := newCountQueryBuilder(vs.option)
 	if err := vs.buildQueryFilter(cqb, &vectorstore.SearchFilter{
 		Metadata: config.Filter,
@@ -944,6 +1017,7 @@ func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOptio
 	}
 
 	// Build and execute the count query
+	// 构建并执行计数查询。
 	query, args := cqb.build()
 
 	var count int
@@ -967,6 +1041,7 @@ func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOptio
 // If limit < 0, retrieves all metadata in batches of 5000 records ordered by created_at.
 // Page selection uses the document ID to break creation-time ties. Changes to the
 // set of matching documents between calls can still shift offset-based pages.
+// 分页读取元数据。限制为负时按创建时间排序，每批读取 5000 条，时间相同按文档标识区分。两次调用间匹配集合若变化，偏移分页仍可能移动。
 func (vs *VectorStore) GetMetadata(
 	ctx context.Context,
 	opts ...vectorstore.GetMetadataOption,
@@ -1005,6 +1080,7 @@ func (vs *VectorStore) getAllMetadata(ctx context.Context, config *vectorstore.G
 }
 
 // queryMetadataBatch executes a single metadata query with the given limit and offset
+// 按指定数量和偏移量执行一次元数据查询。
 func (vs *VectorStore) queryMetadataBatch(
 	ctx context.Context,
 	limit,
@@ -1013,6 +1089,7 @@ func (vs *VectorStore) queryMetadataBatch(
 	filters map[string]any,
 ) (map[string]vectorstore.DocumentMetadata, error) {
 	// Create a metadata query builder
+	// 创建元数据查询构建器。
 	qb := newMetadataQueryBuilder(vs.option)
 	if err := vs.buildQueryFilter(qb, &vectorstore.SearchFilter{
 		Metadata: filters,
@@ -1022,6 +1099,7 @@ func (vs *VectorStore) queryMetadataBatch(
 	}
 
 	// Build the query with pagination
+	// 构建分页查询。
 	query, args := qb.buildWithPagination(limit, offset)
 
 	result := make(map[string]vectorstore.DocumentMetadata)
@@ -1061,6 +1139,7 @@ func (vs *VectorStore) getMaxResult(maxResults int) int {
 
 // Close closes the vector store connection.
 // Each VectorStore instance owns its client and should close it when done.
+// 关闭向量存储连接，每个实例拥有自己的客户端，用完应关闭。
 func (vs *VectorStore) Close() error {
 	if vs.client == nil {
 		return nil
@@ -1121,6 +1200,7 @@ func mapToJSON(m map[string]any) string {
 	data, err := json.Marshal(m)
 	if err != nil {
 		// Fallback to empty JSON if marshal fails.
+		// 编码失败时回退为空 JSON。
 		return "{}"
 	}
 	return string(data)
@@ -1135,6 +1215,7 @@ func jsonToMap(jsonStr string) (map[string]any, error) {
 	err := json.Unmarshal([]byte(jsonStr), &result)
 	if err != nil {
 		// Return empty map if unmarshal fails, but log the error.
+		// 解码失败时记录错误并返回空映射。
 		return result, fmt.Errorf("failed to unmarshal JSON: %w", err)
 	}
 

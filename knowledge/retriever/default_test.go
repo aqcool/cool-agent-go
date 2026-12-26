@@ -13,6 +13,7 @@ import (
 )
 
 // dummyEmbedder returns constant vector.
+// 始终返回固定向量。
 type dummyEmbedder struct{}
 
 func (dummyEmbedder) GetEmbedding(ctx context.Context, text string) ([]float64, error) {
@@ -47,12 +48,14 @@ func TestDefaultRetriever(t *testing.T) {
 	}
 
 	// Test Close method.
+	// 测试关闭方法。
 	if err := d.Close(); err != nil {
 		t.Fatalf("close should not return error: %v", err)
 	}
 }
 
 // TestDefaultRetriever_WithNilFilter tests retrieving with nil query filter.
+// 测试过滤器为 nil 时的检索。
 func TestDefaultRetriever_WithNilFilter(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc2", Content: "world"}
@@ -66,10 +69,13 @@ func TestDefaultRetriever_WithNilFilter(t *testing.T) {
 	)
 
 	// Query without filter (nil filter).
+	// 查询不带过滤器。
 	res, err := d.Retrieve(context.Background(), &Query{
-		Text:   "test",
-		Limit:  5,
-		Filter: nil, // explicitly test nil filter
+		Text:  "test",
+		Limit: 5,
+		// explicitly test nil filter
+		// 显式测试 nil 过滤器。
+		Filter: nil,
 	})
 	if err != nil {
 		t.Fatalf("retrieve with nil filter err: %v", err)
@@ -80,6 +86,7 @@ func TestDefaultRetriever_WithNilFilter(t *testing.T) {
 }
 
 // TestDefaultRetriever_WithFilter tests retrieving with a query filter.
+// 测试带过滤器的检索。
 func TestDefaultRetriever_WithFilter(t *testing.T) {
 	vs := inmemory.New()
 	doc1 := &document.Document{
@@ -97,6 +104,7 @@ func TestDefaultRetriever_WithFilter(t *testing.T) {
 	)
 
 	// Query with filter.
+	// 带过滤器的查询。
 	res, err := d.Retrieve(context.Background(), &Query{
 		Text:  "test",
 		Limit: 5,
@@ -113,6 +121,7 @@ func TestDefaultRetriever_WithFilter(t *testing.T) {
 }
 
 // errorEmbedder always returns an error.
+// 始终返回错误的向量化器。
 type errorEmbedder struct{}
 
 func (errorEmbedder) GetEmbedding(ctx context.Context, text string) ([]float64, error) {
@@ -124,6 +133,7 @@ func (errorEmbedder) GetEmbeddingWithUsage(ctx context.Context, text string) ([]
 func (errorEmbedder) GetDimensions() int { return 3 }
 
 // TestDefaultRetriever_EmbedderError tests error handling from embedder.
+// 测试向量化器出错时的处理。
 func TestDefaultRetriever_EmbedderError(t *testing.T) {
 	vs := inmemory.New()
 	d := New(
@@ -132,6 +142,7 @@ func TestDefaultRetriever_EmbedderError(t *testing.T) {
 	)
 
 	// Should return error from embedder
+	// 应返回向量化器的错误。
 	_, err := d.Retrieve(context.Background(), &Query{Text: "test", Limit: 5})
 	if err == nil {
 		t.Fatal("expected error from embedder")
@@ -142,6 +153,7 @@ func TestDefaultRetriever_EmbedderError(t *testing.T) {
 }
 
 // TestDefaultRetriever_WithEmptyQuery tests retrieving with empty query.
+// 测试空查询检索。
 func TestDefaultRetriever_WithEmptyQuery(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc4", Content: "content"}
@@ -155,22 +167,27 @@ func TestDefaultRetriever_WithEmptyQuery(t *testing.T) {
 	)
 
 	// Query with empty text - may return error depending on vector store implementation
+	// 查询文本为空，是否报错取决于向量存储实现。
 	res, err := d.Retrieve(context.Background(), &Query{
 		Text:  "",
 		Limit: 5,
 	})
 	// Vector store may reject empty/nil vectors for hybrid search
 	// Both success and specific errors are acceptable here
+	// 混合搜索可能拒绝空向量或 nil 向量；成功或返回相应错误均可。
 	if err == nil {
 		// If no error, we should have a valid result
+		// 未报错时应返回有效结果。
 		if res == nil {
 			t.Fatal("expected non-nil result when no error")
 		}
 	}
 	// If there's an error, that's also valid behavior for empty queries
+	// 空查询报错也是有效行为。
 }
 
 // TestDefaultRetriever_WithNilEmbedder tests retrieving without embedder.
+// 测试未配置向量化器时的检索。
 func TestDefaultRetriever_WithNilEmbedder(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc5", Content: "test content"}
@@ -184,21 +201,24 @@ func TestDefaultRetriever_WithNilEmbedder(t *testing.T) {
 	)
 
 	// Query without embedder - should return error since vector search needs embeddings
+	// 向量搜索需要向量，未配置向量化器时应报错。
 	_, err := d.Retrieve(context.Background(), &Query{
 		Text:  "test",
 		Limit: 5,
 	})
 	// Without embedder, vector will be empty which should fail for hybrid/vector search
+	// 缺少向量化器会导致向量为空，混合或向量搜索应失败。
 	if err == nil {
 		t.Fatal("expected error when embedder is nil")
 	}
 }
 
 // mockQueryEnhancer is a mock query enhancer for testing.
+// 供测试使用的模拟查询增强器。
 type mockQueryEnhancer struct {
-	enhanced string
-	err      error
-	calls    int
+	enhanced string `desc:"增强后的查询"`
+	err      error  `desc:"错误"`
+	calls    int    `desc:"调用记录"`
 }
 
 func (m *mockQueryEnhancer) EnhanceQuery(ctx context.Context, req *q.Request) (*q.Enhanced, error) {
@@ -210,6 +230,7 @@ func (m *mockQueryEnhancer) EnhanceQuery(ctx context.Context, req *q.Request) (*
 }
 
 // TestDefaultRetriever_WithQueryEnhancer tests retrieving with query enhancer.
+// 测试使用查询增强器检索。
 func TestDefaultRetriever_WithQueryEnhancer(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc6", Content: "enhanced content"}
@@ -225,6 +246,7 @@ func TestDefaultRetriever_WithQueryEnhancer(t *testing.T) {
 	)
 
 	// Query with query enhancer
+	// 启用查询增强器进行查询。
 	res, err := d.Retrieve(context.Background(), &Query{
 		Text:      "original query",
 		Limit:     5,
@@ -241,6 +263,7 @@ func TestDefaultRetriever_WithQueryEnhancer(t *testing.T) {
 }
 
 // TestDefaultRetriever_QueryEnhancerError tests error handling from query enhancer.
+// 测试查询增强器出错时的处理。
 func TestDefaultRetriever_QueryEnhancerError(t *testing.T) {
 	vs := inmemory.New()
 	enhancer := &mockQueryEnhancer{err: context.Canceled}
@@ -251,6 +274,7 @@ func TestDefaultRetriever_QueryEnhancerError(t *testing.T) {
 	)
 
 	// Should return error from query enhancer
+	// 应返回查询增强器的错误。
 	_, err := d.Retrieve(context.Background(), &Query{Text: "test", Limit: 5})
 	if err == nil {
 		t.Fatal("expected error from query enhancer")
@@ -293,8 +317,9 @@ func TestDefaultRetriever_FilterOnlySkipsQueryEnhancer(t *testing.T) {
 }
 
 // mockReranker is a mock reranker for testing.
+// 供测试使用的模拟重排器。
 type mockReranker struct {
-	err error
+	err error `desc:"错误"`
 }
 
 func (m *mockReranker) Rerank(ctx context.Context, query *r.Query, results []*r.Result) ([]*r.Result, error) {
@@ -302,6 +327,7 @@ func (m *mockReranker) Rerank(ctx context.Context, query *r.Query, results []*r.
 		return nil, m.err
 	}
 	// Simply reverse the order for testing
+	// 测试中只需将顺序反转。
 	reversed := make([]*r.Result, len(results))
 	for i, result := range results {
 		reversed[len(results)-1-i] = result
@@ -310,6 +336,7 @@ func (m *mockReranker) Rerank(ctx context.Context, query *r.Query, results []*r.
 }
 
 // TestDefaultRetriever_WithReranker tests retrieving with reranker.
+// 测试使用重排器检索。
 func TestDefaultRetriever_WithReranker(t *testing.T) {
 	vs := inmemory.New()
 	doc1 := &document.Document{ID: "doc7", Content: "first"}
@@ -329,6 +356,7 @@ func TestDefaultRetriever_WithReranker(t *testing.T) {
 	)
 
 	// Query with reranker
+	// 启用重排器进行查询。
 	res, err := d.Retrieve(context.Background(), &Query{Text: "test", Limit: 5})
 	if err != nil {
 		t.Fatalf("retrieve with reranker err: %v", err)
@@ -339,6 +367,7 @@ func TestDefaultRetriever_WithReranker(t *testing.T) {
 }
 
 // TestDefaultRetriever_RerankError tests error handling from reranker.
+// 测试重排出错时的处理。
 func TestDefaultRetriever_RerankError(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc9", Content: "content"}
@@ -354,6 +383,7 @@ func TestDefaultRetriever_RerankError(t *testing.T) {
 	)
 
 	// Should return error from reranker
+	// 应返回重排器的错误。
 	_, err := d.Retrieve(context.Background(), &Query{Text: "test", Limit: 5})
 	if err == nil {
 		t.Fatal("expected error from reranker")
@@ -364,6 +394,7 @@ func TestDefaultRetriever_RerankError(t *testing.T) {
 }
 
 // TestDefaultRetriever_WithFilterAndMetadata tests filter conversion.
+// 测试带元数据的过滤器转换。
 func TestDefaultRetriever_WithFilterAndMetadata(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{
@@ -381,6 +412,7 @@ func TestDefaultRetriever_WithFilterAndMetadata(t *testing.T) {
 	)
 
 	// Query with metadata filter
+	// 带元数据过滤条件的查询。
 	res, err := d.Retrieve(context.Background(), &Query{
 		Text:  "test",
 		Limit: 5,
@@ -397,6 +429,7 @@ func TestDefaultRetriever_WithFilterAndMetadata(t *testing.T) {
 }
 
 // TestDefaultRetriever_WithSearchMode tests different search modes.
+// 测试不同搜索模式。
 func TestDefaultRetriever_WithSearchMode(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc11", Content: "search mode test"}
@@ -410,10 +443,13 @@ func TestDefaultRetriever_WithSearchMode(t *testing.T) {
 	)
 
 	// Test vector search mode
+	// 测试向量搜索模式。
 	res, err := d.Retrieve(context.Background(), &Query{
-		Text:       "test",
-		Limit:      5,
-		SearchMode: 0, // 0 for vector mode
+		Text:  "test",
+		Limit: 5,
+		// 0 for vector mode
+		// 0 表示向量模式。
+		SearchMode: 0,
 	})
 	if err != nil {
 		t.Fatalf("retrieve with vector mode err: %v", err)
@@ -424,6 +460,7 @@ func TestDefaultRetriever_WithSearchMode(t *testing.T) {
 }
 
 // TestDefaultRetriever_WithMinScore tests minimum score filtering.
+// 测试按最低分过滤。
 func TestDefaultRetriever_WithMinScore(t *testing.T) {
 	vs := inmemory.New()
 	doc := &document.Document{ID: "doc12", Content: "score test"}
@@ -437,6 +474,7 @@ func TestDefaultRetriever_WithMinScore(t *testing.T) {
 	)
 
 	// Query with minimum score
+	// 指定最低分的查询。
 	res, err := d.Retrieve(context.Background(), &Query{
 		Text:     "test",
 		Limit:    5,
@@ -447,6 +485,7 @@ func TestDefaultRetriever_WithMinScore(t *testing.T) {
 	}
 	if res != nil && len(res.Documents) > 0 {
 		// Verify all results meet minimum score
+		// 验证所有结果均达到最低分。
 		for _, doc := range res.Documents {
 			if doc.Score < 0.5 {
 				t.Fatalf("result score %f below minimum 0.5", doc.Score)
@@ -456,11 +495,14 @@ func TestDefaultRetriever_WithMinScore(t *testing.T) {
 }
 
 // TestConvertQueryFilter tests the filter conversion function.
+// 测试查询过滤器转换。
 func TestConvertQueryFilter(t *testing.T) {
 	tests := []struct {
-		name   string
-		input  *QueryFilter
-		expect bool // expect non-nil result
+		name  string       `desc:"测试用例名称"`
+		input *QueryFilter `desc:"输入数据"`
+		// expect non-nil result
+		// 预期结果非 nil。
+		expect bool `desc:"预期结果"`
 	}{
 		{
 			name:   "nil filter",
@@ -502,6 +544,7 @@ func TestConvertQueryFilter(t *testing.T) {
 			}
 			if result != nil && tt.input != nil {
 				// Verify conversion is correct
+				// 验证转换正确。
 				if len(result.IDs) != len(tt.input.DocumentIDs) {
 					t.Errorf("expected %d IDs, got %d", len(tt.input.DocumentIDs), len(result.IDs))
 				}

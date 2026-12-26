@@ -1,5 +1,6 @@
 // Package sqlitevec provides a sqlite-vec-backed implementation of the
 // knowledge vector store.
+// 提供基于 sqlite-vec 的知识向量存储。
 package sqlitevec
 
 import (
@@ -36,13 +37,15 @@ const (
 var vecInitOnce sync.Once
 
 // Store implements vectorstore.VectorStore backed by sqlite-vec.
+// 基于 sqlite-vec 实现向量存储接口。
 type Store struct {
-	opts    options
-	db      *sql.DB
-	filterB *filterBuilder
+	opts    options        `desc:"配置选项"`
+	db      *sql.DB        `desc:"数据库连接"`
+	filterB *filterBuilder `desc:"过滤表达式构造器"`
 }
 
 // New creates a new sqlitevec vector store.
+// 创建 sqlitevec 向量存储。
 func New(opts ...Option) (*Store, error) {
 	o := defaultOptions
 	for _, opt := range opts {
@@ -80,8 +83,10 @@ func New(opts ...Option) (*Store, error) {
 }
 
 // ---------- Add ----------
+// 添加文档。
 
 // Add stores a document with its embedding vector.
+// 存储文档及其向量。
 func (s *Store) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocNil
@@ -117,6 +122,7 @@ func (s *Store) Add(ctx context.Context, doc *document.Document, embedding []flo
 	defer func() { _ = tx.Rollback() }()
 
 	// Insert into vec0 main table.
+	// 插入 vec0 主表。
 	insertSQL := fmt.Sprintf(`INSERT INTO %s (
 	id, embedding, created_at, updated_at, name, content, metadata
 	) VALUES (?, `+sqlVectorFromBlob+`, ?, ?, ?, ?, ?)`, s.opts.tableName)
@@ -135,10 +141,12 @@ func (s *Store) Add(ctx context.Context, doc *document.Document, embedding []flo
 	}
 
 	// Delete any existing metadata rows (upsert behaviour).
+	// 删除已有元数据行以实现插入或更新。
 	if err := s.deleteMetadataRows(ctx, tx, doc.ID); err != nil {
 		return err
 	}
 	// Insert expanded metadata rows.
+	// 插入展开后的元数据行。
 	if err := s.insertMetadataRows(ctx, tx, doc.ID, storedMetadata); err != nil {
 		return err
 	}
@@ -147,8 +155,10 @@ func (s *Store) Add(ctx context.Context, doc *document.Document, embedding []flo
 }
 
 // ---------- Get ----------
+// 读取文档。
 
 // Get retrieves a document by ID along with its embedding.
+// 按标识读取文档及向量。
 func (s *Store) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errDocIDEmpty
@@ -203,8 +213,10 @@ func (s *Store) Get(ctx context.Context, id string) (*document.Document, []float
 }
 
 // ---------- Update ----------
+// 更新文档。
 
 // Update modifies an existing document and its embedding.
+// 修改已有文档及其向量。
 func (s *Store) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocNil
@@ -222,6 +234,7 @@ func (s *Store) Update(ctx context.Context, doc *document.Document, embedding []
 	}
 
 	// Retrieve the original created_at to preserve it.
+	// 读取并保留原创建时间。
 	var createdAtNs int64
 	getCreatedSQL := fmt.Sprintf(`SELECT created_at FROM %s WHERE id = ?`, s.opts.tableName)
 	if err := s.db.QueryRowContext(ctx, getCreatedSQL, doc.ID).Scan(&createdAtNs); err != nil {
@@ -249,6 +262,7 @@ func (s *Store) Update(ctx context.Context, doc *document.Document, embedding []
 
 	// vec0 tables do not support UPDATE on all columns uniformly.
 	// We delete and re-insert.
+	// vec0 并非所有列都支持统一更新，因此先删除再插入。
 	deleteSQL := fmt.Sprintf(`DELETE FROM %s WHERE id = ?`, s.opts.tableName)
 	res, err := tx.ExecContext(ctx, deleteSQL, doc.ID)
 	if err != nil {
@@ -277,6 +291,7 @@ func (s *Store) Update(ctx context.Context, doc *document.Document, embedding []
 	}
 
 	// Rebuild metadata rows.
+	// 重建元数据行。
 	if err := s.deleteMetadataRows(ctx, tx, doc.ID); err != nil {
 		return err
 	}
@@ -288,8 +303,10 @@ func (s *Store) Update(ctx context.Context, doc *document.Document, embedding []
 }
 
 // ---------- Delete ----------
+// 删除文档。
 
 // Delete removes a document and its embedding.
+// 删除文档及其向量。
 func (s *Store) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errDocIDEmpty
@@ -302,6 +319,7 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	defer func() { _ = tx.Rollback() }()
 
 	// Delete metadata rows first.
+	// 先删除元数据行。
 	if err := s.deleteMetadataRows(ctx, tx, id); err != nil {
 		return err
 	}
@@ -320,8 +338,10 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 }
 
 // ---------- Search ----------
+// 搜索文档。
 
 // Search performs similarity search and returns the most similar documents.
+// 执行相似度搜索并返回最相似的文档。
 func (s *Store) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errors.New("sqlitevec search: query cannot be nil")
@@ -338,6 +358,7 @@ func (s *Store) Search(ctx context.Context, query *vectorstore.SearchQuery) (*ve
 		return s.searchByVector(ctx, query)
 	default:
 		// Default to vector search for backward compatibility.
+		// 为向后兼容，默认采用向量搜索。
 		if len(query.Vector) > 0 {
 			return s.searchByVector(ctx, query)
 		}
@@ -346,6 +367,7 @@ func (s *Store) Search(ctx context.Context, query *vectorstore.SearchQuery) (*ve
 }
 
 // searchByVector performs vector similarity search with optional filters.
+// 执行带可选过滤条件的向量相似度搜索。
 func (s *Store) searchByVector(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if len(query.Vector) == 0 {
 		return nil, errors.New("sqlitevec: query vector cannot be empty for vector search")
@@ -364,6 +386,7 @@ func (s *Store) searchByVector(ctx context.Context, query *vectorstore.SearchQue
 	// Build the base vec0 MATCH query.
 	// vec0 requires: embedding MATCH vec_f32(?) AND k = ?
 	// Additional filters go after the mandatory k clause.
+	// 构建 vec0 基础匹配查询，必须先指定向量匹配和近邻数量 k，再追加其他条件。
 	var whereParts []string
 	var params []any
 
@@ -374,6 +397,7 @@ func (s *Store) searchByVector(ctx context.Context, query *vectorstore.SearchQue
 	params = append(params, limit)
 
 	// Apply filters.
+	// 应用过滤条件。
 	if query.Filter != nil {
 		filterSQL, filterParams, err := s.filterB.buildFilterClauses(
 			query.Filter.IDs,
@@ -401,13 +425,13 @@ func (s *Store) searchByVector(ctx context.Context, query *vectorstore.SearchQue
 	defer rows.Close()
 
 	type vectorSearchRow struct {
-		id           string
-		name         sql.NullString
-		content      sql.NullString
-		metadataJSON sql.NullString
-		createdAtNs  int64
-		updatedAtNs  int64
-		distance     float64
+		id           string         `desc:"标识符"`
+		name         sql.NullString `desc:"名称"`
+		content      sql.NullString `desc:"正文内容"`
+		metadataJSON sql.NullString `desc:"元数据的 JSON 表示"`
+		createdAtNs  int64          `desc:"创建时间戳，单位为纳秒"`
+		updatedAtNs  int64          `desc:"更新时间戳，单位为纳秒"`
+		distance     float64        `desc:"距离度量"`
 	}
 
 	var scanned []vectorSearchRow
@@ -456,6 +480,7 @@ func (s *Store) searchByVector(ctx context.Context, query *vectorstore.SearchQue
 }
 
 // searchByFilter performs filter-only search (no vector matching).
+// 仅按条件搜索，不匹配向量。
 func (s *Store) searchByFilter(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	limit := query.Limit
 	if limit <= 0 {
@@ -500,12 +525,12 @@ LIMIT ?`, s.opts.tableName, whereClause)
 	defer rows.Close()
 
 	type filterSearchRow struct {
-		id           string
-		name         sql.NullString
-		content      sql.NullString
-		metadataJSON sql.NullString
-		createdAtNs  int64
-		updatedAtNs  int64
+		id           string         `desc:"标识符"`
+		name         sql.NullString `desc:"名称"`
+		content      sql.NullString `desc:"正文内容"`
+		metadataJSON sql.NullString `desc:"元数据的 JSON 表示"`
+		createdAtNs  int64          `desc:"创建时间戳，单位为纳秒"`
+		updatedAtNs  int64          `desc:"更新时间戳，单位为纳秒"`
 	}
 
 	var scanned []filterSearchRow
@@ -551,8 +576,10 @@ LIMIT ?`, s.opts.tableName, whereClause)
 }
 
 // ---------- DeleteByFilter ----------
+// 按条件删除。
 
 // DeleteByFilter deletes documents by filter.
+// 按过滤器删除文档。
 func (s *Store) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	config := vectorstore.ApplyDeleteOptions(opts...)
 
@@ -568,6 +595,7 @@ func (s *Store) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOp
 
 	if config.DeleteAll {
 		// Delete all metadata rows first.
+		// 先删除全部元数据行。
 		if _, err := tx.ExecContext(ctx, fmt.Sprintf(`DELETE FROM %s`, s.opts.metadataTableName)); err != nil {
 			return fmt.Errorf("sqlitevec delete all metadata: %w", err)
 		}
@@ -582,6 +610,7 @@ func (s *Store) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOp
 	}
 
 	// Collect matching IDs.
+	// 收集匹配标识。
 	ids, err := s.collectFilteredIDs(ctx, config.DocumentIDs, config.Filter, nil)
 	if err != nil {
 		return err
@@ -601,8 +630,10 @@ func (s *Store) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOp
 }
 
 // ---------- UpdateByFilter ----------
+// 按条件更新。
 
 // UpdateByFilter updates documents matching the filter with the specified field values.
+// 按指定字段值更新匹配文档。
 func (s *Store) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	config, err := vectorstore.ApplyUpdateByFilterOptions(opts...)
 	if err != nil {
@@ -616,6 +647,7 @@ func (s *Store) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateBy
 	}
 
 	// Collect matching IDs.
+	// 收集匹配标识。
 	ids, err := s.collectFilteredIDsFromCondition(ctx, config.DocumentIDs, config.FilterCondition)
 	if err != nil {
 		return 0, err
@@ -626,6 +658,7 @@ func (s *Store) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateBy
 	}
 
 	// Check: if content is being updated, embedding must also be provided.
+	// 更新内容时还必须提供向量。
 	_, hasContent := config.Updates["content"]
 	_, hasEmbedding := config.Updates["embedding"]
 	if hasContent && !hasEmbedding {
@@ -640,6 +673,7 @@ func (s *Store) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateBy
 		}
 
 		// Apply updates to document fields.
+		// 将更新应用到文档字段。
 		for key, val := range config.Updates {
 			switch key {
 			case "name":
@@ -705,8 +739,10 @@ func validateUpdateField(field string) error {
 }
 
 // ---------- Count ----------
+// 统计数量。
 
 // Count counts documents in the vector store.
+// 统计向量存储中的文档数。
 func (s *Store) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	config := vectorstore.ApplyCountOptions(opts...)
 
@@ -738,8 +774,10 @@ func (s *Store) Count(ctx context.Context, opts ...vectorstore.CountOption) (int
 }
 
 // ---------- GetMetadata ----------
+// 获取元数据。
 
 // GetMetadata retrieves metadata from the vector store.
+// 从向量存储获取元数据。
 func (s *Store) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadataOption) (map[string]vectorstore.DocumentMetadata, error) {
 	config, err := vectorstore.ApplyGetMetadataOptions(opts...)
 	if err != nil {
@@ -780,6 +818,7 @@ func (s *Store) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadata
 	)
 
 	// Pagination.
+	// 分页处理。
 	if config.Limit > 0 {
 		query += fmt.Sprintf(" LIMIT %d", config.Limit)
 		if config.Offset > 0 {
@@ -794,8 +833,8 @@ func (s *Store) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadata
 	defer rows.Close()
 
 	type metadataResultRow struct {
-		id       string
-		metaJSON sql.NullString
+		id       string         `desc:"标识符"`
+		metaJSON sql.NullString `desc:"序列化的元数据"`
 	}
 
 	var scanned []metadataResultRow
@@ -827,8 +866,10 @@ func (s *Store) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadata
 }
 
 // ---------- Close ----------
+// 关闭存储。
 
 // Close closes the vector store connection.
+// 关闭向量存储连接。
 func (s *Store) Close() error {
 	if s.db != nil {
 		return s.db.Close()
@@ -837,9 +878,11 @@ func (s *Store) Close() error {
 }
 
 // ---------- internal helpers ----------
+// 内部辅助函数。
 
 // serializeEmbedding converts []float64 to the blob format expected by
 // vec_f32(?).
+// 将双精度切片转为 vec_f32 所需的二进制格式。
 func (s *Store) serializeEmbedding(embedding []float64) ([]byte, error) {
 	f32 := make([]float32, len(embedding))
 	for i, v := range embedding {
@@ -851,6 +894,7 @@ func (s *Store) serializeEmbedding(embedding []float64) ([]byte, error) {
 // collectFilteredIDs returns document IDs matching the given simple filters.
 // For simple ID-only filters, it returns the IDs directly without querying.
 // For metadata or condition filters, it uses the filter search path.
+// 收集匹配简单过滤器的文档标识；仅指定标识时直接返回，包含元数据或其他条件时执行过滤搜索。
 func (s *Store) collectFilteredIDs(
 	ctx context.Context,
 	ids []string,
@@ -858,6 +902,7 @@ func (s *Store) collectFilteredIDs(
 	cond *searchfilter.UniversalFilterCondition,
 ) ([]string, error) {
 	// Fast path: if only IDs are provided, return them directly.
+	// 快速路径：仅提供标识时直接返回。
 	if len(ids) > 0 && len(metadata) == 0 && cond == nil {
 		return ids, nil
 	}
@@ -902,6 +947,7 @@ func (s *Store) collectFilteredIDs(
 
 // collectFilteredIDsFromCondition returns document IDs matching the given
 // UniversalFilterCondition plus optional ID list.
+// 返回匹配通用条件及可选标识列表的文档标识。
 func (s *Store) collectFilteredIDsFromCondition(
 	ctx context.Context,
 	ids []string,
@@ -911,6 +957,7 @@ func (s *Store) collectFilteredIDsFromCondition(
 }
 
 // scanScoredRow scans a row from the vector search query (includes distance).
+// 扫描包含距离的向量搜索结果行。
 func (s *Store) buildScoredDocument(
 	ctx context.Context,
 	id string,
@@ -944,11 +991,13 @@ func (s *Store) buildScoredDocument(
 }
 
 // deserializeEmbedding converts a sqlite-vec blob back to []float64.
+// 将 sqlite-vec 二进制数据还原为双精度切片。
 func deserializeEmbedding(blob []byte) []float64 {
 	if len(blob) == 0 {
 		return nil
 	}
 	// sqlite-vec stores float32 as little-endian, 4 bytes each.
+	// sqlite-vec 按小端序存储单精度浮点数，每个占 4 字节。
 	n := len(blob) / 4
 	out := make([]float64, n)
 	for i := 0; i < n; i++ {
@@ -962,6 +1011,7 @@ func deserializeEmbedding(blob []byte) []float64 {
 }
 
 // marshalMetadata serialises a metadata map to JSON.
+// 将元数据映射序列化为 JSON。
 func marshalMetadata(metadata map[string]any) (string, error) {
 	if len(metadata) == 0 {
 		return "{}", nil
@@ -974,6 +1024,7 @@ func marshalMetadata(metadata map[string]any) (string, error) {
 }
 
 // unmarshalMetadata deserialises a JSON string to a metadata map.
+// 将 JSON 字符串反序列化为元数据映射。
 func unmarshalMetadata(s string) (map[string]any, error) {
 	if s == "" || s == "{}" {
 		return nil, nil

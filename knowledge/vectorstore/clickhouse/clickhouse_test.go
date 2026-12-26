@@ -18,6 +18,7 @@ import (
 
 // vsWithClient builds a VectorStore with a mock client and default options
 // (table "docs", dimension 3), plus any additional options.
+// 使用模拟客户端和默认配置（docs 表、3 维）创建存储，并应用额外选项。
 func vsWithClient(client storage.Client, opts ...Option) *VectorStore {
 	o := defaultOptions
 	o.tableName = "docs"
@@ -49,6 +50,7 @@ func TestNewWithDSN(t *testing.T) {
 	defer vs.Close()
 
 	// autoCreateTable ran the CREATE TABLE statement.
+	// 自动建表已执行建表语句。
 	require.Len(t, c.execCalls, 1)
 	assert.Contains(t, c.execCalls[0].query, "CREATE TABLE IF NOT EXISTS docs")
 }
@@ -68,6 +70,7 @@ func TestNewWithInstance(t *testing.T) {
 
 // TestNewInstanceHonorsExtraOptions asserts that WithExtraOptions reaches the
 // client builder on the named-instance path, not only on the DSN path.
+// 验证额外选项在命名实例路径和 DSN 路径均能传给客户端构建器。
 func TestNewInstanceHonorsExtraOptions(t *testing.T) {
 	c := &mockClient{}
 	registered := []storage.ClientBuilderOpt{storage.WithClientBuilderDSN("clickhouse://mock:9000/db")}
@@ -94,26 +97,31 @@ func TestNewInstanceHonorsExtraOptions(t *testing.T) {
 	assert.Equal(t, "clickhouse://mock:9000/db", seen.DSN)
 	assert.Contains(t, seen.ExtraOptions, "extra-1")
 	// The registered instance options must not be mutated by appending.
+	// 追加选项不得修改已注册实例的配置。
 	assert.Len(t, registered, 1)
 }
 
 func TestNewErrors(t *testing.T) {
 	// No DSN / instance.
+	// 未提供 DSN 或实例。
 	_, err := New(WithTableName("docs"), WithVectorDimension(3))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "must specify one of")
 
 	// Missing instance.
+	// 实例不存在。
 	_, err = New(WithInstanceName("test-missing-instance"), WithTableName("docs"), WithVectorDimension(3))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not registered")
 
 	// Validation error.
+	// 校验错误。
 	_, err = New(WithDSN("clickhouse://x"), WithVectorDimension(3))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "table name is required")
 
 	// autoCreateTable=false skips table creation.
+	// 关闭自动建表时跳过建表。
 	c := &mockClient{}
 	original := storage.GetClientBuilder()
 	storage.SetClientBuilder(func(opts ...storage.ClientBuilderOpt) (storage.Client, error) { return c, nil })
@@ -148,6 +156,7 @@ func TestAddErrors(t *testing.T) {
 	assert.Empty(t, c.execCalls)
 
 	// Exec error propagates.
+	// 传递执行错误。
 	c.execFunc = func(ctx context.Context, q string, a ...any) error { return errors.New("boom") }
 	err = vs.Add(context.Background(), testDoc(), []float64{1, 2, 3})
 	require.Error(t, err)
@@ -178,6 +187,7 @@ func TestGetErrors(t *testing.T) {
 	assert.ErrorIs(t, err, errDocumentIDRequired)
 
 	// Not found (no rows).
+	// 无行返回，未找到记录。
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return newMockRows(nil), nil
 	}
@@ -185,6 +195,7 @@ func TestGetErrors(t *testing.T) {
 	assert.ErrorIs(t, err, errNotFound)
 
 	// Query error.
+	// 查询错误。
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return nil, errors.New("boom")
 	}
@@ -196,6 +207,7 @@ func TestGetErrors(t *testing.T) {
 func TestGetRowsErr(t *testing.T) {
 	// A row-stream iteration error must be reported as an error, not as
 	// not-found.
+	// 遍历结果流出错须报告错误，不能当成未找到。
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return &mockRows{current: -1, err: errors.New("iteration failed")}, nil
@@ -219,10 +231,12 @@ func TestUpdate(t *testing.T) {
 	err := vs.Update(context.Background(), doc, []float64{1, 2, 3})
 	require.NoError(t, err)
 	// One SELECT (Get) + one INSERT (update).
+	// 读取一次再插入一次以更新。
 	require.Len(t, c.queryCalls, 1)
 	require.Len(t, c.execCalls, 1)
 	assert.Contains(t, c.execCalls[0].query, "INSERT INTO docs")
 	// created_at preserved from existing doc.
+	// 保留原文档的创建时间。
 	require.Len(t, c.execCalls[0].args, 7)
 	assert.Equal(t, now, c.execCalls[0].args[5])
 }
@@ -249,6 +263,7 @@ func TestUpdateErrors(t *testing.T) {
 	assert.ErrorIs(t, err, errVectorDimMismatch)
 
 	// Not found.
+	// 未找到。
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return newMockRows(nil), nil
 	}
@@ -268,6 +283,7 @@ func TestDelete(t *testing.T) {
 	assert.ErrorIs(t, vs.Delete(context.Background(), ""), errDocumentIDRequired)
 
 	// Exec error propagates.
+	// 传递执行错误。
 	c.execFunc = func(ctx context.Context, q string, a ...any) error { return errors.New("delete failed") }
 	err = vs.Delete(context.Background(), "doc1")
 	require.Error(t, err)
@@ -304,10 +320,12 @@ func TestInsertArgsTypeError(t *testing.T) {
 
 func TestClose(t *testing.T) {
 	// nil client.
+	// 客户端为 nil。
 	vs := &VectorStore{}
 	assert.NoError(t, vs.Close())
 
 	// Close error propagates.
+	// 传递关闭错误。
 	c := &mockClient{closeFunc: func() error { return errors.New("boom") }}
 	vs = vsWithClient(c)
 	assert.Error(t, vs.Close())
@@ -359,6 +377,7 @@ func TestInsertArgs(t *testing.T) {
 	assert.Equal(t, "doc1", args[0])
 	assert.Equal(t, "news", args[7])
 	// metadata is JSON-encoded at index 4.
+	// 索引 4 处是 JSON 编码的元数据。
 	assert.Contains(t, args[4].(string), `"category":"news"`)
 }
 
@@ -370,6 +389,7 @@ func TestScanRow(t *testing.T) {
 	// The metadata JSON always carries the declared filter fields, because
 	// insertArgs writes them into both the JSON blob and the typed column.
 	// The filter column is Nullable, so the row carries a pointer value.
+	// 声明的过滤字段同时写入 JSON 和类型列；过滤列可空，因此行中存放指针。
 	category := "news"
 	rows := newMockRows([][]any{{"doc1", "n", "c", []float64{1, 2, 3}, `{"x":1,"category":"news"}`, now, now, &category}})
 	require.True(t, rows.Next())
@@ -378,11 +398,13 @@ func TestScanRow(t *testing.T) {
 	assert.Equal(t, "doc1", r.id)
 	assert.Equal(t, float64(1), r.metadata["x"])
 	// filter field restored from the typed column.
+	// 从类型列还原过滤字段。
 	assert.Equal(t, "news", r.metadata["category"])
 	assert.Equal(t, now, r.createdAt)
 
 	// A NULL filter column means the document never carried the field, so it is
 	// not invented as a zero value.
+	// 过滤列为 NULL 表示原文档无此字段，不应补入零值。
 	rowsNoKey := newMockRows([][]any{{"doc2", "n", "c", []float64{1, 2, 3}, `{"x":1}`, now, now, nil}})
 	require.True(t, rowsNoKey.Next())
 	rNoKey, err := vs.scanRow(rowsNoKey, nil)
@@ -390,6 +412,7 @@ func TestScanRow(t *testing.T) {
 	assert.NotContains(t, rNoKey.metadata, "category")
 
 	// With score pointer.
+	// 提供分数指针。
 	rows = newMockRows([][]any{{"doc1", "n", "c", []float64{1, 2, 3}, "{}", now, now, &category, 0.25}})
 	require.True(t, rows.Next())
 	var score float64

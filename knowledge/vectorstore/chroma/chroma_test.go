@@ -16,16 +16,16 @@ import (
 )
 
 type configuredFakeClient struct {
-	*fakeClient
-	info      storage.CollectionInfo
-	batchSize int
+	*fakeClient `desc:"模拟客户端"`
+	info        storage.CollectionInfo `desc:"相关信息"`
+	batchSize   int                    `desc:"每批处理数量"`
 }
 
 type initContextKey struct{}
 
 type contextCheckingClient struct {
-	*fakeClient
-	value any
+	*fakeClient `desc:"模拟客户端"`
+	value       any `desc:"取值"`
 }
 
 func (f *contextCheckingClient) GetOrCreateCollection(
@@ -84,9 +84,9 @@ func TestNewNamedInstanceAndMissingCollection(t *testing.T) {
 
 func TestCollectionConfigurationValidation(t *testing.T) {
 	for _, tt := range []struct {
-		name string
-		info storage.CollectionInfo
-		want string
+		name string                 `desc:"测试用例名称"`
+		info storage.CollectionInfo `desc:"相关信息"`
+		want string                 `desc:"预期结果"`
 	}{
 		{name: "metric", info: storage.CollectionInfo{Metric: "l2", Dimension: 3}, want: "cosine is required"},
 		{name: "empty metric", info: storage.CollectionInfo{Dimension: 3}, want: "did not report a cosine HNSW or SPANN index"},
@@ -325,9 +325,9 @@ func TestCRUDErrors(t *testing.T) {
 	ctx := context.Background()
 	vs := testVectorStore(newFakeClient())
 	tests := []struct {
-		name string
-		run  func() error
-		want error
+		name string       `desc:"测试用例名称"`
+		run  func() error `desc:"执行函数"`
+		want error        `desc:"预期结果"`
 	}{
 		{name: "add nil", run: func() error { return vs.Add(ctx, nil, []float64{1, 2, 3}) }, want: errDocumentRequired},
 		{name: "add empty id", run: func() error { return vs.Add(ctx, &document.Document{}, []float64{1, 2, 3}) }, want: errDocumentIDRequired},
@@ -426,10 +426,10 @@ func TestRPCErrorWrapping(t *testing.T) {
 	ctx := context.Background()
 	rpcErr := errors.New("network")
 	tests := []struct {
-		name string
-		set  func(*fakeClient)
-		run  func(*VectorStore) error
-		want string
+		name string                   `desc:"测试用例名称"`
+		set  func(*fakeClient)        `desc:"设置函数"`
+		run  func(*VectorStore) error `desc:"执行函数"`
+		want string                   `desc:"预期结果"`
 	}{
 		{
 			name: "add upsert",
@@ -603,6 +603,7 @@ func TestDeleteByFilter(t *testing.T) {
 // selectors delete only records matching both, mirroring the server's
 // intersection semantics (verified against Chroma Cloud and self-hosted
 // 1.5.3).
+// 验证标识和元数据组合时只删除两者都匹配的记录，与云端和自托管 1.5.3 的交集语义一致。
 func TestDeleteByFilterCombinedSelectors(t *testing.T) {
 	ctx := context.Background()
 	fc := newFakeClient()
@@ -613,6 +614,7 @@ func TestDeleteByFilterCombinedSelectors(t *testing.T) {
 
 	// a is listed but does not match the filter; b matches the filter but is
 	// not listed. Only records matching both selectors may be deleted.
+	// a 在列表中但不符合条件，b 符合条件但不在列表中；仅两者都匹配时才删除。
 	if err := vs.DeleteByFilter(ctx,
 		vectorstore.WithDeleteDocumentIDs([]string{"a", "c"}),
 		vectorstore.WithDeleteFilter(map[string]any{"category": "other"}),
@@ -638,6 +640,7 @@ func TestDeleteAllBatchesIDs(t *testing.T) {
 		_ = vs.Add(ctx, &document.Document{ID: id, Content: "c"}, []float64{1, 0, 0})
 	}
 	// A batch size of 2 requires two delete requests for three records.
+	// 每批 2 条时，删除 3 条需两次请求。
 	fc.batchSize = 2
 	before := fc.deleteCalls
 	if err := vs.DeleteByFilter(ctx, vectorstore.WithDeleteAll(true)); err != nil {

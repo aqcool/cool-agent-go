@@ -7,9 +7,9 @@ import (
 
 func TestDocument_IsEmpty(t *testing.T) {
 	tests := []struct {
-		name     string
-		doc      *Document
-		expected bool
+		name     string    `desc:"测试用例名称"`
+		doc      *Document `desc:"文档"`
+		expected bool      `desc:"预期结果"`
 	}{
 		{
 			name:     "nil document",
@@ -62,11 +62,13 @@ func TestDocument_Clone(t *testing.T) {
 	clone := original.Clone()
 
 	// Check that clone is not the same pointer.
+	// 检查副本与原文档指针不同。
 	if clone == original {
 		t.Error("Clone() returned the same pointer")
 	}
 
 	// Check that all fields are copied correctly.
+	// 检查所有字段是否正确复制。
 	if clone.ID != original.ID {
 		t.Errorf("Clone ID = %v, expected %v", clone.ID, original.ID)
 	}
@@ -84,6 +86,7 @@ func TestDocument_Clone(t *testing.T) {
 	}
 
 	// Check that metadata is deep copied.
+	// 检查副本的元数据映射是否独立。
 	if len(clone.Metadata) != len(original.Metadata) {
 		t.Errorf("Clone metadata length = %v, expected %v", len(clone.Metadata), len(original.Metadata))
 	}
@@ -94,6 +97,7 @@ func TestDocument_Clone(t *testing.T) {
 	}
 
 	// Verify that modifying clone doesn't affect original.
+	// 验证修改副本不会影响原文档。
 	clone.Content = "Modified content"
 	if original.Content == clone.Content {
 		t.Error("Modifying clone affected original")

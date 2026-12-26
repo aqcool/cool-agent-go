@@ -17,11 +17,13 @@ func strPtr(s string) *string { return &s }
 func intPtr(i int) *int       { return &i }
 
 // TestEmbedderInterface verifies that our Embedder implements the interface.
+// 验证嵌入器实现了所需接口。
 func TestEmbedderInterface(t *testing.T) {
 	var _ embedder.Embedder = (*Embedder)(nil)
 }
 
 // TestNew tests the constructor with various options.
+// 测试构造函数的不同配置选项。
 func TestNew(t *testing.T) {
 	const (
 		testURL    = "http://test.com"
@@ -34,12 +36,12 @@ func TestNew(t *testing.T) {
 	}
 
 	type args struct {
-		opts []Option
+		opts []Option `desc:"配置选项"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want *Embedder
+		name string    `desc:"测试用例名称"`
+		args args      `desc:"调用参数"`
+		want *Embedder `desc:"预期结果"`
 	}{
 		{
 			name: "default initialization",
@@ -122,10 +124,11 @@ func TestNew(t *testing.T) {
 }
 
 // TestGetDimensions tests the GetDimensions method.
+// 测试获取向量维数。
 func TestGetDimensions(t *testing.T) {
 	tests := []struct {
-		name       string
-		dimensions int
+		name       string `desc:"测试用例名称"`
+		dimensions int    `desc:"向量维数"`
 	}{
 		{"default dimensions", DefaultDimensions},
 		{"custom dimensions", 512},
@@ -143,17 +146,20 @@ func TestGetDimensions(t *testing.T) {
 }
 
 // TestGetEmbeddingValidation tests input validation.
+// 测试嵌入输入校验。
 func TestGetEmbeddingValidation(t *testing.T) {
 	e := New()
 	ctx := context.Background()
 
 	// Test empty text.
+	// 测试空文本。
 	_, err := e.GetEmbedding(ctx, "")
 	if err == nil {
 		t.Error("expected error for empty text, got nil")
 	}
 
 	// Test empty text with usage.
+	// 测试请求用量信息时输入空文本。
 	_, _, err = e.GetEmbeddingWithUsage(ctx, "")
 	if err == nil {
 		t.Error("expected error for empty text with usage, got nil")
@@ -162,8 +168,10 @@ func TestGetEmbeddingValidation(t *testing.T) {
 
 func TestEmbedder_GetEmbedding(t *testing.T) {
 	// Prepare fake server.
+	// 准备模拟服务。
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Respond only to embeddings endpoint.
+		// 只响应嵌入接口请求。
 		if strings.HasSuffix(r.URL.Path, string(EmbedDefault)) {
 			w.Header().Set("Content-Type", "application/json")
 			rsp := [][]float64{{0.1, 0.2, 0.3}}
@@ -190,12 +198,14 @@ func TestEmbedder_GetEmbedding(t *testing.T) {
 	}
 
 	// Test GetEmbeddingWithUsage.
+	// 测试生成向量并获取用量。
 	vec2, usage, err := emb.GetEmbeddingWithUsage(context.Background(), "hi")
 	if err != nil || len(vec2) != 3 || usage == nil {
 		t.Fatalf("GetEmbeddingWithUsage failed")
 	}
 
 	// Empty text should return error.
+	// 输入空文本时应返回错误。
 	if _, err := emb.GetEmbedding(context.Background(), ""); err == nil {
 		t.Fatalf("expected error for empty text")
 	}
@@ -209,6 +219,7 @@ func TestEmbedder_GetEmbedding(t *testing.T) {
 	}
 
 	// Test alternate encoding format path.
+	// 测试另一种编码格式的处理路径。
 	emb3 := New(
 		WithBaseURL(srv.URL),
 		WithEmbedRoute("/error_path"),
@@ -221,8 +232,10 @@ func TestEmbedder_GetEmbedding(t *testing.T) {
 
 func TestGetEmbeddingResponseValidation(t *testing.T) {
 	// Prepare fake server.
+	// 准备模拟服务。
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Respond only to embeddings endpoint.
+		// 只响应嵌入接口请求。
 		if strings.HasSuffix(r.URL.Path, string(EmbedDefault)) {
 			w.Header().Set("Content-Type", "application/json")
 			var rsp [][]float64

@@ -1,4 +1,5 @@
 // Package chunking provides document chunking strategies and utilities.
+// chunking 包提供文档分块策略和辅助工具。
 package chunking
 
 import (
@@ -16,6 +17,7 @@ import (
 )
 
 // chunkCounter tracks emitted semantic units while overlap budget is reserved.
+// 预留重叠空间时，记录已输出的语义单元数量。
 type chunkCounter int
 
 func (c *chunkCounter) Advance() {
@@ -27,17 +29,20 @@ func (c *chunkCounter) Count() int {
 }
 
 // MarkdownChunking implements a chunking strategy optimized for markdown documents.
+// 针对 Markdown 结构优化的分块策略。
 type MarkdownChunking struct {
-	chunkSize      int
-	overlap        int
-	md             goldmark.Markdown
-	trimWhitespace bool
+	chunkSize      int               `desc:"分块大小"`
+	overlap        int               `desc:"相邻分块重叠量"`
+	md             goldmark.Markdown `desc:"Markdown 解析器"`
+	trimWhitespace bool              `desc:"是否去除首尾空白"`
 }
 
 // MarkdownOption represents a functional option for configuring MarkdownChunking.
+// 配置 Markdown 分块的函数式选项。
 type MarkdownOption func(*MarkdownChunking)
 
 // WithMarkdownChunkSize sets the maximum size of each chunk in Unicode runes.
+// 按 Unicode 码点数设置每个 Markdown 块的大小上限。
 func WithMarkdownChunkSize(size int) MarkdownOption {
 	return func(mc *MarkdownChunking) {
 		mc.chunkSize = size
@@ -45,6 +50,7 @@ func WithMarkdownChunkSize(size int) MarkdownOption {
 }
 
 // WithMarkdownOverlap sets the maximum number of Unicode runes to overlap between chunks.
+// 按 Unicode 码点数设置 Markdown 相邻块的最大重叠量。
 func WithMarkdownOverlap(overlap int) MarkdownOption {
 	return func(mc *MarkdownChunking) {
 		mc.overlap = overlap
@@ -54,6 +60,7 @@ func WithMarkdownOverlap(overlap int) MarkdownOption {
 // WithMarkdownWhitespaceTrimming enables the legacy behavior that trims
 // leading and trailing whitespace from the document, every line, and chunk
 // boundaries.
+// 启用旧版规则，去除文档、各行和分块首尾的空白。
 func WithMarkdownWhitespaceTrimming() MarkdownOption {
 	return func(mc *MarkdownChunking) {
 		mc.trimWhitespace = true
@@ -61,6 +68,7 @@ func WithMarkdownWhitespaceTrimming() MarkdownOption {
 }
 
 // NewMarkdownChunking creates a new markdown chunking strategy with options.
+// 按选项创建 Markdown 分块策略。
 func NewMarkdownChunking(opts ...MarkdownOption) *MarkdownChunking {
 	mc := &MarkdownChunking{
 		chunkSize: defaultChunkSize,
@@ -68,6 +76,7 @@ func NewMarkdownChunking(opts ...MarkdownOption) *MarkdownChunking {
 		md:        goldmark.New(),
 	}
 	// Apply options.
+	// 应用配置选项。
 	for _, opt := range opts {
 		opt(mc)
 	}
@@ -75,6 +84,7 @@ func NewMarkdownChunking(opts ...MarkdownOption) *MarkdownChunking {
 }
 
 // Chunk splits the document using markdown-aware chunking.
+// 根据 Markdown 结构拆分文档。
 func (m *MarkdownChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
 	if err := validateChunkConfig(m.chunkSize, m.overlap); err != nil {
 		return nil, err
@@ -96,12 +106,14 @@ func (m *MarkdownChunking) Chunk(doc *document.Document) ([]*document.Document, 
 	}
 
 	// If content is small enough, return as single chunk.
+	// 内容足够短时作为一块返回。
 	if encoding.RuneCount(content) <= m.chunkSize {
 		chunk := m.createMarkdownChunk(doc, content, 1)
 		return []*document.Document{chunk}, nil
 	}
 
 	// Parse Markdown structure, then pack adjacent semantic units.
+	// 先解析 Markdown 结构，再合并相邻语义单元。
 	rawChunks := m.splitRecursively(content)
 	if !m.trimWhitespace {
 		rawChunks = m.coalesceWhitespaceChunks(rawChunks)
@@ -121,6 +133,7 @@ func (m *MarkdownChunking) Chunk(doc *document.Document) ([]*document.Document, 
 	}
 
 	// Apply overlap if specified.
+	// 已配置重叠量时添加重叠内容。
 	if m.overlap > 0 {
 		chunks = m.applyOverlap(content, chunks)
 	}
@@ -129,29 +142,43 @@ func (m *MarkdownChunking) Chunk(doc *document.Document) ([]*document.Document, 
 }
 
 // headerSection represents a section split by a specific header level.
+// 按指定标题级别划分的章节。
 type headerSection struct {
-	Header    string   // The header text (e.g., "## Title")
-	separator string   // The source separator after the header
-	Content   string   // The content under this header
-	Level     int      // Header level (1-6)
-	Path      []string // Header path (e.g., ["Main", "Sub", "Current"])
+	// The header text (e.g., "## Title")
+	// 包含标记的标题文本，例如二级标题。
+	Header string `desc:"标题"`
+	// The source separator after the header
+	// 原文中紧随标题的分隔符。
+	separator string `desc:"分隔符"`
+	// The content under this header
+	// 标题下的正文。
+	Content string `desc:"正文"`
+	// Header level (1-6)
+	// 标题级别，取值 1 至 6。
+	Level int `desc:"标题层级"`
+	// Header path (e.g., ["Main", "Sub", "Current"])
+	// 从上级标题到当前标题的路径。
+	Path []string `desc:"路径"`
 }
 
 // markdownChunk keeps structural metadata until semantic units are packed.
+// 在合并语义单元前保留 Markdown 的结构元数据。
 type markdownChunk struct {
-	content    string
-	headerPath []string
-	separator  string
+	content    string   `desc:"正文内容"`
+	headerPath []string `desc:"标题层级路径"`
+	separator  string   `desc:"分隔符"`
 }
 
 // splitRecursively splits content by headers recursively (similar to LangChain).
 // It tries to split by headers from level 1 to 6, then by double newlines, then by fixed size.
+// 类似 LangChain，依次按一至六级标题递归拆分，再尝试按空行和固定大小切分。
 func (m *MarkdownChunking) splitRecursively(content string) []markdownChunk {
 	counter := new(chunkCounter)
 	return m.splitRecursivelyWithPath(content, nil, counter, 1)
 }
 
 // splitRecursivelyWithPath splits content recursively while maintaining header path.
+// 递归拆分内容，同时维护标题路径。
 func (m *MarkdownChunking) splitRecursivelyWithPath(
 	content string,
 	headerPath []string,
@@ -164,19 +191,23 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 	chunkSize := m.nextChunkSize(counter)
 
 	// Base case: content fits in one chunk
+	// 递归终止条件：一个块即可容纳全部内容。
 	if contentSize <= chunkSize {
 		counter.Advance()
 		return []markdownChunk{newMarkdownChunk(content, headerPath)}
 	}
 
 	// Try splitting by headers from the next unprocessed level to level 6.
+	// 从尚未处理的下一级标题开始，逐级尝试到六级。
 	for level := startHeaderLevel; level <= 6; level++ {
 		sections := m.splitByHeader(content, level)
 		if len(sections) > 0 {
 			// Successfully split by this header level
+			// 已按当前级别的标题完成拆分。
 			for _, section := range sections {
 				// Skip only a genuinely empty preamble. A header without
 				// body text is still source content and must be preserved.
+				// 仅跳过确实为空的前言；即使标题下没有正文，也必须保留标题。
 				if section.Header == "" &&
 					!m.keepSectionContent(section.Content) {
 					continue
@@ -188,6 +219,7 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 				chunkSize = m.nextChunkSize(counter)
 
 				// Build new header path
+				// 构造新的标题路径。
 				var newPath []string
 				if headerPath != nil {
 					newPath = append([]string{}, headerPath...)
@@ -198,10 +230,12 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 
 				if sectionSize <= chunkSize {
 					// Section fits in one chunk
+					// 整节内容可放入一个块。
 					counter.Advance()
 					chunks = append(chunks, newMarkdownChunk(fullContent, newPath))
 				} else {
 					// Section is too large, split recursively
+					// 章节过大，继续递归拆分。
 					subChunks := m.splitRecursivelyWithPath(
 						fullContent,
 						newPath,
@@ -218,6 +252,7 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 	// No headers found or only one section, try splitting by Markdown blocks.
 	// Keep fenced code intact here so blank lines inside the fence do not
 	// create unrelated, undersized chunks.
+	// 没有标题或只有一节时，尝试按 Markdown 块拆分。保留完整的围栏代码块，避免其中的空行产生零碎分块。
 	paragraphs := splitMarkdownParagraphsWithSeparators(
 		content,
 		m.trimWhitespace,
@@ -235,6 +270,7 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 
 	// Still too large, split at the best available text boundary. Balance the
 	// final pair instead of leaving a tiny hard-split tail.
+	// 仍超限时，在最合适的文本边界拆分。均衡最后两块，避免强制切分留下过短的尾块。
 	remainingText := content
 	for remainingText != "" {
 		chunkSize = m.nextChunkSize(counter)
@@ -258,6 +294,7 @@ func (m *MarkdownChunking) splitRecursivelyWithPath(
 }
 
 // splitByHeader splits content by a specific header level.
+// 按指定标题级别划分章节。
 func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSection {
 	reader := text.NewReader([]byte(content))
 	doc := m.md.Parser().Parse(reader)
@@ -268,6 +305,7 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 	var lastHeader *headerSection
 
 	// Walk the document to find headers at the target level
+	// 遍历文档，查找目标级别的标题。
 	ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
@@ -275,23 +313,28 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 
 		if heading, ok := node.(*ast.Heading); ok && heading.Level == level {
 			// Extract heading text once so fallback strategies can reuse it.
+			// 只提取一次标题文本，供各回退策略复用。
 			headerText := m.extractText(heading, source)
 
 			// Find the start of the heading line (including the # symbols).
+			// 定位标题行开头，包括井号标记。
 			var headingLineStart int
 			if heading.Lines().Len() > 0 {
 				headingLineStart = heading.Lines().At(0).Start
 				// Move back to find the start of the line (before #)
+				// 回退到行首，即井号之前。
 				for headingLineStart > 0 && source[headingLineStart-1] != '\n' {
 					headingLineStart--
 				}
 			} else {
 				// Fallback: try to determine position from heading descendants.
+				// 尝试根据标题的后代节点推断位置。
 				headingLineStart = findNodeStartPos(heading, source)
 			}
 
 			// Final fallback: scan from the last known content position to find
 			// the next heading line at this level.
+			// 最后从已知的内容位置向后扫描，查找下一个同级标题行。
 			if headingLineStart < 0 {
 				headingLineStart = findHeadingLineStartFallback(source, lastHeaderPos, level, headerText)
 			}
@@ -303,11 +346,14 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 			//   Equality is allowed when position recovery fails and we clamp to
 			//   lastHeaderPos. In that case the previous range is empty and is
 			//   safely dropped by the existing TrimSpace/empty-content filter.
+			// 保持标题位置单调不减，避免切片越界并保留后续标题边界。定位失败时可退回上一个标题的位置；此时前一区间为空，会被已有的空内容过滤逻辑丢弃。
 			headingLineStart = normalizeHeadingLineStart(headingLineStart, lastHeaderPos)
 
 			// Save the previous section before starting a new one
+			// 开始新章节前先保存上一节。
 			if lastHeader != nil {
 				// Extract content from last header position to current heading start
+				// 截取上个标题位置到当前标题行首之间的内容。
 				sectionContent := string(source[lastHeaderPos:headingLineStart])
 				lastHeader.Content = sectionContent
 				if lastHeader.Header != "" ||
@@ -316,6 +362,7 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 				}
 			} else if lastHeaderPos == 0 {
 				// Content before first header
+				// 首个标题之前的内容。
 				if headingLineStart > 0 {
 					beforeContent := string(source[0:headingLineStart])
 					if m.keepSectionContent(beforeContent) {
@@ -340,7 +387,9 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 				separator: headerSeparator,
 				Level:     level,
 				Path:      []string{headerText},
-				Content:   "", // Will be filled when we find the next header or reach the end
+				// Will be filled when we find the next header or reach the end
+				// 找到下一标题或到达文末时再填充。
+				Content: "",
 			}
 			lastHeaderPos = contentStartPos
 		}
@@ -349,6 +398,7 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 	})
 
 	// Process the last section
+	// 处理最后一节。
 	if lastHeader != nil {
 		sectionContent := string(source[lastHeaderPos:])
 		lastHeader.Content = sectionContent
@@ -359,6 +409,7 @@ func (m *MarkdownChunking) splitByHeader(content string, level int) []headerSect
 	}
 	// Note: If len(sections) == 0, it means no headers found at this level.
 	// We return empty slice to let caller try next level or other splitting strategies.
+	// 没有找到该级别的标题时返回空切片，交由调用方尝试下一级或其他拆分策略。
 
 	return sections
 }
@@ -405,6 +456,7 @@ func markdownHeaderBoundary(
 // findNodeStartPos tries to determine the start position of a heading node
 // by inspecting descendant text segments. It walks back to find the beginning
 // of the line (before any '#' prefix). Returns -1 if no position can be determined.
+// 检查后代文本片段并回溯到井号前的行首，推断标题节点起点；无法定位时返回 -1。
 func findNodeStartPos(heading ast.Node, source []byte) int {
 	startPos := -1
 	_ = ast.Walk(heading, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
@@ -426,6 +478,7 @@ func findNodeStartPos(heading ast.Node, source []byte) int {
 
 // normalizeHeadingLineStart keeps headingLineStart monotonic with lastHeaderPos.
 // This prevents invalid slice bounds when section ranges are computed.
+// 确保标题行起点不早于上一标题的位置，防止计算章节范围时切片越界。
 func normalizeHeadingLineStart(headingLineStart, lastHeaderPos int) int {
 	if headingLineStart < 0 {
 		return lastHeaderPos
@@ -447,6 +500,7 @@ func normalizeHeadingLineStart(headingLineStart, lastHeaderPos int) int {
 //
 // The scan works on byte slices to avoid per-line string allocations in large
 // markdown files and ignores lines inside fenced code blocks.
+// 从指定位置扫描同级 ATX 标题。标题文本非空时优先匹配包含该文本的行，否则取首个同级标题；文本为空时只匹配空标题。扫描字节切片以避免逐行分配字符串，并跳过围栏代码块。
 func findHeadingLineStartFallback(source []byte, searchFrom, level int, headingText string) int {
 	if len(source) == 0 || level <= 0 {
 		return -1
@@ -487,6 +541,7 @@ func findHeadingLineStartFallback(source []byte, searchFrom, level int, headingT
 
 // normalizeFallbackSearchStart clamps searchFrom to [0,len(source)] and then
 // backtracks to the beginning of the current line.
+// 将搜索起点限制在源文本范围内，再回溯到当前行首。
 func normalizeFallbackSearchStart(source []byte, searchFrom int) int {
 	if searchFrom < 0 {
 		searchFrom = 0
@@ -503,6 +558,7 @@ func normalizeFallbackSearchStart(source []byte, searchFrom int) int {
 // handleFallbackFenceLine updates fenced-code-block state for a scanned line.
 // handled=true means the line is a fence delimiter and should not be treated as
 // a heading candidate.
+// 更新围栏代码块状态。若返回 handled=true，说明当前行是围栏分隔行，不应参与标题匹配。
 func handleFallbackFenceLine(
 	line []byte,
 	inFence bool,
@@ -524,6 +580,7 @@ func handleFallbackFenceLine(
 
 // matchFallbackHeadingLine evaluates whether line is a fallback match.
 // It returns (matchPos, updatedFirstCandidate, ok).
+// 检查当前行能否作为回退匹配，并返回位置、更新后的首个候选位置以及是否命中。
 func matchFallbackHeadingLine(
 	line []byte,
 	lineStart int,
@@ -551,6 +608,7 @@ func matchFallbackHeadingLine(
 
 // isEmptyATXHeadingLineAtLevel checks whether an ATX heading line is an empty
 // heading at the given level (for example: "#", "##   ", "### ###").
+// 判断该行是否为指定级别的空 ATX 标题，如只有井号的行。
 func isEmptyATXHeadingLineAtLevel(line []byte, level int) bool {
 	if !isATXHeadingLineAtLevel(line, level) {
 		return false
@@ -579,6 +637,7 @@ func isEmptyATXHeadingLineAtLevel(line []byte, level int) bool {
 
 // parseFenceDelimiter parses a potential fenced code block delimiter line.
 // It supports up to 3 leading spaces and requires at least 3 delimiter chars.
+// 解析可能的代码围栏分隔行，行首最多允许三个空格，分隔符至少连续出现三次。
 func parseFenceDelimiter(line []byte) (fenceChar byte, fenceLen int, rest []byte, ok bool) {
 	line = bytes.TrimSuffix(line, []byte{'\r'})
 	trimmedLeft := bytes.TrimLeft(line, " ")
@@ -602,6 +661,7 @@ func parseFenceDelimiter(line []byte) (fenceChar byte, fenceLen int, rest []byte
 
 // isATXHeadingLineAtLevel checks whether a line matches an ATX heading marker
 // of the given level ("#", "##", ...). It allows up to 3 leading spaces.
+// 判断是否为指定级别的 ATX 标题标记，允许最多三个前导空格。
 func isATXHeadingLineAtLevel(line []byte, level int) bool {
 	if level <= 0 {
 		return false
@@ -630,6 +690,7 @@ func isATXHeadingLineAtLevel(line []byte, level int) bool {
 
 // findLineContentStartPos returns the index of the first character on the
 // line following lineStart, used as fallback section content start.
+// 返回当前行下一行的首字符索引，作为章节正文起点的备用值。
 func findLineContentStartPos(source []byte, lineStart int) int {
 	if lineStart < 0 {
 		return 0
@@ -648,8 +709,8 @@ func findLineContentStartPos(source []byte, lineStart int) int {
 }
 
 type markdownParagraph struct {
-	content   string
-	separator string
+	content   string `desc:"正文内容"`
+	separator string `desc:"分隔符"`
 }
 
 func splitMarkdownParagraphsWithWhitespaceTrimming(
@@ -773,6 +834,7 @@ func markdownFence(line string) (byte, int, string, bool) {
 }
 
 // extractText extracts text content from an AST node.
+// 提取语法树节点的文本内容。
 func (m *MarkdownChunking) extractText(node ast.Node, source []byte) string {
 	var buf bytes.Buffer
 	ast.Walk(node, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
@@ -792,6 +854,7 @@ func (m *MarkdownChunking) extractText(node ast.Node, source []byte) string {
 }
 
 // mergeSmallParagraphsWithPath merges paragraphs with header path tracking.
+// 合并短段落并跟踪标题路径。
 func (m *MarkdownChunking) mergeSmallParagraphsWithPath(
 	paragraphs []markdownParagraph,
 	headerPath []string,
@@ -1054,6 +1117,7 @@ func (m *MarkdownChunking) coalesceWhitespaceChunks(
 // mergeAdjacentChunks treats headings as preferred split points rather than
 // mandatory chunk boundaries. Adjacent semantic units are packed in source
 // order when they fit in the active chunk budget.
+// 标题是优先切分点而非强制边界。空间允许时，按原文顺序合并相邻语义单元。
 func (m *MarkdownChunking) mergeAdjacentChunks(
 	content string,
 	chunks []markdownChunk,
@@ -1090,6 +1154,7 @@ func (m *MarkdownChunking) mergeAdjacentChunks(
 		// Do not attach a heading without body text to the section before it.
 		// A run of consecutive heading-only units remains open so the first
 		// section with body text can absorb the whole run.
+		// 不要把没有正文的标题并入前一节。连续的纯标题先保留，等下一节有正文时一并合入。
 		if isMarkdownHeading(nextChunk.content) &&
 			!markdownChunksOnlyHeadings(currentGroup) {
 			groups = append(groups, currentGroup)
@@ -1224,6 +1289,7 @@ func absInt(value int) int {
 }
 
 // createMarkdownChunk creates a chunk with markdown-specific metadata.
+// 创建带 Markdown 专属元数据的分块。
 func (m *MarkdownChunking) createMarkdownChunk(
 	originalDoc *document.Document,
 	content string,
@@ -1233,6 +1299,7 @@ func (m *MarkdownChunking) createMarkdownChunk(
 }
 
 // createMarkdownChunkWithPath creates a chunk with markdown-specific metadata and header path.
+// 创建带 Markdown 元数据和标题路径的分块。
 func (m *MarkdownChunking) createMarkdownChunkWithPath(
 	originalDoc *document.Document,
 	content string,
@@ -1240,21 +1307,25 @@ func (m *MarkdownChunking) createMarkdownChunkWithPath(
 	headerPath []string,
 ) *document.Document {
 	// Create a copy of the original metadata.
+	// 复制原文档的元数据。
 	metadata := make(map[string]any)
 	for k, v := range originalDoc.Metadata {
 		metadata[k] = v
 	}
 
 	// Add chunk-specific metadata.
+	// 补充分块专属的元数据。
 	metadata[source.MetaChunkIndex] = chunkNumber
 	metadata[source.MetaChunkSize] = encoding.RuneCount(content)
 
 	// Add header path if available
+	// 有标题路径时将其写入元数据。
 	if len(headerPath) > 0 {
 		metadata[source.MetaMarkdownHeaderPath] = strings.Join(headerPath, " > ")
 	}
 
 	// Generate chunk ID.
+	// 生成分块标识。
 	var chunkID string
 	if originalDoc.ID != "" {
 		chunkID = originalDoc.ID + "_" + strconv.Itoa(chunkNumber)
@@ -1275,6 +1346,7 @@ func (m *MarkdownChunking) createMarkdownChunkWithPath(
 }
 
 // applyOverlap applies overlap between consecutive chunks.
+// 在相邻块之间添加重叠内容。
 func (m *MarkdownChunking) applyOverlap(
 	content string,
 	chunks []*document.Document,
@@ -1297,6 +1369,7 @@ func (m *MarkdownChunking) applyOverlap(
 
 	for i := 1; i < len(chunks); i++ {
 		// Create new metadata for overlapped chunk.
+		// 为带重叠内容的分块创建新元数据。
 		metadata := make(map[string]any)
 		for k, v := range chunks[i].Metadata {
 			metadata[k] = v

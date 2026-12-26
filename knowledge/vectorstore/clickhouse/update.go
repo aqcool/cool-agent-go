@@ -26,6 +26,7 @@ import (
 // Resource use is bounded by WithMaxUpdateRecords (default 1000). A wider match
 // is rejected before any write instead of growing the buffered records, the
 // statement text, and the argument list without limit.
+// 按标识或过滤条件局部更新文档。一次读出匹配行，在内存中修改后一次批量插入；成功返回全部重写数，失败返回零和错误，不逐篇提交。此保证仅针对插入语句，旧版本由引擎后台合并，并发读取可能看见旧数据。默认最多 1000 条，超限写入前拒绝。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	cfg, err := vectorstore.ApplyUpdateByFilterOptions(opts...)
 	if err != nil {
@@ -44,6 +45,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 	// Read the full matching rows instead of only their IDs: each document is
 	// needed to build its new version, and a single query avoids the 1+3N round
 	// trips of reading and re-reading one document at a time.
+	// 一次读取完整匹配行以构建新版本，避免逐篇反复读取产生 1+3N 次往返。
 	sql := fmt.Sprintf("%s%s", vs.buildSelectSQL(), whereSQL)
 	rows, err := vs.client.Query(ctx, sql, args...)
 	if err != nil {
@@ -73,6 +75,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 		// Same dimension invariant as Add and Update. Without it a short vector
 		// would be persisted here and only fail later, inside a similarity
 		// query, where one bad row aborts the whole result set.
+		// 与新增和更新保持相同维度约束，避免一个错误向量导致后续整次相似度查询失败。
 		if err := vs.validateEmbedding(newEmbedding); err != nil {
 			return 0, fmt.Errorf("clickhouse: update by filter: %w", err)
 		}
@@ -81,6 +84,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 			return 0, err
 		}
 		// Preserve the original creation time, as Update does.
+		// 与单条更新一样保留原创建时间。
 		if !current.createdAt.IsZero() {
 			newRow.createdAt = current.createdAt
 		}
@@ -93,6 +97,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 		// Stop as soon as the match set is known to exceed the bound, before
 		// buffering another record: the whole batch is held in memory until the
 		// INSERT, so an unbounded filter would grow it without limit.
+		// 确认超限立即停止，不再缓冲下一行，避免整批数据在插入前无限增长。
 		if vs.option.maxUpdateRecords > 0 && count > vs.option.maxUpdateRecords {
 			return 0, fmt.Errorf(
 				"clickhouse: update by filter: more than %d records match; narrow the filter or raise the bound with WithMaxUpdateRecords",
@@ -114,6 +119,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 
 // buildUpdatePredicate builds the predicate selecting the rows an update by
 // filter touches, from IDs and/or a filter condition.
+// 按标识或过滤条件构建选择待更新行的谓词。
 func (vs *VectorStore) buildUpdatePredicate(
 	ids []string,
 	cond *searchfilter.UniversalFilterCondition,
@@ -132,6 +138,8 @@ func (vs *VectorStore) buildUpdatePredicate(
 //   - content   -> doc.Content
 //   - embedding -> the returned embedding (value must be []float64)
 //   - metadata.X -> doc.Metadata[X]
+//
+// 将更新映射应用到文档：名称和内容写入对应字段，向量须为双精度切片并单独返回，metadata.X 更新相应元数据键。
 func applyUpdatesToDoc(doc *document.Document, embedding []float64, updates map[string]any) (*document.Document, []float64, error) {
 	newDoc := doc.Clone()
 	if newDoc.Metadata == nil {

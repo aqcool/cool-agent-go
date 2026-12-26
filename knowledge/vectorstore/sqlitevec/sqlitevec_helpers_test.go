@@ -174,7 +174,9 @@ func TestFilterBuilderOperatorsAndHelpers(t *testing.T) {
 	assert.Equal(t, "value_text", col)
 	assert.Equal(t, "go", param)
 
-	col, param = typedMetadataColumn(struct{ X int }{X: 1})
+	col, param = typedMetadataColumn(struct {
+		X int `desc:"测试输入值"`
+	}{X: 1})
 	assert.Equal(t, "value_text", col)
 	assert.Equal(t, "{1}", param)
 
@@ -448,15 +450,15 @@ func TestClassifyMetadataScalar_CoversScalarTypes(t *testing.T) {
 	int64One := int64(1)
 
 	testCases := []struct {
-		name       string
-		value      any
-		wantType   string
-		wantText   string
-		wantNum    float64
-		wantNumSet bool
-		wantBool   int64
-		wantBoolOk bool
-		wantJSON   string
+		name       string  `desc:"测试用例名称"`
+		value      any     `desc:"取值"`
+		wantType   string  `desc:"预期类型"`
+		wantText   string  `desc:"预期文本"`
+		wantNum    float64 `desc:"预期数值"`
+		wantNumSet bool    `desc:"预期是否设置数值"`
+		wantBool   int64   `desc:"预期布尔值"`
+		wantBoolOk bool    `desc:"预期布尔值是否有效"`
+		wantJSON   string  `desc:"预期 JSON 内容"`
 	}{
 		{name: "nil", value: nil, wantType: metadataValueTypeJSON, wantJSON: "null"},
 		{name: "string", value: "sqlite", wantType: metadataValueTypeText, wantText: "sqlite", wantJSON: `"sqlite"`},

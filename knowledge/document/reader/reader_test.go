@@ -12,10 +12,11 @@ import (
 )
 
 type mockChunkingStrategy struct {
-	name string
+	name string `desc:"名称"`
 }
 
 // ... existing code ...
+// 此处为已有代码。
 type mockTransformer struct{}
 
 var _ transform.Transformer = (*mockTransformer)(nil)
@@ -65,9 +66,9 @@ func (m *mockOCRExtractor) Close() error {
 
 func TestWithChunk(t *testing.T) {
 	tests := []struct {
-		name     string
-		enabled  bool
-		expected bool
+		name     string `desc:"测试用例名称"`
+		enabled  bool   `desc:"是否启用"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "enable chunking",
@@ -97,10 +98,10 @@ func TestWithChunk(t *testing.T) {
 
 func TestWithChunkSize(t *testing.T) {
 	tests := []struct {
-		name          string
-		size          int
-		expectedSize  int
-		expectedChunk bool
+		name          string `desc:"测试用例名称"`
+		size          int    `desc:"大小"`
+		expectedSize  int    `desc:"预期大小"`
+		expectedChunk bool   `desc:"预期分块"`
 	}{
 		{
 			name:          "set chunk size to 100",
@@ -143,10 +144,10 @@ func TestWithChunkSize(t *testing.T) {
 
 func TestWithChunkOverlap(t *testing.T) {
 	tests := []struct {
-		name            string
-		overlap         int
-		expectedOverlap int
-		expectedChunk   bool
+		name            string `desc:"测试用例名称"`
+		overlap         int    `desc:"相邻分块重叠量"`
+		expectedOverlap int    `desc:"预期重叠量"`
+		expectedChunk   bool   `desc:"预期分块"`
 	}{
 		{
 			name:            "set chunk overlap to 10",

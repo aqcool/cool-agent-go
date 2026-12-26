@@ -14,14 +14,14 @@ import (
 )
 
 type stubGraphKnowledge struct {
-	stubKnowledge
+	stubKnowledge `desc:"模拟知识库"`
 
-	traverseQuery  *graph.TraverseQuery
-	traverseResult *graph.TraverseResult
-	traverseErr    error
-	pathQuery      *graph.PathQuery
-	pathResult     *graph.PathResult
-	pathErr        error
+	traverseQuery  *graph.TraverseQuery  `desc:"图遍历参数"`
+	traverseResult *graph.TraverseResult `desc:"图遍历结果"`
+	traverseErr    error                 `desc:"图遍历错误"`
+	pathQuery      *graph.PathQuery      `desc:"路径查询参数"`
+	pathResult     *graph.PathResult     `desc:"路径查询结果"`
+	pathErr        error                 `desc:"路径查询错误"`
 }
 
 var _ knowledge.GraphKnowledge = (*stubGraphKnowledge)(nil)
@@ -180,11 +180,11 @@ func mustMarshalGraphToolArgs(t *testing.T, args any) []byte {
 
 func TestGraphTraverseToolResult(t *testing.T) {
 	tests := []struct {
-		name           string
-		result         *graph.TraverseResult
-		includeContent bool
-		wantNil        bool
-		wantContent    string
+		name           string                `desc:"测试用例名称"`
+		result         *graph.TraverseResult `desc:"处理结果"`
+		includeContent bool                  `desc:"是否包含正文"`
+		wantNil        bool                  `desc:"是否预期为空"`
+		wantContent    string                `desc:"预期正文"`
 	}{
 		{
 			name:           "nil result returns nil",
@@ -225,11 +225,11 @@ func TestGraphTraverseToolResult(t *testing.T) {
 
 func TestGraphPathToolResult(t *testing.T) {
 	tests := []struct {
-		name           string
-		result         *graph.PathResult
-		includeContent bool
-		wantNil        bool
-		checkFunc      func(t *testing.T, got *graph.PathResult)
+		name           string                                    `desc:"测试用例名称"`
+		result         *graph.PathResult                         `desc:"处理结果"`
+		includeContent bool                                      `desc:"是否包含正文"`
+		wantNil        bool                                      `desc:"是否预期为空"`
+		checkFunc      func(t *testing.T, got *graph.PathResult) `desc:"校验函数"`
 	}{
 		{
 			name:           "nil result returns nil",
@@ -290,11 +290,11 @@ func TestGraphPathToolResult(t *testing.T) {
 
 func TestGraphToolNodes(t *testing.T) {
 	tests := []struct {
-		name           string
-		nodes          []*graph.Node
-		includeContent bool
-		wantLen        int
-		checkFunc      func(t *testing.T, got []*graph.Node)
+		name           string                                `desc:"测试用例名称"`
+		nodes          []*graph.Node                         `desc:"图节点"`
+		includeContent bool                                  `desc:"是否包含正文"`
+		wantLen        int                                   `desc:"预期长度"`
+		checkFunc      func(t *testing.T, got []*graph.Node) `desc:"校验函数"`
 	}{
 		{
 			name:           "empty slice returns empty",
@@ -334,10 +334,10 @@ func TestGraphToolNodes(t *testing.T) {
 
 func TestResolveGraphToolLimit(t *testing.T) {
 	tests := []struct {
-		name     string
-		value    int
-		fallback int
-		want     int
+		name     string `desc:"测试用例名称"`
+		value    int    `desc:"取值"`
+		fallback int    `desc:"回退处理"`
+		want     int    `desc:"预期结果"`
 	}{
 		{name: "positive value used", value: 5, fallback: 10, want: 5},
 		{name: "zero uses fallback", value: 0, fallback: 10, want: 10},

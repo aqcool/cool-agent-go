@@ -1,4 +1,5 @@
 // Package chroma provides a vector store implementation backed by Chroma.
+// 提供基于 Chroma 的向量存储。
 package chroma
 
 import (
@@ -27,10 +28,11 @@ var (
 )
 
 // VectorStore implements vectorstore.VectorStore with a Chroma backend.
+// 使用 Chroma 实现向量存储接口。
 type VectorStore struct {
-	client          storage.ClientInterface
-	opts            options
-	filterConverter searchfilter.Converter[filterSelectors]
+	client          storage.ClientInterface                 `desc:"服务客户端"`
+	opts            options                                 `desc:"配置选项"`
+	filterConverter searchfilter.Converter[filterSelectors] `desc:"过滤条件转换器"`
 }
 
 var _ vectorstore.VectorStore = (*VectorStore)(nil)
@@ -39,6 +41,7 @@ var _ vectorstore.VectorStore = (*VectorStore)(nil)
 // controls collection initialization and is not retained. WithAPIKey infers the
 // Cloud tenant and database when omitted. WithSparseSearch plus auto-create adds
 // a sparse index to newly created collections.
+// 绑定 Chroma 1.5.3 及以上版本的集合；上下文仅用于初始化。使用 API 密钥时可推断租户和数据库，启用稀疏搜索时为自动新建的集合添加稀疏索引。
 func New(ctx context.Context, opts ...Option) (*VectorStore, error) {
 	opt := defaultOptions
 	for _, o := range opts {
@@ -56,6 +59,7 @@ func New(ctx context.Context, opts ...Option) (*VectorStore, error) {
 		builderOpts = append(builderOpts, storage.WithSparseVectorIndex(opt.sparseSearchKey))
 		// Auto-created schemas declare the built-in Cloud SPLADE embedder;
 		// custom embedders keep the default "unknown" declaration.
+		// 自动创建的模式声明内置云端 SPLADE 向量化器，自定义实现保留默认的 unknown 声明。
 		if splade, ok := opt.sparseEmbedder.(*CloudSpladeEmbedder); ok {
 			name, config := splade.functionDeclaration()
 			builderOpts = append(builderOpts, storage.WithSparseVectorIndexFunction(name, config))
@@ -81,6 +85,7 @@ func New(ctx context.Context, opts ...Option) (*VectorStore, error) {
 }
 
 // resolveClientBuilderOpts returns the storage client options.
+// 返回存储客户端选项。
 func resolveClientBuilderOpts(opt options) ([]storage.ClientBuilderOpt, error) {
 	if opt.instanceName != "" {
 		bo, ok := storage.GetChromaInstance(opt.instanceName)
@@ -93,6 +98,7 @@ func resolveClientBuilderOpts(opt options) ([]storage.ClientBuilderOpt, error) {
 }
 
 // collectClientBuilderOpts assembles client options from the store configuration.
+// 根据存储配置组装客户端选项。
 func collectClientBuilderOpts(o options) ([]storage.ClientBuilderOpt, error) {
 	if o.baseURL == "" {
 		return nil, errors.New("chroma: must specify WithChromaInstance or WithBaseURL")
@@ -123,6 +129,7 @@ func collectClientBuilderOpts(o options) ([]storage.ClientBuilderOpt, error) {
 
 // initCollection binds the client to the configured collection, creating it
 // if auto-create is enabled, and validates the distance metric and dimension.
+// 绑定指定集合，按配置自动创建缺失集合，并校验距离度量和维度。
 func (vs *VectorStore) initCollection(ctx context.Context) error {
 	if vs.opts.autoCreateCollection {
 		if err := vs.client.GetOrCreateCollection(ctx, vs.opts.collection, nil); err != nil {
@@ -161,6 +168,7 @@ func (vs *VectorStore) initCollection(ctx context.Context) error {
 }
 
 // Add upserts a document and its embedding.
+// 插入或更新文档及向量。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -187,6 +195,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 	}
 	// Re-Add of an existing ID must delete omitted metadata keys. A new ID
 	// comes back empty, so skip marker work on that ingest path.
+	// 重复写入已有标识时必须删除本次省略的元数据键，新标识无旧值可跳过标记。
 	if existing != nil && len(existing.IDs) > 0 && len(existing.Metadatas) > 0 {
 		vs.markAbsentMetadataNil(existing.Metadatas[0], rec)
 	}
@@ -197,6 +206,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 }
 
 // Get returns a document and its embedding by ID.
+// 按标识返回文档及向量。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errDocumentIDRequired
@@ -217,6 +227,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 // Update replaces an existing document. An empty embedding keeps the stored
 // vector. Because Chroma's /update is a partial update, metadata keys absent
 // from doc are sent as null deletion markers to preserve replacement semantics.
+// 替换已有文档，空向量表示保留原向量。因 Chroma 只做局部更新，缺失的旧元数据键需发送 null 删除标记。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -267,6 +278,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 
 // markAbsentMetadataNil sends Chroma null deletion markers for stored metadata
 // keys that are not in the replacement record.
+// 为替换记录中缺失的旧元数据键设置 null 删除标记。
 func (vs *VectorStore) markAbsentMetadataNil(existing map[string]any, rec storage.RecordBatch) {
 	if len(existing) == 0 || len(rec.Metadatas) == 0 || rec.Metadatas[0] == nil {
 		return
@@ -279,6 +291,7 @@ func (vs *VectorStore) markAbsentMetadataNil(existing map[string]any, rec storag
 }
 
 // Delete removes one document by ID.
+// 按标识删除单篇文档。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errDocumentIDRequired
@@ -290,6 +303,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // Close delegates cleanup to the storage client.
+// 委托存储客户端清理资源。
 func (vs *VectorStore) Close() error {
 	if vs.client == nil {
 		return nil
@@ -298,6 +312,7 @@ func (vs *VectorStore) Close() error {
 }
 
 // DeleteByFilter deletes documents by IDs, metadata map, or DeleteAll.
+// 按标识、元数据或全部删除选项删除文档。
 func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	cfg := vectorstore.ApplyDeleteOptions(opts...)
 	if cfg.DeleteAll {
@@ -324,11 +339,13 @@ func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.D
 }
 
 // deleteAll removes every record while preserving the collection.
+// 删除所有记录但保留集合。
 func (vs *VectorStore) deleteAll(ctx context.Context) error {
 	return vs.deleteMatching(ctx, nil)
 }
 
 // deleteMatching repeatedly deletes one server-sized ID batch matching where.
+// 按服务端批次大小反复删除匹配的记录。
 func (vs *VectorStore) deleteMatching(ctx context.Context, where map[string]any) error {
 	batchSize, err := vs.maxBatchSize(ctx)
 	if err != nil {
@@ -373,6 +390,7 @@ func sameIDSet(a, b []string) bool {
 }
 
 // deleteIDBatches splits an ID selector at the server write limit.
+// 按服务端写入上限拆分标识列表。
 func (vs *VectorStore) deleteIDBatches(ctx context.Context, p storage.DeleteParams) error {
 	batchSize, err := vs.maxBatchSize(ctx)
 	if err != nil {
@@ -393,6 +411,7 @@ func (vs *VectorStore) deleteIDBatches(ctx context.Context, p storage.DeletePara
 }
 
 // loadIDBatch reads up to limit matching record IDs from offset 0.
+// 从偏移量 0 开始读取不超过指定数量的匹配标识。
 func (vs *VectorStore) loadIDBatch(ctx context.Context, where map[string]any, limit int) ([]string, error) {
 	lim := limit
 	off := 0
@@ -412,6 +431,7 @@ func (vs *VectorStore) loadIDBatch(ctx context.Context, where map[string]any, li
 }
 
 // maxBatchSize returns the server-advertised maximum write batch size.
+// 返回服务端公布的最大写入批量。
 func (vs *VectorStore) maxBatchSize(ctx context.Context) (int, error) {
 	n, err := vs.client.MaxBatchSize(ctx)
 	if err != nil {
@@ -425,6 +445,7 @@ func (vs *VectorStore) maxBatchSize(ctx context.Context) (int, error) {
 
 // nextPageSize is the Limit for one Get request while filling want records.
 // want <= 0 means unlimited and returns a full page.
+// 计算补足目标记录所需的单次读取量，目标非正表示不限，取整页。
 func (vs *VectorStore) nextPageSize(have, want int) int {
 	if want <= 0 {
 		return vs.opts.maxRequestRecords
@@ -441,6 +462,7 @@ func (vs *VectorStore) nextPageSize(have, want int) int {
 
 // forEachGetPage walks Get pages, deduplicating IDs, until an empty page or
 // maxRecords unique IDs are reached. maxRecords <= 0 reads every page.
+// 逐页读取并按标识去重，遇空页或达到唯一记录数上限时停止，非正上限表示读取全部。
 func (vs *VectorStore) forEachGetPage(
 	ctx context.Context,
 	base storage.GetParams,
@@ -495,6 +517,7 @@ func (vs *VectorStore) forEachGetPage(
 }
 
 // trimGetResult keeps the first n aligned records.
+// 保留前 n 条记录，各列同步截取。
 func trimGetResult(res *storage.GetResult, n int) *storage.GetResult {
 	if res == nil || n >= len(res.IDs) {
 		return res
@@ -520,6 +543,7 @@ func trimGetResult(res *storage.GetResult, n int) *storage.GetResult {
 
 // unseenGetResult returns a page containing only IDs not already in seen while
 // preserving response-column alignment for the retained records.
+// 仅保留未出现的标识，保持所选记录各列对齐。
 func unseenGetResult(res *storage.GetResult, seen map[string]struct{}) *storage.GetResult {
 	out := &storage.GetResult{}
 	for i, id := range res.IDs {
@@ -567,6 +591,7 @@ func metadataAt(values []map[string]any, index int) map[string]any {
 
 // UpdateByFilter updates matching documents. id and created_at cannot be changed.
 // Matching IDs are fixed first, then records are rewritten in server-sized batches.
+// 更新匹配文档，不允许修改标识和创建时间；先固定匹配标识再按服务端限制分批重写。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	cfg, err := vectorstore.ApplyUpdateByFilterOptions(opts...)
 	if err != nil {
@@ -629,6 +654,7 @@ func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.U
 
 // applyUpdateByFilter rewrites matched records in server-sized batches. Each
 // batch also respects the configured request limit.
+// 按服务端批量重写匹配记录，每批也受配置的请求上限约束。
 func (vs *VectorStore) applyUpdateByFilter(ctx context.Context, matchedIDs []string, updates map[string]any) (int64, error) {
 	batchSize, err := vs.maxBatchSize(ctx)
 	if err != nil {
@@ -655,6 +681,7 @@ func (vs *VectorStore) applyUpdateByFilter(ctx context.Context, matchedIDs []str
 
 // updateRecordsByIDs fetches records by IDs, applies field updates, and writes
 // them back with absent-metadata null markers.
+// 按标识读取记录，更新字段后写回，并对缺失元数据设置删除标记。
 func (vs *VectorStore) updateRecordsByIDs(ctx context.Context, ids []string, updates map[string]any, now int64) (int64, error) {
 	res, err := vs.client.Get(ctx, storage.GetParams{
 		IDs:     ids,
@@ -701,6 +728,7 @@ func (vs *VectorStore) updateRecordsByIDs(ctx context.Context, ids []string, upd
 
 // applyUpdates modifies document fields and embedding according to the
 // updates map. Supported keys: name, content, embedding, metadata.*.
+// 按更新映射修改名称、内容、向量及元数据子字段。
 func applyUpdates(doc *document.Document, emb *[]float64, updates map[string]any, dim int) error {
 	if doc.Metadata == nil {
 		doc.Metadata = map[string]any{}
@@ -745,6 +773,7 @@ func applyUpdates(doc *document.Document, emb *[]float64, updates map[string]any
 }
 
 // Count returns the number of matching documents.
+// 返回匹配文档数。
 func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	cfg := vectorstore.ApplyCountOptions(opts...)
 	if len(cfg.Filter) == 0 {
@@ -770,6 +799,7 @@ func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOptio
 
 // GetMetadata retrieves metadata for matching documents. Each Get request is
 // at most the configured request limit; larger limits use pages.
+// 获取匹配文档的元数据，超出单次请求上限时分页。
 func (vs *VectorStore) GetMetadata(
 	ctx context.Context,
 	opts ...vectorstore.GetMetadataOption,
@@ -800,6 +830,7 @@ func (vs *VectorStore) GetMetadata(
 	}
 	// Limit is either positive or -1. A zero maxRecords tells forEachGetPage
 	// to keep reading until Chroma returns an empty page.
+	// 限制值为正数或 -1；最大记录数为 0 时持续读取直至返回空页。
 	maxRecords := 0
 	if cfg.Limit > 0 {
 		maxRecords = cfg.Limit
@@ -813,6 +844,7 @@ func (vs *VectorStore) GetMetadata(
 }
 
 // collectMetadata decodes a GetResult page and appends document metadata to out.
+// 解码一页读取结果，将文档元数据追加到输出。
 func (vs *VectorStore) collectMetadata(out map[string]vectorstore.DocumentMetadata, res *storage.GetResult) error {
 	if res == nil {
 		return nil

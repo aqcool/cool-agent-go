@@ -10,10 +10,11 @@ import (
 )
 
 // mockSource implements the Source interface for testing
+// 供测试使用的模拟知识源。
 type mockSource struct {
-	name     string
-	srcType  string
-	metadata map[string]any
+	name     string         `desc:"名称"`
+	srcType  string         `desc:"知识源类型"`
+	metadata map[string]any `desc:"元数据"`
 }
 
 func (m *mockSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
@@ -46,9 +47,9 @@ func TestFileReaderTypeProto(t *testing.T) {
 
 func TestGetAllMetadata(t *testing.T) {
 	tests := []struct {
-		name     string
-		sources  []Source
-		expected map[string][]any
+		name     string           `desc:"测试用例名称"`
+		sources  []Source         `desc:"知识源列表"`
+		expected map[string][]any `desc:"预期结果"`
 	}{
 		{
 			name:     "empty sources",
@@ -112,13 +113,17 @@ func TestGetAllMetadata(t *testing.T) {
 					name:    "test2",
 					srcType: "file",
 					metadata: map[string]any{
-						"category": "docs", // duplicate value
+						// duplicate value
+						// 重复值。
+						"category": "docs",
 						"version":  "2.0",
 					},
 				},
 			},
 			expected: map[string][]any{
-				"metadata.category": {"docs"}, // should be deduplicated
+				// should be deduplicated
+				// 应去重。
+				"metadata.category": {"docs"},
 				"metadata.version":  {"1.0", "2.0"},
 			},
 		},
@@ -136,7 +141,9 @@ func TestGetAllMetadata(t *testing.T) {
 					name:    "test2",
 					srcType: "url",
 					metadata: map[string]any{
-						"count": "5", // different type, should not be deduplicated
+						// different type, should not be deduplicated
+						// 类型不同，不应去重。
+						"count": "5",
 					},
 				},
 			},
@@ -151,6 +158,7 @@ func TestGetAllMetadata(t *testing.T) {
 			result := GetAllMetadata(tt.sources)
 
 			// Check that all expected keys are present
+			// 检查是否包含全部预期键。
 			require.Equal(t, len(tt.expected), len(result), "number of keys should match")
 
 			for key, expectedValues := range tt.expected {
@@ -159,6 +167,7 @@ func TestGetAllMetadata(t *testing.T) {
 				require.Equal(t, len(expectedValues), len(actualValues), "number of values for key %s should match", key)
 
 				// Check that all expected values are present (order might be different)
+				// 检查是否包含全部预期值，顺序可以不同。
 				for _, expectedValue := range expectedValues {
 					found := false
 					for _, actualValue := range actualValues {
@@ -176,9 +185,9 @@ func TestGetAllMetadata(t *testing.T) {
 
 func TestGetAllMetadataWithoutValues(t *testing.T) {
 	tests := []struct {
-		name     string
-		sources  []Source
-		expected map[string][]any
+		name     string           `desc:"测试用例名称"`
+		sources  []Source         `desc:"知识源列表"`
+		expected map[string][]any `desc:"预期结果"`
 	}{
 		{
 			name:     "empty sources",
@@ -247,9 +256,9 @@ func TestGetAllMetadataWithoutValues(t *testing.T) {
 
 func TestGetAllMetadataKeys(t *testing.T) {
 	tests := []struct {
-		name     string
-		sources  []Source
-		expected []string
+		name     string   `desc:"测试用例名称"`
+		sources  []Source `desc:"知识源列表"`
+		expected []string `desc:"预期结果"`
 	}{
 		{
 			name:     "empty sources",
@@ -301,6 +310,7 @@ func TestGetAllMetadataKeys(t *testing.T) {
 			require.Equal(t, len(tt.expected), len(result), "number of keys should match")
 
 			// Convert to map for easier comparison (order doesn't matter)
+			// 转为映射以忽略顺序进行比较。
 			resultMap := make(map[string]bool)
 			for _, key := range result {
 				resultMap[key] = true
@@ -315,12 +325,14 @@ func TestGetAllMetadataKeys(t *testing.T) {
 
 func TestConstants(t *testing.T) {
 	// Test source types
+	// 测试来源类型。
 	require.Equal(t, "auto", TypeAuto)
 	require.Equal(t, "file", TypeFile)
 	require.Equal(t, "dir", TypeDir)
 	require.Equal(t, "url", TypeURL)
 
 	// Test metadata keys have correct prefix
+	// 测试元数据键前缀是否正确。
 	expectedPrefix := "cool_agent_go"
 	require.Contains(t, MetaSource, expectedPrefix)
 	require.Contains(t, MetaFilePath, expectedPrefix)
@@ -342,9 +354,9 @@ func TestConstants(t *testing.T) {
 
 func TestReadGraphParseConcurrency(t *testing.T) {
 	tests := []struct {
-		name string
-		opts []ReadGraphOption
-		want int
+		name string            `desc:"测试用例名称"`
+		opts []ReadGraphOption `desc:"配置选项"`
+		want int               `desc:"预期结果"`
 	}{
 		{
 			name: "no opts returns zero",

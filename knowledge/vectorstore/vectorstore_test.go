@@ -56,18 +56,21 @@ func TestGetMetadataConfigDefaults(t *testing.T) {
 
 func TestApplyGetMetadataOptionsValidation(t *testing.T) {
 	// Test zero limit
+	// 测试数量限制为零。
 	_, err := ApplyGetMetadataOptions(WithGetMetadataLimit(0))
 	if err == nil {
 		t.Error("Expected error for zero limit")
 	}
 
 	// Test negative limit with positive offset
+	// 测试负限制配合正偏移量。
 	_, err = ApplyGetMetadataOptions(WithGetMetadataLimit(-1), WithGetMetadataOffset(10))
 	if err == nil {
 		t.Error("Expected error for negative limit with positive offset")
 	}
 
 	// Test valid case: positive limit, zero offset
+	// 测试有效配置：正限制、零偏移量。
 	config, err := ApplyGetMetadataOptions(WithGetMetadataLimit(10), WithGetMetadataOffset(0))
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -149,12 +152,14 @@ func TestSearchFilterDefaults(t *testing.T) {
 
 func TestDeleteOptions(t *testing.T) {
 	// Test WithDeleteDocumentIDs
+	// 测试按文档标识删除选项。
 	config := ApplyDeleteOptions(WithDeleteDocumentIDs([]string{"id1", "id2"}))
 	if len(config.DocumentIDs) != 2 {
 		t.Errorf("Expected 2 document IDs, got %d", len(config.DocumentIDs))
 	}
 
 	// Test WithDeleteFilter
+	// 测试删除过滤器选项。
 	filter := map[string]any{"key": "value"}
 	config = ApplyDeleteOptions(WithDeleteFilter(filter))
 	if config.Filter["key"] != "value" {
@@ -162,6 +167,7 @@ func TestDeleteOptions(t *testing.T) {
 	}
 
 	// Test WithDeleteAll
+	// 测试全部删除选项。
 	config = ApplyDeleteOptions(WithDeleteAll(true))
 	if !config.DeleteAll {
 		t.Error("Expected DeleteAll to be true")
@@ -179,6 +185,7 @@ func TestCountOptions(t *testing.T) {
 
 func TestGetMetadataOptions(t *testing.T) {
 	// Test WithGetMetadataIDs
+	// 测试按标识获取元数据选项。
 	config, err := ApplyGetMetadataOptions(WithGetMetadataIDs([]string{"id1", "id2"}))
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -188,6 +195,7 @@ func TestGetMetadataOptions(t *testing.T) {
 	}
 
 	// Test WithGetMetadataFilter
+	// 测试获取元数据的过滤器选项。
 	filter := map[string]any{"meta": "test"}
 	config, err = ApplyGetMetadataOptions(WithGetMetadataFilter(filter))
 	if err != nil {
@@ -198,6 +206,7 @@ func TestGetMetadataOptions(t *testing.T) {
 	}
 
 	// Test WithGetMetadataLimit
+	// 测试获取元数据的数量限制选项。
 	config, err = ApplyGetMetadataOptions(WithGetMetadataLimit(50))
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -207,6 +216,7 @@ func TestGetMetadataOptions(t *testing.T) {
 	}
 
 	// Test WithGetMetadataOffset
+	// 测试获取元数据的偏移量选项。
 	config, err = ApplyGetMetadataOptions(WithGetMetadataLimit(10), WithGetMetadataOffset(20))
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -232,10 +242,10 @@ func TestUpdateByFilterConfigDefaults(t *testing.T) {
 
 func TestApplyUpdateByFilterOptions(t *testing.T) {
 	tests := []struct {
-		name    string
-		opts    []UpdateByFilterOption
-		wantErr bool
-		errMsg  string
+		name    string                 `desc:"测试用例名称"`
+		opts    []UpdateByFilterOption `desc:"配置选项"`
+		wantErr bool                   `desc:"是否预期出错"`
+		errMsg  string                 `desc:"错误消息"`
 	}{
 		{
 			name:    "no filter conditions",
@@ -402,6 +412,7 @@ func TestApplyUpdateByFilterOptionsCombined(t *testing.T) {
 }
 
 // contains checks if s contains substr.
+// 检查目标字符串是否包含子串。
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsHelper(s, substr))
 }

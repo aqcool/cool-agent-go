@@ -7,12 +7,13 @@ import (
 )
 
 // TestSafeSplit tests the SafeSplit function with various UTF-8 scenarios.
+// 测试多种 UTF-8 文本的安全切分。
 func TestSafeSplit(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		pos      int
-		expected [2]string
+		name     string    `desc:"测试用例名称"`
+		text     string    `desc:"文本内容"`
+		pos      int       `desc:"当前位置"`
+		expected [2]string `desc:"预期结果"`
 	}{
 		{
 			name:     "empty string",
@@ -81,6 +82,7 @@ func TestSafeSplit(t *testing.T) {
 			}
 
 			// Verify that both parts are valid UTF-8.
+			// 验证两部分均为有效 UTF-8。
 			if !utf8.ValidString(left) {
 				t.Errorf("left part contains invalid UTF-8: %q", left)
 			}
@@ -92,12 +94,13 @@ func TestSafeSplit(t *testing.T) {
 }
 
 // TestSafeSplitBySize tests the SafeSplitBySize function.
+// 测试按指定大小安全分块。
 func TestSafeSplitBySize(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		size     int
-		expected []string
+		name     string   `desc:"测试用例名称"`
+		text     string   `desc:"文本内容"`
+		size     int      `desc:"大小"`
+		expected []string `desc:"预期结果"`
 	}{
 		{
 			name:     "empty text",
@@ -171,11 +174,13 @@ func TestSafeSplitBySize(t *testing.T) {
 				}
 
 				// Verify each chunk is valid UTF-8.
+				// 验证每块均为有效 UTF-8。
 				if !utf8.ValidString(chunk) {
 					t.Errorf("chunk %d contains invalid UTF-8: %q", i, chunk)
 				}
 
 				// Verify chunk size is within limits.
+				// 验证块大小未超限。
 				charCount := utf8.RuneCountInString(chunk)
 				if tc.size > 0 && charCount > tc.size {
 					t.Errorf("chunk %d exceeds size limit: %d > %d", i, charCount, tc.size)
@@ -186,12 +191,13 @@ func TestSafeSplitBySize(t *testing.T) {
 }
 
 // TestSafeSplitBySeparator tests the SafeSplitBySeparator function.
+// 测试按分隔符安全切分。
 func TestSafeSplitBySeparator(t *testing.T) {
 	testCases := []struct {
-		name      string
-		text      string
-		separator string
-		expected  []string
+		name      string   `desc:"测试用例名称"`
+		text      string   `desc:"文本内容"`
+		separator string   `desc:"分隔符"`
+		expected  []string `desc:"预期结果"`
 	}{
 		{
 			name:      "empty separator (character split)",
@@ -253,6 +259,7 @@ func TestSafeSplitBySeparator(t *testing.T) {
 				}
 
 				// Verify each part is valid UTF-8.
+				// 验证各部分均为有效 UTF-8。
 				if !utf8.ValidString(part) {
 					t.Errorf("part %d contains invalid UTF-8: %q", i, part)
 				}
@@ -262,13 +269,14 @@ func TestSafeSplitBySeparator(t *testing.T) {
 }
 
 // TestSafeSubstring tests the SafeSubstring function.
+// 测试安全提取子串。
 func TestSafeSubstring(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		start    int
-		end      int
-		expected string
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		start    int    `desc:"起始位置"`
+		end      int    `desc:"结束位置"`
+		expected string `desc:"预期结果"`
 	}{
 		{
 			name:     "ASCII substring",
@@ -366,6 +374,7 @@ func TestSafeSubstring(t *testing.T) {
 			}
 
 			// Verify result is valid UTF-8.
+			// 验证结果是有效 UTF-8。
 			if result != "" && !utf8.ValidString(result) {
 				t.Errorf("result contains invalid UTF-8: %q", result)
 			}
@@ -374,12 +383,13 @@ func TestSafeSubstring(t *testing.T) {
 }
 
 // TestSafeOverlap tests the SafeOverlap function.
+// 测试安全提取重叠文本。
 func TestSafeOverlap(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		n        int
-		expected string
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		n        int    `desc:"数量参数"`
+		expected string `desc:"预期结果"`
 	}{
 		{
 			name:     "ASCII overlap",
@@ -435,6 +445,7 @@ func TestSafeOverlap(t *testing.T) {
 			}
 
 			// Verify result is valid UTF-8.
+			// 验证结果是有效 UTF-8。
 			if result != "" && !utf8.ValidString(result) {
 				t.Errorf("result contains invalid UTF-8: %q", result)
 			}
@@ -443,12 +454,13 @@ func TestSafeOverlap(t *testing.T) {
 }
 
 // TestValidateUTF8 tests the ValidateUTF8 function.
+// 测试 UTF-8 校验与清理。
 func TestValidateUTF8(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected string
-		valid    bool
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		expected string `desc:"预期结果"`
+		valid    bool   `desc:"是否有效"`
 	}{
 		{
 			name:     "valid UTF-8",
@@ -486,11 +498,13 @@ func TestValidateUTF8(t *testing.T) {
 			}
 
 			// Verify result is valid UTF-8.
+			// 验证结果是有效 UTF-8。
 			if !utf8.ValidString(result) {
 				t.Errorf("result is not valid UTF-8: %q", result)
 			}
 
 			// Verify IsValidUTF8 function.
+			// 验证 UTF-8 有效性判断。
 			if IsValidUTF8(tc.text) != tc.valid {
 				t.Errorf("IsValidUTF8(%q) = %v, expected %v",
 					tc.text, IsValidUTF8(tc.text), tc.valid)
@@ -500,11 +514,12 @@ func TestValidateUTF8(t *testing.T) {
 }
 
 // TestRuneCount tests the RuneCount function.
+// 测试字符计数。
 func TestRuneCount(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected int
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		expected int    `desc:"预期结果"`
 	}{
 		{
 			name:     "ASCII text",
@@ -543,6 +558,7 @@ func TestRuneCount(t *testing.T) {
 			}
 
 			// Verify against standard library.
+			// 与标准库结果对照。
 			expected := utf8.RuneCountInString(tc.text)
 			if result != expected {
 				t.Errorf("RuneCount(%q) = %d, but utf8.RuneCountInString = %d",
@@ -553,13 +569,14 @@ func TestRuneCount(t *testing.T) {
 }
 
 // TestCharToBytePos tests the charToBytePos helper function.
+// 测试字符位置到字节位置的换算。
 func TestCharToBytePos(t *testing.T) {
 	testCases := []struct {
-		name        string
-		text        string
-		charPos     int
-		expectedMin int
-		expectedMax int
+		name        string `desc:"测试用例名称"`
+		text        string `desc:"文本内容"`
+		charPos     int    `desc:"字符位置"`
+		expectedMin int    `desc:"预期下限"`
+		expectedMax int    `desc:"预期上限"`
 	}{
 		{
 			name:        "ASCII at position 0",
@@ -611,12 +628,13 @@ func TestCharToBytePos(t *testing.T) {
 }
 
 // TestIsValidUTF8Boundary tests the isValidUTF8Boundary helper function.
+// 测试 UTF-8 边界判断。
 func TestIsValidUTF8Boundary(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		pos      int
-		expected bool
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		pos      int    `desc:"当前位置"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "position 0",
@@ -657,13 +675,14 @@ func TestIsValidUTF8Boundary(t *testing.T) {
 }
 
 // TestFindSafeSplitPoint tests the findSafeSplitPoint helper function.
+// 测试安全切分点查找。
 func TestFindSafeSplitPoint(t *testing.T) {
 	testCases := []struct {
-		name            string
-		text            string
-		targetPos       int
-		expectedAtLeast int
-		expectedAtMost  int
+		name            string `desc:"测试用例名称"`
+		text            string `desc:"文本内容"`
+		targetPos       int    `desc:"目标位置"`
+		expectedAtLeast int    `desc:"预期下限"`
+		expectedAtMost  int    `desc:"预期上限"`
 	}{
 		{
 			name:            "position 0",
@@ -740,6 +759,7 @@ func TestFindSafeSplitPoint(t *testing.T) {
 			}
 
 			// Verify the result is a valid split point
+			// 验证结果是有效切分点。
 			if result > 0 && result < len(tc.text) {
 				if !isValidUTF8Boundary(tc.text, result) {
 					t.Errorf("result %d is not a valid UTF-8 boundary in %q", result, tc.text)
@@ -750,11 +770,12 @@ func TestFindSafeSplitPoint(t *testing.T) {
 }
 
 // TestSplitByRunes tests the splitByRunes helper function.
+// 测试按字符拆分。
 func TestSplitByRunes(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected []string
+		name     string   `desc:"测试用例名称"`
+		text     string   `desc:"文本内容"`
+		expected []string `desc:"预期结果"`
 	}{
 		{
 			name:     "ASCII text",
@@ -808,6 +829,7 @@ func TestSplitByRunes(t *testing.T) {
 }
 
 // BenchmarkSafeSplit benchmarks the SafeSplit function.
+// 评估安全切分性能。
 func BenchmarkSafeSplit(b *testing.B) {
 	text := "人工智能机器学习深度学习神经网络自然语言处理计算机视觉"
 
@@ -818,6 +840,7 @@ func BenchmarkSafeSplit(b *testing.B) {
 }
 
 // BenchmarkSafeSplitBySize benchmarks the SafeSplitBySize function.
+// 评估按大小安全分块的性能。
 func BenchmarkSafeSplitBySize(b *testing.B) {
 	text := strings.Repeat("人工智能机器学习深度学习神经网络", 100)
 
@@ -828,11 +851,12 @@ func BenchmarkSafeSplitBySize(b *testing.B) {
 }
 
 // TestIsValidUTF8 tests the IsValidUTF8 exported function.
+// 测试公开的 UTF-8 有效性判断函数。
 func TestIsValidUTF8Exported(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		expected bool
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{
 			name:     "valid UTF-8",
@@ -878,13 +902,14 @@ func TestIsValidUTF8Exported(t *testing.T) {
 }
 
 // TestSafeSplitEdgeCases tests additional edge cases for SafeSplit.
+// 补充测试安全切分的边界情况。
 func TestSafeSplitEdgeCases(t *testing.T) {
 	testCases := []struct {
-		name     string
-		text     string
-		pos      int
-		leftLen  int
-		rightLen int
+		name     string `desc:"测试用例名称"`
+		text     string `desc:"文本内容"`
+		pos      int    `desc:"当前位置"`
+		leftLen  int    `desc:"左侧长度"`
+		rightLen int    `desc:"右侧长度"`
 	}{
 		{
 			name:     "split at each character",
@@ -917,6 +942,7 @@ func TestSafeSplitEdgeCases(t *testing.T) {
 			}
 
 			// Verify UTF-8 validity
+			// 检查 UTF-8 编码是否有效。
 			if !utf8.ValidString(left) || !utf8.ValidString(right) {
 				t.Errorf("SafeSplit result contains invalid UTF-8")
 			}
@@ -925,12 +951,13 @@ func TestSafeSplitEdgeCases(t *testing.T) {
 }
 
 // TestSafeSplitBySizeEdgeCases tests additional edge cases for SafeSplitBySize.
+// 补充测试按大小分块的边界情况。
 func TestSafeSplitBySizeEdgeCases(t *testing.T) {
 	testCases := []struct {
-		name          string
-		text          string
-		size          int
-		expectedCount int
+		name          string `desc:"测试用例名称"`
+		text          string `desc:"文本内容"`
+		size          int    `desc:"大小"`
+		expectedCount int    `desc:"预期数量"`
 	}{
 		{
 			name:          "very small text",
@@ -962,6 +989,7 @@ func TestSafeSplitBySizeEdgeCases(t *testing.T) {
 			}
 
 			// Verify all chunks are valid UTF-8
+			// 验证所有分块均为有效 UTF-8。
 			for i, chunk := range result {
 				if !utf8.ValidString(chunk) {
 					t.Errorf("chunk %d contains invalid UTF-8", i)
@@ -972,12 +1000,13 @@ func TestSafeSplitBySizeEdgeCases(t *testing.T) {
 }
 
 // TestCharToBytePosBoundary tests charToBytePos at character boundaries.
+// 测试字符边界处的字节位置换算。
 func TestCharToBytePosBoundary(t *testing.T) {
 	testCases := []struct {
-		name    string
-		text    string
-		charPos int
-		verify  bool
+		name    string `desc:"测试用例名称"`
+		text    string `desc:"文本内容"`
+		charPos int    `desc:"字符位置"`
+		verify  bool   `desc:"验证函数"`
 	}{
 		{
 			name:    "multibyte at boundary 1",

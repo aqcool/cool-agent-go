@@ -16,6 +16,7 @@ import (
 const testDimension = 4
 
 // newTestStore creates an in-memory sqlitevec store for testing.
+// 创建测试用的内存 sqlitevec 存储。
 func newTestStore(t *testing.T) *Store {
 	t.Helper()
 	store, err := New(
@@ -38,6 +39,7 @@ func testEmbedding(vals ...float64) []float64 {
 }
 
 // ---------- Add / Get ----------
+// 添加和读取。
 
 func TestAddAndGet(t *testing.T) {
 	store := newTestStore(t)
@@ -137,6 +139,7 @@ func TestGet_NotFound(t *testing.T) {
 }
 
 // ---------- Update ----------
+// 更新文档。
 
 func TestUpdate(t *testing.T) {
 	store := newTestStore(t)
@@ -165,6 +168,7 @@ func TestUpdate(t *testing.T) {
 	assert.Equal(t, "v2", got.Content)
 	assert.Equal(t, "2", got.Metadata["version"])
 	// CreatedAt should be preserved.
+	// 应保留创建时间。
 	assert.False(t, got.CreatedAt.IsZero())
 }
 
@@ -176,6 +180,7 @@ func TestUpdate_NotFound(t *testing.T) {
 }
 
 // ---------- Delete ----------
+// 删除文档。
 
 func TestDelete(t *testing.T) {
 	store := newTestStore(t)
@@ -198,12 +203,14 @@ func TestDelete_NotFound(t *testing.T) {
 }
 
 // ---------- SearchModeVector ----------
+// 向量搜索模式。
 
 func TestSearchModeVector(t *testing.T) {
 	store := newTestStore(t)
 	ctx := context.Background()
 
 	// Add two documents with different embeddings.
+	// 添加两篇向量不同的文档。
 	require.NoError(t, store.Add(ctx, &document.Document{
 		ID: "a", Name: "Alpha", Content: "alpha content",
 	}, testEmbedding(1, 0, 0, 0)))
@@ -220,6 +227,7 @@ func TestSearchModeVector(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, result.Results)
 	// The first result should be the most similar.
+	// 首条结果应最相似。
 	assert.Equal(t, "a", result.Results[0].Document.ID)
 	assert.Greater(t, result.Results[0].Score, 0.0)
 	assert.LessOrEqual(t, result.Results[0].Score, 1.0)
@@ -234,6 +242,7 @@ func TestSearchModeVector_EmptyVector(t *testing.T) {
 }
 
 // ---------- SearchModeFilter ----------
+// 过滤搜索模式。
 
 func TestSearchModeFilter(t *testing.T) {
 	store := newTestStore(t)
@@ -413,6 +422,7 @@ func TestSearch_UsesMetadataTableValues(t *testing.T) {
 }
 
 // ---------- Unsupported modes ----------
+// 不支持的模式。
 
 func TestSearchModeKeyword_Unsupported(t *testing.T) {
 	store := newTestStore(t)
@@ -454,6 +464,7 @@ func TestSearchModeHybrid_EmptyVector(t *testing.T) {
 }
 
 // ---------- Count ----------
+// 统计数量。
 
 func TestCount(t *testing.T) {
 	store := newTestStore(t)
@@ -476,6 +487,7 @@ func TestCount(t *testing.T) {
 }
 
 // ---------- GetMetadata ----------
+// 获取元数据。
 
 func TestGetMetadata(t *testing.T) {
 	store := newTestStore(t)
@@ -570,6 +582,7 @@ func TestGetMetadata_PaginationUsesStableOrdering(t *testing.T) {
 }
 
 // ---------- DeleteByFilter ----------
+// 按条件删除。
 
 func TestDeleteByFilter(t *testing.T) {
 	store := newTestStore(t)
@@ -606,6 +619,7 @@ func TestDeleteByFilter_All(t *testing.T) {
 }
 
 // ---------- UpdateByFilter ----------
+// 按条件更新。
 
 func TestUpdateByFilter(t *testing.T) {
 	store := newTestStore(t)
@@ -674,6 +688,7 @@ func TestUpdateByFilter_InvalidConditionReturnsError(t *testing.T) {
 }
 
 // ---------- Filter condition tests ----------
+// 过滤条件测试。
 
 func TestSearchWithUniversalFilterCondition(t *testing.T) {
 	store := newTestStore(t)
@@ -713,6 +728,7 @@ func TestSearchWithUniversalFilterCondition(t *testing.T) {
 }
 
 // ---------- Multi-table consistency ----------
+// 多表一致性。
 
 func TestMultiTableConsistency(t *testing.T) {
 	store := newTestStore(t)
@@ -725,17 +741,21 @@ func TestMultiTableConsistency(t *testing.T) {
 	require.NoError(t, store.Add(ctx, doc, testEmbedding(1)))
 
 	// Update with different metadata.
+	// 使用不同元数据更新。
 	doc.Metadata = map[string]any{"k1": "v1-updated", "k3": true}
 	require.NoError(t, store.Update(ctx, doc, testEmbedding(1)))
 
 	got, _, err := store.Get(ctx, "doc-1")
 	require.NoError(t, err)
 	assert.Equal(t, "v1-updated", got.Metadata["k1"])
-	assert.Nil(t, got.Metadata["k2"]) // k2 should be gone.
+	// k2 should be gone.
+	// 键 k2 应已移除。
+	assert.Nil(t, got.Metadata["k2"])
 	assert.Equal(t, true, got.Metadata["k3"])
 }
 
 // ---------- Close ----------
+// 关闭存储。
 
 func TestClose(t *testing.T) {
 	store, err := New(WithDSN(":memory:"), WithIndexDimension(testDimension))
@@ -747,8 +767,8 @@ func TestClose(t *testing.T) {
 
 func TestIsSQLiteMemoryDSN(t *testing.T) {
 	tests := []struct {
-		dsn  string
-		want bool
+		dsn  string `desc:"数据库连接字符串"`
+		want bool   `desc:"预期结果"`
 	}{
 		{dsn: ":memory:", want: true},
 		{dsn: "file::memory:?cache=shared", want: true},

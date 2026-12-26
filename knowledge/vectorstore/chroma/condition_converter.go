@@ -30,17 +30,20 @@ var chromaComparisonOp = map[string]string{
 
 // chromaFilterConverter converts universal filter conditions to Chroma
 // selectors. It implements searchfilter.Converter.
+// 实现过滤转换接口，将通用条件转为 Chroma 选择器。
 type chromaFilterConverter struct{}
 
 var _ searchfilter.Converter[filterSelectors] = (*chromaFilterConverter)(nil)
 
 // newChromaFilterConverter creates a new chromaFilterConverter.
+// 创建 Chroma 过滤条件转换器。
 func newChromaFilterConverter() *chromaFilterConverter {
 	return &chromaFilterConverter{}
 }
 
 // Convert partitions a condition into ID, metadata, and document selectors
 // that map to separate Chroma request fields.
+// 将条件拆分为对应不同请求字段的标识、元数据和文档选择器。
 func (c *chromaFilterConverter) Convert(cond *searchfilter.UniversalFilterCondition) (filterSelectors, error) {
 	return convertCondition(cond)
 }
@@ -48,6 +51,7 @@ func (c *chromaFilterConverter) Convert(cond *searchfilter.UniversalFilterCondit
 // convertCondition translates a UniversalFilterCondition into domain selectors.
 // Logical conditions are delegated to convertLogicalWhere; leaf fields map to
 // the ID, document, or metadata selector domain.
+// 逻辑条件交由逻辑转换函数处理，叶子字段映射到标识、文档或元数据选择器。
 func convertCondition(cond *searchfilter.UniversalFilterCondition) (filterSelectors, error) {
 	if cond == nil {
 		return filterSelectors{}, nil
@@ -69,6 +73,7 @@ func convertCondition(cond *searchfilter.UniversalFilterCondition) (filterSelect
 }
 
 // convertLogicalWhere converts an AND/OR condition tree into domain selectors.
+// 将与或条件树转为各域选择器。
 func convertLogicalWhere(cond *searchfilter.UniversalFilterCondition) (filterSelectors, error) {
 	subs, err := toConditionSlice(cond.Value)
 	if err != nil {
@@ -95,6 +100,7 @@ func convertLogicalWhere(cond *searchfilter.UniversalFilterCondition) (filterSel
 }
 
 // leafWhere builds a metadata where clause for a non-ID, non-content leaf.
+// 为标识和内容以外的叶子字段构建元数据条件。
 func leafWhere(cond *searchfilter.UniversalFilterCondition) (map[string]any, error) {
 	if op, ok := chromaComparisonOp[cond.Operator]; ok {
 		return comparisonWhere(cond.Field, op, cond.Value)
@@ -112,6 +118,7 @@ func leafWhere(cond *searchfilter.UniversalFilterCondition) (map[string]any, err
 }
 
 // comparisonWhere builds a single-field comparison clause (eq, gt, etc.).
+// 构建单字段比较子句，如等于、大于。
 func comparisonWhere(field, op string, value any) (map[string]any, error) {
 	field, err := chromaMetadataField(field)
 	if err != nil {
@@ -134,6 +141,7 @@ func comparisonWhere(field, op string, value any) (map[string]any, error) {
 }
 
 // validateEqualityValue rejects nil, non-scalar, and non-finite filter values.
+// 拒绝 nil、非标量和非有限过滤值。
 func validateEqualityValue(v any) error {
 	if v == nil {
 		return fmt.Errorf("chroma: filter equality value must not be nil")
@@ -169,6 +177,7 @@ func validateEqualityValue(v any) error {
 }
 
 // validateNumericValue ensures a range comparison value is a numeric scalar.
+// 确保范围比较使用数值标量。
 func validateNumericValue(v any) error {
 	if err := validateEqualityValue(v); err != nil {
 		return err
@@ -185,6 +194,7 @@ func validateNumericValue(v any) error {
 }
 
 // inWhere builds a $in or $nin clause from a slice value.
+// 从切片构建包含或排除集合的子句。
 func inWhere(field, op string, value any) (map[string]any, error) {
 	field, err := chromaMetadataField(field)
 	if err != nil {
@@ -204,6 +214,7 @@ func inWhere(field, op string, value any) (map[string]any, error) {
 }
 
 // unixTimes converts a []time.Time to Unix seconds for timestamp filters.
+// 将时间切片转为 Unix 秒数供时间戳过滤。
 func unixTimes(v any) ([]any, bool) {
 	times, ok := v.([]time.Time)
 	if !ok {
@@ -218,6 +229,7 @@ func unixTimes(v any) ([]any, bool) {
 
 // validateFieldName applies Chroma's metadata filter key constraints. Chroma
 // reserves keys beginning with "$" for filter operators.
+// 校验元数据过滤键，Chroma 将美元符号开头的键保留给运算符。
 func validateFieldName(field string) error {
 	if field == "" {
 		return fmt.Errorf("chroma: filter field is required")
@@ -231,6 +243,7 @@ func validateFieldName(field string) error {
 // chromaMetadataField maps the common Document field vocabulary to the
 // metadata keys persisted by this backend. Fields other than the common
 // Document fields are treated as user metadata keys.
+// 将通用文档字段映射为后端存储键，其余字段视为用户元数据键。
 func chromaMetadataField(field string) (string, error) {
 	if strings.HasPrefix(field, "metadata.") {
 		field = strings.TrimPrefix(field, "metadata.")
@@ -264,6 +277,7 @@ func chromaMetadataField(field string) (string, error) {
 }
 
 // toAnySlice converts a typed slice to []any, validating element types.
+// 校验元素类型并将有类型切片转为任意值切片。
 func toAnySlice(v any) ([]any, error) {
 	if v == nil {
 		return nil, fmt.Errorf("chroma: in/not in value must not be nil")
@@ -301,6 +315,7 @@ func toAnySlice(v any) ([]any, error) {
 }
 
 // scalarKind normalizes integer and float kinds for homogeneous-type checks.
+// 统一整数和浮点数类别，用于检查元素类型一致性。
 func scalarKind(k reflect.Kind) reflect.Kind {
 	switch {
 	case k >= reflect.Int && k <= reflect.Int64, k >= reflect.Uint && k <= reflect.Uint64:
@@ -313,6 +328,7 @@ func scalarKind(k reflect.Kind) reflect.Kind {
 }
 
 // toConditionSlice coerces the Value of an AND/OR condition into a typed slice.
+// 将与或条件的值转为有类型的条件切片。
 func toConditionSlice(v any) ([]*searchfilter.UniversalFilterCondition, error) {
 	switch x := v.(type) {
 	case []*searchfilter.UniversalFilterCondition:
@@ -339,6 +355,7 @@ func toConditionSlice(v any) ([]*searchfilter.UniversalFilterCondition, error) {
 }
 
 // metadataMapToWhere converts a simple key-value metadata map into a Chroma where clause.
+// 将简单元数据键值映射转为 Chroma 过滤子句。
 func (vs *VectorStore) metadataMapToWhere(m map[string]any) (map[string]any, error) {
 	if len(m) == 0 {
 		return nil, nil
@@ -364,11 +381,11 @@ func (vs *VectorStore) metadataMapToWhere(m map[string]any) (map[string]any, err
 }
 
 type filterSelectors struct {
-	ids           []string
-	idsSet        bool
-	noMatch       bool
-	where         map[string]any
-	whereDocument map[string]any
+	ids           []string       `desc:"标识列表"`
+	idsSet        bool           `desc:"是否已指定标识集合"`
+	noMatch       bool           `desc:"是否无匹配项"`
+	where         map[string]any `desc:"元数据过滤表达式"`
+	whereDocument map[string]any `desc:"文档内容过滤表达式"`
 }
 
 func (s filterSelectors) hasSelector() bool {
@@ -376,6 +393,7 @@ func (s filterSelectors) hasSelector() bool {
 }
 
 // buildSelectors partitions a SearchFilter into ID, where, and whereDocument selectors.
+// 将搜索过滤器拆分为标识、元数据和文档选择器。
 func (vs *VectorStore) buildSelectors(f *vectorstore.SearchFilter) (filterSelectors, error) {
 	if f == nil {
 		return filterSelectors{}, nil
@@ -414,6 +432,7 @@ func (vs *VectorStore) buildSelectors(f *vectorstore.SearchFilter) (filterSelect
 }
 
 // idsFromCondition extracts document IDs from an eq or in condition on the id field.
+// 从标识字段的等于或集合条件提取文档标识。
 func idsFromCondition(cond *searchfilter.UniversalFilterCondition) ([]string, error) {
 	switch cond.Operator {
 	case searchfilter.OperatorEqual:
@@ -445,6 +464,7 @@ func idsFromCondition(cond *searchfilter.UniversalFilterCondition) ([]string, er
 }
 
 // documentWhere builds a $contains or $not_contains clause from a content condition.
+// 根据内容条件构建包含或不包含子句。
 func documentWhere(cond *searchfilter.UniversalFilterCondition) (map[string]any, error) {
 	value, ok := cond.Value.(string)
 	if !ok || value == "" {
@@ -461,6 +481,7 @@ func documentWhere(cond *searchfilter.UniversalFilterCondition) (map[string]any,
 }
 
 // joinANDSelectors merges child selectors with AND semantics, intersecting IDs.
+// 按逻辑与合并子选择器，标识取交集。
 func joinANDSelectors(children []filterSelectors) filterSelectors {
 	var out filterSelectors
 	var where, whereDocument []any
@@ -480,6 +501,7 @@ func joinANDSelectors(children []filterSelectors) filterSelectors {
 }
 
 // joinORSelectors merges child selectors with OR semantics within one domain.
+// 在同一域内按逻辑或合并子选择器。
 func joinORSelectors(children []filterSelectors) (filterSelectors, error) {
 	var domain string
 	var ids []string
@@ -522,6 +544,7 @@ func joinORSelectors(children []filterSelectors) (filterSelectors, error) {
 }
 
 // selectorDomain returns which single domain a selector uses, or "" if mixed.
+// 返回选择器使用的单一域，混合域返回空字符串。
 func selectorDomain(s filterSelectors) string {
 	n := 0
 	domain := ""
@@ -546,6 +569,7 @@ func selectorDomain(s filterSelectors) string {
 // searchWhereFilter builds a Chroma Search API where expression from metadata
 // where and classic Get where_document clauses. /search requires document
 // predicates on #document; a top-level $contains is rejected as invalid.
+// 合并元数据和文档条件；搜索接口要求文档谓词位于 #document 下，不接受顶层包含运算符。
 func searchWhereFilter(where, whereDocument map[string]any) (map[string]any, error) {
 	doc, err := searchDocumentFilter(whereDocument)
 	if err != nil {
@@ -556,6 +580,7 @@ func searchWhereFilter(where, whereDocument map[string]any) (map[string]any, err
 
 // searchDocumentFilter rewrites a Get where_document tree into Search #document
 // predicates. Logical $and / $or groups are preserved at the top level.
+// 将读取接口的文档条件树改写为搜索接口的 #document 谓词，保留顶层与或分组。
 func searchDocumentFilter(whereDocument map[string]any) (map[string]any, error) {
 	if len(whereDocument) == 0 {
 		return nil, nil
@@ -613,6 +638,7 @@ func convertLogicalSearchDocument(op string, raw any) (map[string]any, error) {
 }
 
 // joinWhere combines non-empty clause parts under op, unwrapping single clauses.
+// 按运算符合并非空子句，只有一条时去掉外层包装。
 func joinWhere(op string, parts []any) map[string]any {
 	filtered := parts[:0]
 	for _, part := range parts {
@@ -630,6 +656,7 @@ func joinWhere(op string, parts []any) map[string]any {
 }
 
 // intersectIDs returns the IDs present in both a and b.
+// 返回两个标识集合的交集。
 func intersectIDs(a, b []string) []string {
 	set := make(map[string]struct{}, len(b))
 	for _, id := range b {
@@ -645,6 +672,7 @@ func intersectIDs(a, b []string) []string {
 }
 
 // mergeSelectorIDs intersects src IDs into dst, setting noMatch when empty.
+// 将源标识与目标标识取交集，空交集标记为无匹配。
 func mergeSelectorIDs(dst *filterSelectors, src filterSelectors) {
 	if !src.idsSet {
 		return
@@ -661,6 +689,7 @@ func mergeSelectorIDs(dst *filterSelectors, src filterSelectors) {
 }
 
 // unionIDs returns the deduplicated union of a and b.
+// 返回去重后的标识并集。
 func unionIDs(a, b []string) []string {
 	seen := make(map[string]struct{}, len(a)+len(b))
 	out := make([]string, 0, len(a)+len(b))

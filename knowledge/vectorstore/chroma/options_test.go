@@ -25,6 +25,7 @@ func testOptions(opts ...Option) options {
 // testVectorStore mirrors New: it applies option defaults and normalization.
 // Validation errors are ignored so tests can construct stores with invalid
 // options and assert the resulting behavior.
+// 模拟构造时的默认设置和归一化，但忽略校验错误以便测试无效配置。
 func testVectorStore(client storage.ClientInterface, opts ...Option) *VectorStore {
 	o := testOptions(opts...)
 	_ = validateOptions(&o)
@@ -43,10 +44,10 @@ func assertErrContains(t *testing.T, err error, want string) {
 
 func TestValidateOptions(t *testing.T) {
 	tests := []struct {
-		name    string
-		mutate  func(*options)
-		wantErr error
-		contain string
+		name    string         `desc:"测试用例名称"`
+		mutate  func(*options) `desc:"修改测试数据的函数"`
+		wantErr error          `desc:"是否预期出错"`
+		contain string         `desc:"应包含的内容"`
 	}{
 		{name: "valid", mutate: func(*options) {}},
 		{name: "missing collection", mutate: func(o *options) { o.collection = "" }, wantErr: errCollectionRequired},
@@ -263,6 +264,7 @@ func TestNewForwardsSparseVectorIndex(t *testing.T) {
 	}
 
 	// The built-in Cloud SPLADE embedder declares its registry entry.
+	// 内置云端 SPLADE 向量化器声明注册项。
 	splade, err := NewCloudSpladeEmbedder("key")
 	if err != nil {
 		t.Fatal(err)
@@ -282,6 +284,7 @@ func TestNewForwardsSparseVectorIndex(t *testing.T) {
 	}
 
 	// The default (no embedder, API key set) also declares the entry.
+	// 设置密钥但未提供向量化器时也声明默认注册项。
 	vs, err = New(context.Background(), WithBaseURL("http://127.0.0.1:8000"), WithAPIKey("key"), WithCollection("col"), WithIndexDimension(3), WithSparseSearch())
 	if err != nil {
 		t.Fatal(err)

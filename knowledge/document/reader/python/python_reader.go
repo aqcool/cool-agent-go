@@ -1,4 +1,5 @@
 // Package python provides Python source file reader implementation.
+// python 包实现 Python 源文件读取器。
 package python
 
 import (
@@ -31,13 +32,15 @@ func init() {
 }
 
 // Reader reads Python files and extracts AST-based entities.
+// 读取 Python 文件并从语法树提取实体。
 type Reader struct {
-	chunk        bool
-	transformers []transform.Transformer
-	parser       *codepython.Parser
+	chunk        bool                    `desc:"文档分块"`
+	transformers []transform.Transformer `desc:"文档转换器列表"`
+	parser       *codepython.Parser      `desc:"解析器"`
 }
 
 // New creates a new Python reader with the given options.
+// 按选项创建 Python 读取器。
 func New(opts ...reader.Option) reader.Reader {
 	config := &reader.Config{Chunk: true}
 	for _, opt := range opts {
@@ -51,6 +54,7 @@ func New(opts ...reader.Option) reader.Reader {
 }
 
 // ReadFromReader reads Python content from an io.Reader and returns a list of documents.
+// 从输入流读取 Python 源码并返回文档列表。
 func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document, error) {
 	content, err := io.ReadAll(rd)
 	if err != nil {
@@ -60,6 +64,7 @@ func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document
 }
 
 // ReadFromFile reads a Python file and returns a list of AST entity documents.
+// 读取 Python 文件并返回语法树实体文档。
 func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 	ext := strings.ToLower(filepath.Ext(filePath))
 	if ext != ".py" {
@@ -98,6 +103,7 @@ func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 }
 
 // ReadFromURL reads Python content from a URL and returns a list of documents.
+// 从 URL 读取 Python 源码并返回文档列表。
 func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 	parsedURL, err := url.Parse(urlStr)
 	if err != nil {
@@ -127,6 +133,7 @@ func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 }
 
 // ReadFromDirectory reads a Python package directory and returns AST entity documents.
+// 读取 Python 包目录并返回语法树实体文档。
 func (r *Reader) ReadFromDirectory(dirPath string) ([]*document.Document, error) {
 	absDir, err := filepath.Abs(dirPath)
 	if err != nil {
@@ -200,11 +207,13 @@ func (r *Reader) ReadFromDirectory(dirPath string) ([]*document.Document, error)
 }
 
 // Name returns the name of this reader.
+// 返回读取器名称。
 func (r *Reader) Name() string {
 	return "PythonReader"
 }
 
 // SupportedExtensions returns the file extensions this reader supports.
+// 返回读取器支持的文件扩展名。
 func (r *Reader) SupportedExtensions() []string {
 	return supportedExtensions
 }

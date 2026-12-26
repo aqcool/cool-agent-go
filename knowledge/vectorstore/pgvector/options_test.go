@@ -12,8 +12,9 @@ import (
 )
 
 // mockRow implements pgx.Row for testing
+// 测试用的模拟 pgx 行。
 type mockRow struct {
-	scanFunc func(...any) error
+	scanFunc func(...any) error `desc:"读取结果行的函数"`
 }
 
 func (m *mockRow) Scan(dest ...any) error {
@@ -21,12 +22,13 @@ func (m *mockRow) Scan(dest ...any) error {
 }
 
 // TestDefaultDocBuilder tests the default document builder function
+// 测试默认文档构建函数。
 func TestDefaultDocBuilder(t *testing.T) {
 	tests := []struct {
-		name        string
-		setupMock   func() pgx.Row
-		expectError bool
-		validate    func(*testing.T, *vectorstore.ScoredDocument, []float64)
+		name        string                                                   `desc:"测试用例名称"`
+		setupMock   func() pgx.Row                                           `desc:"设置模拟行为的函数"`
+		expectError bool                                                     `desc:"是否预期报错"`
+		validate    func(*testing.T, *vectorstore.ScoredDocument, []float64) `desc:"校验函数"`
 	}{
 		{
 			name: "successful_scan_with_valid_data",
@@ -34,6 +36,7 @@ func TestDefaultDocBuilder(t *testing.T) {
 				return &mockRow{
 					scanFunc: func(dest ...any) error {
 						// Simulate successful scan with valid data
+						// 模拟成功扫描有效数据。
 						*(dest[0].(*string)) = "doc-1"
 						*(dest[1].(*string)) = "test-name"
 						*(dest[2].(*string)) = "test-content"
@@ -60,6 +63,7 @@ func TestDefaultDocBuilder(t *testing.T) {
 				assert.Equal(t, 0.85, doc.Document.Metadata["cool_agent_go_dense_score"])
 				assert.Equal(t, 0.10, doc.Document.Metadata["cool_agent_go_sparse_score"])
 				// Use InDelta for float comparison due to float32->float64 precision loss
+				// 单精度转双精度后可能存在精度差异，使用容差比较。
 				assert.Len(t, vector, 3)
 				assert.InDelta(t, 0.1, vector[0], 0.0001)
 				assert.InDelta(t, 0.2, vector[1], 0.0001)
@@ -151,6 +155,7 @@ func TestDefaultDocBuilder(t *testing.T) {
 }
 
 // TestWithDocBuilder tests custom document builder option
+// 测试自定义文档构建器选项。
 func TestWithDocBuilder(t *testing.T) {
 	t.Run("custom_builder_is_set", func(t *testing.T) {
 		called := false
@@ -165,6 +170,7 @@ func TestWithDocBuilder(t *testing.T) {
 		assert.NotNil(t, opts.docBuilder)
 
 		// Verify the custom builder is actually called
+		// 验证确实调用了自定义构建器。
 		doc, vector, err := opts.docBuilder(nil)
 		assert.True(t, called)
 		assert.NoError(t, err)
@@ -190,12 +196,14 @@ func TestWithDocBuilder(t *testing.T) {
 }
 
 // TestDocBuilderFunc tests the DocBuilderFunc type
+// 测试文档构建函数类型。
 func TestDocBuilderFunc(t *testing.T) {
 	t.Run("nil_doc_builder", func(t *testing.T) {
 		opts := defaultOptions
 		assert.NotNil(t, opts.docBuilder)
 
 		// Default doc builder should be set
+		// 应已设置默认文档构建器。
 		row := &mockRow{
 			scanFunc: func(dest ...any) error {
 				*(dest[0].(*string)) = "test-id"
@@ -227,6 +235,7 @@ func TestWithPGVectorClientDSN(t *testing.T) {
 
 // freshOptions returns a copy of defaultOptions with its own RRFParams
 // to avoid pointer sharing between tests.
+// 复制默认选项并单独分配排名融合参数，避免测试之间共享指针。
 func freshOptions() options {
 	o := defaultOptions
 	o.rrfParams = &RRFParams{K: 60, CandidateRatio: 3}

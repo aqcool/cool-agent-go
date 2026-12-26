@@ -1,4 +1,5 @@
 // document.go implements document CRUD operations for the VectorStore.
+// 实现向量存储中文档的增删改查。
 package qdrant
 
 import (
@@ -13,6 +14,7 @@ import (
 )
 
 // Add stores a document with its embedding vector.
+// 存储文档及其向量。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentRequired
@@ -41,6 +43,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 
 // AddBatch stores multiple documents with their embedding vectors in a single operation.
 // This is more efficient than calling Add() multiple times for bulk imports.
+// 一次写入多篇文档及向量，批量导入比多次逐篇添加更高效。
 func (vs *VectorStore) AddBatch(ctx context.Context, docs []*document.Document, embeddings [][]float64) error {
 	if len(docs) == 0 {
 		return nil
@@ -78,6 +81,7 @@ func (vs *VectorStore) AddBatch(ctx context.Context, docs []*document.Document, 
 }
 
 // buildPoint creates a Qdrant point from a document and embedding.
+// 由文档和向量创建 Qdrant 数据点。
 func (vs *VectorStore) buildPoint(doc *document.Document, embedding []float64) *qdrant.PointStruct {
 	point := toPoint(doc, embedding)
 
@@ -95,6 +99,7 @@ func (vs *VectorStore) buildPoint(doc *document.Document, embedding []float64) *
 }
 
 // Get retrieves a document by ID.
+// 按标识获取文档。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errIDRequired
@@ -119,6 +124,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 }
 
 // fromRetrievedPoint converts a Qdrant RetrievedPoint to a Document and vector.
+// 将 Qdrant 返回的数据点转为文档和向量。
 func (vs *VectorStore) fromRetrievedPoint(pt *qdrant.RetrievedPoint) (*document.Document, []float64, error) {
 	doc := payloadToDocument(pt.Id, pt.Payload)
 	vec := vs.extractDenseVector(pt.Vectors)
@@ -127,11 +133,13 @@ func (vs *VectorStore) fromRetrievedPoint(pt *qdrant.RetrievedPoint) (*document.
 
 // Update modifies an existing document.
 // This performs an upsert: the document is created if it doesn't exist.
+// 以插入或更新方式修改文档，不存在时创建。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	return vs.Add(ctx, doc, embedding)
 }
 
 // Delete removes a document by ID.
+// 按标识删除文档。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errIDRequired
@@ -151,6 +159,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // DeleteByFilter deletes documents matching criteria.
+// 删除符合条件的文档。
 func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	config := vectorstore.ApplyDeleteOptions(opts...)
 
@@ -200,17 +209,20 @@ func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.D
 
 	default:
 		// No criteria specified: nothing to delete, succeed silently.
+		// 未指定条件时不删除任何内容，直接返回成功。
 		return nil
 	}
 }
 
 // UpdateByFilter updates documents matching the filter with the specified field values.
 // This operation is not yet supported by Qdrant VectorStore.
+// 按条件更新指定字段，Qdrant 向量存储暂不支持。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	return 0, errors.New("UpdateByFilter is not implemented for Qdrant")
 }
 
 // validateEmbedding checks that the embedding is valid.
+// 校验向量有效性。
 func (vs *VectorStore) validateEmbedding(embedding []float64) error {
 	if embedding == nil {
 		return errEmbeddingRequired
@@ -223,12 +235,14 @@ func (vs *VectorStore) validateEmbedding(embedding []float64) error {
 }
 
 // extractDenseVector extracts the dense vector from Qdrant VectorsOutput.
+// 从 Qdrant 向量输出中提取稠密向量。
 func (vs *VectorStore) extractDenseVector(vectors *qdrant.VectorsOutput) []float64 {
 	if vectors == nil {
 		return nil
 	}
 
 	// Try named vectors first (BM25 mode)
+	// 优先尝试 BM25 模式的命名向量。
 	if named, ok := vectors.VectorsOptions.(*qdrant.VectorsOutput_Vectors); ok {
 		if denseVec, exists := named.Vectors.Vectors[vectorNameDense]; exists {
 			return extractVectorData(denseVec)
@@ -236,6 +250,7 @@ func (vs *VectorStore) extractDenseVector(vectors *qdrant.VectorsOutput) []float
 	}
 
 	// Fall back to single vector mode
+	// 回退到单向量模式。
 	if v, ok := vectors.VectorsOptions.(*qdrant.VectorsOutput_Vector); ok {
 		return extractVectorData(v.Vector)
 	}

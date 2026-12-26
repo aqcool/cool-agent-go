@@ -6,9 +6,15 @@ func TestStatsAddAndAvg(t *testing.T) {
 	buckets := []int{256, 512, 1024}
 	s := NewStats(buckets)
 
-	s.Add(100, buckets)  // bucket 0
-	s.Add(300, buckets)  // bucket 1
-	s.Add(1500, buckets) // last bucket
+	// bucket 0
+	// 第 0 桶。
+	s.Add(100, buckets)
+	// bucket 1
+	// 第 1 桶。
+	s.Add(300, buckets)
+	// last bucket
+	// 最后一桶。
+	s.Add(1500, buckets)
 
 	if s.TotalDocs != 3 {
 		t.Errorf("expected 3 docs, got %d", s.TotalDocs)
@@ -28,6 +34,7 @@ func TestStatsAddAndAvg(t *testing.T) {
 	}
 
 	// bucket counts assertions
+	// 核对各桶计数。
 	if s.bucketCnts[0] != 1 || s.bucketCnts[1] != 1 {
 		t.Errorf("bucket counts incorrect: %+v", s.bucketCnts)
 	}
@@ -37,27 +44,32 @@ func TestStatsAddAndAvg(t *testing.T) {
 }
 
 // TestStats_AvgZero tests Avg function with zero documents.
+// 测试没有文档时的平均值。
 func TestStats_AvgZero(t *testing.T) {
 	buckets := []int{100, 200}
 	s := NewStats(buckets)
 
 	// Avg should return 0 when there are no documents
+	// 无文档时平均值应为 0。
 	if avg := s.Avg(); avg != 0 {
 		t.Errorf("expected avg 0 for empty stats, got %.2f", avg)
 	}
 }
 
 // TestStats_Log tests Log function to ensure it doesn't panic.
+// 测试输出统计信息时不会发生 panic。
 func TestStats_Log(t *testing.T) {
 	buckets := []int{256, 512, 1024}
 	s := NewStats(buckets)
 
 	// Add some data
+	// 添加测试数据。
 	s.Add(100, buckets)
 	s.Add(300, buckets)
 	s.Add(600, buckets)
 
 	// Log should not panic (we can't easily test log output, but at least ensure no crash)
+	// 日志内容不易断言，至少验证输出时不会崩溃。
 	defer func() {
 		if r := recover(); r != nil {
 			t.Errorf("Log() panicked: %v", r)
@@ -68,11 +80,13 @@ func TestStats_Log(t *testing.T) {
 }
 
 // TestStats_LogEmpty tests Log function with empty stats.
+// 测试输出空统计信息。
 func TestStats_LogEmpty(t *testing.T) {
 	buckets := []int{100, 200}
 	s := NewStats(buckets)
 
 	// Log should not panic even with no data
+	// 即使没有数据也不应发生 panic。
 	defer func() {
 		if r := recover(); r != nil {
 			t.Errorf("Log() panicked with empty stats: %v", r)

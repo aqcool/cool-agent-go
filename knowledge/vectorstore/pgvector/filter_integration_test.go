@@ -19,6 +19,7 @@ import (
 )
 
 // Set PGVECTOR_TEST_DSN to run against a disposable database with pgvector.
+// 设置测试连接串以在装有 pgvector 的临时数据库运行。
 func newFilterIntegrationStore(t *testing.T, opts ...Option) (*VectorStore, context.Context) {
 	t.Helper()
 	dsn := strings.TrimSpace(os.Getenv("PGVECTOR_TEST_DSN"))
@@ -67,9 +68,9 @@ func filterIDs(t *testing.T, ctx context.Context, vs *VectorStore, q *vectorstor
 
 func TestFilterSearchIntegration(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		mode   vectorstore.SearchMode
-		fusion HybridFusionMode
+		name   string                 `desc:"测试用例名称"`
+		mode   vectorstore.SearchMode `desc:"运行模式"`
+		fusion HybridFusionMode       `desc:"融合策略"`
 	}{
 		{"filter", vectorstore.SearchModeFilter, HybridFusionWeighted},
 		{"vector", vectorstore.SearchModeVector, HybridFusionWeighted},
@@ -184,9 +185,11 @@ func TestFilterUpdateIntegration(t *testing.T) {
 
 func TestFilterCustomColumnsIntegration(t *testing.T) {
 	// Test PostgreSQL's default 63-byte boundary with an ASCII and a UTF-8 name.
+	// 用 ASCII 与 UTF-8 名称测试 PostgreSQL 默认的 63 字节边界。
 	asciiName := strings.Repeat("x", 63)
 	utf8Name := strings.Repeat("列", 21)
 	// Read the ID, skipping six stored fields, six extra fields and three scores.
+	// 读取标识，跳过六个存储字段、六个额外字段和三个分数。
 	build := func(row pgx.Row) (*vectorstore.ScoredDocument, []float64, error) {
 		doc := &document.Document{}
 		var unused [15]any
@@ -210,7 +213,9 @@ func TestFilterCustomColumnsIntegration(t *testing.T) {
 	require.NoError(t, err)
 	_, err = vs.client.ExecContext(ctx, `UPDATE `+vs.option.table+` SET "rate%%" = 'yes' WHERE id = 'doc-4'`)
 	require.NoError(t, err)
-	for _, tc := range []struct{ field, value, id string }{
+	for _, tc := range []struct {
+		field, value, id string `desc:"字段、取值与标识"`
+	}{
 		{`"rate%"`, "yes", "doc-3"}, {`"rate%%"`, "yes", "doc-4"},
 		{"Title", "doc-1", "doc-1"}, {`"Title"`, "doc-1", "doc-2"}, {"部门名称", "doc-3", "doc-2"},
 	} {
@@ -225,7 +230,9 @@ func TestFilterCustomColumnsIntegration(t *testing.T) {
 		q.Filter.FilterCondition = searchfilter.Equal("content", tc.field)
 		require.Equal(t, []string{tc.id}, filterIDs(t, ctx, vs, q))
 	}
-	for _, tc := range []struct{ field, value string }{
+	for _, tc := range []struct {
+		field, value string `desc:"字段及其取值"`
+	}{
 		{asciiName, "a"}, {asciiName + "x", "a"}, {utf8Name, "b"}, {utf8Name + "列", "b"},
 	} {
 		q := &vectorstore.SearchQuery{
@@ -240,11 +247,14 @@ func TestFilterCustomColumnsIntegration(t *testing.T) {
 	})
 	var pgErr *pgconn.PgError
 	require.ErrorAs(t, err, &pgErr)
-	require.Equal(t, "42703", pgErr.Code) // undefined_column
+	// undefined_column
+	// 列未定义。
+	require.Equal(t, "42703", pgErr.Code)
 }
 
 // TestFilterKeywordsIntegration compares actual conversion with every keyword
 // on the connected server, including words reclassified between major versions.
+// 对照当前服务器的所有关键词验证转换，包括主版本间重新分类的词。
 func TestFilterKeywordsIntegration(t *testing.T) {
 	vs, ctx := newFilterIntegrationStore(t)
 	err := vs.client.Query(ctx, func(rows *sql.Rows) error {
@@ -270,6 +280,7 @@ func TestFilterKeywordsIntegration(t *testing.T) {
 	require.NoError(t, err)
 
 	// system_user is absent from the PG15 catalog and reserved from PG16.
+	// PG15 目录中没有 system_user，PG16 起将其列为保留字。
 	var version int
 	err = vs.client.Query(ctx, func(rows *sql.Rows) error {
 		if !rows.Next() {
@@ -283,9 +294,9 @@ func TestFilterKeywordsIntegration(t *testing.T) {
 		column = `"system_user"`
 	}
 	for _, tc := range []struct {
-		name                 string
-		opt                  Option
-		field, value, wantID string
+		name                 string `desc:"测试用例名称"`
+		opt                  Option `desc:"配置选项"`
+		field, value, wantID string `desc:"字段、取值与预期标识"`
 	}{
 		{"bare", WithNameField(column), "system_user", "doc-2", "doc-2"},
 		{"quoted", WithNameField(column), `"system_user"`, "doc-2", "doc-2"},
@@ -317,6 +328,7 @@ func TestFilterKeywordsIntegration(t *testing.T) {
 // TestMixedKeyRecallIntegration exercises the plan switch that can happen when
 // differently distributed metadata keys share a prepared statement. The exact
 // sort is independent of the approximate index and runs before it exists.
+// 测试分布不同的元数据键共用预处理语句时的执行计划切换；精确排序不依赖近似索引，在建索引前执行。
 func TestMixedKeyRecallIntegration(t *testing.T) {
 	dsn := strings.TrimSpace(os.Getenv("PGVECTOR_TEST_DSN"))
 	if dsn == "" {
@@ -362,6 +374,7 @@ func TestMixedKeyRecallIntegration(t *testing.T) {
 			for _, plan := range []string{"auto", "force_generic_plan", "force_custom_plan"} {
 				t.Run(plan, func(t *testing.T) {
 					// Use a separate pool per mode, including when the DSN is in keyword/value form.
+					// 每种模式使用独立连接池，键值形式的 DSN 也一样。
 					cfg, err := pgx.ParseConfig(dsn)
 					require.NoError(t, err)
 					cfg.RuntimeParams["plan_cache_mode"] = plan
@@ -372,6 +385,7 @@ func TestMixedKeyRecallIntegration(t *testing.T) {
 					defer vs.Close()
 					checkMixedKeyRecall(t, ctx, vs, exact)
 					// SET LOCAL must expire when the search returns the connection to the pool.
+					// 搜索归还连接时，事务局部设置必须失效。
 					err = vs.client.Query(ctx, func(rows *sql.Rows) error {
 						require.True(t, rows.Next())
 						var got string
@@ -391,9 +405,9 @@ func TestMixedKeyRecallIntegration(t *testing.T) {
 func checkMixedKeyRecall(t *testing.T, ctx context.Context, vs *VectorStore, exact []string) {
 	t.Helper()
 	for _, tc := range []struct {
-		name   string
-		mode   vectorstore.SearchMode
-		fusion HybridFusionMode
+		name   string                 `desc:"测试用例名称"`
+		mode   vectorstore.SearchMode `desc:"运行模式"`
+		fusion HybridFusionMode       `desc:"融合策略"`
 	}{
 		{"vector", vectorstore.SearchModeVector, HybridFusionWeighted},
 		{"rrf", vectorstore.SearchModeHybrid, HybridFusionRRF},
@@ -402,6 +416,7 @@ func checkMixedKeyRecall(t *testing.T, ctx context.Context, vs *VectorStore, exa
 		t.Run(tc.name, func(t *testing.T) {
 			vs.option.fusionMode = tc.fusion
 			// No text query: the RRF result must come from its vector branch.
+			// 无文本查询，排名融合结果只能来自向量分支。
 			search := func(key, value string) []string {
 				t.Helper()
 				return filterIDs(t, ctx, vs, &vectorstore.SearchQuery{
@@ -410,6 +425,7 @@ func checkMixedKeyRecall(t *testing.T, ctx context.Context, vs *VectorStore, exa
 				})
 			}
 			// Warm up a non-indexed key before switching to the selective one.
+			// 先用未建索引的键预热，再切换到选择性高的键。
 			for i := 0; i < 10; i++ {
 				search("department", fmt.Sprint(i))
 			}
@@ -422,6 +438,7 @@ func checkMixedKeyRecall(t *testing.T, ctx context.Context, vs *VectorStore, exa
 
 // Earlier filters could collapse doubled percent signs or single quotes.
 // Check the actual IDs because both spellings can match the same number of rows.
+// 旧过滤器可能合并成对的百分号或单引号；两种写法可命中相同行数，须核对实际标识。
 func TestLiteralMetadataKeyTargetsIntegration(t *testing.T) {
 	vs, ctx := newFilterIntegrationStore(t)
 	keys := []string{"rate%", "rate%%", "折扣.率%", "折扣.率%%", "O'Reilly", "O''Reilly"}

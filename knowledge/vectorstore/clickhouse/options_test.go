@@ -15,9 +15,9 @@ func TestValidateOptionsOK(t *testing.T) {
 
 func TestValidateOptionsErrors(t *testing.T) {
 	tests := []struct {
-		name    string
-		mutate  func(*options)
-		wantErr string
+		name    string         `desc:"测试用例名称"`
+		mutate  func(*options) `desc:"修改测试数据的函数"`
+		wantErr string         `desc:"是否预期出错"`
 	}{
 		{"empty table name", func(o *options) { o.tableName = "" }, "table name is required"},
 		{"invalid table name", func(o *options) { o.tableName = "bad name!" }, "not a valid identifier"},
@@ -64,6 +64,7 @@ func TestMetricHelpers(t *testing.T) {
 	// Inner product is squashed into [0, 1]: a zero product maps to the
 	// midpoint, and negative or large products stay inside the range while
 	// preserving order.
+	// 内积压缩至 0 到 1，零映射到中点，负值和较大值仍保持顺序且不越界。
 	assert.InDelta(t, 0.5, MetricInnerProduct.toScore(0.0), 1e-9)
 	assert.Greater(t, MetricInnerProduct.toScore(2.0), 0.5)
 	assert.Less(t, MetricInnerProduct.toScore(-2.0), 0.5)
@@ -73,6 +74,7 @@ func TestMetricHelpers(t *testing.T) {
 		assert.LessOrEqual(t, got, 1.0, "raw=%v", raw)
 	}
 	// The mapping must stay strictly increasing so SQL ordering is preserved.
+	// 映射须严格递增，保持 SQL 排序。
 	assert.Less(t, MetricInnerProduct.toScore(1.0), MetricInnerProduct.toScore(1.5))
 
 	assert.Equal(t, "ASC", MetricCosine.orderByDirection())
@@ -82,6 +84,7 @@ func TestMetricHelpers(t *testing.T) {
 
 func TestFilterFieldTypeClickHouseType(t *testing.T) {
 	// Columns are Nullable so an unset field stays distinct from a zero value.
+	// 使用可空列区分未设置字段与零值。
 	assert.Equal(t, "Nullable(String)", FilterFieldString.clickhouseType())
 	assert.Equal(t, "Nullable(Int64)", FilterFieldInt64.clickhouseType())
 	assert.Equal(t, "Nullable(Float64)", FilterFieldFloat64.clickhouseType())

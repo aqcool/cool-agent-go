@@ -17,6 +17,7 @@ import (
 )
 
 // --- parser.go tests ---
+// 解析器测试。
 
 func TestParseDirectoryWithConcurrencyOption(t *testing.T) {
 	dir := t.TempDir()
@@ -234,6 +235,7 @@ func TestParseDirectoryModulesWithConcurrencyEmptyModules(t *testing.T) {
 }
 
 // --- analyzer.go tests ---
+// 分析器测试。
 
 func TestAnalyzerNilInput(t *testing.T) {
 	a := newDefaultAnalyzer()
@@ -761,6 +763,7 @@ func TestAnalyzerTypeToString(t *testing.T) {
 }
 
 // --- extractor.go tests ---
+// 提取器测试。
 
 func TestExtractorExtractTypeGenericStruct(t *testing.T) {
 	fset := token.NewFileSet()
@@ -986,6 +989,7 @@ func TestExtractorConcurrentMultipleFiles(t *testing.T) {
 }
 
 // --- integration: ParseDirectory edge cases ---
+// 集成测试：目录解析的边界情况。
 
 func TestParseDirectorySkipsSubModulesInDirectAST(t *testing.T) {
 	dir := t.TempDir()
@@ -1139,9 +1143,9 @@ func TestAnalyzerNamedTypeIDsSignatureType(t *testing.T) {
 
 func TestLooksLikeLocalPath(t *testing.T) {
 	tests := []struct {
-		name string
-		path string
-		want bool
+		name string `desc:"测试用例名称"`
+		path string `desc:"路径"`
+		want bool   `desc:"预期结果"`
 	}{
 		{"absolute", "/foo/bar.go", true},
 		{"relative with sep", "foo/bar.go", true},
@@ -1368,6 +1372,7 @@ func TestFieldListToStringWithNames(t *testing.T) {
 }
 
 // --- parser.go additional coverage ---
+// 解析器补充测试。
 
 func TestParseFileInfoInvalidGoReturnsError(t *testing.T) {
 	parser := NewParser()
@@ -1622,6 +1627,7 @@ func TestFindNearestGoModuleAtRoot(t *testing.T) {
 }
 
 // --- analyzer.go additional coverage ---
+// 分析器补充测试。
 
 func TestAnalyzerAnalyzeWithNilFsetInPkg(t *testing.T) {
 	a := newDefaultAnalyzer()
@@ -1937,6 +1943,7 @@ func TestAnalyzerExtractTypeIDsQualifiedNameUnresolvablePkg(t *testing.T) {
 }
 
 // --- extractor.go additional coverage ---
+// 提取器补充测试。
 
 func TestPrintNodeWithGenDeclPrefixNilGenDecl(t *testing.T) {
 	fset := token.NewFileSet()

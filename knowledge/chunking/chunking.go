@@ -1,4 +1,5 @@
 // Package chunking provides document chunking strategies and utilities.
+// chunking 包提供文档分块策略和辅助工具。
 package chunking
 
 import (
@@ -14,8 +15,10 @@ import (
 )
 
 // Strategy defines the interface for document chunking strategies.
+// 定义文档分块策略的通用接口。
 type Strategy interface {
 	// Chunk splits a document into smaller chunks based on the strategy's algorithm.
+	// 按当前策略将文档拆成较小的块。
 	Chunk(doc *document.Document) ([]*document.Document, error)
 }
 
@@ -42,9 +45,11 @@ func cleanTextWithWhitespaceTrimming(
 	trimWhitespace bool,
 ) string {
 	// Intelligently process text based on detected encoding
+	// 根据检测到的编码处理文本。
 	processed, encodingInfo := encoding.SmartProcessText(content)
 
 	// Log encoding information for debugging.
+	// 记录编码信息以便调试。
 	if encodingInfo.Encoding != encoding.EncodingUTF8 || !encodingInfo.IsValid {
 		log.Debugf("Text encoding detected: %s (confidence: %.2f, valid: %v)",
 			encodingInfo.Encoding, encodingInfo.Confidence, encodingInfo.IsValid)
@@ -53,10 +58,12 @@ func cleanTextWithWhitespaceTrimming(
 	if trimWhitespace {
 		// Preserve the whitespace normalization used before indentation became
 		// source content by default.
+		// 沿用默认保留源码缩进之前的空白规范化规则。
 		processed = strings.TrimSpace(processed)
 	}
 
 	// Normalize line breaks.
+	// 统一换行符。
 	processed = strings.ReplaceAll(processed, "\r\n", "\n")
 	processed = strings.ReplaceAll(processed, "\r", "\n")
 
@@ -227,18 +234,22 @@ func coalesceWhitespaceChunks(
 }
 
 // createChunk creates a new document chunk with appropriate metadata.
+// 创建带有相应元数据的文档块。
 func createChunk(originalDoc *document.Document, content string, chunkNumber int) *document.Document {
 	// Create a copy of the original metadata.
+	// 复制原文档的元数据。
 	metadata := make(map[string]any)
 	for k, v := range originalDoc.Metadata {
 		metadata[k] = v
 	}
 
 	// Add chunk-specific metadata.
+	// 补充分块专属的元数据。
 	metadata[source.MetaChunkIndex] = chunkNumber
 	metadata[source.MetaChunkSize] = encoding.RuneCount(content)
 
 	// Generate chunk ID.
+	// 生成分块标识。
 	var chunkID string
 	if originalDoc.ID != "" {
 		chunkID = originalDoc.ID + "_" + strconv.Itoa(chunkNumber)
@@ -316,6 +327,7 @@ func joinWithOverlapSeparatorMode(
 	if !naturalBoundary && separator != "" && !preserveSeparator {
 		// For an unbroken token, preserve the exact source text rather than
 		// inserting a separator in the middle of the token.
+		// 不可分割的词元应保留原文，不能在中间插入分隔符。
 		separator = ""
 		availableOverlap = availableWithoutSeparator
 		overlapSize = min(
@@ -447,6 +459,7 @@ func splitTextWithBalancedTailAndWhitespaceTrimming(
 	// The balanced target can fall just before a nearby natural boundary, for
 	// example before the closing delimiter of a Markdown table row. Prefer the
 	// next boundary that still fits instead of hard-splitting the row.
+	// 均衡分块的目标位置可能恰好落在自然边界之前，例如 Markdown 表格行末的分隔符之前。若下一处边界仍在大小限制内，优先在那里切分，避免截断整行。
 	maxPosition := min(maxSize, len(contentRunes)-1)
 	for position := max(balancedLimit+1, 1); position <= maxPosition; position++ {
 		if !isNaturalTextStart(contentRunes, position) {

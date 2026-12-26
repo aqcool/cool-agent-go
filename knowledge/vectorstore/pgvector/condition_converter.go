@@ -28,19 +28,21 @@ var comparisonOperators = map[string]string{
 }
 
 type condConvertResult struct {
-	bindsMetadataKey bool
-	cond             string
-	args             []any
+	bindsMetadataKey bool   `desc:"是否绑定元数据键"`
+	cond             string `desc:"过滤条件"`
+	args             []any  `desc:"调用参数"`
 }
 
 // pgVectorConverter converts a filter condition to a postgres vector query.
+// 将过滤条件转为 PostgreSQL 向量查询。
 type pgVectorConverter struct {
-	metadataFieldName string
-	reservedColumns   map[string]bool
+	metadataFieldName string          `desc:"元数据字段名"`
+	reservedColumns   map[string]bool `desc:"保留列名"`
 }
 
 // Load the connected server's keyword rules once per store. For example,
 // system_user became reserved in PostgreSQL 16. Never share this map across stores.
+// 每个存储只加载一次所连服务器的关键词规则，不跨实例共享；例如 system_user 从 PostgreSQL 16 起为保留字。
 func newFilterConverter(ctx context.Context, client postgres.Client, metadataFieldName string) (*pgVectorConverter, error) {
 	const query = "SELECT word FROM pg_catalog.pg_get_keywords() WHERE catcode IN ('R', 'T')"
 	reserved := make(map[string]bool)
@@ -64,6 +66,7 @@ func newFilterConverter(ctx context.Context, client postgres.Client, metadataFie
 }
 
 // Convert converts a filter condition to a postgres vector query filter.
+// 将过滤条件转为 PostgreSQL 向量查询过滤器。
 func (c *pgVectorConverter) Convert(cond *searchfilter.UniversalFilterCondition) (result *condConvertResult, err error) {
 	defer func() {
 		if recover() != nil {
@@ -77,12 +80,14 @@ func (c *pgVectorConverter) Convert(cond *searchfilter.UniversalFilterCondition)
 }
 
 // Match one PostgreSQL identifier, including non-ASCII characters in UTF-8 names.
+// 匹配单个 PostgreSQL 标识符，支持 UTF-8 名称中的非 ASCII 字符。
 var (
 	bareColumn   = regexp.MustCompile(`^[A-Za-z_\x{80}-\x{10FFFF}][A-Za-z_0-9$\x{80}-\x{10FFFF}]*$`)
 	quotedColumn = regexp.MustCompile(`^"([^"]|"")+"$`)
 )
 
 // filterColumn returns a quoted column for a condition format string.
+// 返回用于条件格式串的带引号列名。
 func (c *pgVectorConverter) filterColumn(name string) (string, error) {
 	if !utf8.ValidString(name) || strings.IndexByte(name, 0) >= 0 {
 		return "", fmt.Errorf("invalid filter column")
@@ -90,6 +95,7 @@ func (c *pgVectorConverter) filterColumn(name string) (string, error) {
 	switch {
 	case bareColumn.MatchString(name):
 		// PostgreSQL folds only ASCII capitals in UTF-8 identifiers.
+		// PostgreSQL 对 UTF-8 标识符只将 ASCII 大写字母转为小写。
 		name = strings.Map(func(r rune) rune {
 			if r >= 'A' && r <= 'Z' {
 				return r + ('a' - 'A')
@@ -97,6 +103,7 @@ func (c *pgVectorConverter) filterColumn(name string) (string, error) {
 			return r
 		}, name)
 		// Implicitly quoting a keyword could change its meaning.
+		// 隐式为关键词加引号可能改变含义。
 		if c.reservedColumns[name] {
 			return "", fmt.Errorf("reserved filter column requires double quotes")
 		}
@@ -106,6 +113,7 @@ func (c *pgVectorConverter) filterColumn(name string) (string, error) {
 		return "", fmt.Errorf("expected a single filter column")
 	}
 	// The builder formats parameter indexes after combining the conditions.
+	// 构建器在合并条件后才格式化参数序号。
 	return strings.ReplaceAll(pgx.Identifier{name}.Sanitize(), "%", "%%"), nil
 }
 
@@ -126,6 +134,7 @@ func (c *pgVectorConverter) convertFieldName(field string) (*condConvertResult, 
 	}
 	if metadata {
 		// Bind a single text key, including an empty key or one containing dots.
+		// 绑定单个文本键，包括空键或含点号的键。
 		return &condConvertResult{cond: column + " ->> ($%d::text)", args: []any{key}, bindsMetadataKey: true}, nil
 	}
 	return &condConvertResult{cond: column}, nil

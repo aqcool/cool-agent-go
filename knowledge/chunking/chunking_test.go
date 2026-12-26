@@ -12,11 +12,12 @@ import (
 )
 
 // TestCleanText tests the cleanText function with various inputs
+// 用多种输入测试文本清理。
 func TestCleanText(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    string
-		expected string
+		name     string `desc:"测试用例名称"`
+		input    string `desc:"输入数据"`
+		expected string `desc:"预期结果"`
 	}{
 		{
 			name:     "normal_text",
@@ -79,13 +80,14 @@ func TestCleanTextWithWhitespaceTrimming(t *testing.T) {
 }
 
 // TestCreateChunk tests the createChunk function
+// 测试创建分块。
 func TestCreateChunk(t *testing.T) {
 	tests := []struct {
-		name        string
-		originalDoc *document.Document
-		content     string
-		chunkNumber int
-		validate    func(*testing.T, *document.Document)
+		name        string                               `desc:"测试用例名称"`
+		originalDoc *document.Document                   `desc:"原始文档"`
+		content     string                               `desc:"正文内容"`
+		chunkNumber int                                  `desc:"分块编号"`
+		validate    func(*testing.T, *document.Document) `desc:"校验函数"`
 	}{
 		{
 			name: "with_doc_id",
@@ -101,7 +103,9 @@ func TestCreateChunk(t *testing.T) {
 				assert.Equal(t, "test.txt", chunk.Name)
 				assert.Equal(t, "Chunk content", chunk.Content)
 				assert.Equal(t, 1, chunk.Metadata[source.MetaChunkIndex])
-				assert.Equal(t, 13, chunk.Metadata[source.MetaChunkSize]) // "Chunk content" = 13 runes
+				// "Chunk content" = 13 runes
+				// 该文本有 13 个 Unicode 码点。
+				assert.Equal(t, 13, chunk.Metadata[source.MetaChunkSize])
 				assert.Equal(t, "value", chunk.Metadata["key"])
 				assert.False(t, chunk.CreatedAt.IsZero())
 				assert.False(t, chunk.UpdatedAt.IsZero())
@@ -141,7 +145,9 @@ func TestCreateChunk(t *testing.T) {
 			content:     "中文内容测试",
 			chunkNumber: 1,
 			validate: func(t *testing.T, chunk *document.Document) {
-				assert.Equal(t, 6, chunk.Metadata[source.MetaChunkSize]) // 6 Chinese characters
+				// 6 Chinese characters
+				// 共 6 个汉字。
+				assert.Equal(t, 6, chunk.Metadata[source.MetaChunkSize])
 			},
 		},
 		{
@@ -177,14 +183,14 @@ func TestCreateChunk(t *testing.T) {
 
 func TestJoinWithOverlap(t *testing.T) {
 	tests := []struct {
-		name            string
-		previous        string
-		current         string
-		maxOverlap      int
-		maxSize         int
-		separator       string
-		wantContent     string
-		wantOverlapSize int
+		name            string `desc:"测试用例名称"`
+		previous        string `desc:"上一项"`
+		current         string `desc:"当前项"`
+		maxOverlap      int    `desc:"最大重叠量"`
+		maxSize         int    `desc:"大小上限"`
+		separator       string `desc:"分隔符"`
+		wantContent     string `desc:"预期正文"`
+		wantOverlapSize int    `desc:"预期重叠大小"`
 	}{
 		{
 			name:            "full overlap",
@@ -282,11 +288,11 @@ func TestJoinWithOverlap(t *testing.T) {
 
 func TestSplitTextAtNaturalBoundaryPreservesSentenceAtoms(t *testing.T) {
 	tests := []struct {
-		name          string
-		content       string
-		maxSize       int
-		wantPrefix    string
-		wantRemaining string
+		name          string `desc:"测试用例名称"`
+		content       string `desc:"正文内容"`
+		maxSize       int    `desc:"大小上限"`
+		wantPrefix    string `desc:"预期前缀"`
+		wantRemaining string `desc:"预期剩余内容"`
 	}{
 		{
 			name:          "decimal",
@@ -402,11 +408,11 @@ func TestSourceChunkSeparatorsWhitespaceModes(t *testing.T) {
 
 func TestCoalesceWhitespaceChunks(t *testing.T) {
 	tests := []struct {
-		name           string
-		chunks         []string
-		firstChunkSize int
-		nextChunkSize  int
-		expected       []string
+		name           string   `desc:"测试用例名称"`
+		chunks         []string `desc:"分块列表"`
+		firstChunkSize int      `desc:"首块大小"`
+		nextChunkSize  int      `desc:"下一块大小"`
+		expected       []string `desc:"预期结果"`
 	}{
 		{
 			name:           "long boundary whitespace",
@@ -471,8 +477,8 @@ func TestChunkingStrategiesNeverEmitWhitespaceOnlyChunks(t *testing.T) {
 		Chunk(*document.Document) ([]*document.Document, error)
 	}
 	type strategy struct {
-		name string
-		new  func(trimWhitespace bool, withOverlap bool) chunker
+		name string                                              `desc:"名称"`
+		new  func(trimWhitespace bool, withOverlap bool) chunker `desc:"构造函数"`
 	}
 	strategies := []strategy{
 		{
@@ -580,17 +586,19 @@ func TestChunkingStrategiesNeverEmitWhitespaceOnlyChunks(t *testing.T) {
 }
 
 // TestDefaultConstants tests the default constants
+// 验证默认常量。
 func TestDefaultConstants(t *testing.T) {
 	assert.Equal(t, 1024, defaultChunkSize)
 	assert.Equal(t, 0, defaultOverlap)
 }
 
 // TestErrors tests error constants
+// 验证错误常量。
 func TestErrors(t *testing.T) {
 	tests := []struct {
-		name string
-		err  error
-		msg  string
+		name string `desc:"测试用例名称"`
+		err  error  `desc:"错误"`
+		msg  string `desc:"消息"`
 	}{
 		{
 			name: "invalid_chunk_size",

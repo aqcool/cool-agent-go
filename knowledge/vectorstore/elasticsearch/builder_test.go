@@ -11,6 +11,7 @@ import (
 
 func TestBuildVectorSearchQuery(t *testing.T) {
 	// Create a mock VectorStore with options
+	// 按选项创建模拟向量存储。
 	vs := &VectorStore{
 		option: options{
 			maxResults:      20,
@@ -33,6 +34,7 @@ func TestBuildVectorSearchQuery(t *testing.T) {
 
 func TestBuildFilterSearchQuery(t *testing.T) {
 	// Create a mock VectorStore with options
+	// 按选项创建模拟向量存储。
 	vs := &VectorStore{
 		option: options{
 			maxResults:      20,
@@ -66,6 +68,7 @@ func TestBuildFilterSearchQuery(t *testing.T) {
 
 func TestBuildKeywordSearchQuery(t *testing.T) {
 	// Create a mock VectorStore with options
+	// 按选项创建模拟向量存储。
 	vs := &VectorStore{
 		option: options{
 			maxResults: 15,
@@ -87,6 +90,7 @@ func TestBuildKeywordSearchQuery(t *testing.T) {
 
 func TestBuildHybridSearchQuery(t *testing.T) {
 	// Create a mock VectorStore with options
+	// 按选项创建模拟向量存储。
 	vs := &VectorStore{
 		option: options{
 			maxResults:      25,
@@ -117,6 +121,7 @@ func TestBuildFilterQuery(t *testing.T) {
 	}
 
 	// Test with ID filter
+	// 测试标识过滤。
 	filter := &vectorstore.SearchFilter{
 		IDs: []string{"doc1", "doc2"},
 	}
@@ -126,6 +131,7 @@ func TestBuildFilterQuery(t *testing.T) {
 	assert.NotNil(t, result)
 
 	// Test with metadata filter
+	// 测试元数据过滤。
 	filter = &vectorstore.SearchFilter{
 		Metadata: map[string]any{
 			"category": "test",
@@ -138,6 +144,7 @@ func TestBuildFilterQuery(t *testing.T) {
 	assert.NotNil(t, result)
 
 	// Test with empty filter
+	// 测试空过滤器。
 	filter = &vectorstore.SearchFilter{}
 	result, err = vs.buildFilterQuery(filter)
 	require.NoError(t, err)
@@ -166,6 +173,7 @@ func TestBuildFilterQueryWithBothFilters(t *testing.T) {
 
 func TestBuildHybridSearchQueryWithFilter(t *testing.T) {
 	// Create a mock VectorStore with options
+	// 按选项创建模拟向量存储。
 	vs := &VectorStore{
 		option: options{
 			maxResults:      30,
@@ -195,6 +203,7 @@ func TestBuildHybridSearchQueryWithFilter(t *testing.T) {
 	assert.NotNil(t, result.Query)
 
 	// Verify that PostFilter is set when filter is provided
+	// 验证提供过滤器时设置了后置过滤条件。
 	assert.NotNil(t, result.PostFilter)
 }
 

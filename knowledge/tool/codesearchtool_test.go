@@ -20,9 +20,9 @@ import (
 )
 
 type captureKnowledge struct {
-	result      *knowledge.SearchResult
-	err         error
-	lastRequest *knowledge.SearchRequest
+	result      *knowledge.SearchResult  `desc:"处理结果"`
+	err         error                    `desc:"错误"`
+	lastRequest *knowledge.SearchRequest `desc:"最近一次请求"`
 }
 
 func (s *captureKnowledge) Search(ctx context.Context, req *knowledge.SearchRequest) (*knowledge.SearchResult, error) {
@@ -31,8 +31,8 @@ func (s *captureKnowledge) Search(ctx context.Context, req *knowledge.SearchRequ
 }
 
 type captureSourceKnowledge struct {
-	*captureKnowledge
-	sources []source.Source
+	*captureKnowledge `desc:"捕获检索请求的模拟知识库"`
+	sources           []source.Source `desc:"知识源列表"`
 }
 
 func (s *captureSourceKnowledge) Sources() []source.Source {
@@ -40,7 +40,7 @@ func (s *captureSourceKnowledge) Sources() []source.Source {
 }
 
 type captureGraphKnowledge struct {
-	*captureKnowledge
+	*captureKnowledge `desc:"捕获检索请求的模拟知识库"`
 }
 
 func (s *captureGraphKnowledge) Traverse(
@@ -58,8 +58,8 @@ func (s *captureGraphKnowledge) FindPaths(
 }
 
 type captureGraphSourceKnowledge struct {
-	*captureKnowledge
-	sources []source.Source
+	*captureKnowledge `desc:"捕获检索请求的模拟知识库"`
+	sources           []source.Source `desc:"知识源列表"`
 }
 
 func (s *captureGraphSourceKnowledge) Sources() []source.Source {
@@ -81,9 +81,9 @@ func (s *captureGraphSourceKnowledge) FindPaths(
 }
 
 type stubRepoDescriptorSource struct {
-	name        string
-	description string
-	ok          bool
+	name        string `desc:"名称"`
+	description string `desc:"描述信息"`
+	ok          bool   `desc:"是否成功"`
 }
 
 func (s *stubRepoDescriptorSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
@@ -107,7 +107,7 @@ func (s *stubRepoDescriptorSource) RepositoryDescriptor() (name, description str
 }
 
 type stubPlainSource struct {
-	name string
+	name string `desc:"名称"`
 }
 
 func (s *stubPlainSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
@@ -297,6 +297,7 @@ func TestCodeGraphSearchTool(t *testing.T) {
 		tools := toolSet.Tools(context.Background())
 
 		// Cross-tool references in descriptions must reflect the custom set name.
+		// 描述中的跨工具引用必须反映自定义名称。
 		require.Contains(t, tools[0].Declaration().Description, "repo_graph_traverse")
 		require.Contains(t, tools[0].Declaration().Description, "repo_graph_find_paths")
 		require.NotContains(t, tools[0].Declaration().Description, "code_graph_traverse")

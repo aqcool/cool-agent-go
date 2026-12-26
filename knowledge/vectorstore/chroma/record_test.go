@@ -100,6 +100,7 @@ func TestDocToRecordRejectsReservedMetadataKeys(t *testing.T) {
 // TestDocToRecordRejectsReservedPrefixKeys verifies that '$' and '#' prefixed
 // metadata keys are rejected before the write request; Chroma refuses them
 // server-side with an error that does not name the offending key.
+// 验证写入前拒绝以 $ 或 # 开头的键，避免服务端报错时不指出具体键名。
 func TestDocToRecordRejectsReservedPrefixKeys(t *testing.T) {
 	vs := testVectorStore(newFakeClient())
 	for _, key := range []string{"$and", "$eq", "#document", "#custom"} {

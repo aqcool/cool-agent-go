@@ -25,8 +25,8 @@ func (f failingReader) Read(_ []byte) (int, error) {
 }
 
 type mockProtoTransformer struct {
-	failPre  bool
-	failPost bool
+	failPre  bool `desc:"是否模拟预处理失败"`
+	failPost bool `desc:"是否模拟后处理失败"`
 }
 
 func (m *mockProtoTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -82,6 +82,7 @@ func TestNewWithOptions(t *testing.T) {
 	}
 
 	// AST-based proto reader doesn't use chunking strategy - it extracts entities
+	// 基于语法树的读取器直接提取实体，不使用分块策略。
 	if protoReader.chunk != true {
 		t.Error("expected chunk to be true by default")
 	}
@@ -89,6 +90,7 @@ func TestNewWithOptions(t *testing.T) {
 
 func TestReadFromFile(t *testing.T) {
 	// Create a temporary proto file
+	// 创建临时协议定义文件。
 	tmpDir := t.TempDir()
 	protoFile := filepath.Join(tmpDir, "test.proto")
 
@@ -145,27 +147,32 @@ message DeleteUserRequest {
 	}
 
 	// Check metadata extraction
+	// 检查元数据提取结果。
 	firstDoc := docs[0]
 	if firstDoc.Metadata == nil {
 		t.Fatal("expected metadata to be present")
 	}
 
 	// Check syntax
+	// 检查语法版本。
 	if syntax, ok := firstDoc.Metadata["trpc_ast_syntax"]; !ok || syntax != "proto3" {
 		t.Errorf("expected proto_syntax='proto3', got %v", syntax)
 	}
 
 	// Check package
+	// 检查包名。
 	if pkg, ok := firstDoc.Metadata["trpc_ast_package"]; !ok || pkg != "example.v1" {
 		t.Errorf("expected proto_package='example.v1', got %v", pkg)
 	}
 
 	// Check imports
+	// 检查导入项。
 	if imports, ok := firstDoc.Metadata["trpc_ast_imports"].([]string); !ok || len(imports) != 2 {
 		t.Errorf("expected 2 imports, got %v", firstDoc.Metadata["trpc_ast_imports"])
 	}
 
 	// Check services
+	// 检查服务定义。
 	if services, ok := firstDoc.Metadata["trpc_ast_services"].([]string); !ok || len(services) != 1 {
 		t.Errorf("expected 1 service, got %v", firstDoc.Metadata["trpc_ast_services"])
 	} else if services[0] != "UserService" {
@@ -173,11 +180,13 @@ message DeleteUserRequest {
 	}
 
 	// Check go_package metadata extracted from option
+	// 检查从选项提取的 Go 包名元数据。
 	if goPkg, ok := firstDoc.Metadata["trpc_ast_go_package"].(string); !ok || goPkg != "github.com/example/api" {
 		t.Errorf("expected trpc_ast_go_package='github.com/example/api', got %v", firstDoc.Metadata["trpc_ast_go_package"])
 	}
 
 	// Check file-source style metadata is attached when reading from file
+	// 确认从文件读取时附加了文件源格式的元数据。
 	if srcType, ok := firstDoc.Metadata[source.MetaSource].(string); !ok || srcType != source.TypeFile {
 		t.Errorf("expected %s='%s', got %v", source.MetaSource, source.TypeFile, firstDoc.Metadata[source.MetaSource])
 	}
@@ -203,6 +212,7 @@ message DeleteUserRequest {
 	}
 
 	// Check common chunk metadata
+	// 检查共用的分块元数据。
 	if _, ok := firstDoc.Metadata[source.MetaChunkIndex].(int); !ok {
 		t.Errorf("expected %s metadata to be int, got %T", source.MetaChunkIndex, firstDoc.Metadata[source.MetaChunkIndex])
 	}
@@ -257,11 +267,13 @@ message Simple {
 	}
 
 	// Check metadata
+	// 检查元数据。
 	if syntax, ok := docs[0].Metadata["trpc_ast_syntax"]; !ok || syntax != "proto2" {
 		t.Errorf("expected proto_syntax='proto2', got %v", syntax)
 	}
 
 	// Check common chunk metadata (available even for reader input)
+	// 检查共用分块元数据，使用输入流时也应存在。
 	if _, ok := docs[0].Metadata[source.MetaChunkIndex].(int); !ok {
 		t.Errorf("expected %s metadata to be int, got %T", source.MetaChunkIndex, docs[0].Metadata[source.MetaChunkIndex])
 	}
@@ -333,9 +345,9 @@ package test;
 message A { string id = 1; }`
 
 	tests := []struct {
-		name        string
-		transformer *mockProtoTransformer
-		wantErr     string
+		name        string                `desc:"测试用例名称"`
+		transformer *mockProtoTransformer `desc:"文档转换器"`
+		wantErr     string                `desc:"是否预期出错"`
 	}{
 		{
 			name:        "success",
@@ -452,6 +464,7 @@ func TestBuildFileEmbeddingText_MinimalMetadata(t *testing.T) {
 
 func TestExtractFileOptionsBranches(t *testing.T) {
 	// nil options
+	// 选项为 nil。
 	fd := &descriptorpb.FileDescriptorProto{}
 	goPkg, javaPkg := codeproto.ExtractFileOptions(fd)
 	if goPkg != "" || javaPkg != "" {
@@ -459,6 +472,7 @@ func TestExtractFileOptionsBranches(t *testing.T) {
 	}
 
 	// uninterpreted option with composite name should be skipped
+	// 跳过名称由多个部分组成且尚未解释的选项。
 	fd2 := &descriptorpb.FileDescriptorProto{
 		Options: &descriptorpb.FileOptions{
 			UninterpretedOption: []*descriptorpb.UninterpretedOption{
@@ -526,9 +540,9 @@ func TestSupportedExtensions(t *testing.T) {
 
 func TestExtractMetadata(t *testing.T) {
 	tests := []struct {
-		name     string
-		content  string
-		expected map[string]any
+		name     string         `desc:"测试用例名称"`
+		content  string         `desc:"正文内容"`
+		expected map[string]any `desc:"预期结果"`
 	}{
 		{
 			name: "extract syntax",
@@ -603,8 +617,8 @@ func TestExtractFileNameFromURL(t *testing.T) {
 	r := &Reader{}
 
 	tests := []struct {
-		url      string
-		expected string
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"https://example.com/path/to/file.proto", "file"},
 		{"https://example.com/file.proto?query=1", "file"},
@@ -671,11 +685,13 @@ message GetUserRequest {
 	}
 
 	// Should have: User (msg), Status (enum), UserService (svc), GetUser (rpc), GetUserRequest (msg)
+	// 应包含用户消息、状态枚举、用户服务、获取用户的 RPC 和请求消息。
 	if len(docs) < 5 {
 		t.Fatalf("expected at least 5 documents, got %d", len(docs))
 	}
 
 	// Find User message document
+	// 查找 User 消息的文档。
 	var userDoc *document.Document
 	for _, doc := range docs {
 		if doc.Metadata["trpc_ast_type"] == "message" &&
@@ -690,6 +706,7 @@ message GetUserRequest {
 	}
 
 	// Check line numbers (User message starts at line 6)
+	// 检查行号，User 消息应从第 6 行开始。
 	if startLine, ok := userDoc.Metadata["trpc_ast_line_start"].(int); !ok || startLine != 6 {
 		t.Errorf("expected line_start=6 for User message, got %v", userDoc.Metadata["trpc_ast_line_start"])
 	}
@@ -722,6 +739,7 @@ message User {
 	}
 
 	// Find service document
+	// 查找服务文档。
 	var svcDoc *document.Document
 	for _, doc := range docs {
 		if doc.Metadata["trpc_ast_type"] == "service" {
@@ -735,6 +753,7 @@ message User {
 	}
 
 	// Check that comment is included in embedding text
+	// 检查嵌入文本是否包含注释。
 	if !strings.Contains(svcDoc.EmbeddingText, "User service") {
 		t.Error("expected embedding text to contain 'User service' comment")
 	}
@@ -758,6 +777,7 @@ enum Status {
 	}
 
 	// Find enum document
+	// 查找枚举文档。
 	var enumDoc *document.Document
 	for _, doc := range docs {
 		if doc.Metadata["trpc_ast_type"] == "enum" {
@@ -771,6 +791,7 @@ enum Status {
 	}
 
 	// Check enum values
+	// 检查枚举值。
 	values, ok := enumDoc.Metadata["trpc_ast_enum_values"].([]string)
 	if !ok {
 		t.Fatalf("expected enum values, got %T", enumDoc.Metadata["trpc_ast_enum_values"])
@@ -806,6 +827,7 @@ message Ack {
 	}
 
 	// Find streaming RPC
+	// 查找流式 RPC。
 	var streamingRPC *document.Document
 	for _, doc := range docs {
 		if doc.Metadata["trpc_ast_type"] == "rpc" &&
@@ -820,6 +842,7 @@ message Ack {
 	}
 
 	// Check streaming flags
+	// 检查流式调用标志。
 	if clientStreaming, ok := streamingRPC.Metadata["trpc_ast_client_streaming"].(bool); !ok || !clientStreaming {
 		t.Error("expected Chat RPC to have client_streaming=true")
 	}
@@ -829,6 +852,7 @@ message Ack {
 	}
 
 	// Check signature
+	// 检查签名。
 	sig, ok := streamingRPC.Metadata["trpc_ast_signature"].(string)
 	if !ok {
 		t.Fatal("expected RPC signature in metadata")
@@ -865,6 +889,7 @@ message Outer {
 	}
 
 	// Should have both Outer and Inner messages
+	// 应同时存在内外两层消息。
 	var outerFound, innerFound bool
 	for _, doc := range docs {
 		if doc.Metadata["trpc_ast_type"] == "message" {
@@ -939,6 +964,7 @@ message GetOrderRequest { string id = 1; }
 	// + UserService, OrderService (2 services)
 	// + GetUser, CreateUser, GetOrder (3 RPCs)
 	// Total: 11 entities
+	// 预期共有 11 个实体：5 条消息、1 个枚举、2 个服务和 3 个 RPC。
 
 	entityCounts := map[string]int{
 		"message": 0,
@@ -970,6 +996,7 @@ message GetOrderRequest { string id = 1; }
 
 // TestEmbeddingTextTypeAndFilePath verifies that embedding text uses correct type values
 // and file_path format (aligned with trpc-ast-rag conventions).
+// 验证嵌入文本中的类型值和文件路径格式符合 trpc-ast-rag 约定。
 func TestEmbeddingTextTypeAndFilePath(t *testing.T) {
 	protoContent := `syntax = "proto3";
 package example.v1;
@@ -1005,6 +1032,7 @@ message GetUserRequest { string id = 1; }
 		}
 
 		// Parse embedding text to verify type value
+		// 解析嵌入文本以验证类型值。
 		var embeddingData map[string]string
 		if err := json.Unmarshal([]byte(doc.EmbeddingText), &embeddingData); err != nil {
 			t.Errorf("failed to parse embedding text: %v", err)
@@ -1012,10 +1040,12 @@ message GetUserRequest { string id = 1; }
 		}
 
 		// Verify type values are capitalized (aligned with trpc-ast-rag)
+		// 确认类型值按约定大写开头。
 		entityType := embeddingData["type"]
 		switch entityType {
 		case "Message", "Enum", "Service", "RPC":
 			// Correct format
+			// 正确的格式。
 		case "message", "enum", "service", "rpc":
 			t.Errorf("type should be capitalized, got: %s", entityType)
 		default:
@@ -1025,6 +1055,7 @@ message GetUserRequest { string id = 1; }
 		}
 
 		// Verify file_path contains the file name
+		// 检查文件路径中是否包含文件名。
 		if filePath, ok := embeddingData["file_path"]; !ok || filePath == "" {
 			t.Errorf("file_path should be present in embedding text")
 		} else if filePath != "test.proto" {
@@ -1034,11 +1065,13 @@ message GetUserRequest { string id = 1; }
 }
 
 // TestEmbeddingTextFromFile verifies file_path uses full path when reading from file
+// 验证从文件读取时使用完整文件路径。
 func TestEmbeddingTextFromFile(t *testing.T) {
 	tmpDir := t.TempDir()
 	protoFile := filepath.Join(tmpDir, "subdir", "api.proto")
 
 	// Create subdirectory
+	// 创建子目录。
 	if err := os.MkdirAll(filepath.Dir(protoFile), 0755); err != nil {
 		t.Fatalf("failed to create subdir: %v", err)
 	}
@@ -1060,6 +1093,7 @@ message User { string id = 1; }
 	}
 
 	// Verify file_path contains full path
+	// 确认文件路径完整。
 	for _, doc := range docs {
 		if doc.EmbeddingText == "" {
 			continue
@@ -1072,6 +1106,7 @@ message User { string id = 1; }
 		}
 
 		// Verify file_path contains the full path (not just filename)
+		// 检查路径是完整路径而非仅文件名。
 		filePath := embeddingData["file_path"]
 		if !strings.Contains(filePath, "subdir") {
 			t.Errorf("file_path should contain 'subdir', got: %s", filePath)

@@ -11,8 +11,9 @@ import (
 )
 
 // MockTransformer is a mock implementation of Transformer interface
+// 模拟文档转换器接口。
 type MockTransformer struct {
-	mock.Mock
+	mock.Mock `desc:"模拟调用记录器"`
 }
 
 func (m *MockTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {

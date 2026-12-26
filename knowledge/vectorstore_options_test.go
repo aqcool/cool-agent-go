@@ -10,10 +10,12 @@ import (
 
 func TestVectorStoreFunctionalOptions(t *testing.T) {
 	// Create an in-memory vector store
+	// 创建内存向量存储。
 	vs := inmemory.New()
 	ctx := context.Background()
 
 	// Test Count with no options
+	// 测试不传选项计数。
 	count, err := vs.Count(ctx)
 	if err != nil {
 		t.Fatalf("Count with no options failed: %v", err)
@@ -23,6 +25,7 @@ func TestVectorStoreFunctionalOptions(t *testing.T) {
 	}
 
 	// Test Count with filter option
+	// 测试带过滤器计数。
 	count, err = vs.Count(ctx, vectorstore.WithCountFilter(map[string]any{"test": "value"}))
 	if err != nil {
 		t.Fatalf("Count with filter failed: %v", err)
@@ -32,6 +35,7 @@ func TestVectorStoreFunctionalOptions(t *testing.T) {
 	}
 
 	// Test GetMetadata with no options
+	// 测试不传选项获取元数据。
 	metadata, err := vs.GetMetadata(ctx)
 	if err != nil {
 		t.Fatalf("GetMetadata with no options failed: %v", err)
@@ -41,6 +45,7 @@ func TestVectorStoreFunctionalOptions(t *testing.T) {
 	}
 
 	// Test GetMetadata with options
+	// 测试带选项获取元数据。
 	metadata, err = vs.GetMetadata(ctx,
 		vectorstore.WithGetMetadataLimit(10),
 		vectorstore.WithGetMetadataOffset(0),
@@ -53,24 +58,28 @@ func TestVectorStoreFunctionalOptions(t *testing.T) {
 	}
 
 	// Test DeleteByFilter with no options (should fail as no conditions specified)
+	// 测试不传选项按条件删除，未指定条件应失败。
 	err = vs.DeleteByFilter(ctx)
 	if err == nil {
 		t.Fatal("Expected DeleteByFilter with no options to fail")
 	}
 
 	// Test DeleteByFilter with delete all option
+	// 测试使用全部删除选项。
 	err = vs.DeleteByFilter(ctx, vectorstore.WithDeleteAll(true))
 	if err != nil {
 		t.Fatalf("DeleteByFilter with delete all failed: %v", err)
 	}
 
 	// Test DeleteByFilter with filter option
+	// 测试使用过滤器删除。
 	err = vs.DeleteByFilter(ctx, vectorstore.WithDeleteFilter(map[string]any{"test": "value"}))
 	if err != nil {
 		t.Fatalf("DeleteByFilter with filter failed: %v", err)
 	}
 
 	// Test DeleteByFilter with document IDs option
+	// 测试指定文档标识删除。
 	err = vs.DeleteByFilter(ctx, vectorstore.WithDeleteDocumentIDs([]string{"doc1", "doc2"}))
 	if err != nil {
 		t.Fatalf("DeleteByFilter with document IDs failed: %v", err)
@@ -79,6 +88,7 @@ func TestVectorStoreFunctionalOptions(t *testing.T) {
 
 func TestVectorStoreOptionsParsing(t *testing.T) {
 	// Test DeleteOptions parsing
+	// 测试解析删除选项。
 	config := vectorstore.ApplyDeleteOptions(
 		vectorstore.WithDeleteAll(true),
 		vectorstore.WithDeleteFilter(map[string]any{"key": "value"}),
@@ -96,6 +106,7 @@ func TestVectorStoreOptionsParsing(t *testing.T) {
 	}
 
 	// Test CountOptions parsing
+	// 测试解析计数选项。
 	countConfig := vectorstore.ApplyCountOptions(
 		vectorstore.WithCountFilter(map[string]any{"test": "data"}),
 	)
@@ -105,6 +116,7 @@ func TestVectorStoreOptionsParsing(t *testing.T) {
 	}
 
 	// Test GetMetadataOptions parsing
+	// 测试解析元数据读取选项。
 	metaConfig, err := vectorstore.ApplyGetMetadataOptions(
 		vectorstore.WithGetMetadataIDs([]string{"id1", "id2"}),
 		vectorstore.WithGetMetadataFilter(map[string]any{"meta": "test"}),

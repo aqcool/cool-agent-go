@@ -38,9 +38,10 @@ func TestConvertToIntIgnoresNilValues(t *testing.T) {
 }
 
 // mockSource is a simple mock source for testing.
+// 测试用的简易模拟知识源。
 type mockSource struct {
-	name     string
-	docCount int
+	name     string `desc:"名称"`
+	docCount int    `desc:"文档数量"`
 }
 
 func (m *mockSource) Name() string {
@@ -59,8 +60,12 @@ func (m *mockSource) ReadDocuments(ctx context.Context) ([]*document.Document, e
 			Name:    fmt.Sprintf("Document %d", i),
 			Content: fmt.Sprintf("Content for document %d", i),
 			Metadata: map[string]any{
-				"category":            fmt.Sprintf("cat-%d", i%3), // Categories: cat-0, cat-1, cat-2
-				"level":               i%2 + 1,                    // Levels: 1, 2
+				// Categories: cat-0, cat-1, cat-2
+				// 类别为 cat-0、cat-1 和 cat-2。
+				"category": fmt.Sprintf("cat-%d", i%3),
+				// Levels: 1, 2
+				// 级别为 1 和 2。
+				"level":               i%2 + 1,
 				source.MetaSourceName: "test",
 				source.MetaURI:        "test-uri",
 				source.MetaChunkIndex: i,
@@ -84,9 +89,9 @@ func (m *mockSource) GetMetadata() map[string]any {
 }
 
 type stableSyncSource struct {
-	name     string
-	docs     []*document.Document
-	metadata map[string]any
+	name     string               `desc:"名称"`
+	docs     []*document.Document `desc:"文档列表"`
+	metadata map[string]any       `desc:"元数据"`
 }
 
 func (s *stableSyncSource) Name() string {
@@ -128,16 +133,21 @@ func newStableSyncTestDocument(uri string, chunkIndex int, content string) *docu
 }
 
 // TestBuiltinKnowledge_LoadOptions is redundant with TestLoadOptions, removed
+// 已删除与 TestLoadOptions 重复的导入选项测试。
 
 func TestBuiltinKnowledge_LoadNoSources(t *testing.T) {
 	// Create a knowledge instance with no sources.
+	// 创建未配置知识源的实例。
 	kb := New()
 	kb.vectorStore = &stubVectorStore{}
-	kb.embedder = stubEmbedder{} // Add embedder to ensure consistency
+	// Add embedder to ensure consistency
+	// 添加嵌入器以保证配置一致。
+	kb.embedder = stubEmbedder{}
 
 	ctx := context.Background()
 
 	// Should not fail when there are no sources.
+	// 没有知识源时不应报错。
 	err := kb.Load(ctx)
 	if err != nil {
 		t.Errorf("Load with no sources failed: %v", err)
@@ -196,6 +206,7 @@ func TestCalcETA(t *testing.T) {
 	start := time.Now().Add(-5 * time.Second)
 	eta := calcETA(start, 5, 10)
 	// ETA should be roughly 5s because processed 50% in 5s.
+	// 5 秒处理了一半，预计还需约 5 秒。
 	if eta < 4*time.Second || eta > 6*time.Second {
 		t.Fatalf("unexpected ETA: %v", eta)
 	}
@@ -207,10 +218,12 @@ func TestStatsLog(t *testing.T) {
 	ss.Add(5, buckets)
 
 	// Ensure Log does not panic.
+	// 确认记录日志不会引发恐慌。
 	ss.Log(buckets)
 }
 
 // stubEmbedder returns a fixed embedding.
+// 返回固定嵌入向量的测试替身。
 
 type stubEmbedder struct{}
 
@@ -223,9 +236,10 @@ func (stubEmbedder) GetEmbeddingWithUsage(ctx context.Context, text string) ([]f
 func (stubEmbedder) GetDimensions() int { return 3 }
 
 // stubVectorStore stores whether Add was invoked.
+// 记录是否调用过 Add 的模拟向量存储。
 
 type stubVectorStore struct {
-	added atomic.Bool
+	added atomic.Bool `desc:"已添加的记录"`
 }
 
 func (s *stubVectorStore) Add(ctx context.Context, doc *document.Document, emb []float64) error {
@@ -259,12 +273,15 @@ func (*stubVectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.
 func (*stubVectorStore) Close() error { return nil }
 
 // TestConversationMessageTypes verifies that knowledge and retriever use the same type.
+// 验证知识库与检索器使用同一会话消息类型。
 func TestConversationMessageTypes(t *testing.T) {
 	// Create a knowledge ConversationMessage
+	// 创建知识库的会话消息。
 	kmsg := ConversationMessage{Role: "user", Content: "hi", Timestamp: 1}
 
 	// Should be directly assignable to retriever.ConversationMessage
 	// This test ensures they're the same type (via type alias to internal/types)
+	// 应可直接赋给检索器的会话消息类型，验证两者是同一类型的别名。
 	var rmsg retriever.ConversationMessage = kmsg
 
 	if rmsg.Role != "user" || rmsg.Content != "hi" || rmsg.Timestamp != 1 {
@@ -294,10 +311,11 @@ func TestAddDocument_EmbedderStore(t *testing.T) {
 }
 
 // Test configuration options using table-driven tests
+// 用表驱动测试验证配置选项。
 func TestConfigurationOptions(t *testing.T) {
 	tests := []struct {
-		name    string
-		setupFn func() (*BuiltinKnowledge, func(*BuiltinKnowledge) bool)
+		name    string                                                   `desc:"测试用例名称"`
+		setupFn func() (*BuiltinKnowledge, func(*BuiltinKnowledge) bool) `desc:"测试初始化函数"`
 	}{
 		{
 			name: "WithVectorStore",
@@ -367,12 +385,13 @@ func TestConfigurationOptions(t *testing.T) {
 }
 
 // Test load options using table-driven tests
+// 用表驱动测试验证导入选项。
 func TestLoadOptions(t *testing.T) {
 	tests := []struct {
-		name        string
-		setupKB     func() *BuiltinKnowledge
-		loadOptions []LoadOption
-		expectError bool
+		name        string                   `desc:"测试用例名称"`
+		setupKB     func() *BuiltinKnowledge `desc:"初始化测试知识库"`
+		loadOptions []LoadOption             `desc:"导入选项"`
+		expectError bool                     `desc:"是否预期报错"`
 	}{
 		{
 			name: "WithShowStats_enabled",
@@ -478,14 +497,15 @@ func TestLoadOptions(t *testing.T) {
 }
 
 // Test Search functionality using table-driven tests
+// 用表驱动测试验证搜索功能。
 func TestBuiltinKnowledge_SearchTableDriven(t *testing.T) {
 	tests := []struct {
-		name           string
-		setupKB        func() *BuiltinKnowledge
-		request        *SearchRequest
-		expectError    bool
-		expectedErrMsg string
-		validateResult func(*SearchResult) bool
+		name           string                   `desc:"测试用例名称"`
+		setupKB        func() *BuiltinKnowledge `desc:"初始化测试知识库"`
+		request        *SearchRequest           `desc:"请求参数"`
+		expectError    bool                     `desc:"是否预期报错"`
+		expectedErrMsg string                   `desc:"预期错误消息"`
+		validateResult func(*SearchResult) bool `desc:"结果校验函数"`
 	}{
 		{
 			name: "no_retriever_configured",
@@ -679,9 +699,9 @@ func TestBuiltinKnowledge_Search_WithQueryKeepsExplicitSearchMode(t *testing.T) 
 
 func TestHasSearchFilter(t *testing.T) {
 	tests := []struct {
-		name   string
-		filter *SearchFilter
-		want   bool
+		name   string        `desc:"测试用例名称"`
+		filter *SearchFilter `desc:"过滤条件"`
+		want   bool          `desc:"预期结果"`
 	}{
 		{
 			name:   "nil filter",
@@ -730,12 +750,13 @@ func TestHasSearchFilter(t *testing.T) {
 }
 
 // Test Close functionality using table-driven tests
+// 用表驱动测试验证关闭功能。
 func TestBuiltinKnowledge_Close(t *testing.T) {
 	tests := []struct {
-		name           string
-		setupKB        func() *BuiltinKnowledge
-		expectError    bool
-		expectedErrMsg string
+		name           string                   `desc:"测试用例名称"`
+		setupKB        func() *BuiltinKnowledge `desc:"初始化测试知识库"`
+		expectError    bool                     `desc:"是否预期报错"`
+		expectedErrMsg string                   `desc:"预期错误消息"`
 	}{
 		{
 			name: "no_components",
@@ -790,6 +811,7 @@ func TestBuiltinKnowledge_Close(t *testing.T) {
 }
 
 // Test sequential loading
+// 测试顺序导入。
 func TestBuiltinKnowledge_LoadSequential(t *testing.T) {
 	kb := New(WithSources([]source.Source{
 		&mockSource{name: "test-source", docCount: 2},
@@ -798,6 +820,7 @@ func TestBuiltinKnowledge_LoadSequential(t *testing.T) {
 	kb.embedder = stubEmbedder{}
 
 	// Force sequential loading by setting concurrency to 1
+	// 将并发度设为 1 强制顺序导入。
 	err := kb.Load(context.Background(),
 		WithSourceConcurrency(1),
 		WithDocConcurrency(1),
@@ -810,14 +833,17 @@ func TestBuiltinKnowledge_LoadSequential(t *testing.T) {
 }
 
 // Test convertQueryFilter
+// 测试查询过滤条件转换。
 func TestConvertQueryFilter(t *testing.T) {
 	// Test nil filter
+	// 测试空指针过滤器。
 	result := convertQueryFilter(nil)
 	if result != nil {
 		t.Errorf("Expected nil result for nil input, got: %v", result)
 	}
 
 	// Test filter with data
+	// 测试带数据的过滤器。
 	filter := &SearchFilter{
 		DocumentIDs: []string{"doc1", "doc2"},
 		Metadata: map[string]any{
@@ -839,14 +865,15 @@ func TestConvertQueryFilter(t *testing.T) {
 }
 
 // Test addDocument using table-driven tests
+// 用表驱动测试验证添加文档。
 func TestAddDocument(t *testing.T) {
 	doc := &document.Document{ID: "id", Content: "text"}
 
 	tests := []struct {
-		name           string
-		setupKB        func() *BuiltinKnowledge
-		expectError    bool
-		expectedErrMsg string
+		name           string                   `desc:"测试用例名称"`
+		setupKB        func() *BuiltinKnowledge `desc:"初始化测试知识库"`
+		expectError    bool                     `desc:"是否预期报错"`
+		expectedErrMsg string                   `desc:"预期错误消息"`
 	}{
 		{
 			name: "embedder_error",
@@ -923,6 +950,7 @@ func TestAddDocument(t *testing.T) {
 }
 
 // TestAddDocument_EmptyEmbedding tests adding document with empty embedding (for remote embedding)
+// 测试远端生成向量时添加空嵌入的文档。
 func TestAddDocument_EmptyEmbedding(t *testing.T) {
 	doc := &document.Document{
 		ID:      "test-doc",
@@ -930,10 +958,13 @@ func TestAddDocument_EmptyEmbedding(t *testing.T) {
 	}
 
 	// Create a vector store that tracks the embedding it receives
+	// 创建能记录收到的向量的存储。
 	vs := &trackingVectorStore{}
 
 	kb := &BuiltinKnowledge{
-		embedder:    nil, // No embedder - should pass empty embedding
+		// No embedder - should pass empty embedding
+		// 未设置嵌入器时应传空向量。
+		embedder:    nil,
 		vectorStore: vs,
 	}
 
@@ -943,14 +974,16 @@ func TestAddDocument_EmptyEmbedding(t *testing.T) {
 	}
 
 	// Verify that empty embedding was passed
+	// 确认传入了空向量。
 	if len(vs.lastEmbedding) != 0 {
 		t.Errorf("Expected empty embedding, got length %d", len(vs.lastEmbedding))
 	}
 }
 
 // trackingVectorStore is a mock vector store that tracks the last embedding it received
+// 记录最近收到的向量的模拟存储。
 type trackingVectorStore struct {
-	lastEmbedding []float64
+	lastEmbedding []float64 `desc:"最近生成的向量"`
 }
 
 func (t *trackingVectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
@@ -995,13 +1028,15 @@ func (t *trackingVectorStore) Close() error {
 }
 
 // containsString helper removed - use strings.Contains directly
+// 已移除辅助函数，直接使用 strings.Contains。
 
 // Mock implementations for testing
+// 供测试使用的模拟实现。
 
 type mockQueryEnhancer struct {
-	result      *query.Enhanced
-	err         error
-	lastRequest *query.Request
+	result      *query.Enhanced `desc:"处理结果"`
+	err         error           `desc:"错误"`
+	lastRequest *query.Request  `desc:"最近一次请求"`
 }
 
 func (m *mockQueryEnhancer) EnhanceQuery(ctx context.Context, req *query.Request) (*query.Enhanced, error) {
@@ -1016,10 +1051,10 @@ func (m *mockReranker) Rerank(ctx context.Context, query *reranker.Query, result
 }
 
 type mockRetriever struct {
-	result   *retriever.Result
-	err      error
-	closeErr error
-	lastReq  *retriever.Query
+	result   *retriever.Result `desc:"处理结果"`
+	err      error             `desc:"错误"`
+	closeErr error             `desc:"关闭时返回的错误"`
+	lastReq  *retriever.Query  `desc:"最近一次请求"`
 }
 
 func (m *mockRetriever) Retrieve(ctx context.Context, req *retriever.Query) (*retriever.Result, error) {
@@ -1090,13 +1125,15 @@ func (e *errorVectorStore) Close() error {
 }
 
 // syncMockVectorStore is a mock vector store with support for incremental sync testing
+// 用于增量同步测试的模拟向量存储。
 type syncMockVectorStore struct {
-	documents    map[string]vectorstore.DocumentMetadata
-	deleteCalls  int
-	addCalls     int
-	getMetaCalls int
+	documents    map[string]vectorstore.DocumentMetadata `desc:"文档列表"`
+	deleteCalls  int                                     `desc:"删除调用记录"`
+	addCalls     int                                     `desc:"添加调用记录"`
+	getMetaCalls int                                     `desc:"读取元数据的调用记录"`
 	// protect concurrent access to documents and counters
-	mu sync.RWMutex
+	// 保护对文档和计数器的并发访问。
+	mu sync.RWMutex `desc:"保护共享状态的锁"`
 }
 
 func newSyncMockVectorStore() *syncMockVectorStore {
@@ -1219,11 +1256,12 @@ func (s *syncMockVectorStore) Close() error {
 }
 
 // TestAddSource tests the AddSource functionality
+// 测试添加知识源。
 func TestBuiltinKnowledge_AddSource(t *testing.T) {
 	tests := []struct {
-		name        string
-		enableSync  bool
-		expectError bool
+		name        string `desc:"测试用例名称"`
+		enableSync  bool   `desc:"是否启用同步"`
+		expectError bool   `desc:"是否预期报错"`
 	}{
 		{
 			name:        "with_sync_enabled",
@@ -1251,6 +1289,7 @@ func TestBuiltinKnowledge_AddSource(t *testing.T) {
 			kb.embedder = stubEmbedder{}
 
 			// Add first source
+			// 添加第一个源。
 			src1 := &mockSource{name: "test-source", docCount: 2}
 			err := kb.AddSource(context.Background(), src1)
 			if err != nil {
@@ -1259,6 +1298,7 @@ func TestBuiltinKnowledge_AddSource(t *testing.T) {
 
 			if tt.name == "duplicate_source" {
 				// Try to add duplicate source
+				// 尝试重复添加同一源。
 				src2 := &mockSource{name: "test-source", docCount: 3}
 				err = kb.AddSource(context.Background(), src2)
 				if tt.expectError && err == nil {
@@ -1270,6 +1310,7 @@ func TestBuiltinKnowledge_AddSource(t *testing.T) {
 			}
 
 			// Verify source was added to internal list
+			// 确认知识源已加入内部列表。
 			if len(kb.sources) != 1 {
 				t.Errorf("Expected 1 source, got %d", len(kb.sources))
 			}
@@ -1281,11 +1322,12 @@ func TestBuiltinKnowledge_AddSource(t *testing.T) {
 }
 
 // TestRemoveSource tests the RemoveSource functionality
+// 测试移除知识源。
 func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 	tests := []struct {
-		name        string
-		enableSync  bool
-		expectError bool
+		name        string `desc:"测试用例名称"`
+		enableSync  bool   `desc:"是否启用同步"`
+		expectError bool   `desc:"是否预期报错"`
 	}{
 		{
 			name:        "with_sync_enabled",
@@ -1319,6 +1361,7 @@ func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 			kb.embedder = stubEmbedder{}
 
 			// Add a source first
+			// 先添加一个知识源。
 			src := &mockSource{name: "test-source", docCount: 2}
 			err := kb.AddSource(context.Background(), src)
 			if err != nil {
@@ -1327,6 +1370,7 @@ func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 
 			if strings.Contains(tt.name, "nonexistent_source") {
 				// Try to remove non-existent source
+				// 尝试移除不存在的源。
 				err = kb.RemoveSource(context.Background(), "nonexistent")
 				if tt.expectError && err == nil {
 					t.Error("Expected error when removing non-existent source, but got none")
@@ -1336,6 +1380,7 @@ func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 				}
 			} else {
 				// Remove the source
+				// 移除该知识源。
 				err = kb.RemoveSource(context.Background(), "test-source")
 				if tt.expectError && err != nil {
 					t.Errorf("Unexpected error: %v", err)
@@ -1345,11 +1390,13 @@ func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 				}
 
 				// Verify source was removed from internal list
+				// 确认已从内部列表移除该源。
 				if len(kb.sources) != 0 {
 					t.Errorf("Expected 0 sources, got %d", len(kb.sources))
 				}
 
 				// Verify vector store deletion was called
+				// 确认调用过向量存储的删除方法。
 				if store.deleteCalls == 0 {
 					t.Error("Expected vector store deletion to be called")
 				}
@@ -1359,11 +1406,12 @@ func TestBuiltinKnowledge_RemoveSource(t *testing.T) {
 }
 
 // TestReloadSource tests the ReloadSource functionality
+// 测试重新导入知识源。
 func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 	tests := []struct {
-		name        string
-		enableSync  bool
-		expectError bool
+		name        string `desc:"测试用例名称"`
+		enableSync  bool   `desc:"是否启用同步"`
+		expectError bool   `desc:"是否预期报错"`
 	}{
 		{
 			name:        "with_sync_enabled",
@@ -1397,6 +1445,7 @@ func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 			kb.embedder = stubEmbedder{}
 
 			// Add a source first
+			// 先添加一个知识源。
 			src := &mockSource{name: "test-source", docCount: 2}
 			err := kb.AddSource(context.Background(), src)
 			if err != nil {
@@ -1405,6 +1454,7 @@ func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 
 			if strings.Contains(tt.name, "nonexistent_source") {
 				// Try to reload non-existent source
+				// 尝试重新导入不存在的源。
 				err = kb.ReloadSource(context.Background(), &mockSource{name: "nonexistent", docCount: 1})
 				if tt.expectError && err == nil {
 					t.Error("Expected error when reloading non-existent source, but got none")
@@ -1414,6 +1464,7 @@ func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 				}
 			} else {
 				// Reload the source with different document count
+				// 改变文档数量后重新导入该源。
 				newSrc := &mockSource{name: "test-source", docCount: 3}
 				err = kb.ReloadSource(context.Background(), newSrc)
 				if tt.expectError && err != nil {
@@ -1424,6 +1475,7 @@ func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 				}
 
 				// Verify source is still in the list
+				// 确认源仍在列表中。
 				if len(kb.sources) != 1 {
 					t.Errorf("Expected 1 source, got %d", len(kb.sources))
 				}
@@ -1433,6 +1485,7 @@ func TestBuiltinKnowledge_ReloadSource(t *testing.T) {
 }
 
 // TestIncrementalSyncFunctions tests the incremental sync helper functions
+// 测试增量同步辅助函数。
 func TestIncrementalSyncFunctions(t *testing.T) {
 	kb := New(WithEnableSourceSync(true))
 	store := newSyncMockVectorStore()
@@ -1442,18 +1495,21 @@ func TestIncrementalSyncFunctions(t *testing.T) {
 	ctx := context.Background()
 
 	// Test refreshSourceDocInfo
+	// 测试刷新单个源的文档信息。
 	err := kb.refreshSourceDocInfo(ctx, "test-source")
 	if err != nil {
 		t.Fatalf("refreshSourceDocInfo failed: %v", err)
 	}
 
 	// Test refreshAllDocInfo
+	// 测试刷新全部文档信息。
 	err = kb.refreshAllDocInfo(ctx)
 	if err != nil {
 		t.Fatalf("refreshAllDocInfo failed: %v", err)
 	}
 
 	// Test convertMetaToDocumentInfo
+	// 测试元数据到文档信息的转换。
 	meta := &vectorstore.DocumentMetadata{
 		Metadata: map[string]any{
 			source.MetaURI:        "test://uri",
@@ -1473,6 +1529,7 @@ func TestIncrementalSyncFunctions(t *testing.T) {
 	}
 
 	// Test rebuildDocumentInfo
+	// 测试重建文档信息。
 	kb.cacheMetaInfo = map[string]BuiltinDocumentInfo{
 		"doc-1": docInfo,
 	}
@@ -1486,12 +1543,14 @@ func TestIncrementalSyncFunctions(t *testing.T) {
 	}
 
 	// Test generateDocumentID
+	// 测试生成文档标识。
 	docID := generateDocumentID("test-source", "test://uri", "content", 0, map[string]any{"key": "value"})
 	if docID == "" {
 		t.Error("generateDocumentID returned empty string")
 	}
 
 	// Test shouldProcessDocument
+	// 测试判断是否应处理文档。
 	doc := &document.Document{
 		ID:      docID,
 		Content: "content",
@@ -1510,12 +1569,14 @@ func TestIncrementalSyncFunctions(t *testing.T) {
 	}
 
 	// Test cleanupOrphanDocuments
+	// 测试清理失去来源的文档。
 	err = kb.cleanupOrphanDocuments(ctx)
 	if err != nil {
 		t.Fatalf("cleanupOrphanDocuments failed: %v", err)
 	}
 
 	// Test clearVectorStoreMetadata
+	// 测试清空向量存储元数据缓存。
 	kb.clearVectorStoreMetadata()
 	if len(kb.cacheMetaInfo) != 0 {
 		t.Error("Expected cacheMetaInfo to be cleared")
@@ -1523,12 +1584,13 @@ func TestIncrementalSyncFunctions(t *testing.T) {
 }
 
 // TestConvertMetaToDocumentInfo_EdgeCases tests convertMetaToDocumentInfo with various edge cases
+// 测试元数据转换为文档信息时的多种边界情况。
 func TestConvertMetaToDocumentInfo_EdgeCases(t *testing.T) {
 	tests := []struct {
-		name     string
-		docID    string
-		meta     *vectorstore.DocumentMetadata
-		validate func(*testing.T, BuiltinDocumentInfo)
+		name     string                                `desc:"测试用例名称"`
+		docID    string                                `desc:"文档标识"`
+		meta     *vectorstore.DocumentMetadata         `desc:"元数据"`
+		validate func(*testing.T, BuiltinDocumentInfo) `desc:"校验函数"`
 	}{
 		{
 			name:  "missing_uri",
@@ -1639,6 +1701,7 @@ func TestConvertMetaToDocumentInfo_EdgeCases(t *testing.T) {
 }
 
 // TestLoad_WithRecreate tests Load with recreate option
+// 测试启用重建选项的导入操作。
 func TestLoad_WithRecreate(t *testing.T) {
 	kb := New(
 		WithSources([]source.Source{
@@ -1653,12 +1716,14 @@ func TestLoad_WithRecreate(t *testing.T) {
 	ctx := context.Background()
 
 	// Load first time with recreate
+	// 首次导入时启用重建。
 	err := kb.Load(ctx, WithRecreate(true))
 	if err != nil {
 		t.Fatalf("Load with recreate failed: %v", err)
 	}
 
 	// Verify documents were added
+	// 确认文档已添加。
 	count, err := store.Count(ctx)
 	if err != nil {
 		t.Fatalf("Count failed: %v", err)
@@ -1668,6 +1733,7 @@ func TestLoad_WithRecreate(t *testing.T) {
 	}
 
 	// Load again with recreate
+	// 再次启用重建并导入。
 	err = kb.Load(ctx, WithRecreate(true))
 	if err != nil {
 		t.Fatalf("Second load with recreate failed: %v", err)
@@ -1675,6 +1741,7 @@ func TestLoad_WithRecreate(t *testing.T) {
 }
 
 // TestLoad_WithSync tests Load with sync enabled
+// 测试启用同步时的导入行为。
 func TestLoad_WithSync(t *testing.T) {
 	kb := New(
 		WithSources([]source.Source{
@@ -1689,12 +1756,14 @@ func TestLoad_WithSync(t *testing.T) {
 	ctx := context.Background()
 
 	// Load first time
+	// 首次导入。
 	err := kb.Load(ctx)
 	if err != nil {
 		t.Fatalf("Load failed: %v", err)
 	}
 
 	// Verify documents were added
+	// 确认文档已添加。
 	count, err := store.Count(ctx)
 	if err != nil {
 		t.Fatalf("Count failed: %v", err)
@@ -1704,6 +1773,7 @@ func TestLoad_WithSync(t *testing.T) {
 	}
 
 	// Load again (should handle incremental sync)
+	// 再次导入，应执行增量同步。
 	err = kb.Load(ctx)
 	if err != nil {
 		t.Fatalf("Second load failed: %v", err)
@@ -1769,14 +1839,15 @@ func TestLoad_WithSync_CleansDeletedDocumentsAcrossLoads(t *testing.T) {
 }
 
 // TestResetDocumentID tests resetDocumentID edge cases
+// 测试重设文档标识的边界情况。
 func TestResetDocumentID(t *testing.T) {
 	src := &mockSource{name: "test-source", docCount: 1}
 
 	tests := []struct {
-		name        string
-		doc         *document.Document
-		expectError bool
-		errContains string
+		name        string             `desc:"测试用例名称"`
+		doc         *document.Document `desc:"文档"`
+		expectError bool               `desc:"是否预期报错"`
+		errContains string             `desc:"错误消息应包含的文本"`
 	}{
 		{
 			name: "nil_metadata",
@@ -1818,8 +1889,10 @@ func TestResetDocumentID(t *testing.T) {
 				ID:      "doc-4",
 				Content: "test",
 				Metadata: map[string]any{
-					source.MetaURI:        "test://uri",
-					source.MetaChunkIndex: []int{1, 2, 3}, // invalid type
+					source.MetaURI: "test://uri",
+					// invalid type
+					// 无效类型。
+					source.MetaChunkIndex: []int{1, 2, 3},
 				},
 			},
 			expectError: true,
@@ -1857,10 +1930,12 @@ func TestResetDocumentID(t *testing.T) {
 					t.Errorf("Unexpected error: %v", err)
 				}
 				// Verify document ID was set
+				// 确认已设置文档标识。
 				if tt.doc.ID == "" {
 					t.Error("Expected document ID to be set")
 				}
 				// Verify source name was set
+				// 确认已设置源名称。
 				if tt.doc.Metadata[source.MetaSourceName] != src.Name() {
 					t.Errorf("Expected source name '%s', got '%v'", src.Name(), tt.doc.Metadata[source.MetaSourceName])
 				}
@@ -1870,14 +1945,15 @@ func TestResetDocumentID(t *testing.T) {
 }
 
 // TestShouldProcessDocument tests shouldProcessDocument edge cases
+// 测试判断文档是否需要处理时的边界情况。
 func TestShouldProcessDocument(t *testing.T) {
 	tests := []struct {
-		name          string
-		setupKB       func() *BuiltinKnowledge
-		doc           *document.Document
-		expectError   bool
-		expectProcess bool
-		errContains   string
+		name          string                   `desc:"测试用例名称"`
+		setupKB       func() *BuiltinKnowledge `desc:"初始化测试知识库"`
+		doc           *document.Document       `desc:"文档"`
+		expectError   bool                     `desc:"是否预期报错"`
+		expectProcess bool                     `desc:"是否应处理此项"`
+		errContains   string                   `desc:"错误消息应包含的文本"`
 	}{
 		{
 			name: "missing_uri",
@@ -2050,10 +2126,11 @@ func TestShouldProcessDocument(t *testing.T) {
 }
 
 // TestSerializeMetadata tests serializeMetadata with various types
+// 测试多种类型的元数据序列化。
 func TestSerializeMetadata(t *testing.T) {
 	tests := []struct {
-		name  string
-		input any
+		name  string `desc:"测试用例名称"`
+		input any    `desc:"输入数据"`
 	}{
 		{name: "simple_map", input: map[string]any{"key": "value"}},
 		{name: "nested_map", input: map[string]any{"outer": map[string]any{"inner": "value"}}},
@@ -2065,6 +2142,7 @@ func TestSerializeMetadata(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Just verify it doesn't panic
+			// 只检查是否发生 panic。
 			result := serializeMetadata(tt.input)
 			if tt.input != nil && result == "" {
 				t.Error("Expected non-empty result for non-nil input")
@@ -2074,11 +2152,13 @@ func TestSerializeMetadata(t *testing.T) {
 }
 
 // TestRebuildDocumentInfo_NilCache tests rebuildDocumentInfo with nil cache
+// 测试缓存为 nil 时重建文档信息。
 func TestRebuildDocumentInfo_NilCache(t *testing.T) {
 	kb := New()
 	kb.cacheMetaInfo = nil
 
 	// Should not panic
+	// 不应触发 panic。
 	kb.rebuildDocumentInfo()
 
 	if kb.cacheURIInfo != nil || kb.cacheSourceInfo != nil {
@@ -2087,9 +2167,10 @@ func TestRebuildDocumentInfo_NilCache(t *testing.T) {
 }
 
 // mockVectorStoreWithMetadata is an enhanced mock that supports GetMetadata
+// 支持读取元数据的增强版模拟向量存储。
 type mockVectorStoreWithMetadata struct {
-	stubVectorStore
-	metadata map[string]vectorstore.DocumentMetadata
+	stubVectorStore `desc:"模拟向量存储"`
+	metadata        map[string]vectorstore.DocumentMetadata `desc:"元数据"`
 }
 
 func (m *mockVectorStoreWithMetadata) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadataOption) (map[string]vectorstore.DocumentMetadata, error) {
@@ -2098,6 +2179,7 @@ func (m *mockVectorStoreWithMetadata) GetMetadata(ctx context.Context, opts ...v
 	}
 
 	// Apply filters if any
+	// 有过滤条件时应用这些条件。
 	config := &vectorstore.GetMetadataConfig{}
 	for _, opt := range opts {
 		opt(config)
@@ -2106,6 +2188,7 @@ func (m *mockVectorStoreWithMetadata) GetMetadata(ctx context.Context, opts ...v
 	result := make(map[string]vectorstore.DocumentMetadata)
 	for id, meta := range m.metadata {
 		// Apply document ID filter
+		// 按文档标识过滤。
 		if len(config.IDs) > 0 {
 			found := false
 			for _, docID := range config.IDs {
@@ -2120,6 +2203,7 @@ func (m *mockVectorStoreWithMetadata) GetMetadata(ctx context.Context, opts ...v
 		}
 
 		// Apply metadata filters
+		// 按元数据过滤。
 		if len(config.Filter) > 0 {
 			match := true
 			for key, value := range config.Filter {
@@ -2140,14 +2224,15 @@ func (m *mockVectorStoreWithMetadata) GetMetadata(ctx context.Context, opts ...v
 }
 
 // Test ShowDocumentInfo functionality using table-driven tests
+// 用表驱动测试验证文档信息查询。
 func TestBuiltinKnowledge_ShowDocumentInfo(t *testing.T) {
 	tests := []struct {
-		name           string
-		setupKB        func() *BuiltinKnowledge
-		options        []ShowDocumentInfoOption
-		expectError    bool
-		expectedErrMsg string
-		validateResult func([]BuiltinDocumentInfo) bool
+		name           string                           `desc:"测试用例名称"`
+		setupKB        func() *BuiltinKnowledge         `desc:"初始化测试知识库"`
+		options        []ShowDocumentInfoOption         `desc:"配置选项"`
+		expectError    bool                             `desc:"是否预期报错"`
+		expectedErrMsg string                           `desc:"预期错误消息"`
+		validateResult func([]BuiltinDocumentInfo) bool `desc:"结果校验函数"`
 	}{
 		{
 			name: "successful_show_all_documents",
@@ -2384,6 +2469,7 @@ func TestBuiltinKnowledge_ShowDocumentInfo(t *testing.T) {
 
 // TestWithLoadProgressCallback_Sequential verifies that the progress callback
 // is invoked during sequential loading and receives correct event fields.
+// 验证顺序导入期间调用进度回调，并检查传入的事件字段。
 func TestWithLoadProgressCallback_Sequential(t *testing.T) {
 	const docCount = 5
 	const step = 2
@@ -2418,11 +2504,13 @@ func TestWithLoadProgressCallback_Sequential(t *testing.T) {
 	}
 
 	// The final event should be a Done event.
+	// 最后一个事件应为完成事件。
 	if !events[len(events)-1].Done {
 		t.Error("expected last event to have Done=true")
 	}
 
 	// Filter out Done events for source-level assertions.
+	// 排除完成事件，再检查各源的进度。
 	var progressEvents []LoadProgressEvent
 	for _, ev := range events {
 		if !ev.Done && ev.Err == nil {
@@ -2434,6 +2522,7 @@ func TestWithLoadProgressCallback_Sequential(t *testing.T) {
 	}
 
 	// Last progress event must report Processed == Total (final boundary).
+	// 最后一次进度通知应报告该源已处理全部文档。
 	last := progressEvents[len(progressEvents)-1]
 	if last.SourceProcessed != docCount || last.SourceTotal != docCount {
 		t.Errorf("last event: want Processed=Total=%d, got Processed=%d Total=%d",
@@ -2444,12 +2533,14 @@ func TestWithLoadProgressCallback_Sequential(t *testing.T) {
 	}
 
 	// Every progress event must have Processed in range [1, Total].
+	// 每个进度事件的已处理数应介于 1 和文档总数之间。
 	for _, ev := range progressEvents {
 		if ev.SourceProcessed < 1 || ev.SourceProcessed > ev.SourceTotal {
 			t.Errorf("event out of range: Processed=%d Total=%d", ev.SourceProcessed, ev.SourceTotal)
 		}
 		// Sequential path always populates Elapsed (>= 0; usually > 0 except for
 		// nearly-instant test stubs, so just check it's non-negative).
+		// 顺序导入始终填写耗时；测试替身可能瞬间返回，因此只检查耗时非负。
 		if ev.SourceElapsed < 0 {
 			t.Errorf("Elapsed should be non-negative, got %s", ev.SourceElapsed)
 		}
@@ -2458,11 +2549,14 @@ func TestWithLoadProgressCallback_Sequential(t *testing.T) {
 
 // TestWithLoadProgressCallback_Concurrent verifies that the callback is invoked
 // during concurrent loading across multiple sources.
+// 验证并发导入多个源时会触发回调。
 func TestWithLoadProgressCallback_Concurrent(t *testing.T) {
 	const docCount = 4
 
 	var mu sync.Mutex
-	seenSources := make(map[string]int) // sourceName -> max Processed seen
+	// sourceName -> max Processed seen
+	// 按源名称记录已观察到的最大处理数。
+	seenSources := make(map[string]int)
 
 	kb := New(WithSources([]source.Source{
 		&mockSource{name: "src-a", docCount: docCount},
@@ -2499,6 +2593,7 @@ func TestWithLoadProgressCallback_Concurrent(t *testing.T) {
 }
 
 // TestWithLoadProgressCallback_NilCallback verifies that nil callback does not panic.
+// 验证空回调不会触发 panic。
 func TestWithLoadProgressCallback_NilCallback(t *testing.T) {
 	kb := New(WithSources([]source.Source{&mockSource{name: "src1", docCount: 3}}))
 	kb.vectorStore = &stubVectorStore{}
@@ -2517,6 +2612,7 @@ func TestWithLoadProgressCallback_NilCallback(t *testing.T) {
 
 // TestWithLoadProgressCallback_CoexistsWithShowProgress verifies that callback
 // and log-based progress can be used together without conflict.
+// 验证回调与进度日志可以同时使用。
 func TestWithLoadProgressCallback_CoexistsWithShowProgress(t *testing.T) {
 	var callbackInvoked bool
 
@@ -2544,6 +2640,7 @@ func TestWithLoadProgressCallback_CoexistsWithShowProgress(t *testing.T) {
 
 // TestWithLoadProgressCallback_NilCallback_Concurrent verifies that nil callback
 // does not panic when loading concurrently.
+// 验证并发导入时空回调不会触发 panic。
 func TestWithLoadProgressCallback_NilCallback_Concurrent(t *testing.T) {
 	kb := New(WithSources([]source.Source{
 		&mockSource{name: "src-a", docCount: 3},
@@ -2565,6 +2662,7 @@ func TestWithLoadProgressCallback_NilCallback_Concurrent(t *testing.T) {
 
 // TestWithLoadProgressCallback_ConcurrentElapsedAndETA verifies that concurrent
 // progress events carry non-zero SourceElapsed and reasonable SourceETA values.
+// 验证并发进度事件包含非零的源耗时和合理的剩余时间估计。
 func TestWithLoadProgressCallback_ConcurrentElapsedAndETA(t *testing.T) {
 	const docCount = 5
 
@@ -2609,6 +2707,7 @@ func TestWithLoadProgressCallback_ConcurrentElapsedAndETA(t *testing.T) {
 	}
 
 	// Concurrent events may arrive in any order; find the maximum.
+	// 并发事件顺序不定，因此取最大值。
 	var maxProcessed int
 	for _, ev := range progressEvents {
 		if ev.SourceProcessed > maxProcessed {
@@ -2621,10 +2720,11 @@ func TestWithLoadProgressCallback_ConcurrentElapsedAndETA(t *testing.T) {
 }
 
 // failAfterNVectorStore fails the Add call after n successful invocations.
+// 前 n 次添加成功，此后模拟添加失败。
 type failAfterNVectorStore struct {
-	stubVectorStore
-	n     int
-	count atomic.Int64
+	stubVectorStore `desc:"模拟向量存储"`
+	n               int          `desc:"数量参数"`
+	count           atomic.Int64 `desc:"计数"`
 }
 
 func (f *failAfterNVectorStore) Add(ctx context.Context, doc *document.Document, emb []float64) error {
@@ -2636,6 +2736,7 @@ func (f *failAfterNVectorStore) Add(ctx context.Context, doc *document.Document,
 
 // TestWithLoadProgressCallback_ConcurrentErrorHasSourceProcessed verifies that
 // the error event in concurrent loading populates SourceProcessed.
+// 验证并发导入失败的事件包含该源已处理的数量。
 func TestWithLoadProgressCallback_ConcurrentErrorHasSourceProcessed(t *testing.T) {
 	const docCount = 5
 	const failAfter = 2
@@ -2680,6 +2781,7 @@ func TestWithLoadProgressCallback_ConcurrentErrorHasSourceProcessed(t *testing.T
 
 // TestWithLoadProgressCallback_SequentialErrorHasElapsed verifies that the error
 // event in sequential loading populates SourceElapsed.
+// 验证顺序导入失败的事件包含该源已经耗费的时间。
 func TestWithLoadProgressCallback_SequentialErrorHasElapsed(t *testing.T) {
 	const docCount = 4
 	const failAfter = 2
@@ -2723,6 +2825,7 @@ func TestWithLoadProgressCallback_SequentialErrorHasElapsed(t *testing.T) {
 
 // TestWithLoadProgressCallback_DoneEventState verifies the Done event is the
 // final event with Done=true and Err=nil.
+// 确认最后一个事件是 Done 为真且 Err 为 nil 的完成事件。
 func TestWithLoadProgressCallback_DoneEventState(t *testing.T) {
 	const docCount = 3
 
@@ -2767,6 +2870,7 @@ func TestWithLoadProgressCallback_DoneEventState(t *testing.T) {
 	}
 
 	// Verify no event has Done=true AND Err!=nil.
+	// 确认不存在同时标记完成且带错误的事件。
 	for i, ev := range events {
 		if ev.Done && ev.Err != nil {
 			t.Errorf("event[%d]: Done=true with Err=%v, this combination should never occur", i, ev.Err)
@@ -2774,6 +2878,7 @@ func TestWithLoadProgressCallback_DoneEventState(t *testing.T) {
 	}
 
 	// Verify Done appears exactly once.
+	// 确认仅有一次完成通知。
 	doneCount := 0
 	for _, ev := range events {
 		if ev.Done {
@@ -2787,6 +2892,7 @@ func TestWithLoadProgressCallback_DoneEventState(t *testing.T) {
 
 // TestWithLoadProgressCallback_SequentialTotalField verifies that the Total
 // field (global processed count) is populated in sequential progress events.
+// 验证顺序导入进度事件包含全局累计处理数。
 func TestWithLoadProgressCallback_SequentialTotalField(t *testing.T) {
 	const docCount = 4
 
@@ -2825,6 +2931,7 @@ func TestWithLoadProgressCallback_SequentialTotalField(t *testing.T) {
 	}
 
 	// Total should be monotonically non-decreasing.
+	// 累计数量不应递减。
 	var prevTotal int
 	for _, ev := range events {
 		if ev.Total < prevTotal {
@@ -2834,6 +2941,7 @@ func TestWithLoadProgressCallback_SequentialTotalField(t *testing.T) {
 	}
 
 	// The last progress event should have Total == 2*docCount.
+	// 最后的进度事件应累计处理两个源的全部文档。
 	last := events[len(events)-1]
 	if last.Total != 2*docCount {
 		t.Errorf("last event: want Total=%d, got %d", 2*docCount, last.Total)
@@ -2843,14 +2951,15 @@ func TestWithLoadProgressCallback_SequentialTotalField(t *testing.T) {
 // recordingBatchEmbedder implements embedder.BatchEmbedder and records how
 // ingestion groups documents into requests. batchFunc, when set, replaces the
 // well-formed response so tests can inject malformed batches.
+// 实现批量嵌入并记录导入时请求的分组方式。可设置 batchFunc 代替正常响应，以注入格式错误的批次。
 type recordingBatchEmbedder struct {
-	mu          sync.Mutex
-	batchSizes  []int
-	batchTexts  [][]string
-	singleCalls int
+	mu          sync.Mutex `desc:"保护共享状态的锁"`
+	batchSizes  []int      `desc:"各批次大小"`
+	batchTexts  [][]string `desc:"各批次输入的文本"`
+	singleCalls int        `desc:"单条请求调用记录"`
 
-	dimensions int
-	batchFunc  func(texts []string) ([][]float64, error)
+	dimensions int                                       `desc:"向量维数"`
+	batchFunc  func(texts []string) ([][]float64, error) `desc:"批量处理函数"`
 }
 
 func (e *recordingBatchEmbedder) GetEmbedding(_ context.Context, text string) ([]float64, error) {
@@ -2900,6 +3009,7 @@ func (e *recordingBatchEmbedder) GetEmbeddings(
 
 // requestSizes returns the recorded batch sizes in ascending order so that
 // concurrent loads can be asserted without depending on completion order.
+// 按升序返回已记录的批大小，使并发导入断言不依赖完成顺序。
 func (e *recordingBatchEmbedder) requestSizes() []int {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -2922,20 +3032,23 @@ func (e *recordingBatchEmbedder) singleCallCount() int {
 
 // embeddingForText derives a deterministic vector from the embedded text so
 // that tests can prove each stored vector belongs to its own document.
+// 从文本生成确定的向量，以验证存储的向量与文档一一对应。
 func embeddingForText(text string) []float64 {
 	return []float64{float64(len(text)), float64(strings.Count(text, "e")), 1}
 }
 
 // batchRecordingVectorStore records the embedding stored for every document
 // and can fail Add after a given number of successful writes.
+// 记录每篇文档的向量，并支持在指定数量的成功写入后模拟失败。
 type batchRecordingVectorStore struct {
-	stubVectorStore
-	mu         sync.Mutex
-	embeddings map[string][]float64
+	stubVectorStore `desc:"模拟向量存储"`
+	mu              sync.Mutex           `desc:"保护共享状态的锁"`
+	embeddings      map[string][]float64 `desc:"嵌入向量列表"`
 
 	// failAfter fails every Add beyond the first failAfter calls when > 0.
-	failAfter int
-	calls     atomic.Int64
+	// 该值为正时，超过指定次数的所有 Add 调用都会失败。
+	failAfter int          `desc:"触发失败前的成功次数"`
+	calls     atomic.Int64 `desc:"调用记录"`
 }
 
 func (s *batchRecordingVectorStore) Add(_ context.Context, doc *document.Document, emb []float64) error {
@@ -2967,13 +3080,14 @@ func (s *batchRecordingVectorStore) storedEmbedding(id string) ([]float64, bool)
 // TestLoad_EmbeddingBatch_RequestCount verifies that N documents with an
 // effective batch size of B produce ceil(N/B) embedding requests, including
 // the short trailing batch, on both the sequential and the concurrent path.
+// 验证顺序和并发导入 N 篇文档时，批大小为 B 会产生向上取整的 N/B 次请求，包括不足一批的尾部。
 func TestLoad_EmbeddingBatch_RequestCount(t *testing.T) {
 	const docCount = 5
 	const batchSize = 2
 
 	tests := []struct {
-		name        string
-		concurrency []LoadOption
+		name        string       `desc:"测试用例名称"`
+		concurrency []LoadOption `desc:"并发数"`
 	}{
 		{
 			name:        "sequential",
@@ -3018,6 +3132,7 @@ func TestLoad_EmbeddingBatch_RequestCount(t *testing.T) {
 
 // TestLoad_EmbeddingBatch_BindsVectorsToDocuments verifies that every document
 // is stored with the vector generated from its own embedding text.
+// 验证每篇文档存储的向量都由它自己的嵌入文本生成。
 func TestLoad_EmbeddingBatch_BindsVectorsToDocuments(t *testing.T) {
 	const docCount = 7
 
@@ -3056,8 +3171,9 @@ func TestLoad_EmbeddingBatch_BindsVectorsToDocuments(t *testing.T) {
 
 // recordingEmbedder implements only embedder.Embedder, so ingestion cannot use
 // the batch path with it.
+// 仅实现逐条嵌入接口，因此无法走批处理路径。
 type recordingEmbedder struct {
-	calls atomic.Int64
+	calls atomic.Int64 `desc:"调用记录"`
 }
 
 func (e *recordingEmbedder) GetEmbedding(_ context.Context, text string) ([]float64, error) {
@@ -3078,18 +3194,21 @@ func (*recordingEmbedder) GetDimensions() int { return 3 }
 // TestLoad_EmbeddingBatch_FallsBackToSingleRequests verifies that the
 // per-document path stays in effect whenever batching cannot be applied, still
 // issuing one embedding request per document.
+// 验证无法批处理时依然为每篇文档单独请求一次嵌入。
 func TestLoad_EmbeddingBatch_FallsBackToSingleRequests(t *testing.T) {
 	const docCount = 4
 
 	tests := []struct {
-		name       string
-		sourceSync bool
-		batchSize  int
+		name       string `desc:"测试用例名称"`
+		sourceSync bool   `desc:"是否启用源同步"`
+		batchSize  int    `desc:"每批处理数量"`
 		// plainEmbedder selects an embedder without batch support.
-		plainEmbedder bool
+		// 选用不支持批处理的嵌入器。
+		plainEmbedder bool `desc:"仅支持逐条处理的嵌入器"`
 		// noEmbedder leaves the knowledge base without an embedder, as
 		// configured for a vector store that embeds remotely.
-		noEmbedder bool
+		// 不配置本地嵌入器，模拟由向量存储在远端生成嵌入的情况。
+		noEmbedder bool `desc:"是否省略嵌入器"`
 	}{
 		{name: "option not set", batchSize: 0},
 		{name: "batch size one", batchSize: 1},
@@ -3132,6 +3251,7 @@ func TestLoad_EmbeddingBatch_FallsBackToSingleRequests(t *testing.T) {
 			if tt.noEmbedder {
 				// The store receives the documents without an embedding, so
 				// there is no embedding request of either shape to count.
+				// 文档不带向量直接传给存储，因此没有本地单篇或批量请求可供计数。
 				if got := store.storedCount(); got != docCount {
 					t.Errorf("stored documents = %d, want %d", got, docCount)
 				}
@@ -3150,12 +3270,13 @@ func TestLoad_EmbeddingBatch_FallsBackToSingleRequests(t *testing.T) {
 
 // TestLoad_EmbeddingBatch_RejectsInvalidResponse verifies that a batch is
 // validated as a whole, so an invalid response stores none of its documents.
+// 确认响应按整批校验，无效时该批文档全部不写入。
 func TestLoad_EmbeddingBatch_RejectsInvalidResponse(t *testing.T) {
 	const docCount = 3
 
 	tests := []struct {
-		name      string
-		batchFunc func(texts []string) ([][]float64, error)
+		name      string                                    `desc:"测试用例名称"`
+		batchFunc func(texts []string) ([][]float64, error) `desc:"批量处理函数"`
 	}{
 		{
 			name: "count mismatch",
@@ -3238,6 +3359,7 @@ func validEmbeddings(n int) [][]float64 {
 // TestLoad_EmbeddingBatch_KeepsDocumentsStoredBeforeFailure verifies the
 // non-transactional store semantics: a failure part-way through a batch keeps
 // the documents already written and still reports the error.
+// 验证非事务写入行为：批次中途失败时保留已写入文档，同时返回错误。
 func TestLoad_EmbeddingBatch_KeepsDocumentsStoredBeforeFailure(t *testing.T) {
 	const docCount = 3
 	const storedBeforeFailure = 1
@@ -3264,17 +3386,19 @@ func TestLoad_EmbeddingBatch_KeepsDocumentsStoredBeforeFailure(t *testing.T) {
 
 // TestLoad_EmbeddingBatch_StopsAfterContextCancel verifies that no further
 // batch is submitted and no further document is stored once the caller cancels.
+// 确认调用方取消后不会继续提交批次或写入文档。
 func TestLoad_EmbeddingBatch_StopsAfterContextCancel(t *testing.T) {
 	const docCount = 8
 	const batchSize = 2
 	const totalBatches = docCount / batchSize
 
 	tests := []struct {
-		name           string
-		docConcurrency int
+		name           string `desc:"测试用例名称"`
+		docConcurrency int    `desc:"源内文档并发数"`
 		// maxRequests bounds the batches that may already be in flight when
 		// the cancellation is observed.
-		maxRequests int
+		// 观察到取消时可能已经提交的最大批次数。
+		maxRequests int `desc:"最大请求数"`
 	}{
 		{name: "sequential", docConcurrency: 1, maxRequests: 1},
 		{name: "concurrent", docConcurrency: 2, maxRequests: 2},
@@ -3288,6 +3412,7 @@ func TestLoad_EmbeddingBatch_StopsAfterContextCancel(t *testing.T) {
 			emb := &recordingBatchEmbedder{}
 			emb.batchFunc = func(texts []string) ([][]float64, error) {
 				// Cancel while the first batch is in flight.
+				// 在首批请求尚未完成时取消。
 				cancel()
 				return validEmbeddings(len(texts)), nil
 			}
@@ -3321,13 +3446,14 @@ func TestLoad_EmbeddingBatch_StopsAfterContextCancel(t *testing.T) {
 
 // TestLoad_EmbeddingBatch_ProgressCountsEveryDocument verifies that progress
 // accounting stays per document when the unit of work is a batch.
+// 确认按批处理时仍按文档数统计进度。
 func TestLoad_EmbeddingBatch_ProgressCountsEveryDocument(t *testing.T) {
 	const docCount = 6
 	const batchSize = 4
 
 	tests := []struct {
-		name           string
-		docConcurrency int
+		name           string `desc:"测试用例名称"`
+		docConcurrency int    `desc:"源内文档并发数"`
 	}{
 		{name: "sequential", docConcurrency: 1},
 		{name: "concurrent", docConcurrency: 2},
@@ -3384,23 +3510,26 @@ func TestLoad_EmbeddingBatch_ProgressCountsEveryDocument(t *testing.T) {
 // the number of documents actually processed. Reporting only counts that are an
 // exact multiple of the step size would drop those updates, because a batch
 // advances the count by its own size rather than by one document.
+// 验证跨过进度边界但未恰好停在边界的批次也会报告；一次跨过多个边界只报告一次实际处理数。仅判断是否为步长的整倍数会漏报。
 func TestLoad_EmbeddingBatch_ProgressReportsAtMostOneUpdatePerBatch(t *testing.T) {
 	const docCount = 24
 
 	tests := []struct {
-		name           string
-		docConcurrency int
-		batchSize      int
-		stepSize       int
-		want           []int
+		name           string `desc:"测试用例名称"`
+		docConcurrency int    `desc:"源内文档并发数"`
+		batchSize      int    `desc:"每批处理数量"`
+		stepSize       int    `desc:"更新步长"`
+		want           []int  `desc:"预期结果"`
 	}{
 		// Batches end at 4, 8, 12, 16, 20 and 24 while the boundaries are at
 		// 10 and 20, so only the update at 20 is an exact multiple.
+		// 批次在 4、8、12、16、20、24 结束，报告边界为 10 和 20，只有 20 恰好重合。
 		{name: "unaligned batch sequential", docConcurrency: 1, batchSize: 4, stepSize: 10, want: []int{12, 20, docCount}},
 		{name: "unaligned batch concurrent", docConcurrency: 2, batchSize: 4, stepSize: 10, want: []int{12, 20, docCount}},
 		// A batch of twelve crosses the boundaries at 5 and 10 at once and is
 		// reported by a single update carrying the twelve documents it really
 		// processed, not one update per boundary.
+		// 一次处理 12 篇跨过 5 和 10 两个边界，只报告一次，实际处理数为 12。
 		{name: "batch larger than step sequential", docConcurrency: 1, batchSize: 12, stepSize: 5, want: []int{12, docCount}},
 		{name: "batch larger than step concurrent", docConcurrency: 2, batchSize: 12, stepSize: 5, want: []int{12, docCount}},
 	}
@@ -3448,26 +3577,30 @@ func TestLoad_EmbeddingBatch_ProgressReportsAtMostOneUpdatePerBatch(t *testing.T
 // failure inside a batch reports the documents that batch already wrote. A
 // batch writes one document at a time and keeps the completed writes, so an
 // event reporting the batch start would disagree with what is persisted.
+// 验证批内写入失败时仍报告已写入数量。逐篇写入的成功部分会保留，因此不能用批次起点代替实际进度。
 func TestLoad_EmbeddingBatch_ErrorProgressCountsPartialWrites(t *testing.T) {
 	tests := []struct {
-		name           string
-		docCount       int
-		batchSize      int
-		docConcurrency int
-		failAfter      int
-		want           int
+		name           string `desc:"测试用例名称"`
+		docCount       int    `desc:"文档数量"`
+		batchSize      int    `desc:"每批处理数量"`
+		docConcurrency int    `desc:"源内文档并发数"`
+		failAfter      int    `desc:"触发失败前的成功次数"`
+		want           int    `desc:"预期结果"`
 		// wantStats is the document count of the statistics summary. The
 		// sequential path records the size of every document it read before
 		// storing any of them, so its summary counts the whole source. The
 		// concurrent path records each unit of work as it completes, so it
 		// must still describe the documents a failed batch left persisted.
-		wantStats int
+		// 顺序导入在存储前统计源内全部文档大小；并发导入按工作单元完成情况统计，也须计入失败批次中已经写入的文档。
+		wantStats int `desc:"预期统计结果"`
 	}{
 		// The first batch stores three documents, then the second document of
 		// the second batch fails, leaving four documents persisted.
+		// 首批写入三篇，第二批第二篇失败，最终共写入四篇。
 		{name: "sequential", docCount: 6, batchSize: 3, docConcurrency: 1, failAfter: 4, want: 4, wantStats: 6},
 		// One batch keeps the failing write deterministic under concurrency:
 		// the second write of the only batch fails after one document.
+		// 并发时只用一个批次以固定失败位置：第一篇成功，第二篇失败。
 		{name: "concurrent", docCount: 3, batchSize: 3, docConcurrency: 2, failAfter: 1, want: 1, wantStats: 1},
 	}
 
@@ -3511,6 +3644,7 @@ func TestLoad_EmbeddingBatch_ErrorProgressCountsPartialWrites(t *testing.T) {
 			defer mu.Unlock()
 			// The concurrent path reports the failing unit of work and then
 			// the failing source, so every error event must agree.
+			// 并发路径先报告工作单元失败，再报告知识源失败，两次错误事件的计数必须一致。
 			if len(reported) == 0 {
 				t.Fatal("no error event was reported")
 			}
@@ -3523,6 +3657,7 @@ func TestLoad_EmbeddingBatch_ErrorProgressCountsPartialWrites(t *testing.T) {
 			}
 			// The single source of this load holds every document, so the
 			// load total must not lag behind the source count.
+			// 所有文档都在同一源中，因此全局计数不能落后于该源。
 			for _, got := range reportedTotals {
 				if got != tt.want {
 					t.Errorf("Total on failure = %v, want every error event to report %d",
@@ -3537,6 +3672,7 @@ func TestLoad_EmbeddingBatch_ErrorProgressCountsPartialWrites(t *testing.T) {
 			// The statistics are reported once the load closes, and only when
 			// at least one document was recorded, so dropping the partial
 			// writes of a failed first batch would remove the summary.
+			// 导入结束且至少记录了一篇文档时才输出统计。首批部分失败时若漏掉已写入的文档，将不会生成汇总。
 			total, ok := logger.lastStatsTotal()
 			if !ok {
 				t.Fatalf("no statistics summary was logged, want one reporting %d document(s)",
@@ -3551,11 +3687,12 @@ func TestLoad_EmbeddingBatch_ErrorProgressCountsPartialWrites(t *testing.T) {
 
 // statsCapturingLogger records the document count of every statistics summary
 // the loader logs, so a test can assert what the summary describes.
+// 记录每次统计汇总中的文档数量，供测试核对。
 type statsCapturingLogger struct {
-	log.Logger
+	log.Logger `desc:"嵌入的日志记录器"`
 
-	mu     sync.Mutex
-	totals []int
+	mu     sync.Mutex `desc:"保护共享状态的锁"`
+	totals []int      `desc:"累计处理数量"`
 }
 
 func (l *statsCapturingLogger) Infof(format string, args ...any) {
@@ -3571,6 +3708,7 @@ func (l *statsCapturingLogger) Infof(format string, args ...any) {
 
 // lastStatsTotal returns the document count of the most recent summary, which
 // is the one reported for the whole load.
+// 返回最近一次汇总的文档数，即整次导入的汇总。
 func (l *statsCapturingLogger) lastStatsTotal() (int, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -3583,13 +3721,14 @@ func (l *statsCapturingLogger) lastStatsTotal() (int, bool) {
 // TestLoad_EmbeddingBatch_DoesNotBatchAcrossSources pins the documented
 // per-source request count: a batch never spans sources, so k sources issue
 // the sum of ceil(Ni/B) requests rather than ceil(N/B).
+// 验证批次不跨源，每个源单独对文档数除以批大小向上取整，再累加请求数。
 func TestLoad_EmbeddingBatch_DoesNotBatchAcrossSources(t *testing.T) {
 	const docsPerSource = 2
 	const batchSize = 4
 
 	tests := []struct {
-		name        string
-		concurrency []LoadOption
+		name        string       `desc:"测试用例名称"`
+		concurrency []LoadOption `desc:"并发数"`
 	}{
 		{
 			name:        "sequential",
@@ -3623,6 +3762,7 @@ func TestLoad_EmbeddingBatch_DoesNotBatchAcrossSources(t *testing.T) {
 
 			// Six documents would fit two requests of four if batches spanned
 			// sources; each source instead contributes its own request.
+			// 六篇文档若跨源组批，只需两次容量为四的请求；实际每个源分别发出自己的请求。
 			want := []int{docsPerSource, docsPerSource, docsPerSource}
 			if got := emb.requestSizes(); !slices.Equal(got, want) {
 				t.Errorf("batch sizes = %v, want %v", got, want)
@@ -3640,6 +3780,7 @@ func TestLoad_EmbeddingBatch_DoesNotBatchAcrossSources(t *testing.T) {
 // the selected model does not honour, and the per-document path stores those
 // vectors today. Every batch of the load meets the same mismatch, which is why
 // the warning is emitted once per load rather than once per batch.
+// 验证实际维数与声明维数不符时仍存储向量，以兼容不采用默认维数的模型和原有逐篇处理逻辑。各批次的差异相同，因此每次导入只警告一次。
 func TestLoad_EmbeddingBatch_AllowsDeclaredDimensionMismatch(t *testing.T) {
 	const docCount = 4
 	const batchSize = 2
@@ -3658,6 +3799,7 @@ func TestLoad_EmbeddingBatch_AllowsDeclaredDimensionMismatch(t *testing.T) {
 	kb.vectorStore = store
 	// embeddingForText returns three components, so the declared dimension
 	// below is the one the model does not honour.
+	// 生成的向量有三个分量，与下面声明的维数不同。
 	kb.embedder = &recordingBatchEmbedder{dimensions: 1536}
 
 	if err := kb.Load(context.Background(),
@@ -3674,6 +3816,7 @@ func TestLoad_EmbeddingBatch_AllowsDeclaredDimensionMismatch(t *testing.T) {
 		t.Errorf("documents persisted = %d, want %d", got, docCount)
 	}
 	// The load embeds docCount/batchSize batches, each meeting the mismatch.
+	// 本次导入中每个批次的维数都与声明不符。
 	if got := warnings.Load(); got != 1 {
 		t.Errorf("dimension warnings = %d, want 1 for the whole load", got)
 	}

@@ -54,8 +54,10 @@ func TestSearchByVector(t *testing.T) {
 	require.Len(t, res.Results, 2)
 	assert.Equal(t, "doc1", res.Results[0].Document.ID)
 	// cosineDistance 0.1 -> score 0.95 (1 - 0.1/2).
+	// 余弦距离 0.1 对应分数 0.95。
 	assert.InDelta(t, 0.95, res.Results[0].Score, 1e-9)
 	// The SQL uses cosineDistance and orders ASC.
+	// SQL 使用余弦距离并升序排列。
 	require.Len(t, c.queryCalls, 1)
 	assert.Contains(t, c.queryCalls[0].query, "cosineDistance(embedding, ?)")
 	assert.Contains(t, c.queryCalls[0].query, "ORDER BY _distance ASC")
@@ -88,18 +90,21 @@ func TestSearchByVectorMinScore(t *testing.T) {
 	})
 	require.NoError(t, err)
 	// score 0.95 (doc1) passes, score 0.25 (doc2) filtered out.
+	// 文档一得分 0.95 通过，文档二得分 0.25 被过滤。
 	require.Len(t, res.Results, 1)
 	assert.Equal(t, "doc1", res.Results[0].Document.ID)
 }
 
 func TestSearchByFilter(t *testing.T) {
 	// No constraints -> empty result.
+	// 无约束时返回空结果。
 	vs := vsWithClient(&mockClient{})
 	res, err := vs.Search(context.Background(), &vectorstore.SearchQuery{SearchMode: vectorstore.SearchModeFilter})
 	require.NoError(t, err)
 	assert.Nil(t, res.Results)
 
 	// With IDs.
+	// 指定标识。
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return newMockRows([][]any{{"doc1", "n", "c", []float64{1, 2, 3}, "{}", time.Now(), time.Now()}}), nil
@@ -165,9 +170,11 @@ func TestSearchByHybrid(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, res.Results, 1)
 	// hybrid combines keyword prefilter + vector ranking.
+	// 混合模式先按关键词过滤再按向量排序。
 	assert.Contains(t, c.queryCalls[0].query, "positionCaseInsensitive(content, ?) > 0")
 	assert.Contains(t, c.queryCalls[0].query, "cosineDistance(embedding, ?)")
 	// args order: vector, query, limit.
+	// 参数顺序为向量、查询文本、数量限制。
 	assert.Equal(t, []float64{1, 2, 3}, c.queryCalls[0].args[0])
 	assert.Equal(t, "hello", c.queryCalls[0].args[1])
 }
@@ -191,11 +198,13 @@ func TestDeleteByFilter(t *testing.T) {
 	vs := vsWithClient(c)
 
 	// Requires IDs / filter / delete-all.
+	// 需要指定标识、过滤器或全部删除。
 	err := vs.DeleteByFilter(context.Background())
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "requires DocumentIDs, Filter, or DeleteAll")
 
 	// By IDs.
+	// 按标识操作。
 	err = vs.DeleteByFilter(context.Background(), vectorstore.WithDeleteDocumentIDs([]string{"a", "b"}))
 	require.NoError(t, err)
 	require.Len(t, c.execCalls, 1)
@@ -204,12 +213,14 @@ func TestDeleteByFilter(t *testing.T) {
 	assert.Equal(t, []any{"a", "b"}, c.execCalls[0].args)
 
 	// By filter.
+	// 按过滤器操作。
 	vs2 := vsWithClient(&mockClient{}, WithFilterFields(FilterFieldSpec{Name: "category", Type: FilterFieldString}))
 	err = vs2.DeleteByFilter(context.Background(), vectorstore.WithDeleteFilter(map[string]any{"category": "news"}))
 	require.NoError(t, err)
 
 	// DeleteAll is confirmed per operation through WithDeleteAll(true); there is
 	// no second construction-time switch to enable.
+	// 全部删除须每次显式确认，无须在构造时再启用第二个开关。
 	c3 := &mockClient{}
 	err = vsWithClient(c3).DeleteByFilter(context.Background(), vectorstore.WithDeleteAll(true))
 	require.NoError(t, err)
@@ -217,6 +228,7 @@ func TestDeleteByFilter(t *testing.T) {
 	assert.Contains(t, c3.execCalls[0].query, "DELETE WHERE 1")
 
 	// DeleteAll combined with IDs -> error.
+	// 全部删除与标识同时指定时报错。
 	err = vsWithClient(&mockClient{}).DeleteByFilter(context.Background(),
 		vectorstore.WithDeleteAll(true), vectorstore.WithDeleteDocumentIDs([]string{"a"}))
 	require.Error(t, err)
@@ -233,6 +245,7 @@ func TestCount(t *testing.T) {
 	assert.Equal(t, 42, n)
 
 	// With filter.
+	// 带过滤条件。
 	n, err = vs.Count(context.Background(), vectorstore.WithCountFilter(map[string]any{"category": "news"}))
 	require.NoError(t, err)
 	assert.Equal(t, 42, n)
@@ -251,6 +264,7 @@ func TestGetMetadata(t *testing.T) {
 	assert.Equal(t, "news", out["doc1"].Metadata["category"])
 
 	// Error on invalid options.
+	// 选项无效时报错。
 	_, err = vs.GetMetadata(context.Background(), vectorstore.WithGetMetadataLimit(0))
 	require.Error(t, err)
 }
@@ -258,6 +272,7 @@ func TestGetMetadata(t *testing.T) {
 // TestGetMetadataClauseOrder asserts the generated SQL keeps WHERE before
 // ORDER BY. Appending the filter after ORDER BY is a syntax error that
 // ClickHouse rejects outright.
+// 验证 SQL 中 WHERE 位于 ORDER BY 之前，反序会导致语法错误。
 func TestGetMetadataClauseOrder(t *testing.T) {
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
@@ -282,6 +297,7 @@ func TestGetMetadataClauseOrder(t *testing.T) {
 // TestGetMetadataOffsetConstraints documents how offset interacts with limit.
 // A negative limit combined with a positive offset is rejected upstream, which
 // is why the unbounded path always starts paging at zero.
+// 说明偏移量与限制值的关系：负限制不能配正偏移量，因此无限制读取总从零开始。
 func TestGetMetadataOffsetConstraints(t *testing.T) {
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
@@ -290,6 +306,7 @@ func TestGetMetadataOffsetConstraints(t *testing.T) {
 	vs := vsWithClient(c)
 
 	// Unbounded retrieval with an offset is not a valid combination.
+	// 无限制读取不能同时使用偏移量。
 	_, err := vs.GetMetadata(context.Background(),
 		vectorstore.WithGetMetadataLimit(-1),
 		vectorstore.WithGetMetadataOffset(25),
@@ -297,6 +314,7 @@ func TestGetMetadataOffsetConstraints(t *testing.T) {
 	require.Error(t, err)
 
 	// A positive limit does honor the offset, which is bound as the last argument.
+	// 限制为正时偏移量生效，作为最后一个参数绑定。
 	_, err = vs.GetMetadata(context.Background(),
 		vectorstore.WithGetMetadataLimit(10),
 		vectorstore.WithGetMetadataOffset(25),
@@ -311,6 +329,7 @@ func TestGetMetadataOffsetConstraints(t *testing.T) {
 // TestGetMetadataPaginationDuplicateIDs asserts pagination advances by the
 // number of rows scanned. Paging on the deduplicated map size would stop early
 // and silently drop later pages.
+// 验证分页按扫描行数推进，避免按去重映射大小判断而提前结束并遗漏后续页。
 func TestGetMetadataPaginationDuplicateIDs(t *testing.T) {
 	c := &mockClient{}
 	page := 0
@@ -318,6 +337,7 @@ func TestGetMetadataPaginationDuplicateIDs(t *testing.T) {
 		page++
 		if page == 1 {
 			// A full page whose rows collapse into a single unique ID.
+			// 整页记录去重后只剩一个唯一标识。
 			rows := make([][]any, defaultBatchSize)
 			for i := range rows {
 				rows[i] = []any{"dup", "{}"}
@@ -333,6 +353,7 @@ func TestGetMetadataPaginationDuplicateIDs(t *testing.T) {
 	out, err := vs.GetMetadata(context.Background())
 	require.NoError(t, err)
 	// Without row-count paging the loop would end after page 1 and miss doc2.
+	// 若不按行数分页，第一页后就会停止并漏掉第二篇文档。
 	assert.Contains(t, out, "dup")
 	assert.Contains(t, out, "doc2")
 }
@@ -358,6 +379,7 @@ func TestUpdateByFilter(t *testing.T) {
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		// A single query returns the full matching rows.
+		// 一次查询返回所有匹配行的完整内容。
 		return newMockRows([][]any{{"doc1", "old", "old", []float64{1, 2, 3}, "{}", now, now}}), nil
 	}
 	vs := vsWithClient(c)
@@ -369,11 +391,13 @@ func TestUpdateByFilter(t *testing.T) {
 
 	// The rewrite is a single batch INSERT rather than one round trip per
 	// document, so the number of round trips does not grow with the match count.
+	// 通过一次批量插入重写，避免逐文档往返，往返次数不随匹配数增长。
 	require.Len(t, c.execCalls, 1)
 	assert.Contains(t, c.execCalls[0].query, "INSERT INTO docs")
 	assert.Equal(t, len(vs.selectColumns()), strings.Count(c.execCalls[0].query, "?"))
 
 	// Validation errors.
+	// 校验错误情况。
 	_, err = vs.UpdateByFilter(context.Background())
 	require.Error(t, err)
 }
@@ -381,6 +405,7 @@ func TestUpdateByFilter(t *testing.T) {
 // TestUpdateByFilterBatchesEveryMatch asserts that all matched documents are
 // rewritten with one INSERT and that the reported count is the number of
 // documents actually rewritten.
+// 验证所有匹配文档通过一次插入重写，返回实际重写的文档数。
 func TestUpdateByFilterBatchesEveryMatch(t *testing.T) {
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	const matched = 3
@@ -409,6 +434,7 @@ func TestUpdateByFilterBatchesEveryMatch(t *testing.T) {
 // TestUpdateByFilterRejectsDimensionMismatch asserts that a rewrite carrying an
 // embedding of the wrong length is refused before any statement reaches the
 // backend, so a mismatched vector can never be persisted.
+// 验证向量长度不符时在访问后端前拒绝更新，避免错误向量入库。
 func TestUpdateByFilterRejectsDimensionMismatch(t *testing.T) {
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	c := &mockClient{}
@@ -427,6 +453,7 @@ func TestUpdateByFilterRejectsDimensionMismatch(t *testing.T) {
 
 // TestUpdateByFilterRespectsMaxUpdateRecords asserts that a match set wider than
 // the configured bound is rejected instead of being buffered and rewritten.
+// 验证匹配数超过上限时拒绝操作，不再缓冲和重写。
 func TestUpdateByFilterRespectsMaxUpdateRecords(t *testing.T) {
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	const matched = 3
@@ -464,11 +491,13 @@ func TestApplyUpdatesToDoc(t *testing.T) {
 	assert.Equal(t, []float64{1, 2}, emb)
 
 	// embedding update.
+	// 更新向量。
 	updated, emb, err = applyUpdatesToDoc(doc, nil, map[string]any{"embedding": []float64{3, 4}})
 	require.NoError(t, err)
 	assert.Equal(t, []float64{3, 4}, emb)
 
 	// error cases.
+	// 错误场景。
 	_, _, err = applyUpdatesToDoc(doc, nil, map[string]any{"name": 123})
 	require.Error(t, err)
 	_, _, err = applyUpdatesToDoc(doc, nil, map[string]any{"embedding": "bad"})
@@ -486,6 +515,7 @@ func TestBuildWhereClause(t *testing.T) {
 	))
 
 	// nil filter.
+	// 过滤器为 nil。
 	pred, err := vs.buildWherePredicate(nil)
 	require.NoError(t, err)
 	assert.True(t, pred.empty())
@@ -494,6 +524,7 @@ func TestBuildWhereClause(t *testing.T) {
 	assert.Nil(t, args)
 
 	// IDs only.
+	// 仅指定标识。
 	pred, err = vs.buildWherePredicate(&vectorstore.SearchFilter{IDs: []string{"a", "b"}})
 	require.NoError(t, err)
 	where, args = pred.whereClause()
@@ -502,6 +533,7 @@ func TestBuildWhereClause(t *testing.T) {
 
 	// A top-level OR combined with an ID set must stay grouped, otherwise AND
 	// would bind tighter than OR and match rows outside the ID set.
+	// 顶层 OR 与标识集合组合时须保留分组，否则 AND 优先结合会匹配集合外的行。
 	pred, err = vs.buildWherePredicate(&vectorstore.SearchFilter{
 		IDs: []string{"a"},
 		FilterCondition: searchfilter.Or(
@@ -518,6 +550,7 @@ func TestBuildWhereClause(t *testing.T) {
 	assert.Equal(t, []any{"a"}, args)
 
 	// Metadata + condition + IDs.
+	// 元数据、条件和标识组合。
 	pred, err = vs.buildWherePredicate(&vectorstore.SearchFilter{
 		IDs:             []string{"a"},
 		Metadata:        map[string]any{"category": "news"},
@@ -534,6 +567,7 @@ func TestBuildWhereClause(t *testing.T) {
 func TestSearchRowsErr(t *testing.T) {
 	// A row-stream iteration error during vector search must be reported as an
 	// error, not silently dropped.
+	// 必须报告向量搜索时的行遍历错误，不得静默忽略。
 	c := &mockClient{}
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
 		return &mockRows{current: -1, err: errors.New("iteration failed")}, nil
@@ -581,12 +615,14 @@ func TestGetMetadataOrderBy(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, c.queryCalls, 1)
 	// Pagination requires a deterministic ORDER BY id.
+	// 分页需要按标识确定性排序。
 	assert.Contains(t, c.queryCalls[0].query, "ORDER BY id")
 }
 
 func TestGetMetadataPaginationMultiPage(t *testing.T) {
 	// Two full pages of defaultBatchSize rows. With ORDER BY id, every ID must
 	// be returned exactly once across pages.
+	// 两页均达到默认批量，按标识排序后每个标识跨页应恰好出现一次。
 	c := &mockClient{}
 	page := 0
 	c.queryFunc = func(ctx context.Context, q string, a ...any) (driver.Rows, error) {
@@ -606,6 +642,7 @@ func TestGetMetadataPaginationMultiPage(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, out, 2*defaultBatchSize)
 	// Second page is requested with an OFFSET.
+	// 请求第二页时使用偏移量。
 	require.GreaterOrEqual(t, len(c.queryCalls), 2)
 	assert.Contains(t, c.queryCalls[1].query, "OFFSET")
 }

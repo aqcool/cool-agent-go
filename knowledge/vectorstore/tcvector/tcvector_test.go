@@ -20,49 +20,60 @@ import (
 
 // mockClient is a mock implementation of storage.ClientInterface for testing.
 // It provides an in-memory storage and allows simulating various scenarios.
+// 模拟存储客户端接口，提供内存存储并支持模拟多种场景。
 type mockClient struct {
 	// Embed interfaces to satisfy the interface requirements
-	tcvectordb.DatabaseInterface
-	tcvectordb.FlatInterface
+	// 嵌入接口以满足接口要求。
+	tcvectordb.DatabaseInterface `desc:"数据库接口"`
+	tcvectordb.FlatInterface     `desc:"平面集合接口"`
 
 	// In-memory storage
-	documents map[string]tcvectordb.Document
-	mu        sync.RWMutex
+	// 内存存储。
+	documents map[string]tcvectordb.Document `desc:"文档列表"`
+	mu        sync.RWMutex                   `desc:"保护共享状态的锁"`
 
 	// Call tracking for verification
-	upsertCalls  int
-	queryCalls   int
-	searchCalls  int
-	deleteCalls  int
-	updateCalls  int
-	hybridCalls  int
-	batchCalls   int
-	rebuildCalls int
+	// 跟踪调用以供验证。
+	upsertCalls  int `desc:"插入或更新调用记录"`
+	queryCalls   int `desc:"查询调用记录"`
+	searchCalls  int `desc:"检索调用记录"`
+	deleteCalls  int `desc:"删除调用记录"`
+	updateCalls  int `desc:"更新调用记录"`
+	hybridCalls  int `desc:"混合检索调用记录"`
+	batchCalls   int `desc:"批处理调用记录"`
+	rebuildCalls int `desc:"重建调用记录"`
 
 	// Error simulation
-	upsertError  error
-	queryError   error
-	searchError  error
-	deleteError  error
-	updateError  error
-	hybridError  error
-	batchError   error
-	rebuildError error
+	// 模拟错误。
+	upsertError  error `desc:"插入或更新错误"`
+	queryError   error `desc:"查询错误"`
+	searchError  error `desc:"检索错误"`
+	deleteError  error `desc:"删除错误"`
+	updateError  error `desc:"更新错误"`
+	hybridError  error `desc:"混合检索错误"`
+	batchError   error `desc:"批处理错误"`
+	rebuildError error `desc:"重建错误"`
 
 	// Database and collection tracking
-	databases   map[string]bool
-	collections map[string]map[string]bool // db -> collection -> exists
+	// 跟踪数据库和集合。
+	databases map[string]bool `desc:"数据库列表"`
+	// db -> collection -> exists
+	// 按数据库和集合记录是否存在。
+	collections map[string]map[string]bool `desc:"集合列表"`
 
 	// Additional error simulation for specific scenarios
-	existsCollectionError   error
-	createCollectionError   error
-	describeCollectionError error
+	// 为特定场景额外模拟错误。
+	existsCollectionError   error `desc:"检查集合存在性时的错误"`
+	createCollectionError   error `desc:"创建集合错误"`
+	describeCollectionError error `desc:"获取集合描述的错误"`
 
 	// Track the collection interface for parameter validation
-	lastCollectionInterface *mockCollectionInterface
+	// 记录集合接口以校验参数。
+	lastCollectionInterface *mockCollectionInterface `desc:"最近使用的集合接口"`
 }
 
 // newMockClient creates a new mock client for testing.
+// 创建测试用模拟客户端。
 func newMockClient() *mockClient {
 	return &mockClient{
 		documents:   make(map[string]tcvectordb.Document),
@@ -72,6 +83,7 @@ func newMockClient() *mockClient {
 }
 
 // Reset clears all state and counters.
+// 清除全部状态和计数器。
 func (m *mockClient) Reset() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -100,6 +112,7 @@ func (m *mockClient) Reset() {
 }
 
 // Error setters for simulating failures
+// 用于模拟失败的错误设置方法。
 
 func (m *mockClient) SetUpsertError(err error)  { m.upsertError = err }
 func (m *mockClient) SetQueryError(err error)   { m.queryError = err }
@@ -111,6 +124,7 @@ func (m *mockClient) SetBatchError(err error)   { m.batchError = err }
 func (m *mockClient) SetRebuildError(err error) { m.rebuildError = err }
 
 // Getters for verification
+// 用于验证的读取方法。
 
 func (m *mockClient) GetDocument(id string) (tcvectordb.Document, bool) {
 	m.mu.RLock()
@@ -174,6 +188,7 @@ func (m *mockClient) GetRebuildCalls() int {
 }
 
 // Implementation of storage.ClientInterface methods
+// 实现存储客户端接口方法。
 
 func (m *mockClient) Upsert(ctx context.Context, db, collection string, docs any, params ...*tcvectordb.UpsertDocumentParams) (*tcvectordb.UpsertDocumentResult, error) {
 	m.mu.Lock()
@@ -186,6 +201,7 @@ func (m *mockClient) Upsert(ctx context.Context, db, collection string, docs any
 	}
 
 	// Convert docs to []tcvectordb.Document
+	// 将文档转为腾讯云向量数据库文档切片。
 	docSlice, ok := docs.([]tcvectordb.Document)
 	if !ok {
 		return nil, errors.New("invalid document type")
@@ -211,6 +227,7 @@ func (m *mockClient) Query(ctx context.Context, db, collection string, ids []str
 	var docs []tcvectordb.Document
 	if len(ids) > 0 {
 		// Query by specific IDs
+		// 按指定标识查询。
 		for _, id := range ids {
 			if doc, ok := m.documents[id]; ok {
 				docs = append(docs, doc)
@@ -218,12 +235,14 @@ func (m *mockClient) Query(ctx context.Context, db, collection string, ids []str
 		}
 	} else {
 		// Query all documents (for GetMetadata)
+		// 查询所有文档以获取元数据。
 		for _, doc := range m.documents {
 			docs = append(docs, doc)
 		}
 	}
 
 	// Apply offset and limit
+	// 应用偏移量和数量限制。
 	offset := 0
 	limit := len(docs)
 	if len(params) > 0 && params[0] != nil {
@@ -236,6 +255,7 @@ func (m *mockClient) Query(ctx context.Context, db, collection string, ids []str
 	}
 
 	// Apply pagination
+	// 应用分页。
 	if offset >= len(docs) {
 		return &tcvectordb.QueryDocumentResult{
 			Documents:     []tcvectordb.Document{},
@@ -271,6 +291,7 @@ func (m *mockClient) Search(ctx context.Context, db, collection string, vectors 
 
 // SearchByText simulates text-based search with remote embedding
 // For testing purposes, we generate a simple vector from the text hash
+// 模拟远程向量化的文本搜索，测试中根据文本哈希生成简单向量。
 func (m *mockClient) SearchByText(ctx context.Context, db, collection string, textMap map[string][]string, params ...*tcvectordb.SearchDocumentParams) (*tcvectordb.SearchDocumentResult, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -283,11 +304,15 @@ func (m *mockClient) SearchByText(ctx context.Context, db, collection string, te
 
 	// For testing, generate a simple vector from text
 	// In real implementation, this would be done by the server
+	// 测试时由文本生成简单向量，实际由服务端完成。
 	var queryVectors [][]float32
 	for _, texts := range textMap {
 		for _, text := range texts {
 			// Simple hash-based vector generation for testing
-			vector := make([]float32, 3) // Assuming dimension 3 for tests
+			// 测试用的简易哈希向量生成方式。
+			// Assuming dimension 3 for tests
+			// 测试假定向量为三维。
+			vector := make([]float32, 3)
 			for i, c := range text {
 				vector[i%3] += float32(c) / 1000.0
 			}
@@ -299,15 +324,17 @@ func (m *mockClient) SearchByText(ctx context.Context, db, collection string, te
 }
 
 // searchByVectors is a helper method to perform vector search with similarity calculation
+// 执行向量搜索并计算相似度的辅助方法。
 func (m *mockClient) searchByVectors(vectors [][]float32, params ...*tcvectordb.SearchDocumentParams) *tcvectordb.SearchDocumentResult {
 	var results [][]tcvectordb.Document
 	for _, queryVector := range vectors {
 		var batch []tcvectordb.Document
 
 		// Calculate similarity scores
+		// 计算相似度分数。
 		type docWithScore struct {
-			doc   tcvectordb.Document
-			score float32
+			doc   tcvectordb.Document `desc:"文档"`
+			score float32             `desc:"检索得分"`
 		}
 		var scored []docWithScore
 
@@ -319,11 +346,13 @@ func (m *mockClient) searchByVectors(vectors [][]float32, params ...*tcvectordb.
 		}
 
 		// Sort by score descending
+		// 按分数降序排列。
 		sort.Slice(scored, func(i, j int) bool {
 			return scored[i].score > scored[j].score
 		})
 
 		// Apply limit if specified
+		// 按需应用数量限制。
 		limit := len(scored)
 		if len(params) > 0 && params[0] != nil && params[0].Limit > 0 {
 			limit = int(params[0].Limit)
@@ -333,6 +362,7 @@ func (m *mockClient) searchByVectors(vectors [][]float32, params ...*tcvectordb.
 		}
 
 		// Apply score threshold if specified
+		// 按需应用分数阈值。
 		minScore := float32(0.0)
 		if len(params) > 0 && params[0] != nil && params[0].Radius != nil {
 			minScore = *params[0].Radius
@@ -351,6 +381,7 @@ func (m *mockClient) searchByVectors(vectors [][]float32, params ...*tcvectordb.
 }
 
 // cosineSimilarity calculates cosine similarity between two vectors
+// 计算两个向量之间的余弦相似度。
 func cosineSimilarity(a, b []float32) float32 {
 	if len(a) != len(b) {
 		return 0
@@ -404,6 +435,7 @@ func (m *mockClient) Update(ctx context.Context, db, collection string, params t
 	// Update existing documents
 	// For mock purposes, we just track that update was called
 	// In real implementation, this would update the document fields
+	// 模拟实现仅记录更新调用，实际实现会修改已有文档字段。
 	affectedCount := 0
 	for _, id := range params.QueryIds {
 		if _, ok := m.documents[id]; ok {
@@ -425,6 +457,7 @@ func (m *mockClient) HybridSearch(ctx context.Context, db, collection string, pa
 	}
 
 	// Simple implementation: return all documents
+	// 简化为返回全部文档。
 	var batch []tcvectordb.Document
 	for _, doc := range m.documents {
 		batch = append(batch, doc)
@@ -438,6 +471,7 @@ func (m *mockClient) FullTextSearch(ctx context.Context, db, collection string, 
 	defer m.mu.Unlock()
 
 	// Return all documents for keyword search in mock
+	// 模拟关键词搜索返回所有文档。
 	var batch []tcvectordb.Document
 	for _, doc := range m.documents {
 		batch = append(batch, doc)
@@ -456,6 +490,7 @@ func (m *mockClient) Count(ctx context.Context, db, collection string, params ..
 
 func (m *mockClient) SearchByContents(ctx context.Context, db, collection string, contents []string, params ...*tcvectordb.SearchDocumentParams) (*tcvectordb.SearchDocumentResult, error) {
 	// Delegate to Search for simplicity
+	// 为简化实现委托普通搜索。
 	return m.Search(ctx, db, collection, nil, params...)
 }
 
@@ -470,11 +505,14 @@ func (m *mockClient) RebuildIndex(ctx context.Context, db, collection string, pa
 }
 
 // Close closes the connection to the vector store.
+// 关闭向量存储连接。
 func (m *mockClient) Close() {
 	// No-op for mock
+	// 模拟实现不执行操作。
 }
 
 // Database operations (minimal implementation for testing)
+// 供测试使用的最简数据库操作。
 
 func (m *mockClient) CreateDatabaseIfNotExists(ctx context.Context, dbName string) (*tcvectordb.CreateDatabaseResult, error) {
 	m.mu.Lock()
@@ -503,6 +541,7 @@ func (m *mockClient) ListDatabases(ctx context.Context) ([]*tcvectordb.Database,
 
 func (m *mockClient) Database(dbName string) *tcvectordb.Database {
 	// Return a mock database with our custom collection interface
+	// 返回使用自定义集合接口的模拟数据库。
 	mockColInterface := &mockCollectionInterface{client: m}
 	m.lastCollectionInterface = mockColInterface
 	return &tcvectordb.Database{
@@ -512,14 +551,17 @@ func (m *mockClient) Database(dbName string) *tcvectordb.Database {
 }
 
 // mockCollectionInterface implements tcvectordb.CollectionInterface for error injection.
+// 实现集合接口以注入错误。
 type mockCollectionInterface struct {
-	client *mockClient
+	client *mockClient `desc:"服务客户端"`
 
 	// Capture CreateCollectionParams for validation
-	lastCreateParams *tcvectordb.CreateCollectionParams
+	// 记录集合创建参数供验证。
+	lastCreateParams *tcvectordb.CreateCollectionParams `desc:"最近的创建参数"`
 
 	// Mock collection description for testing checkIndexes
-	describeCollectionResult *tcvectordb.DescribeCollectionResult
+	// 模拟集合描述以测试索引检查。
+	describeCollectionResult *tcvectordb.DescribeCollectionResult `desc:"集合描述结果"`
 }
 
 func (m *mockCollectionInterface) ExistsCollection(ctx context.Context, collectionName string) (bool, error) {
@@ -531,7 +573,10 @@ func (m *mockCollectionInterface) ExistsCollection(ctx context.Context, collecti
 	defer m.client.mu.RUnlock()
 
 	// Check if collection exists in our tracking map
-	if collections, ok := m.client.collections[""]; ok { // Using empty string as default db
+	// 在跟踪映射中检查集合是否存在。
+	// Using empty string as default db
+	// 用空字符串表示默认数据库。
+	if collections, ok := m.client.collections[""]; ok {
 		return collections[collectionName], nil
 	}
 	return false, nil
@@ -553,11 +598,13 @@ func (m *mockCollectionInterface) CreateCollectionIfNotExists(
 	defer m.client.mu.Unlock()
 
 	// Capture the params for validation
+	// 记录参数供验证。
 	if len(params) > 0 && params[0] != nil {
 		m.lastCreateParams = params[0]
 	}
 
 	// Track the collection creation
+	// 跟踪集合创建。
 	if m.client.collections[""] == nil {
 		m.client.collections[""] = make(map[string]bool)
 	}
@@ -571,14 +618,17 @@ func (m *mockCollectionInterface) DescribeCollection(ctx context.Context, collec
 		return nil, m.client.describeCollectionError
 	}
 	// Return the configured collection description, or a basic one
+	// 返回配置的集合描述，未配置时返回基础描述。
 	if m.describeCollectionResult != nil {
 		return m.describeCollectionResult, nil
 	}
 	// Return a basic collection description with vector index
+	// 返回含向量索引的基础集合描述。
 	return createMockCollectionDesc(true, false, []string{"id", "created_at", "metadata"}), nil
 }
 
 // Implement other required methods with no-op or basic implementations
+// 其他必需方法使用空操作或基本实现。
 func (m *mockCollectionInterface) CreateCollection(ctx context.Context, name string, shardNum, replicaNum uint32, description string, index tcvectordb.Indexes, params ...*tcvectordb.CreateCollectionParams) (*tcvectordb.Collection, error) {
 	return m.CreateCollectionIfNotExists(ctx, name, shardNum, replicaNum, description, index, params...)
 }
@@ -603,10 +653,12 @@ func (m *mockCollectionInterface) Collection(name string) *tcvectordb.Collection
 }
 
 // mockIndexInterface implements tcvectordb.IndexInterface for testing.
+// 供测试使用的模拟索引接口。
 type mockIndexInterface struct{}
 
 func (m *mockIndexInterface) AddIndex(ctx context.Context, params ...*tcvectordb.AddIndexParams) error {
 	// No-op for testing
+	// 测试时不执行操作。
 	return nil
 }
 
@@ -651,16 +703,19 @@ func (m *mockCollectionInterface) Request(ctx context.Context, req, res any) err
 }
 
 // TruncateCollection truncates a collection (for DeleteAll support).
+// 清空集合以支持全部删除。
 func (m *mockClient) TruncateCollection(ctx context.Context, dbName, collectionName string) (*tcvectordb.TruncateCollectionResult, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	// Clear all documents
+	// 清除所有文档。
 	m.documents = make(map[string]tcvectordb.Document)
 	return &tcvectordb.TruncateCollectionResult{}, nil
 }
 
 // defaultMockDocBuilder creates a default document builder for mock testing
+// 为模拟测试创建默认文档构建器。
 func defaultMockDocBuilder(opt options) DocBuilderFunc {
 	return func(tcDoc tcvectordb.Document) (*document.Document, []float64, error) {
 		doc := &document.Document{
@@ -668,6 +723,7 @@ func defaultMockDocBuilder(opt options) DocBuilderFunc {
 		}
 
 		// Extract fields
+		// 提取字段。
 		if nameField, ok := tcDoc.Fields[opt.nameFieldName]; ok {
 			if name, ok := nameField.Val.(string); ok {
 				doc.Name = name
@@ -685,6 +741,7 @@ func defaultMockDocBuilder(opt options) DocBuilderFunc {
 		}
 
 		// Convert vector from float32 to float64
+		// 将单精度向量转为双精度向量。
 		embedding := make([]float64, len(tcDoc.Vector))
 		for i, v := range tcDoc.Vector {
 			embedding[i] = float64(v)
@@ -695,9 +752,11 @@ func defaultMockDocBuilder(opt options) DocBuilderFunc {
 }
 
 // Helper function to create a VectorStore with mock client for testing
+// 使用模拟客户端创建测试用向量存储。
 func newVectorStoreWithMockClient(mockClient *mockClient, opts ...Option) *VectorStore {
 	option := defaultOptions
 	// Disable TSVector by default in mock tests to avoid encoder dependency
+	// 模拟测试默认关闭文本搜索向量，避免依赖编码器。
 	option.enableTSVector = false
 
 	for _, opt := range opts {
@@ -705,6 +764,7 @@ func newVectorStoreWithMockClient(mockClient *mockClient, opts ...Option) *Vecto
 	}
 
 	// Set default docBuilder if not provided
+	// 未提供时设置默认文档构建器。
 	if option.docBuilder == nil {
 		option.docBuilder = defaultMockDocBuilder(option)
 	}
@@ -713,31 +773,39 @@ func newVectorStoreWithMockClient(mockClient *mockClient, opts ...Option) *Vecto
 		client:          mockClient,
 		option:          option,
 		filterConverter: &tcVectorConverter{},
-		sparseEncoder:   nil, // Will be initialized if enableTSVector is true
+		// Will be initialized if enableTSVector is true
+		// 启用文本搜索向量时初始化。
+		sparseEncoder: nil,
 	}
 
 	// Initialize sparse encoder if needed
+	// 按需初始化稀疏编码器。
 	if option.enableTSVector {
 		// For testing, we can skip the sparse encoder initialization
 		// or use a mock encoder if needed
 		// sparseEncoder, _ := encoder.NewBM25Encoder(&encoder.BM25EncoderParams{Bm25Language: option.language})
 		// vs.sparseEncoder = sparseEncoder
+		// 测试中可跳过稀疏编码器初始化或按需使用模拟编码器。
 	}
 
 	return vs
 }
 
 // mockSparseEncoder is a mock implementation of sparseEncoder interface for testing.
+// 测试用的模拟稀疏编码器实现。
 type mockSparseEncoder struct{}
 
 // newMockSparseEncoder creates a new mock sparse encoder.
+// 创建模拟稀疏编码器。
 func newMockSparseEncoder() *mockSparseEncoder {
 	return &mockSparseEncoder{}
 }
 
 // EncodeText encodes a single text into sparse vector format.
+// 将单段文本编码为稀疏向量。
 func (m *mockSparseEncoder) EncodeText(text string) ([]encoder.SparseVecItem, error) {
 	// Return a simple mock sparse vector
+	// 返回简单的模拟稀疏向量。
 	return []encoder.SparseVecItem{
 		{TermId: 1, Score: 0.8},
 		{TermId: 2, Score: 0.6},
@@ -745,11 +813,13 @@ func (m *mockSparseEncoder) EncodeText(text string) ([]encoder.SparseVecItem, er
 }
 
 // EncodeQuery encodes a single query into sparse vector format.
+// 将单个查询编码为稀疏向量。
 func (m *mockSparseEncoder) EncodeQuery(query string) ([]encoder.SparseVecItem, error) {
 	return m.EncodeText(query)
 }
 
 // EncodeQueries encodes multiple queries into sparse vector format.
+// 将多个查询编码为稀疏向量。
 func (m *mockSparseEncoder) EncodeQueries(queries []string) ([][]encoder.SparseVecItem, error) {
 	result := make([][]encoder.SparseVecItem, len(queries))
 	for i, query := range queries {
@@ -763,12 +833,13 @@ func (m *mockSparseEncoder) EncodeQueries(queries []string) ([][]encoder.SparseV
 }
 
 // TestVectorStore_GetFilterFieldName tests the getFilterFieldName method.
+// 测试获取过滤字段名的方法。
 func TestVectorStore_GetFilterFieldName(t *testing.T) {
 	tests := []struct {
-		name         string
-		filterFields []string
-		inputField   string
-		expected     string
+		name         string   `desc:"测试用例名称"`
+		filterFields []string `desc:"用于过滤的字段"`
+		inputField   string   `desc:"输入字段"`
+		expected     string   `desc:"预期结果"`
 	}{
 		{
 			name:         "field_in_filterFields",
@@ -815,6 +886,7 @@ func TestVectorStore_GetFilterFieldName(t *testing.T) {
 }
 
 // Test_initVectorDB tests the initVectorDB function error handling.
+// 测试初始化向量数据库时的错误处理。
 func Test_initVectorDB(t *testing.T) {
 	baseOptions := options{
 		database:              "test_db",
@@ -832,11 +904,11 @@ func Test_initVectorDB(t *testing.T) {
 	}
 
 	tests := []struct {
-		name        string
-		setupClient func() storage.ClientInterface
-		options     options
-		wantErr     bool
-		errContains string
+		name        string                         `desc:"测试用例名称"`
+		setupClient func() storage.ClientInterface `desc:"配置客户端的函数"`
+		options     options                        `desc:"配置选项"`
+		wantErr     bool                           `desc:"是否预期出错"`
+		errContains string                         `desc:"错误消息应包含的文本"`
 	}{
 		{
 			name: "create_database_error",
@@ -946,13 +1018,15 @@ func Test_initVectorDB(t *testing.T) {
 }
 
 // mockClientWithDBError extends mockClient to simulate database-level errors.
+// 扩展模拟客户端以模拟数据库级错误。
 type mockClientWithDBError struct {
-	*mockClient
-	createDatabaseError error
-	returnNilDB         bool
+	*mockClient         `desc:"模拟客户端"`
+	createDatabaseError error `desc:"创建数据库错误"`
+	returnNilDB         bool  `desc:"是否返回空数据库实例"`
 }
 
 // CreateDatabaseIfNotExists simulates database creation with potential errors.
+// 模拟可能失败的按需创建数据库操作。
 func (m *mockClientWithDBError) CreateDatabaseIfNotExists(ctx context.Context, dbName string) (*tcvectordb.CreateDatabaseResult, error) {
 	if m.createDatabaseError != nil {
 		return nil, m.createDatabaseError
@@ -961,6 +1035,7 @@ func (m *mockClientWithDBError) CreateDatabaseIfNotExists(ctx context.Context, d
 }
 
 // Database returns nil when configured to simulate database not found.
+// 配置为模拟数据库不存在时返回 nil。
 func (m *mockClientWithDBError) Database(dbName string) *tcvectordb.Database {
 	if m.returnNilDB {
 		return nil
@@ -969,13 +1044,15 @@ func (m *mockClientWithDBError) Database(dbName string) *tcvectordb.Database {
 }
 
 // mockClientWithCollectionError extends mockClient to simulate collection-level errors.
+// 扩展模拟客户端以模拟集合级错误。
 type mockClientWithCollectionError struct {
-	*mockClient
-	existsCollectionError error
-	createCollectionError error
+	*mockClient           `desc:"模拟客户端"`
+	existsCollectionError error `desc:"检查集合存在性时的错误"`
+	createCollectionError error `desc:"创建集合错误"`
 }
 
 // CreateDatabaseIfNotExists for mockClientWithCollectionError.
+// 为模拟集合错误的客户端实现按需建库。
 func (m *mockClientWithCollectionError) CreateDatabaseIfNotExists(ctx context.Context, dbName string) (*tcvectordb.CreateDatabaseResult, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -984,14 +1061,17 @@ func (m *mockClientWithCollectionError) CreateDatabaseIfNotExists(ctx context.Co
 }
 
 // Database returns a mock database - we set errors on the mockClient level.
+// 返回模拟数据库，错误由模拟客户端设置。
 func (m *mockClientWithCollectionError) Database(dbName string) *tcvectordb.Database {
 	// Set the error flags on the embedded mockClient so that collection operations will fail
+	// 在嵌入的模拟客户端上设置错误标志，使集合操作失败。
 	m.mockClient.existsCollectionError = m.existsCollectionError
 	m.mockClient.createCollectionError = m.createCollectionError
 	return m.mockClient.Database(dbName)
 }
 
 // contains checks if a string contains a substring.
+// 检查字符串是否包含指定子串。
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(substr) == 0 ||
 		(len(s) > 0 && len(substr) > 0 && findSubstring(s, substr)))
@@ -1007,14 +1087,15 @@ func findSubstring(s, substr string) bool {
 }
 
 // Test_initVectorDB_CreateCollectionParams tests CreateCollectionParams configuration.
+// 测试集合创建参数配置。
 func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 	tests := []struct {
-		name               string
-		embeddingModel     string
-		filterAll          bool
-		expectEmbedding    bool
-		expectFilterConfig bool
-		expectedModelName  string
+		name               string `desc:"测试用例名称"`
+		embeddingModel     string `desc:"嵌入模型"`
+		filterAll          bool   `desc:"是否匹配全部记录"`
+		expectEmbedding    bool   `desc:"预期嵌入向量"`
+		expectFilterConfig bool   `desc:"预期过滤配置"`
+		expectedModelName  string `desc:"预期模型名"`
 	}{
 		{
 			name:               "no_remote_embedding_no_filterAll",
@@ -1059,9 +1140,11 @@ func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Create mock client
+			// 创建模拟客户端。
 			mockClient := newMockClient()
 
 			// Prepare options
+			// 准备选项。
 			opts := options{
 				database:           "test_db",
 				collection:         "test_collection",
@@ -1079,12 +1162,14 @@ func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 			}
 
 			// Call initVectorDB
+			// 调用向量数据库初始化函数。
 			err := initVectorDB(mockClient, opts)
 			if err != nil {
 				t.Fatalf("initVectorDB failed: %v", err)
 			}
 
 			// Get the captured CreateCollectionParams
+			// 获取记录的集合创建参数。
 			if mockClient.lastCollectionInterface == nil {
 				t.Fatal("lastCollectionInterface is nil")
 			}
@@ -1092,6 +1177,7 @@ func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 			createParams := mockClient.lastCollectionInterface.lastCreateParams
 
 			// Verify embedding configuration
+			// 验证向量化配置。
 			if tt.expectEmbedding {
 				if createParams == nil || createParams.Embedding == nil {
 					t.Error("Expected Embedding config but got nil")
@@ -1113,6 +1199,7 @@ func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 			}
 
 			// Verify filterAll configuration
+			// 验证全字段过滤配置。
 			if tt.expectFilterConfig {
 				if createParams == nil || createParams.FilterIndexConfig == nil {
 					t.Error("Expected FilterIndexConfig but got nil")
@@ -1129,13 +1216,14 @@ func Test_initVectorDB_CreateCollectionParams(t *testing.T) {
 }
 
 // Test_checkIndexes_FilterAll tests the filterAll skip logic in checkIndexes.
+// 测试全字段过滤模式下跳过索引检查的逻辑。
 func Test_checkIndexes_FilterAll(t *testing.T) {
 	tests := []struct {
-		name            string
-		filterAll       bool
-		enableTSVector  bool
-		existingIndexes *tcvectordb.DescribeCollectionResult
-		expectError     bool
+		name            string                               `desc:"测试用例名称"`
+		filterAll       bool                                 `desc:"是否匹配全部记录"`
+		enableTSVector  bool                                 `desc:"是否启用全文检索向量"`
+		existingIndexes *tcvectordb.DescribeCollectionResult `desc:"已有索引"`
+		expectError     bool                                 `desc:"是否预期报错"`
 	}{
 		{
 			name:            "filterAll_enabled_skips_filter_index_validation",
@@ -1163,19 +1251,23 @@ func Test_checkIndexes_FilterAll(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Create mock client
+			// 创建模拟客户端。
 			mockClient := newMockClient()
 
 			// Get database and set up the collection description
+			// 获取数据库并设置集合描述。
 			db := mockClient.Database("test_db")
 			if mockColInterface, ok := db.CollectionInterface.(*mockCollectionInterface); ok {
 				mockColInterface.describeCollectionResult = tt.existingIndexes
 			}
 
 			// Mark collection as existing
+			// 将集合标记为已存在。
 			mockClient.collections[""] = make(map[string]bool)
 			mockClient.collections[""]["test_collection"] = true
 
 			// Prepare options
+			// 准备选项。
 			opts := options{
 				database:              "test_db",
 				collection:            "test_collection",
@@ -1192,6 +1284,7 @@ func Test_checkIndexes_FilterAll(t *testing.T) {
 			}
 
 			// Call checkIndexes
+			// 调用索引检查函数。
 			err := checkIndexes(db, opts)
 
 			if tt.expectError {
@@ -1208,6 +1301,7 @@ func Test_checkIndexes_FilterAll(t *testing.T) {
 }
 
 // createMockCollectionDesc creates a mock DescribeCollectionResult for testing.
+// 创建测试用模拟集合描述结果。
 func createMockCollectionDesc(hasVectorIndex, hasSparseIndex bool, filterFieldNames []string) *tcvectordb.DescribeCollectionResult {
 	indexes := tcvectordb.Indexes{
 		VectorIndex:       []tcvectordb.VectorIndex{},
@@ -1255,6 +1349,7 @@ func createMockCollectionDesc(hasVectorIndex, hasSparseIndex bool, filterFieldNa
 }
 
 // TestNewConnectionPriority tests the connection priority: Instance Name > URL
+// 测试连接优先级，实例名优先于 URL。
 func TestNewConnectionPriority(t *testing.T) {
 	t.Run("instance_priority_over_url", func(t *testing.T) {
 		oldBuilder := storage.GetClientBuilder()
@@ -1277,6 +1372,7 @@ func TestNewConnectionPriority(t *testing.T) {
 			storage.WithClientBuilderKey("instance-key"))
 
 		// Instance should take priority over URL
+		// 实例应优先于 URL。
 		_, err := New(
 			WithTCVectorInstance("test-priority-instance"),
 			WithURL("http://url-host:8080"),
@@ -1317,6 +1413,7 @@ func TestNewConnectionPriority(t *testing.T) {
 
 		expectedURL := "http://url-host:8080"
 		// URL should be used when no instance is specified
+		// 未指定实例时应使用 URL。
 		_, err := New(
 			WithURL(expectedURL),
 			WithUsername("url-user"),
@@ -1351,6 +1448,7 @@ func TestNewConnectionPriority(t *testing.T) {
 		}
 		if !errors.Is(err, nil) && err.Error() != "tcvectordb instance non-existent-instance not found" {
 			// Check error message contains expected text
+			// 检查错误消息包含预期文本。
 			if !containsString(err.Error(), "not found") {
 				t.Errorf("expected error to contain 'not found', got: %v", err)
 			}
@@ -1534,6 +1632,7 @@ func ensureDefaultStopWordsFile(t *testing.T) {
 }
 
 // containsString checks if s contains substr.
+// 检查字符串是否包含指定子串。
 func containsString(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsSubstring(s, substr))
 }

@@ -1,4 +1,5 @@
 // Package elasticsearch provides Elasticsearch-based vector storage implementation.
+// 提供基于 Elasticsearch 的向量存储。
 package elasticsearch
 
 import (
@@ -25,25 +26,30 @@ var _ vectorstore.VectorStore = (*VectorStore)(nil)
 
 var (
 	// errDocumentCannotBeNil is the error when the document is nil.
+	// 文档为 nil 时的错误。
 	errDocumentCannotBeNil = errors.New("elasticsearch document cannot be nil")
 	// errDocumentIDCannotBeEmpty is the error when the document ID is empty.
+	// 文档标识为空时的错误。
 	errDocumentIDCannotBeEmpty = errors.New("elasticsearch document ID cannot be empty")
 )
 
 // indexCreateBody is a lightweight helper used to marshal typed mappings and settings.
+// 用于编码类型化映射及设置的轻量辅助结构。
 type indexCreateBody struct {
-	Mappings *types.TypeMapping   `json:"mappings,omitempty"`
-	Settings *types.IndexSettings `json:"settings,omitempty"`
+	Mappings *types.TypeMapping   `json:"mappings,omitempty" desc:"索引字段映射"`
+	Settings *types.IndexSettings `json:"settings,omitempty" desc:"索引配置"`
 }
 
 // VectorStore implements vectorstore.VectorStore interface using Elasticsearch.
+// 基于 Elasticsearch 实现向量存储接口。
 type VectorStore struct {
-	client          istorage.Client
-	option          options
-	filterConverter searchfilter.Converter[types.QueryVariant]
+	client          istorage.Client                            `desc:"服务客户端"`
+	option          options                                    `desc:"配置选项"`
+	filterConverter searchfilter.Converter[types.QueryVariant] `desc:"过滤条件转换器"`
 }
 
 // New creates a new Elasticsearch vector store with options.
+// 按选项创建 Elasticsearch 向量存储。
 func New(opts ...Option) (*VectorStore, error) {
 	option := defaultOptions
 	for _, opt := range opts {
@@ -51,6 +57,7 @@ func New(opts ...Option) (*VectorStore, error) {
 	}
 
 	// Create Elasticsearch client configuration.
+	// 创建 Elasticsearch 客户端配置。
 	esClient, err := storage.GetClientBuilder()(
 		storage.WithAddresses(option.addresses),
 		storage.WithUsername(option.username),
@@ -71,6 +78,7 @@ func New(opts ...Option) (*VectorStore, error) {
 
 	// Wrap the generic Elasticsearch SDK client with our storage interface.
 	// This creates a client that implements istorage.Client from the raw SDK client.
+	// 将原始 SDK 客户端包装为实现存储接口的客户端。
 	client, err := storage.WrapSDKClient(esClient)
 	if err != nil {
 		return nil, fmt.Errorf("elasticsearch new client: %w", err)
@@ -83,6 +91,7 @@ func New(opts ...Option) (*VectorStore, error) {
 	}
 
 	// Ensure index exists with proper mapping.
+	// 确保索引存在且映射正确。
 	if err := vs.ensureIndex(); err != nil {
 		return nil, fmt.Errorf("elasticsearch ensure index: %w", err)
 	}
@@ -91,6 +100,7 @@ func New(opts ...Option) (*VectorStore, error) {
 }
 
 // ensureIndex ensures the Elasticsearch index exists with proper mapping.
+// 确保 Elasticsearch 索引存在且映射正确。
 func (vs *VectorStore) ensureIndex() error {
 	ctx := context.Background()
 
@@ -108,25 +118,32 @@ func (vs *VectorStore) ensureIndex() error {
 }
 
 // buildIndexCreateBody constructs the typed mappings and settings for index creation.
+// 构建创建索引需要的类型化映射及设置。
 func (vs *VectorStore) buildIndexCreateBody() *indexCreateBody {
 	// Create index with mapping for vector search using official typed types.
+	// 使用官方类型为向量搜索创建带映射的索引。
 	tm := types.NewTypeMapping()
 	tm.Properties = make(map[string]types.Property)
 
 	// id: keyword
+	// 标识映射为关键词。
 	tm.Properties[vs.option.idFieldName] = types.NewKeywordProperty()
 	// name/content: text
+	// 名称和内容映射为文本。
 	tm.Properties[vs.option.nameFieldName] = types.NewTextProperty()
 	tm.Properties[vs.option.contentFieldName] = types.NewTextProperty()
 	// metadata: object with dynamic true
+	// 元数据映射为允许动态字段的对象。
 	metaObj := types.NewObjectProperty()
 	dm := dynamicmapping.True
 	metaObj.Dynamic = &dm
 	tm.Properties[vs.option.metadataFieldName] = metaObj
 	// created_at / updated_at: date
+	// 创建和更新时间映射为日期。
 	tm.Properties[vs.option.createdAtFieldName] = types.NewDateProperty()
 	tm.Properties[vs.option.updatedAtFieldName] = types.NewDateProperty()
 	// embedding: dense_vector with dims, index, similarity
+	// 向量映射为配置维度、索引及相似度的稠密向量。
 	dv := types.NewDenseVectorProperty()
 	dims := vs.option.vectorDimension
 	dv.Dims = &dims
@@ -137,6 +154,7 @@ func (vs *VectorStore) buildIndexCreateBody() *indexCreateBody {
 	tm.Properties[vs.option.embeddingFieldName] = dv
 
 	// Settings: shards/replicas are strings in IndexSettings
+	// 索引设置中的分片和副本数使用字符串。
 	is := types.NewIndexSettings()
 	shards := "1"
 	replicas := "0"
@@ -150,6 +168,7 @@ func (vs *VectorStore) buildIndexCreateBody() *indexCreateBody {
 }
 
 // indexExists checks if an index exists.
+// 检查索引是否存在。
 func (vs *VectorStore) indexExists(ctx context.Context, indexName string) (bool, error) {
 	ok, err := vs.client.IndexExists(ctx, indexName)
 	if err != nil {
@@ -159,6 +178,7 @@ func (vs *VectorStore) indexExists(ctx context.Context, indexName string) (bool,
 }
 
 // createIndex creates an index with mapping.
+// 创建带映射的索引。
 func (vs *VectorStore) createIndex(ctx context.Context, indexName string, body *indexCreateBody) error {
 	mappingBytes, err := json.Marshal(body)
 	if err != nil {
@@ -171,6 +191,7 @@ func (vs *VectorStore) createIndex(ctx context.Context, indexName string, body *
 }
 
 // Add stores a document with its embedding vector.
+// 存储文档及其向量。
 func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentCannotBeNil
@@ -186,6 +207,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 	}
 
 	// Prepare document for indexing using helper function.
+	// 通过辅助函数准备待索引的文档。
 	esDoc := map[string]any{
 		vs.option.idFieldName:        doc.ID,
 		vs.option.nameFieldName:      doc.Name,
@@ -200,6 +222,7 @@ func (vs *VectorStore) Add(ctx context.Context, doc *document.Document, embeddin
 }
 
 // indexDocument indexes a document.
+// 为文档建立索引。
 func (vs *VectorStore) indexDocument(ctx context.Context, indexName, id string, document map[string]any) error {
 	documentBytes, err := json.Marshal(document)
 	if err != nil {
@@ -212,6 +235,7 @@ func (vs *VectorStore) indexDocument(ctx context.Context, indexName, id string, 
 }
 
 // Get retrieves a document by ID along with its embedding.
+// 按标识读取文档及向量。
 func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, []float64, error) {
 	if id == "" {
 		return nil, nil, errDocumentIDCannotBeEmpty
@@ -223,6 +247,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 	}
 
 	// Use official GetResult struct for better type safety.
+	// 使用官方读取结果结构体提高类型安全性。
 	var response types.GetResult
 	if err := json.Unmarshal(data, &response); err != nil {
 		return nil, nil, fmt.Errorf("elasticsearch unmarshal get document: %w", err)
@@ -237,6 +262,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 	}
 
 	// Extract embedding vector.
+	// 提取向量。
 	if len(embedding) == 0 {
 		return nil, nil, fmt.Errorf("elasticsearch embedding vector not found: %s", id)
 	}
@@ -245,6 +271,7 @@ func (vs *VectorStore) Get(ctx context.Context, id string) (*document.Document, 
 }
 
 // getDocument retrieves a document by ID.
+// 按标识读取文档。
 func (vs *VectorStore) getDocument(ctx context.Context, indexName, id string) ([]byte, error) {
 	body, err := vs.client.GetDoc(ctx, indexName, id)
 	if err != nil {
@@ -254,6 +281,7 @@ func (vs *VectorStore) getDocument(ctx context.Context, indexName, id string) ([
 }
 
 // Update modifies an existing document and its embedding.
+// 修改已有文档及其向量。
 func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embedding []float64) error {
 	if doc == nil {
 		return errDocumentCannotBeNil
@@ -269,6 +297,7 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 	}
 
 	// Prepare document for updating using helper function.
+	// 通过辅助函数准备待更新的文档。
 	esDoc := map[string]any{
 		vs.option.nameFieldName:      doc.Name,
 		vs.option.contentFieldName:   doc.Content,
@@ -281,18 +310,22 @@ func (vs *VectorStore) Update(ctx context.Context, doc *document.Document, embed
 }
 
 // updateDocument updates a document.
+// 更新文档。
 func (vs *VectorStore) updateDocument(ctx context.Context, indexName, id string, updateDoc map[string]any) error {
 	// Marshal the update document to JSON.
+	// 将待更新文档编码为 JSON。
 	docBytes, err := json.Marshal(updateDoc)
 	if err != nil {
 		return fmt.Errorf("elasticsearch marshal update document: %w", err)
 	}
 
 	// Use official update.Request type.
+	// 使用官方更新请求类型。
 	updateReq := update.NewRequest()
 	updateReq.Doc = docBytes
 
 	// Marshal the complete update request.
+	// 编码完整的更新请求。
 	updateBytes, err := json.Marshal(updateReq)
 	if err != nil {
 		return fmt.Errorf("elasticsearch marshal update request: %w", err)
@@ -305,6 +338,7 @@ func (vs *VectorStore) updateDocument(ctx context.Context, indexName, id string,
 }
 
 // Delete removes a document and its embedding.
+// 删除文档及其向量。
 func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 	if id == "" {
 		return errDocumentIDCannotBeEmpty
@@ -314,6 +348,7 @@ func (vs *VectorStore) Delete(ctx context.Context, id string) error {
 }
 
 // deleteDocument deletes a document.
+// 删除文档。
 func (vs *VectorStore) deleteDocument(ctx context.Context, indexName, id string) error {
 	if err := vs.client.DeleteDoc(ctx, indexName, id); err != nil {
 		return fmt.Errorf("elasticsearch delete document: %w", err)
@@ -322,12 +357,14 @@ func (vs *VectorStore) deleteDocument(ctx context.Context, indexName, id string)
 }
 
 // Search performs similarity search and returns the most similar documents.
+// 执行相似度搜索并返回最相似的文档。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errors.New("elasticsearch search query cannot be nil")
 	}
 
 	// Build search query based on search mode.
+	// 根据搜索模式构建查询。
 	var searchQuery *types.SearchRequestBody
 	var err error
 
@@ -369,16 +406,19 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 	}
 
 	// Execute search.
+	// 执行搜索。
 	data, err := vs.search(ctx, vs.option.indexName, searchQuery)
 	if err != nil {
 		return nil, fmt.Errorf("elasticsearch search: %w", err)
 	}
 
 	// Parse search results.
+	// 解析搜索结果。
 	return vs.parseSearchResults(data)
 }
 
 // search performs a search query.
+// 执行搜索查询。
 func (vs *VectorStore) search(ctx context.Context, indexName string, query *types.SearchRequestBody) ([]byte, error) {
 	queryBytes, err := json.Marshal(query)
 	if err != nil {
@@ -392,8 +432,10 @@ func (vs *VectorStore) search(ctx context.Context, indexName string, query *type
 }
 
 // parseSearchResults parses Elasticsearch search response.
+// 解析 Elasticsearch 搜索响应。
 func (vs *VectorStore) parseSearchResults(data []byte) (*vectorstore.SearchResult, error) {
 	// Use official SearchResponse struct for better type safety.
+	// 使用官方搜索响应结构体提高类型安全性。
 	var response search.Response
 	if err := json.Unmarshal(data, &response); err != nil {
 		return nil, fmt.Errorf("elasticsearch unmarshal search response: %w", err)
@@ -404,21 +446,25 @@ func (vs *VectorStore) parseSearchResults(data []byte) (*vectorstore.SearchResul
 	}
 
 	// Guard against empty hits (e.g., minimal/mocked responses).
+	// 处理命中列表为空的情况，例如精简或模拟响应。
 	if len(response.Hits.Hits) == 0 {
 		return results, nil
 	}
 
 	for _, hit := range response.Hits.Hits {
 		// Skip hits without score.
+		// 跳过无分数的命中项。
 		if hit.Score_ == nil {
 			continue
 		}
 		// Skip hits without _source payload.
+		// 跳过缺少原始文档数据的命中项。
 		if len(hit.Source_) == 0 {
 			continue
 		}
 		score := float64(*hit.Score_)
 		// Check score threshold.
+		// 检查分数阈值。
 		if score < vs.option.scoreThreshold {
 			continue
 		}
@@ -442,29 +488,36 @@ func (vs *VectorStore) parseSearchResults(data []byte) (*vectorstore.SearchResul
 }
 
 // Close closes the vector store connection.
+// 关闭向量存储连接。
 func (vs *VectorStore) Close() error {
 	// Elasticsearch client doesn't need explicit close.
+	// Elasticsearch 客户端无需显式关闭。
 	return nil
 }
 
 // Count counts the number of documents.
+// 统计文档数量。
 func (vs *VectorStore) Count(ctx context.Context, opts ...vectorstore.CountOption) (int, error) {
 	config := vectorstore.ApplyCountOptions(opts...)
 
 	// Build count query
+	// 构建计数查询。
 	countQuery := vs.buildCountQuery(config.Filter)
 
 	// Marshal count query
+	// 编码计数查询。
 	queryBytes, err := json.Marshal(countQuery)
 	if err != nil {
 		return 0, fmt.Errorf("elasticsearch marshal count query: %w", err)
 	}
 
 	// Execute count query directly
+	// 直接执行计数查询。
 	return vs.client.Count(ctx, vs.option.indexName, queryBytes)
 }
 
 // DeleteByFilter deletes documents by filter.
+// 按过滤器删除文档。
 func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.DeleteOption) error {
 	config := vectorstore.ApplyDeleteOptions(opts...)
 	if err := vs.validateDeleteConfig(config); err != nil {
@@ -480,11 +533,13 @@ func (vs *VectorStore) DeleteByFilter(ctx context.Context, opts ...vectorstore.D
 
 // UpdateByFilter updates documents matching the filter with the specified field values.
 // Note: This method is not supported in elasticsearch implementation.
+// 按条件更新匹配文档的指定字段，Elasticsearch 实现暂不支持。
 func (vs *VectorStore) UpdateByFilter(ctx context.Context, opts ...vectorstore.UpdateByFilterOption) (int64, error) {
 	return 0, errors.New("elasticsearch: UpdateByFilter is not supported")
 }
 
 // GetMetadata retrieves metadata from the vector store.
+// 从向量存储获取元数据。
 func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetMetadataOption) (map[string]vectorstore.DocumentMetadata, error) {
 	config, err := vectorstore.ApplyGetMetadataOptions(opts...)
 	if err != nil {
@@ -492,6 +547,7 @@ func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetM
 	}
 
 	// refresh index to ensure the metadata is up to date
+	// 刷新索引以确保元数据最新。
 	if err := vs.client.Refresh(ctx, vs.option.indexName); err != nil {
 		return nil, fmt.Errorf("elasticsearch refresh index: %w", err)
 	}
@@ -504,9 +560,12 @@ func (vs *VectorStore) GetMetadata(ctx context.Context, opts ...vectorstore.GetM
 }
 
 // buildCountQuery builds a count query with optional filters.
+// 构建带可选过滤条件的计数查询。
 func (vs *VectorStore) buildCountQuery(filter map[string]any) *types.SearchRequestBody {
 	query := types.NewSearchRequestBody()
-	query.Size = &[]int{0}[0] // Set size to 0 for count query
+	// Set size to 0 for count query
+	// 计数查询将返回条数设为零。
+	query.Size = &[]int{0}[0]
 
 	if len(filter) > 0 {
 		boolQuery := types.NewBoolQuery()
@@ -526,6 +585,7 @@ func (vs *VectorStore) buildCountQuery(filter map[string]any) *types.SearchReque
 }
 
 // validateDeleteConfig validates delete configuration.
+// 校验删除配置。
 func (vs *VectorStore) validateDeleteConfig(config *vectorstore.DeleteConfig) error {
 	if config.DeleteAll && (len(config.DocumentIDs) > 0 || len(config.Filter) > 0) {
 		return fmt.Errorf("elasticsearch delete all documents, but document ids or filter are provided")
@@ -537,19 +597,23 @@ func (vs *VectorStore) validateDeleteConfig(config *vectorstore.DeleteConfig) er
 }
 
 // deleteAll deletes all documents from the index.
+// 删除索引内全部文档。
 func (vs *VectorStore) deleteAll(ctx context.Context) error {
 	// Use delete by query with match_all
+	// 用全匹配查询执行按查询删除。
 	deleteQuery := types.NewSearchRequestBody()
 	matchAllQuery := types.NewMatchAllQuery()
 	deleteQuery.Query = &types.Query{MatchAll: matchAllQuery}
 
 	// Marshal delete query
+	// 编码删除查询。
 	queryBytes, err := json.Marshal(deleteQuery)
 	if err != nil {
 		return fmt.Errorf("elasticsearch marshal delete all query: %w", err)
 	}
 
 	// Execute delete by query
+	// 执行按查询删除。
 	if err := vs.client.DeleteByQuery(ctx, vs.option.indexName, queryBytes); err != nil {
 		return fmt.Errorf("elasticsearch delete all documents: %w", err)
 	}
@@ -563,11 +627,13 @@ func (vs *VectorStore) deleteAll(ctx context.Context) error {
 }
 
 // deleteByFilter deletes documents by filter conditions.
+// 按过滤条件删除文档。
 func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.DeleteConfig) error {
 	deleteQuery := types.NewSearchRequestBody()
 	boolQuery := types.NewBoolQuery()
 
 	// Add document ID filters
+	// 添加文档标识过滤条件。
 	if len(config.DocumentIDs) > 0 {
 		idsQuery := types.NewIdsQuery()
 		idsQuery.Values = config.DocumentIDs
@@ -577,6 +643,7 @@ func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.D
 	}
 
 	// Add metadata filters
+	// 添加元数据过滤条件。
 	for key, value := range config.Filter {
 		termQuery := types.NewTermQuery()
 		termQuery.Value = value
@@ -590,12 +657,14 @@ func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.D
 	deleteQuery.Query = &types.Query{Bool: boolQuery}
 
 	// Marshal delete query
+	// 编码删除查询。
 	queryBytes, err := json.Marshal(deleteQuery)
 	if err != nil {
 		return fmt.Errorf("elasticsearch marshal delete query: %w", err)
 	}
 
 	// Execute delete by query
+	// 执行按查询删除。
 	if err := vs.client.DeleteByQuery(ctx, vs.option.indexName, queryBytes); err != nil {
 		return fmt.Errorf("elasticsearch delete by filter: %w", err)
 	}
@@ -608,6 +677,7 @@ func (vs *VectorStore) deleteByFilter(ctx context.Context, config *vectorstore.D
 }
 
 // getAllMetadata retrieves all metadata in batches.
+// 分批读取全部元数据。
 func (vs *VectorStore) getAllMetadata(ctx context.Context, config *vectorstore.GetMetadataConfig) (map[string]vectorstore.DocumentMetadata, error) {
 	result := make(map[string]vectorstore.DocumentMetadata)
 	const batchSize = 5000
@@ -631,6 +701,7 @@ func (vs *VectorStore) getAllMetadata(ctx context.Context, config *vectorstore.G
 }
 
 // queryMetadataBatch executes a single metadata query with the given limit and offset.
+// 按给定数量和偏移量查询一批元数据。
 func (vs *VectorStore) queryMetadataBatch(
 	ctx context.Context,
 	limit,
@@ -676,7 +747,9 @@ func (vs *VectorStore) queryMetadataBatch(
 				"elasticsearch doc builder failed: %v",
 				err,
 			)
-			continue // Skip invalid documents
+			// Skip invalid documents
+			// 跳过无效文档。
+			continue
 		}
 		if doc == nil || len(doc.Metadata) == 0 {
 			continue

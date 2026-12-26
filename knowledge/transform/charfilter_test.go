@@ -11,10 +11,10 @@ import (
 
 func TestCharFilter_Preprocess(t *testing.T) {
 	tests := []struct {
-		name          string
-		charsToRemove []string
-		input         []*document.Document
-		expected      []*document.Document
+		name          string               `desc:"测试用例名称"`
+		charsToRemove []string             `desc:"需要移除的字符"`
+		input         []*document.Document `desc:"输入数据"`
+		expected      []*document.Document `desc:"预期结果"`
 	}{
 		{
 			name:          "Remove newlines",
@@ -83,6 +83,7 @@ func TestCharFilter_Preprocess(t *testing.T) {
 				assert.Equal(t, tt.expected[i].Content, doc.Content)
 				// Check that metadata is preserved (using nil input for metadata in this simple test)
 				// Real check would ensure metadata is copied
+				// 此处用 nil 元数据简化测试，完整验证还应检查是否复制了元数据。
 				if tt.input[i] != nil {
 					assert.Equal(t, tt.input[i].ID, doc.ID)
 				}
@@ -123,6 +124,7 @@ func TestCharFilter_MetadataPreservation(t *testing.T) {
 	assert.Equal(t, "value", result[0].Metadata["key"])
 
 	// Modify result metadata to verify it's a copy
+	// 修改结果元数据以确认它是副本。
 	result[0].Metadata["key"] = "new_value"
 	assert.Equal(t, "value", input[0].Metadata["key"])
 }

@@ -35,21 +35,26 @@ Second paragraph more text.`
 	require.Greater(t, len(chunks), 1)
 
 	// Overlap separator adds 4 characters: "\n\n" + "\n\n" (no visible marker)
+	// 重叠分隔符由两组双换行组成，共四个字符，不含可见标记。
 	const overlapSeparatorLen = 4
 
 	// Validate each chunk size - use character count, not byte count
+	// 按字符数而非字节数验证块大小。
 	for i, c := range chunks {
 		// Ensure chunk size not huge (>2*size + overlap separator)
+		// 检查块大小是否超过两倍设定大小加分隔符长度。
 		charCount := utf8.RuneCountInString(c.Content)
 		maxSize := 2*size + overlapSeparatorLen
 		require.LessOrEqual(t, charCount, maxSize, "Chunk %d has %d chars, exceeds max=%d", i, charCount, maxSize)
 
 		// Verify UTF-8 validity
+		// 检查 UTF-8 编码是否有效。
 		require.True(t, utf8.ValidString(c.Content), "Chunk %d contains invalid UTF-8", i)
 	}
 
 	// Note: When splitting by headers, overlap behavior may differ from fixed-size splitting
 	// because header boundaries take precedence over overlap requirements
+	// 按标题拆分时优先保留标题边界，因此重叠行为可能与定长分块不同。
 }
 
 func TestMarkdownChunking_Errors(t *testing.T) {
@@ -64,6 +69,7 @@ func TestMarkdownChunking_Errors(t *testing.T) {
 }
 
 // TestMarkdownChunking_ChineseContent tests chunking with Chinese markdown content
+// 测试中文 Markdown 的分块。
 func TestMarkdownChunking_ChineseContent(t *testing.T) {
 	chineseMd := `# 人工智能简介
 
@@ -89,14 +95,17 @@ func TestMarkdownChunking_ChineseContent(t *testing.T) {
 	require.Greater(t, len(chunks), 1)
 
 	// Validate Chinese character counting
+	// 验证中文字符计数。
 	for i, c := range chunks {
 		charCount := utf8.RuneCountInString(c.Content)
 		require.LessOrEqual(t, charCount, 2*size, "Chinese chunk %d has %d chars, exceeds limit", i, charCount)
 
 		// Verify chunk contains valid UTF-8
+		// 检查分块是否为有效的 UTF-8 文本。
 		require.True(t, utf8.ValidString(c.Content), "Chunk %d contains invalid UTF-8", i)
 
 		// Check that Chinese characters are not broken
+		// 确认汉字未被截断。
 		if strings.Contains(c.Content, "人工智能") {
 			require.True(t, strings.Contains(c.Content, "人工智能"), "Chinese phrase should not be broken")
 		}
@@ -104,8 +113,10 @@ func TestMarkdownChunking_ChineseContent(t *testing.T) {
 }
 
 // TestMarkdownChunking_NoStructure tests chunking of plain text without markdown structure
+// 测试不含 Markdown 结构的纯文本分块。
 func TestMarkdownChunking_NoStructure(t *testing.T) {
 	// Create a long text without any markdown structure
+	// 构造不含 Markdown 结构的长文本。
 	longText := strings.Repeat("这是一段很长的中文文本，没有任何markdown结构，应该被强制按照固定大小分割。", 20)
 
 	doc := &document.Document{ID: "plain", Content: longText}
@@ -165,9 +176,13 @@ func TestMarkdownChunking_LargeOverlapWithinChunkSize(t *testing.T) {
 }
 
 // TestMarkdownChunking_LargeParagraph tests handling of very large paragraphs
+// 测试超长段落的处理。
 func TestMarkdownChunking_LargeParagraph(t *testing.T) {
 	// Create markdown with a very large paragraph
-	largePara := strings.Repeat("这是一个非常大的段落。", 100) // ~2100 characters
+	// 构造含超长段落的 Markdown 文档。
+	// ~2100 characters
+	// 约 2100 个字符。
+	largePara := strings.Repeat("这是一个非常大的段落。", 100)
 	md := `# 大段落测试
 
 ` + largePara + `
@@ -188,6 +203,7 @@ func TestMarkdownChunking_LargeParagraph(t *testing.T) {
 	require.Greater(t, len(chunks), 3, "Large paragraph should be split into multiple chunks")
 
 	// Check that large paragraph was properly split
+	// 确认超长段落已正确拆分。
 	largeParaChunks := 0
 	for _, c := range chunks {
 		if strings.Contains(c.Content, "这是一个非常大的段落") {
@@ -265,11 +281,11 @@ func TestMarkdownChunking_DoesNotEmitStandaloneHeading(t *testing.T) {
 func TestSplitMarkdownText_PrefersNaturalBoundary(t *testing.T) {
 	chunker := NewMarkdownChunking()
 	tests := []struct {
-		name          string
-		content       string
-		chunkSize     int
-		wantPrefix    string
-		wantRemaining string
+		name          string `desc:"测试用例名称"`
+		content       string `desc:"正文内容"`
+		chunkSize     int    `desc:"分块大小"`
+		wantPrefix    string `desc:"预期前缀"`
+		wantRemaining string `desc:"预期剩余内容"`
 	}{
 		{
 			name:          "line boundary",
@@ -576,8 +592,8 @@ func TestMarkdownChunking_HeaderOnlyPreservesSourceTerminator(t *testing.T) {
 	const chunkSize = 16
 	header := "## " + strings.Repeat("H", 50)
 	tests := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{name: "without newline", content: header},
 		{name: "with newline", content: header + "\n"},
@@ -875,6 +891,7 @@ func TestMarkdownChunkingRebalancesSemanticTail(t *testing.T) {
 }
 
 // TestMarkdownChunking_MixedContent tests mixed English and Chinese content
+// 测试中英文混排内容。
 func TestMarkdownChunking_MixedContent(t *testing.T) {
 	mixedMd := `# Mixed Content Test
 
@@ -904,12 +921,14 @@ This section has both English and 中文 content mixed together. Both 语言 sho
 	require.Greater(t, len(chunks), 1)
 
 	// Validate mixed content handling
+	// 验证混排内容的处理。
 	for i, c := range chunks {
 		charCount := utf8.RuneCountInString(c.Content)
 		require.LessOrEqual(t, charCount, 2*size, "Mixed chunk %d has %d chars, exceeds limit", i, charCount)
 		require.True(t, utf8.ValidString(c.Content), "Mixed chunk %d contains invalid UTF-8", i)
 
 		// Check that mixed content is preserved
+		// 检查混排文本是否得到保留。
 		if strings.Contains(c.Content, "English and 中文") {
 			require.True(t, strings.Contains(c.Content, "English"), "English part should be preserved")
 			require.True(t, strings.Contains(c.Content, "中文"), "Chinese part should be preserved")
@@ -918,8 +937,10 @@ This section has both English and 中文 content mixed together. Both 语言 sho
 }
 
 // TestMarkdownChunking_CaseMDFormat tests case.md format with single section and large table content
+// 测试只有一节且含大型表格的 case.md 格式。
 func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 	// Simulate case.md structure: title + table with long content using comprehensive fruit classification
+	// 用详细的水果分类表模拟标题加长表格的文档结构。
 	caseLikeContent := `# 全球水果品种大全
 
 |水果名称|拉丁学名|种类|颜色|甜度等级|市场价格|主要产地|成熟季节|营养成分|储存温度|成熟度|供应商|保质期|特色标签|
@@ -948,8 +969,13 @@ func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 	doc := &document.Document{ID: "case-md-format", Content: caseLikeContent}
 
 	// Use very small chunk size to force splitting
-	const size = 50   // 50 characters per chunk
-	const overlap = 5 // 5 character overlap
+	// 使用很小的块大小强制拆分。
+	// 50 characters per chunk
+	// 每块 50 个字符。
+	const size = 50
+	// 5 character overlap
+	// 相邻块重叠 5 个字符。
+	const overlap = 5
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
@@ -958,16 +984,22 @@ func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 	require.Greater(t, len(chunks), 20, "Large table should be split into multiple chunks")
 
 	// Validate chunking behavior - account for actual content size and chunking overhead
+	// 验证分块行为时计入实际内容大小和额外开销。
 	totalChars := utf8.RuneCountInString(caseLikeContent)
 	// Conservative estimate considering table formatting overhead and UTF-8 encoding
 	// Each chunk has overhead from headers and formatting, so use a safer calculation
-	expectedMinChunks := (totalChars + size - 1) / (size - overlap) // Ceiling division
+	// 考虑表格格式、UTF-8 编码及每块的标题和排版开销，保守估算块数。
+	// Ceiling division
+	// 向上取整的除法。
+	expectedMinChunks := (totalChars + size - 1) / (size - overlap)
 	require.GreaterOrEqual(t, len(chunks), expectedMinChunks/2, "Should have sufficient chunks for large table content")
 
 	// Overlap separator adds 4 characters: "\n\n" + "\n\n" (no visible marker)
+	// 重叠分隔符由两组双换行组成，共四个字符，不含可见标记。
 	const overlapSeparatorLen = 4
 
 	// Check each chunk
+	// 逐块检查。
 	for i, chunk := range chunks {
 		charCount := utf8.RuneCountInString(chunk.Content)
 		maxSize := 2*size + overlapSeparatorLen
@@ -977,9 +1009,11 @@ func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 	}
 
 	// Verify that table content was split (not checking specific Chinese headers due to splitting variations)
+	// 确认表格内容已拆分；因切分位置可能不同，不校验特定中文表头。
 	var tableContentFound int
 	for _, chunk := range chunks {
 		// Just check if we find table markers or some Chinese content
+		// 只检查能否找到表格标记或中文内容。
 		if strings.Contains(chunk.Content, "|") || strings.Contains(chunk.Content, "红富士") {
 			tableContentFound++
 		}
@@ -988,13 +1022,14 @@ func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 }
 
 // TestMarkdownChunking_EdgeCases tests various edge cases
+// 测试 Markdown 分块的边界情况。
 func TestMarkdownChunking_EdgeCases(t *testing.T) {
 	testCases := []struct {
-		name      string
-		content   string
-		size      int
-		overlap   int
-		minChunks int
+		name      string `desc:"测试用例名称"`
+		content   string `desc:"正文内容"`
+		size      int    `desc:"大小"`
+		overlap   int    `desc:"相邻分块重叠量"`
+		minChunks int    `desc:"最少分块数"`
 	}{
 		{
 			name:      "single character repeated",
@@ -1043,6 +1078,7 @@ func TestMarkdownChunking_EdgeCases(t *testing.T) {
 			require.GreaterOrEqual(t, len(chunks), tc.minChunks, "Expected at least %d chunks", tc.minChunks)
 
 			// Validate each chunk
+			// 逐块验证。
 			for i, c := range chunks {
 				require.True(t, utf8.ValidString(c.Content), "Chunk %d contains invalid UTF-8", i)
 				require.NotEmpty(t, c.Content, "Chunk %d is empty", i)
@@ -1056,12 +1092,13 @@ func TestMarkdownChunking_EdgeCases(t *testing.T) {
 
 // TestMarkdownChunking_SplitByHeader_HeadingWithoutText verifies that
 // splitByHeader handles headings without text safely and preserves content.
+// 验证按标题拆分时能安全处理空标题并保留内容。
 func TestMarkdownChunking_SplitByHeader_HeadingWithoutText(t *testing.T) {
 	tests := []struct {
-		name         string
-		level        int
-		content      string
-		contentHints []string
+		name         string   `desc:"测试用例名称"`
+		level        int      `desc:"层级"`
+		content      string   `desc:"正文内容"`
+		contentHints []string `desc:"内容提示"`
 	}{
 		{
 			name:  "empty level1 heading after normal level1 heading",
@@ -1159,11 +1196,11 @@ Content after consecutive empty level1 headings should still be retained.`,
 
 func TestFindNodeStartPos(t *testing.T) {
 	tests := []struct {
-		name    string
-		content string
-		level   int
-		wantPos int
-		wantTag string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
+		level   int    `desc:"层级"`
+		wantPos int    `desc:"预期位置"`
+		wantTag string `desc:"预期标签"`
 	}{
 		{
 			name:    "heading at file start",
@@ -1214,15 +1251,15 @@ func TestFindNodeStartPos(t *testing.T) {
 
 func TestFindHeadingLineStartFallback(t *testing.T) {
 	tests := []struct {
-		name             string
-		source           string
-		searchFrom       int
-		searchFromAnchor string
-		searchFromOffset int
-		level            int
-		headingText      string
-		wantPos          int
-		wantTag          string
+		name             string `desc:"测试用例名称"`
+		source           string `desc:"数据源"`
+		searchFrom       int    `desc:"搜索起点"`
+		searchFromAnchor string `desc:"搜索起点锚点"`
+		searchFromOffset int    `desc:"搜索起点偏移量"`
+		level            int    `desc:"层级"`
+		headingText      string `desc:"标题文本"`
+		wantPos          int    `desc:"预期位置"`
+		wantTag          string `desc:"预期标签"`
 	}{
 		{
 			name:        "empty source",
@@ -1375,10 +1412,10 @@ func TestFindHeadingLineStartFallback(t *testing.T) {
 
 func TestNormalizeHeadingLineStart(t *testing.T) {
 	tests := []struct {
-		name             string
-		headingLineStart int
-		lastHeaderPos    int
-		want             int
+		name             string `desc:"测试用例名称"`
+		headingLineStart int    `desc:"标题行起点"`
+		lastHeaderPos    int    `desc:"上个标题的位置"`
+		want             int    `desc:"预期结果"`
 	}{
 		{
 			name:             "negative start is clamped to lastHeaderPos",
@@ -1416,10 +1453,10 @@ func TestNormalizeHeadingLineStart(t *testing.T) {
 
 func TestIsATXHeadingLineAtLevel(t *testing.T) {
 	tests := []struct {
-		name  string
-		line  []byte
-		level int
-		want  bool
+		name  string `desc:"测试用例名称"`
+		line  []byte `desc:"当前行"`
+		level int    `desc:"层级"`
+		want  bool   `desc:"预期结果"`
 	}{
 		{
 			name:  "invalid level zero",
@@ -1463,10 +1500,10 @@ func TestIsATXHeadingLineAtLevel(t *testing.T) {
 
 func TestIsEmptyATXHeadingLineAtLevel(t *testing.T) {
 	tests := []struct {
-		name  string
-		line  []byte
-		level int
-		want  bool
+		name  string `desc:"测试用例名称"`
+		line  []byte `desc:"当前行"`
+		level int    `desc:"层级"`
+		want  bool   `desc:"预期结果"`
 	}{
 		{
 			name:  "pure marker heading",
@@ -1516,12 +1553,12 @@ func TestIsEmptyATXHeadingLineAtLevel(t *testing.T) {
 
 func TestParseFenceDelimiter(t *testing.T) {
 	tests := []struct {
-		name     string
-		line     []byte
-		wantOK   bool
-		wantChar byte
-		wantLen  int
-		wantRema string
+		name     string `desc:"测试用例名称"`
+		line     []byte `desc:"当前行"`
+		wantOK   bool   `desc:"预期是否成功"`
+		wantChar byte   `desc:"预期字符"`
+		wantLen  int    `desc:"预期长度"`
+		wantRema string `desc:"预期剩余内容"`
 	}{
 		{
 			name:     "backtick fence with info string",
@@ -1582,10 +1619,10 @@ func TestFindLineContentStartPos(t *testing.T) {
 	source := []byte("line1\nline2")
 
 	tests := []struct {
-		name      string
-		src       []byte
-		lineStart int
-		want      int
+		name      string `desc:"测试用例名称"`
+		src       []byte `desc:"输入源"`
+		lineStart int    `desc:"行起点"`
+		want      int    `desc:"预期结果"`
 	}{
 		{
 			name:      "negative line start returns zero",
@@ -1660,8 +1697,10 @@ func mustFindHeadingByLevel(t *testing.T, content string, level int) ast.Node {
 }
 
 // TestMarkdownChunking_MultipleParagraphsInSection tests splitLargeSection with multiple paragraphs
+// 测试大章节中多个段落的切分。
 func TestMarkdownChunking_MultipleParagraphsInSection(t *testing.T) {
 	// Create a section with multiple paragraphs that should be grouped intelligently
+	// 构造包含多个需要合理分组的段落的章节。
 	mdContent := `# Section with Multiple Paragraphs
 
 This is the first paragraph. It contains some text that is relatively short.
@@ -1676,6 +1715,7 @@ This is the fifth paragraph to ensure we test the grouping logic properly.`
 
 	doc := &document.Document{ID: "multi-para", Content: mdContent}
 	// Use a moderate chunk size to trigger paragraph grouping logic
+	// 选择适中的块大小以触发段落分组。
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(100), WithMarkdownOverlap(20))
 
 	chunks, err := mc.Chunk(doc)
@@ -1683,12 +1723,15 @@ This is the fifth paragraph to ensure we test the grouping logic properly.`
 	require.Greater(t, len(chunks), 1, "Should create multiple chunks")
 
 	// Verify paragraph grouping
+	// 验证段落分组。
 	for i, chunk := range chunks {
 		// Each chunk should contain complete paragraphs
+		// 每个分块都应包含完整段落。
 		require.NotEmpty(t, chunk.Content, "Chunk %d should not be empty", i)
 	}
 
 	// Verify header appears somewhere in the chunks
+	// 确认分块中仍能找到标题。
 	combinedContent := ""
 	for _, chunk := range chunks {
 		combinedContent += chunk.Content
@@ -1697,6 +1740,7 @@ This is the fifth paragraph to ensure we test the grouping logic properly.`
 }
 
 // TestMarkdownChunking_MixedParagraphSizes tests splitLargeSection with mixed sizes
+// 测试不同长度的段落混合分块。
 func TestMarkdownChunking_MixedParagraphSizes(t *testing.T) {
 	smallPara := "Small paragraph."
 	mediumPara := strings.Repeat("Medium sized paragraph with some content. ", 3)
@@ -1722,6 +1766,7 @@ func TestMarkdownChunking_MixedParagraphSizes(t *testing.T) {
 	require.Greater(t, len(chunks), 1, "Mixed content should create multiple chunks")
 
 	// Verify proper handling of different paragraph sizes
+	// 验证不同大小段落的处理。
 	foundLarge := false
 	for _, chunk := range chunks {
 		require.NotEmpty(t, chunk.Content)
@@ -1734,10 +1779,10 @@ func TestMarkdownChunking_MixedParagraphSizes(t *testing.T) {
 
 func TestMarkdownChunking_ConfigValidation(t *testing.T) {
 	tests := []struct {
-		name      string
-		chunkSize int
-		overlap   int
-		wantErr   error
+		name      string `desc:"测试用例名称"`
+		chunkSize int    `desc:"分块大小"`
+		overlap   int    `desc:"相邻分块重叠量"`
+		wantErr   error  `desc:"是否预期出错"`
 	}{
 		{
 			name:      "zero chunk size",
@@ -1787,10 +1832,11 @@ func TestMarkdownChunking_ConfigValidation(t *testing.T) {
 }
 
 // TestMarkdownChunking_Level1HeaderOnly tests documents with only level 1 headers
+// 测试只包含一级标题的文档。
 func TestMarkdownChunking_Level1HeaderOnly(t *testing.T) {
 	tests := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{
 			name:    "single level 1 header with large content",
@@ -1816,6 +1862,7 @@ func TestMarkdownChunking_Level1HeaderOnly(t *testing.T) {
 			require.NotEmpty(t, chunks)
 
 			// Verify all chunks are valid
+			// 检查所有分块是否有效。
 			for i, chunk := range chunks {
 				require.True(t, utf8.ValidString(chunk.Content), "Chunk %d contains invalid UTF-8", i)
 				require.NotEmpty(t, strings.TrimSpace(chunk.Content), "Chunk %d is empty or whitespace only", i)
@@ -1825,6 +1872,7 @@ func TestMarkdownChunking_Level1HeaderOnly(t *testing.T) {
 }
 
 // TestMarkdownChunking_DeepNesting tests deeply nested headers (level 1-6)
+// 测试一至六级标题的深层嵌套。
 func TestMarkdownChunking_DeepNesting(t *testing.T) {
 	content := `# Level 1
 内容 1
@@ -1853,12 +1901,14 @@ func TestMarkdownChunking_DeepNesting(t *testing.T) {
 	require.NotEmpty(t, chunks)
 
 	// Verify all chunks are valid UTF-8 and non-empty
+	// 确认所有块均非空且采用有效的 UTF-8 编码。
 	for i, chunk := range chunks {
 		require.True(t, utf8.ValidString(chunk.Content), "Chunk %d contains invalid UTF-8", i)
 		require.NotEmpty(t, strings.TrimSpace(chunk.Content), "Chunk %d is empty", i)
 	}
 
 	// Verify at least some level markers are preserved in the chunks
+	// 确认分块至少保留了部分标题层级标记。
 	combinedContent := ""
 	for _, chunk := range chunks {
 		combinedContent += chunk.Content
@@ -1867,10 +1917,11 @@ func TestMarkdownChunking_DeepNesting(t *testing.T) {
 }
 
 // TestMarkdownChunking_EmptyLines tests handling of multiple empty lines
+// 测试连续空行的处理。
 func TestMarkdownChunking_EmptyLines(t *testing.T) {
 	tests := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{
 			name:    "many empty lines between content",
@@ -1896,6 +1947,7 @@ func TestMarkdownChunking_EmptyLines(t *testing.T) {
 			require.NotEmpty(t, chunks)
 
 			// Verify no chunk is empty after trimming
+			// 确认各块去除首尾空白后仍有内容。
 			for i, chunk := range chunks {
 				require.NotEmpty(t, strings.TrimSpace(chunk.Content), "Chunk %d should not be empty", i)
 			}
@@ -1904,6 +1956,7 @@ func TestMarkdownChunking_EmptyLines(t *testing.T) {
 }
 
 // TestMarkdownChunking_SpecialCharacters tests handling of special markdown characters
+// 测试 Markdown 特殊字符的处理。
 func TestMarkdownChunking_SpecialCharacters(t *testing.T) {
 	content := `# Title with *asterisks* and **bold**
 
@@ -1934,6 +1987,7 @@ code block
 	require.NotEmpty(t, chunks)
 
 	// Verify special characters are preserved
+	// 确认特殊字符得到保留。
 	fullContent := ""
 	for _, chunk := range chunks {
 		fullContent += chunk.Content
@@ -1941,14 +1995,16 @@ code block
 	}
 
 	// Check that key markdown elements are preserved somewhere in chunks
+	// 检查分块中是否仍能找到关键 Markdown 元素。
 	require.True(t, strings.Contains(fullContent, "*") || strings.Contains(fullContent, "**"), "Bold/italic markers should be preserved")
 }
 
 // TestMarkdownChunking_OnlyWhitespace tests documents with only whitespace
+// 测试只含空白字符的文档。
 func TestMarkdownChunking_OnlyWhitespace(t *testing.T) {
 	tests := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{
 			name:    "only spaces",
@@ -1981,8 +2037,10 @@ func TestMarkdownChunking_OnlyWhitespace(t *testing.T) {
 }
 
 // TestMarkdownChunking_VeryLargeDocument tests handling of very large documents
+// 测试超大文档的处理。
 func TestMarkdownChunking_VeryLargeDocument(t *testing.T) {
 	// Create a very large document (>100KB)
+	// 构造超过 100 KB 的文档。
 	largeContent := "# Large Document\n\n"
 	for i := 0; i < 1000; i++ {
 		largeContent += "## Section " + strconv.Itoa(i) + "\n\n"
@@ -1997,6 +2055,7 @@ func TestMarkdownChunking_VeryLargeDocument(t *testing.T) {
 	require.Greater(t, len(chunks), 100, "Large document should create many chunks")
 
 	// Verify all chunks
+	// 检查所有分块。
 	for i, chunk := range chunks {
 		require.True(t, utf8.ValidString(chunk.Content), "Chunk %d contains invalid UTF-8", i)
 		require.NotEmpty(t, chunk.Content, "Chunk %d is empty", i)
@@ -2007,6 +2066,7 @@ func TestMarkdownChunking_VeryLargeDocument(t *testing.T) {
 }
 
 // TestMarkdownChunking_NoOverlap tests chunking without overlap
+// 测试无重叠分块。
 func TestMarkdownChunking_NoOverlap(t *testing.T) {
 	content := `# Title
 
@@ -2025,15 +2085,18 @@ Paragraph 3 with even more content.
 	require.Greater(t, len(chunks), 1)
 
 	// Verify no overlap between consecutive chunks
+	// 确认相邻分块之间没有重叠。
 	for i := 1; i < len(chunks); i++ {
 		prev := chunks[i-1].Content
 		curr := chunks[i].Content
 
 		// With no overlap, current should not start with end of previous
+		// 关闭重叠后，当前块不应以上一块的结尾开头。
 		prevEnd := prev[max(0, len(prev)-10):]
 		currStart := curr[:min(10, len(curr))]
 
 		// They might share some whitespace but not substantial content
+		// 允许少量空白重复，但正文不应明显重叠。
 		if len(prevEnd) > 5 && len(currStart) > 5 {
 			require.NotEqual(t, prevEnd, currStart, "Chunks %d and %d should not overlap", i-1, i)
 		}
@@ -2041,6 +2104,7 @@ Paragraph 3 with even more content.
 }
 
 // TestMarkdownChunking_HeaderWithoutContent tests headers without following content
+// 测试无正文的标题。
 func TestMarkdownChunking_HeaderWithoutContent(t *testing.T) {
 	content := `# Title 1
 
@@ -2061,6 +2125,7 @@ func TestMarkdownChunking_HeaderWithoutContent(t *testing.T) {
 	require.NotEmpty(t, chunks)
 
 	// Verify headers are included in chunks
+	// 检查标题是否包含在分块中。
 	foundTitle1 := false
 	foundTitle2 := false
 	for _, chunk := range chunks {
@@ -2076,10 +2141,11 @@ func TestMarkdownChunking_HeaderWithoutContent(t *testing.T) {
 }
 
 // TestMarkdownChunking_MixedNewlines tests different newline styles
+// 测试不同换行格式。
 func TestMarkdownChunking_MixedNewlines(t *testing.T) {
 	tests := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{
 			name:    "unix newlines",
@@ -2127,9 +2193,11 @@ func min(a, b int) int {
 
 // TestMarkdownChunking_RecursiveIDUniqueness tests that all chunk IDs are unique
 // when recursively splitting markdown documents with nested headers.
+// 验证递归拆分多级标题文档时所有分块标识均唯一。
 func TestMarkdownChunking_RecursiveIDUniqueness(t *testing.T) {
 	// Create a complex markdown document with multiple levels of nested headers
 	// This structure will trigger the recursive splitting algorithm
+	// 构造多级嵌套标题以触发递归拆分。
 	complexDoc := `# Main Document: System Architecture
 
 This document outlines the complete architecture of our distributed system.
@@ -2250,6 +2318,7 @@ This section contains extensive technical documentation that will be split into 
 	}
 
 	// Use small chunk size to force extensive recursive splitting
+	// 减小块大小以触发多次递归。
 	const chunkSize = 120
 	const overlap = 15
 
@@ -2260,23 +2329,29 @@ This section contains extensive technical documentation that will be split into 
 	require.Greater(t, len(chunks), 10, "Complex document should generate many chunks")
 
 	//  Verify all chunk IDs are globally unique
+	// 检查分块标识的全局唯一性。
 	idSet := make(map[string]bool)
 	for i, chunk := range chunks {
 		// Check for duplicate IDs - this is the main test for the bug fix
+		// 重点检查修复后是否仍有重复标识。
 		require.False(t, idSet[chunk.ID], "Duplicate chunk ID found at index %d: %s", i, chunk.ID)
 		idSet[chunk.ID] = true
 
 		// Verify ID follows expected pattern
+		// 验证标识格式。
 		require.True(t, strings.HasPrefix(chunk.ID, doc.ID+"_"),
 			"Chunk ID %s should start with document ID %s", chunk.ID, doc.ID)
 	}
 
 	// Verify metadata consistency
+	// 验证元数据一致性。
 	require.Equal(t, len(chunks), len(idSet), "Number of chunks should equal number of unique IDs")
 
 	// Verify chunk metadata completeness
+	// 检查分块元数据的完整性。
 	for i, chunk := range chunks {
 		// Check required metadata fields
+		// 检查必需的元数据字段。
 		chunkIndex, hasIndex := chunk.Metadata[source.MetaChunkIndex]
 		require.True(t, hasIndex, "Chunk %d missing chunk index metadata", i)
 
@@ -2284,6 +2359,7 @@ This section contains extensive technical documentation that will be split into 
 		require.True(t, hasSize, "Chunk %d missing chunk size metadata", i)
 
 		// Verify metadata types
+		// 检查元数据类型。
 		_, isInt := chunkIndex.(int)
 		require.True(t, isInt, "Chunk index should be int type")
 
@@ -2291,6 +2367,7 @@ This section contains extensive technical documentation that will be split into 
 		require.True(t, isIntSize, "Chunk size should be int type")
 
 		// Verify chunk size metadata matches actual content size
+		// 核对元数据中的分块大小与实际内容大小。
 		actualSize := utf8.RuneCountInString(chunk.Content)
 		if overlappedSize, hasOverlapped := chunk.Metadata[source.MetaOverlappedContentSize]; hasOverlapped {
 			require.Equal(t, overlappedSize, actualSize,
@@ -2304,6 +2381,7 @@ This section contains extensive technical documentation that will be split into 
 	}
 
 	// Verify content integrity
+	// 检查内容完整性。
 	totalChunkChars := 0
 	for _, chunk := range chunks {
 		content := strings.TrimSpace(chunk.Content)
@@ -2314,6 +2392,7 @@ This section contains extensive technical documentation that will be split into 
 	}
 
 	// Account for overlap markers in chunk content
+	// 计入分块中的重叠标记。
 	overlapMarker := "\n\n--- above content is overlap of prefix chunk ---\n\n"
 	overlapMarkerCount := 0
 	for _, chunk := range chunks {
@@ -2323,6 +2402,7 @@ This section contains extensive technical documentation that will be split into 
 	}
 
 	// Approximate total size check (allowing for overlap and markers)
+	// 估算总大小时允许包含重叠内容及标记。
 	originalChars := utf8.RuneCountInString(complexDoc)
 	expectedMinChars := originalChars - (overlap * (len(chunks) - 1 - overlapMarkerCount))
 	expectedMaxChars := originalChars + (len(overlapMarker) * overlapMarkerCount)
@@ -2336,6 +2416,7 @@ This section contains extensive technical documentation that will be split into 
 		totalChunkChars, expectedMaxChars*2)
 
 	// Verify no data loss - check key content appears in chunks
+	// 通过查找关键内容确认没有数据丢失。
 	keyPhrases := []string{
 		"System Architecture",
 		"Authentication Service",
@@ -2360,31 +2441,38 @@ This section contains extensive technical documentation that will be split into 
 	}
 
 	// Verify chunk size limits (accounting for overlap markers)
+	// 计入重叠标记后验证大小限制。
 	for i, chunk := range chunks {
 		charCount := utf8.RuneCountInString(chunk.Content)
 
 		// Calculate maximum allowed size
+		// 计算允许的最大大小。
 		maxAllowed := chunkSize
 		if i > 0 && strings.Contains(chunk.Content, overlapMarker) {
 			// Chunks with overlap markers can be larger
+			// 包含重叠标记的分块可以更大。
 			maxAllowed = chunkSize + overlap + len(overlapMarker)
 		} else if i > 0 {
 			// Chunks with overlap but no marker
+			// 有重叠内容但无标记的分块。
 			maxAllowed = chunkSize + overlap
 		}
 
 		// Allow some flexibility for header preservation
+		// 为保留标题预留少量余量。
 		require.LessOrEqual(t, charCount, maxAllowed*2,
 			"Chunk %d too large: %d characters exceeds limit of %d",
 			i, charCount, maxAllowed*2)
 	}
 
 	// Log test results for debugging
+	// 记录测试结果以便调试。
 	t.Logf("Generated %d unique chunks for complex recursive document", len(chunks))
 	t.Logf("Document ID: %s", doc.ID)
 	t.Logf("Chunk size: %d, Overlap: %d", chunkSize, overlap)
 
 	// Show sample of generated IDs
+	// 展示生成的标识样例。
 	if len(chunks) > 0 {
 		sampleSize := min(5, len(chunks))
 		sampleIDs := make([]string, sampleSize)

@@ -1,4 +1,5 @@
 // Package file provides file-based knowledge source implementation.
+// file 包提供读取本地文件的知识源。
 package file
 
 import (
@@ -24,21 +25,23 @@ const (
 )
 
 // Source represents a knowledge source for file-based content.
+// Source 表示以本地文件为输入的知识源。
 type Source struct {
-	filePaths              []string
-	name                   string
-	metadata               map[string]any
-	readers                map[string]reader.Reader
-	chunkSize              int
-	chunkOverlap           int
-	customChunkingStrategy chunking.Strategy
-	ocrExtractor           ocr.Extractor
-	transformers           []transform.Transformer
-	fileReaderType         source.FileReaderType
-	contentExtractor       extractor.Extractor
+	filePaths              []string                 `desc:"待处理的文件路径"`
+	name                   string                   `desc:"知识源名称"`
+	metadata               map[string]any           `desc:"应用到文档的自定义元数据"`
+	readers                map[string]reader.Reader `desc:"按文件类型索引的读取器"`
+	chunkSize              int                      `desc:"默认分块策略的分块大小"`
+	chunkOverlap           int                      `desc:"默认分块策略中相邻分块的重叠大小"`
+	customChunkingStrategy chunking.Strategy        `desc:"用于替换读取器默认策略的自定义分块策略"`
+	ocrExtractor           ocr.Extractor            `desc:"用于识别文档内图像文字的 OCR 提取器"`
+	transformers           []transform.Transformer  `desc:"在分块前后应用于文档的转换器"`
+	fileReaderType         source.FileReaderType    `desc:"指定的读取器类型，为空时使用默认类型检测"`
+	contentExtractor       extractor.Extractor      `desc:"用于提取受支持格式内容的提取器"`
 }
 
 // New creates a new file knowledge source.
+// New 创建文件知识源。
 func New(filePaths []string, opts ...Option) *Source {
 	s := &Source{
 		filePaths:    filePaths,
@@ -49,11 +52,13 @@ func New(filePaths []string, opts ...Option) *Source {
 	}
 
 	// Apply options first to capture configuration.
+	// 先应用选项，取得初始化所需的配置。
 	for _, opt := range opts {
 		opt(s)
 	}
 
 	// Build reader options - pass all configurations to internal source layer
+	// 构造读取器选项，将配置传给内部知识源工具。
 	var readerOpts []isource.ReaderOption
 	if s.chunkSize != 0 {
 		readerOpts = append(readerOpts, isource.WithChunkSize(s.chunkSize))
@@ -72,15 +77,19 @@ func New(filePaths []string, opts ...Option) *Source {
 	}
 
 	// Initialize readers with configuration
+	// 按配置初始化读取器。
 	s.readers = isource.GetReaders(readerOpts...)
 
 	return s
 }
 
 // ReadDocuments reads all files and returns documents using appropriate readers.
+// ReadDocuments 使用对应的读取器处理所有文件并返回文档。
 func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
 	if len(s.filePaths) == 0 {
-		return nil, nil // Skip if no file paths provided.
+		// Skip if no file paths provided.
+		// 未提供文件路径时跳过。
+		return nil, nil
 	}
 	var allDocuments []*document.Document
 	for _, filePath := range s.filePaths {
@@ -94,16 +103,19 @@ func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error
 }
 
 // Name returns the name of this source.
+// Name 返回此知识源的名称。
 func (s *Source) Name() string {
 	return s.name
 }
 
 // Type returns the type of this source.
+// Type 返回此知识源的类型。
 func (s *Source) Type() string {
 	return source.TypeFile
 }
 
 // processFile processes a single file and returns its documents.
+// processFile 处理单个文件并返回生成的文档。
 func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.Document, error) {
 	fileInfo, err := os.Stat(filePath)
 	if err != nil {
@@ -119,6 +131,7 @@ func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.
 	var documents []*document.Document
 
 	// If a content extractor is configured and supports this extension, use it.
+	// 如果已配置内容提取器且它支持此扩展名，则使用该提取器。
 	if s.contentExtractor != nil && extractor.Supports(s.contentExtractor, ext) {
 		documents, err = s.extractAndRead(ctx, filePath, fileName)
 	} else {
@@ -129,6 +142,7 @@ func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.
 	}
 
 	// Create metadata for this file.
+	// 为当前文件构造元数据。
 	metadata := make(map[string]any)
 	for k, v := range s.metadata {
 		metadata[k] = v
@@ -143,6 +157,8 @@ func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.
 
 	// Get absolute path for URI
 	// Not include ip address and port
+	// 使用绝对路径构造文件 URI，不包含 IP 地址和端口。
+
 	absPath, err := filepath.Abs(filePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get absolute path: %w", err)
@@ -152,6 +168,7 @@ func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.
 	metadata[source.MetaSourceName] = s.name
 
 	// Add metadata to all documents.
+	// 为所有生成的文档补充元数据。
 	for _, doc := range documents {
 		if doc.Metadata == nil {
 			doc.Metadata = make(map[string]any)
@@ -165,6 +182,7 @@ func (s *Source) processFile(ctx context.Context, filePath string) ([]*document.
 
 // extractAndRead uses the content extractor to convert the file, then pipes
 // the result through the appropriate reader for chunking and processing.
+// extractAndRead 先提取文件内容，再交由对应的读取器进行分块和后续处理。
 func (s *Source) extractAndRead(ctx context.Context, filePath, fileName string) ([]*document.Document, error) {
 	f, err := os.Open(filePath)
 	if err != nil {
@@ -178,6 +196,7 @@ func (s *Source) extractAndRead(ctx context.Context, filePath, fileName string) 
 	}
 
 	// Find the reader matching the extraction output format.
+	// 选择与提取结果格式相匹配的读取器。
 	r, exists := s.readers[result.Format]
 	if !exists {
 		return nil, fmt.Errorf("no reader available for extracted format: %s", result.Format)
@@ -187,6 +206,7 @@ func (s *Source) extractAndRead(ctx context.Context, filePath, fileName string) 
 }
 
 // readWithReader uses the registered reader to process the file directly.
+// readWithReader 使用已注册的读取器直接处理文件。
 func (s *Source) readWithReader(filePath string) ([]*document.Document, error) {
 	fileType := isource.ResolveFileType(string(s.fileReaderType), isource.GetFileType(filePath))
 	r, exists := s.readers[fileType]
@@ -201,11 +221,13 @@ func (s *Source) readWithReader(filePath string) ([]*document.Document, error) {
 }
 
 // SetReader sets a custom reader for a specific file type.
+// SetReader 为指定文件类型设置自定义读取器。
 func (s *Source) SetReader(fileType string, reader reader.Reader) {
 	s.readers[fileType] = reader
 }
 
 // SetMetadata sets metadata for this source.
+// SetMetadata 设置此知识源的元数据。
 func (s *Source) SetMetadata(key string, value any) {
 	if s.metadata == nil {
 		s.metadata = make(map[string]any)
@@ -214,6 +236,7 @@ func (s *Source) SetMetadata(key string, value any) {
 }
 
 // GetMetadata returns the metadata associated with this source.
+// GetMetadata 返回此知识源的元数据。
 func (s *Source) GetMetadata() map[string]any {
 	result := make(map[string]any)
 	for k, v := range s.metadata {

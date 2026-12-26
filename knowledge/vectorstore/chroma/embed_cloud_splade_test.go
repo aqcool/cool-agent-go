@@ -39,6 +39,7 @@ func TestNewCloudSpladeEmbedder(t *testing.T) {
 
 // newSpladeServer returns a test server that mimics the embed_sparse API and
 // records the last request.
+// 创建模拟稀疏编码接口并记录最后一次请求的测试服务器。
 func newSpladeServer(t *testing.T, handler http.HandlerFunc) *CloudSpladeEmbedder {
 	t.Helper()
 	server := httptest.NewServer(handler)
@@ -61,6 +62,7 @@ func TestCloudSpladeEmbed(t *testing.T) {
 			t.Errorf("decode request: %v", err)
 		}
 		// Deliberately unsorted indices with one duplicate.
+		// 故意打乱索引并重复一个索引。
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"embeddings": []map[string]any{
 				{"indices": []int{900, 100, 100, 500}, "values": []float64{2, 1, 3, 4}},
@@ -79,6 +81,7 @@ func TestCloudSpladeEmbed(t *testing.T) {
 		t.Fatalf("request body = %#v", gotBody)
 	}
 	// Duplicate 100 merges to 1+3=4; output sorted ascending.
+	// 索引 100 的权重合并为 4，结果按索引升序排列。
 	wantIndices := []int{100, 500, 900}
 	wantValues := []float64{4, 4, 2}
 	if len(vec.Indices) != len(wantIndices) {
@@ -90,11 +93,13 @@ func TestCloudSpladeEmbed(t *testing.T) {
 		}
 	}
 	// The wire helper accepts the vector.
+	// 验证传输格式转换函数接受该向量。
 	if _, err := sparseVectorValue(vec); err != nil {
 		t.Fatalf("sparseVectorValue: %v", err)
 	}
 
 	// Queries share the document pipeline.
+	// 查询与文档共用处理流程。
 	queryVec, err := embedder.EmbedQuery(context.Background(), "database")
 	if err != nil {
 		t.Fatalf("EmbedQuery: %v", err)
@@ -106,10 +111,10 @@ func TestCloudSpladeEmbed(t *testing.T) {
 
 func TestCloudSpladeEmbedErrors(t *testing.T) {
 	tests := []struct {
-		name    string
-		status  int
-		body    string
-		wantErr string
+		name    string `desc:"测试用例名称"`
+		status  int    `desc:"响应状态"`
+		body    string `desc:"响应正文"`
+		wantErr string `desc:"是否预期出错"`
 	}{
 		{name: "bad request", status: 400, body: `{"error":"Sparse embeddings not supported"}`, wantErr: "400"},
 		{name: "unauthorized", status: 401, body: `{"error":"unauthorized"}`, wantErr: "401"},
@@ -180,6 +185,7 @@ func TestCloudSpladeCustomModel(t *testing.T) {
 		t.Fatalf("model header = %q", gotModel)
 	}
 	// The schema declaration reflects the custom model.
+	// 模式声明应反映自定义模型。
 	name, config := custom.functionDeclaration()
 	if name != "chroma-cloud-splade" || config["model"] != "naver/efficient-splade-VI-BT-large-query" {
 		t.Fatalf("function declaration = %q %#v", name, config)
@@ -208,6 +214,7 @@ func (f roundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) { r
 
 func TestWithSpladeTransport(t *testing.T) {
 	// A nil transport is ignored and the default is kept.
+	// 忽略 nil 传输层，保留默认配置。
 	e, err := NewCloudSpladeEmbedder("key", WithSpladeTransport(nil))
 	if err != nil {
 		t.Fatalf("NewCloudSpladeEmbedder: %v", err)
@@ -239,6 +246,7 @@ func TestWithSpladeTransport(t *testing.T) {
 	}
 	// Redirect control must remain with this package even with an injected
 	// transport.
+	// 即使注入传输层，重定向仍须由本包控制。
 	if e.httpClient.CheckRedirect == nil {
 		t.Fatal("redirect policy must stay with the default client")
 	}
@@ -279,6 +287,7 @@ func TestSpladeCrossOriginRedirectStripsToken(t *testing.T) {
 // TestSpladeRedirectLoopStopsAtLimit verifies that the default client's
 // redirect policy bounds redirect loops even though a custom CheckRedirect
 // disables net/http's built-in limit.
+// 验证即使自定义检查禁用了标准库内置上限，默认客户端仍会限制循环重定向。
 func TestSpladeRedirectLoopStopsAtLimit(t *testing.T) {
 	hops := 0
 	var loop *httptest.Server
@@ -334,6 +343,7 @@ func TestWithSparseSearchDefaultsToCloudSplade(t *testing.T) {
 	}
 
 	// Without an API key the default is rejected with guidance.
+	// 未配置 API 密钥时拒绝使用默认实现并给出指引。
 	o = testOptions(WithSparseSearch())
 	err := validateOptions(&o)
 	if err == nil || !strings.Contains(err.Error(), "WithAPIKey") {
@@ -341,6 +351,7 @@ func TestWithSparseSearchDefaultsToCloudSplade(t *testing.T) {
 	}
 
 	// The first non-nil embedder wins over the default.
+	// 第一个非 nil 向量化器优先于默认实现。
 	o = testOptions(WithAPIKey("key"), WithSparseSearch(nil, stubSparseEmbedder{}, nil))
 	if err := validateOptions(&o); err != nil {
 		t.Fatalf("validateOptions: %v", err)

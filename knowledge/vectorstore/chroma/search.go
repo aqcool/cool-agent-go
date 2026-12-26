@@ -13,6 +13,7 @@ import (
 const scoreEpsilon = 1e-6
 
 // limitOrDefault returns limit when positive, or the configured maxResults.
+// 限制为正时直接使用，否则使用配置的最大结果数。
 func (vs *VectorStore) limitOrDefault(limit int) int {
 	if limit > 0 {
 		return limit
@@ -21,6 +22,7 @@ func (vs *VectorStore) limitOrDefault(limit int) int {
 }
 
 // requestLimit bounds one Chroma request while paging larger operations.
+// 限制单次请求大小，较大操作分页处理。
 func (vs *VectorStore) requestLimit(limit int) int {
 	if limit > vs.opts.maxRequestRecords {
 		return vs.opts.maxRequestRecords
@@ -29,6 +31,7 @@ func (vs *VectorStore) requestLimit(limit int) int {
 }
 
 // cosineScore converts a Chroma cosine distance to a [0, 1] similarity score.
+// 将余弦距离转换为 0 到 1 的相似度分数。
 func cosineScore(distance float32) float64 {
 	s := 1.0 - float64(distance)/2
 	if s < 0 {
@@ -41,6 +44,7 @@ func cosineScore(distance float32) float64 {
 }
 
 // applyMinScore filters out documents with a score below minScore.
+// 过滤低于最低分的文档。
 func applyMinScore(docs []*vectorstore.ScoredDocument, minScore float64) []*vectorstore.ScoredDocument {
 	if minScore <= 0 {
 		return docs
@@ -59,6 +63,7 @@ func applyMinScore(docs []*vectorstore.ScoredDocument, minScore float64) []*vect
 // SearchModeHybrid is the zero value, so pure vector search requires an
 // explicit SearchModeVector. MinScore applies to ranked results. Vector Query
 // caps one request at the configured limit because it has no cursor.
+// 分派向量、过滤、关键词或混合搜索；零值为混合模式，纯向量须显式指定。最低分仅用于排序结果，向量查询无游标，受单次请求上限约束。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errors.New("chroma: search query is required")
@@ -79,6 +84,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 }
 
 // searchByVector performs a dense vector query against Chroma.
+// 执行稠密向量查询。
 func (vs *VectorStore) searchByVector(ctx context.Context, q *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if err := validateEmbedding(q.Vector, vs.opts.indexDimension, true); err != nil {
 		return nil, err
@@ -109,6 +115,7 @@ func (vs *VectorStore) searchByVector(ctx context.Context, q *vectorstore.Search
 }
 
 // searchByFilter retrieves documents matching IDs, metadata, or content filters.
+// 按标识、元数据或内容过滤检索文档。
 func (vs *VectorStore) searchByFilter(ctx context.Context, q *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if q.Filter == nil || (len(q.Filter.IDs) == 0 && len(q.Filter.Metadata) == 0 && q.Filter.FilterCondition == nil) {
 		return nil, errEmptyFilter
@@ -136,6 +143,7 @@ func (vs *VectorStore) searchByFilter(ctx context.Context, q *vectorstore.Search
 }
 
 // searchByKeyword delegates sparse keyword ranking to Chroma /search.
+// 委托 Chroma 搜索接口进行稀疏关键词排序。
 func (vs *VectorStore) searchByKeyword(ctx context.Context, q *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if q.Query == "" {
 		return nil, errors.New("chroma: keyword is required for keyword search")
@@ -187,6 +195,7 @@ func (vs *VectorStore) searchByKeyword(ctx context.Context, q *vectorstore.Searc
 
 // searchByHybrid uses Chroma /search when sparse search is configured. An empty
 // text query or an unconfigured sparse path falls back to dense vector search.
+// 已配置稀疏搜索时使用搜索接口，文本为空或未配置时回退到稠密向量搜索。
 func (vs *VectorStore) searchByHybrid(ctx context.Context, q *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if err := validateEmbedding(q.Vector, vs.opts.indexDimension, true); err != nil {
 		return nil, err
@@ -204,6 +213,7 @@ func (vs *VectorStore) searchByHybrid(ctx context.Context, q *vectorstore.Search
 // searchByHybridRank delegates dense and sparse ranking to Chroma's /search
 // endpoint. Metadata and document predicates are combined in its where
 // expression.
+// 委托搜索接口进行稠密和稀疏排名，并在过滤表达式中合并元数据和文档条件。
 func (vs *VectorStore) searchByHybridRank(
 	ctx context.Context,
 	q *vectorstore.SearchQuery,
@@ -270,6 +280,7 @@ func (vs *VectorStore) searchByHybridRank(
 }
 
 // reciprocalRankExpr maps a zero-based rank to a normalized [-1, 0] score.
+// 将从零开始的名次映射为 -1 到 0 的归一化分数。
 func reciprocalRankExpr(rank map[string]any, k uint32) map[string]any {
 	return map[string]any{
 		"$sub": map[string]any{
@@ -288,6 +299,7 @@ func reciprocalRankExpr(rank map[string]any, k uint32) map[string]any {
 
 // rrfRankExpr builds Chroma's normalized weighted RRF expression. Each KNN
 // supplies a missing-rank default so the candidate set is the branch union.
+// 构造归一化加权倒数排名融合表达式；各近邻分支为缺失名次提供默认值，使候选集为并集。
 func rrfRankExpr(
 	dense, sparse map[string]any,
 	k uint32,
@@ -320,6 +332,7 @@ func rrfRankExpr(
 }
 
 // hybridCandidateLimit returns the widened Cloud KNN candidate count.
+// 返回扩大后的云端近邻候选数。
 func hybridCandidateLimit(limit int) int {
 	n := limit * defaultCandidateRatio
 	if n < limit {
@@ -333,6 +346,7 @@ func hybridCandidateLimit(limit int) int {
 
 // collectGet pages Get until maxRecords unique IDs are collected. maxRecords
 // <= 0 reads every matching page.
+// 分页收集唯一标识直至达到上限，非正上限读取全部匹配页。
 func (vs *VectorStore) collectGet(
 	ctx context.Context,
 	p storage.GetParams,
@@ -353,6 +367,7 @@ func (vs *VectorStore) collectGet(
 }
 
 // scoredFromQuery converts a Chroma QueryResult into scored documents.
+// 将向量查询结果转换为带分数的文档。
 func (vs *VectorStore) scoredFromQuery(res *storage.QueryResult) ([]*vectorstore.ScoredDocument, error) {
 	if res == nil || len(res.IDs) == 0 {
 		return nil, nil
@@ -398,11 +413,13 @@ func (vs *VectorStore) scoredFromQuery(res *storage.QueryResult) ([]*vectorstore
 
 // negativeRankScore converts a negative similarity-oriented rank score to the
 // framework's larger-is-better convention.
+// 将负向排名分数转换为框架采用的越大越好的分数。
 func negativeRankScore(score float32) float64 {
 	return -float64(score)
 }
 
 // scoredFromSearch converts a Chroma SearchResult into scored documents.
+// 将搜索结果转换为带分数的文档。
 func (vs *VectorStore) scoredFromSearch(
 	res *storage.SearchResult,
 	scoreFromWire func(float32) float64,
@@ -465,6 +482,7 @@ func (vs *VectorStore) scoredFromSearch(
 }
 
 // scoredFromGet converts a Chroma GetResult into scored documents with a fixed score.
+// 将读取结果转换为具有固定分数的文档。
 func (vs *VectorStore) scoredFromGet(res *storage.GetResult, score float64) ([]*vectorstore.ScoredDocument, error) {
 	if res == nil {
 		return nil, nil

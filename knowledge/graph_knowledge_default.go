@@ -20,45 +20,53 @@ import (
 )
 
 const (
-	defaultGraphSearchMaxSeeds   = 5
-	defaultGraphStoreRoutines    = 4
-	defaultGraphDocumentRoutines = 30
-	defaultGraphNodeContentRunes = 16 * 1024
+	defaultGraphSearchMaxSeeds   = 5         // 未指定有效结果数时，最多检索 5 个种子节点。
+	defaultGraphStoreRoutines    = 4         // 写入节点和写入边默认各使用 4 个 goroutine。
+	defaultGraphDocumentRoutines = 30        // 生成文档嵌入并写入向量库默认使用 30 个 goroutine。
+	defaultGraphNodeContentRunes = 16 * 1024 // 节点内容的截断上限，按 Unicode 码点而非字节计数。
 )
 
 // GraphKnowledgeOption configures BuiltinGraphKnowledge.
+// GraphKnowledgeOption 用于配置 BuiltinGraphKnowledge。
 type GraphKnowledgeOption func(*BuiltinGraphKnowledge)
 
 // GraphLoadOption configures graph source loading behavior.
+// GraphLoadOption 用于配置图数据源的导入行为。
 type GraphLoadOption func(*graphLoadConfig)
 
 // GraphLoadConcurrency configures concurrency for graph knowledge ingestion stages.
 // Source-specific parsing concurrency is configured on the source itself.
+// GraphLoadConcurrency 配置图知识库各导入阶段的并发数。数据源特有的解析并发数由数据源自行配置。
 type GraphLoadConcurrency struct {
 	// AddNodeRoutines controls graph node insertion routines.
-	AddNodeRoutines int
+	// AddNodeRoutines 控制并发写入图节点的 goroutine 数量。
+	AddNodeRoutines int `desc:"并发写入图节点的 goroutine 数量"`
 	// AddEdgeRoutines controls graph edge insertion routines.
-	AddEdgeRoutines int
+	// AddEdgeRoutines 控制并发写入图边的 goroutine 数量。
+	AddEdgeRoutines int `desc:"并发写入图边的 goroutine 数量"`
 	// EmbeddingRoutines controls graph seed document embedding and vector insertion routines.
-	EmbeddingRoutines int
+	// EmbeddingRoutines 控制生成种子文档嵌入并写入向量存储的 goroutine 数量。
+	EmbeddingRoutines int `desc:"生成种子文档嵌入并写入向量存储的 goroutine 数量"`
 }
 
 type graphLoadConfig struct {
-	showProgress     bool
-	progressStepSize int
-	concurrency      GraphLoadConcurrency
-	readGraphOpts    []source.ReadGraphOption
+	showProgress     bool                     `desc:"是否记录导入进度"`
+	progressStepSize int                      `desc:"导入进度的报告间隔"`
+	concurrency      GraphLoadConcurrency     `desc:"图导入各阶段的并发配置"`
+	readGraphOpts    []source.ReadGraphOption `desc:"传给图数据源读取方法的选项"`
 }
 
 // BuiltinGraphKnowledge is the default graph-plus-vector implementation of
 // GraphKnowledge.
+// BuiltinGraphKnowledge 是 GraphKnowledge 的默认实现，结合图存储与向量存储。
 type BuiltinGraphKnowledge struct {
-	store       graphstore.Store
-	vectorStore vectorstore.VectorStore
-	embedder    embedder.Embedder
+	store       graphstore.Store        `desc:"保存图节点和边的存储后端"`
+	vectorStore vectorstore.VectorStore `desc:"存储和检索种子文档向量的后端"`
+	embedder    embedder.Embedder       `desc:"为种子文档和检索请求生成向量的嵌入器"`
 }
 
 // NewGraphKnowledge creates a new BuiltinGraphKnowledge.
+// NewGraphKnowledge 创建一个 BuiltinGraphKnowledge 实例。
 func NewGraphKnowledge(opts ...GraphKnowledgeOption) *BuiltinGraphKnowledge {
 	gk := &BuiltinGraphKnowledge{}
 	for _, opt := range opts {
@@ -68,6 +76,7 @@ func NewGraphKnowledge(opts ...GraphKnowledgeOption) *BuiltinGraphKnowledge {
 }
 
 // WithGraphStore sets the graph store backend.
+// WithGraphStore 设置图存储后端。
 func WithGraphStore(store graphstore.Store) GraphKnowledgeOption {
 	return func(gk *BuiltinGraphKnowledge) {
 		gk.store = store
@@ -75,6 +84,7 @@ func WithGraphStore(store graphstore.Store) GraphKnowledgeOption {
 }
 
 // WithGraphVectorStore sets the vector store used for graph seed retrieval.
+// WithGraphVectorStore 设置检索图种子节点时使用的向量存储。
 func WithGraphVectorStore(store vectorstore.VectorStore) GraphKnowledgeOption {
 	return func(gk *BuiltinGraphKnowledge) {
 		gk.vectorStore = store
@@ -82,6 +92,7 @@ func WithGraphVectorStore(store vectorstore.VectorStore) GraphKnowledgeOption {
 }
 
 // WithGraphEmbedder sets the embedder used for graph seed retrieval.
+// WithGraphEmbedder 设置检索图种子节点时使用的嵌入器。
 func WithGraphEmbedder(e embedder.Embedder) GraphKnowledgeOption {
 	return func(gk *BuiltinGraphKnowledge) {
 		gk.embedder = e
@@ -89,6 +100,7 @@ func WithGraphEmbedder(e embedder.Embedder) GraphKnowledgeOption {
 }
 
 // WithGraphLoadProgress enables or disables progress logging during graph source load.
+// WithGraphLoadProgress 控制图数据源导入时是否记录进度日志。
 func WithGraphLoadProgress(show bool) GraphLoadOption {
 	return func(config *graphLoadConfig) {
 		config.showProgress = show
@@ -96,6 +108,7 @@ func WithGraphLoadProgress(show bool) GraphLoadOption {
 }
 
 // WithGraphLoadProgressStepSize sets the graph source load progress update granularity.
+// WithGraphLoadProgressStepSize 设置图源导入进度的报告间隔。
 func WithGraphLoadProgressStepSize(stepSize int) GraphLoadOption {
 	return func(config *graphLoadConfig) {
 		config.progressStepSize = stepSize
@@ -103,6 +116,7 @@ func WithGraphLoadProgressStepSize(stepSize int) GraphLoadOption {
 }
 
 // WithGraphLoadConcurrency configures concurrency for graph source loading stages.
+// WithGraphLoadConcurrency 设置图数据源各导入阶段的并发数。
 func WithGraphLoadConcurrency(concurrency GraphLoadConcurrency) GraphLoadOption {
 	return func(config *graphLoadConfig) {
 		config.concurrency = concurrency
@@ -110,6 +124,7 @@ func WithGraphLoadConcurrency(concurrency GraphLoadConcurrency) GraphLoadOption 
 }
 
 // WithGraphLoadReadGraphOpts passes options to the GraphSource.ReadGraph call.
+// WithGraphLoadReadGraphOpts 将选项传给 GraphSource.ReadGraph。
 func WithGraphLoadReadGraphOpts(opts ...source.ReadGraphOption) GraphLoadOption {
 	return func(config *graphLoadConfig) {
 		config.readGraphOpts = append(config.readGraphOpts, opts...)
@@ -117,6 +132,7 @@ func WithGraphLoadReadGraphOpts(opts ...source.ReadGraphOption) GraphLoadOption 
 }
 
 // Search implements Knowledge by using graph-native retrieval.
+// Search 通过图检索实现 Knowledge 的查询接口。
 func (gk *BuiltinGraphKnowledge) Search(
 	ctx context.Context,
 	req *SearchRequest,
@@ -159,6 +175,7 @@ func (gk *BuiltinGraphKnowledge) Search(
 }
 
 // LoadGraphSource reads graph data from a graph-native source.
+// LoadGraphSource 从图数据源读取并导入图数据。
 func (gk *BuiltinGraphKnowledge) LoadGraphSource(
 	ctx context.Context,
 	src source.GraphSource,
@@ -353,8 +370,8 @@ func runGraphBatches(
 	}
 
 	type batch struct {
-		start int
-		end   int
+		start int `desc:"批次起始索引，包含该位置"`
+		end   int `desc:"批次结束索引，不包含该位置"`
 	}
 	jobs := make(chan batch)
 	errCh := make(chan error, 1)
@@ -408,6 +425,7 @@ func runGraphBatches(
 }
 
 // Traverse runs graph traversal against the configured graph store.
+// Traverse 使用已配置的图存储遍历图。
 func (gk *BuiltinGraphKnowledge) Traverse(
 	ctx context.Context,
 	query *graph.TraverseQuery,
@@ -419,6 +437,7 @@ func (gk *BuiltinGraphKnowledge) Traverse(
 }
 
 // FindPaths runs graph path search against the configured graph store.
+// FindPaths 使用已配置的图存储查找路径。
 func (gk *BuiltinGraphKnowledge) FindPaths(
 	ctx context.Context,
 	query *graph.PathQuery,
@@ -492,8 +511,8 @@ func (gk *BuiltinGraphKnowledge) retrieveSeedNodes(
 }
 
 type graphSeed struct {
-	node  *graph.Node
-	score float64
+	node  *graph.Node `desc:"向量检索命中的种子节点"`
+	score float64     `desc:"种子节点的检索得分"`
 }
 
 func convertSearchFilter(filter *SearchFilter) *vectorstore.SearchFilter {

@@ -1,4 +1,5 @@
 // Package proto provides protocol buffer definition file reader implementation.
+// proto 包实现 Protocol Buffers 定义文件读取器。
 package proto
 
 import (
@@ -23,22 +24,26 @@ import (
 
 var (
 	// supportedExtensions defines the file extensions supported by this reader.
+	// 当前读取器支持的文件扩展名。
 	supportedExtensions = []string{".proto"}
 )
 
 // init registers the proto reader with the global registry.
+// 向全局注册表注册协议定义读取器。
 func init() {
 	reader.RegisterReader(supportedExtensions, New)
 }
 
 // Reader reads protocol buffer definition files and extracts AST-based entities.
+// 读取协议定义文件并从语法树提取实体。
 type Reader struct {
-	chunk        bool
-	transformers []transform.Transformer
-	parser       *codeproto.Parser
+	chunk        bool                    `desc:"文档分块"`
+	transformers []transform.Transformer `desc:"文档转换器列表"`
+	parser       *codeproto.Parser       `desc:"解析器"`
 }
 
 // New creates a new proto reader with the given options.
+// 按给定选项创建协议定义读取器。
 func New(opts ...reader.Option) reader.Reader {
 	config := &reader.Config{Chunk: true}
 	for _, opt := range opts {
@@ -53,6 +58,7 @@ func New(opts ...reader.Option) reader.Reader {
 }
 
 // ReadFromReader reads proto content from an io.Reader and returns a list of documents.
+// 从输入流读取协议定义并返回文档列表。
 func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document, error) {
 	content, err := io.ReadAll(rd)
 	if err != nil {
@@ -63,6 +69,7 @@ func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document
 }
 
 // ReadFromFile reads a proto file and returns a list of documents.
+// 读取协议定义文件并返回文档列表。
 func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 	ext := strings.ToLower(filepath.Ext(filePath))
 	if ext != ".proto" {
@@ -101,6 +108,7 @@ func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 }
 
 // ReadFromURL reads proto content from a URL and returns a list of documents.
+// 从 URL 读取协议定义并返回文档列表。
 func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 	parsedURL, err := url.Parse(urlStr)
 	if err != nil {
@@ -126,6 +134,7 @@ func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 }
 
 // processContent processes proto content and extracts AST-based entities.
+// 处理协议定义内容并提取语法树实体。
 func (r *Reader) processContent(content, name string, baseMetadata map[string]any) ([]*document.Document, error) {
 	if !r.chunk {
 		doc := r.createFileDocument(content, name, baseMetadata)
@@ -190,6 +199,7 @@ func (r *Reader) createFileDocument(content, name string, baseMetadata map[strin
 }
 
 // extractFileNameFromURL extracts a file name from a URL.
+// 从 URL 中提取文件名。
 func (r *Reader) extractFileNameFromURL(url string) string {
 	parts := strings.Split(url, "/")
 	if len(parts) > 0 {
@@ -206,6 +216,7 @@ func (r *Reader) extractFileNameFromURL(url string) string {
 }
 
 // applyTransformers applies all transformers to the documents.
+// 对文档依次应用所有转换器。
 func (r *Reader) applyTransformers(docs []*document.Document) ([]*document.Document, error) {
 	result, err := itransform.ApplyPreprocess(docs, r.transformers...)
 	if err != nil {
@@ -221,11 +232,13 @@ func (r *Reader) applyTransformers(docs []*document.Document) ([]*document.Docum
 }
 
 // Name returns the name of this reader.
+// 返回读取器名称。
 func (r *Reader) Name() string {
 	return "Proto Reader"
 }
 
 // SupportedExtensions returns the file extensions this reader supports.
+// 返回读取器支持的文件扩展名。
 func (r *Reader) SupportedExtensions() []string {
 	return supportedExtensions
 }

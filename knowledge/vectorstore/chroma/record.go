@@ -15,6 +15,7 @@ import (
 
 // docToRecord converts a Document and embedding into a Chroma RecordBatch.
 // Metadata keys with a reserved '$' or '#' prefix are rejected up front.
+// 将文档及向量转为 Chroma 记录批次，提前拒绝以 $ 或 # 开头的保留元数据键。
 func (vs *VectorStore) docToRecord(doc *document.Document, embedding []float64, now int64) (storage.RecordBatch, error) {
 	if doc == nil {
 		return storage.RecordBatch{}, errDocumentRequired
@@ -76,6 +77,7 @@ func (vs *VectorStore) docToRecord(doc *document.Document, embedding []float64, 
 }
 
 // recordToDoc converts the i-th record in a GetResult back into a Document and embedding.
+// 将读取结果中第 i 条记录还原为文档及向量。
 func (vs *VectorStore) recordToDoc(res *storage.GetResult, i int) (*document.Document, []float64, error) {
 	if res == nil || i < 0 || i >= len(res.IDs) {
 		return nil, nil, fmt.Errorf("%w: %d", errRecordIndexOutOfRange, i)
@@ -97,6 +99,7 @@ func (vs *VectorStore) recordToDoc(res *storage.GetResult, i int) (*document.Doc
 }
 
 // applyRecordMetadata populates Document fields from a Chroma metadata map.
+// 从 Chroma 元数据映射填充文档字段。
 func applyRecordMetadata(doc *document.Document, src map[string]any) error {
 	if name, ok := asString(src[metaName]); ok {
 		doc.Name = name
@@ -124,6 +127,7 @@ func applyRecordMetadata(doc *document.Document, src map[string]any) error {
 }
 
 // mergeNestedMetadata unmarshals the _json metadata key and merges its entries into md.
+// 解码 _json 元数据并将其中条目合并到目标映射。
 func mergeNestedMetadata(md map[string]any, rawJSON any) error {
 	if rawJSON == nil {
 		return nil
@@ -146,6 +150,7 @@ func mergeNestedMetadata(md map[string]any, rawJSON any) error {
 }
 
 // isReservedKey reports whether k is an internal metadata key.
+// 判断是否为内部元数据键。
 func isReservedKey(k string) bool {
 	for _, key := range reservedMetadataKeys {
 		if k == key {
@@ -156,6 +161,7 @@ func isReservedKey(k string) bool {
 }
 
 // isScalar reports whether v is a Chroma-native scalar or a homogeneous scalar slice.
+// 判断是否为 Chroma 原生标量或同类型标量切片。
 func isScalar(v any) bool {
 	switch v.(type) {
 	case nil:
@@ -197,6 +203,7 @@ func isScalar(v any) bool {
 }
 
 // asString extracts a string from v, returning false for non-string types.
+// 提取字符串，类型不符时返回假。
 func asString(v any) (string, bool) {
 	switch x := v.(type) {
 	case string:
@@ -208,6 +215,7 @@ func asString(v any) (string, bool) {
 
 // asUnix extracts a Unix timestamp from v, accepting int, int64, float64,
 // json.Number, and numeric strings.
+// 提取 Unix 时间戳，支持整数、浮点数、JSON 数字和数字字符串。
 func asUnix(v any) (int64, bool) {
 	switch x := v.(type) {
 	case int:
@@ -228,6 +236,7 @@ func asUnix(v any) (int64, bool) {
 }
 
 // toFloat32 narrows a float64 slice to float32 for Chroma wire format.
+// 将双精度切片转为 Chroma 传输所需的单精度切片。
 func toFloat32(in []float64) []float32 {
 	out := make([]float32, len(in))
 	for i, v := range in {
@@ -237,6 +246,7 @@ func toFloat32(in []float64) []float32 {
 }
 
 // toFloat64 widens a float32 slice from Chroma wire format to float64.
+// 将 Chroma 传输的单精度切片转为双精度切片。
 func toFloat64(in []float32) []float64 {
 	out := make([]float64, len(in))
 	for i, v := range in {
@@ -246,6 +256,7 @@ func toFloat64(in []float32) []float64 {
 }
 
 // validateEmbedding checks dimension, finiteness, and non-zero norm.
+// 检查向量维度、数值有限性及范数非零。
 func validateEmbedding(embedding []float64, dim int, required bool) error {
 	if len(embedding) == 0 && !required {
 		return nil

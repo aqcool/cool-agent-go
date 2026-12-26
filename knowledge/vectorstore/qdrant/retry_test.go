@@ -12,17 +12,19 @@ import (
 )
 
 var testRetryCfg = retryConfig{
-	maxRetries:     3,
-	baseRetryDelay: 1 * time.Millisecond, // Fast for tests
+	maxRetries: 3,
+	// Fast for tests
+	// 缩短测试耗时。
+	baseRetryDelay: 1 * time.Millisecond,
 	maxRetryDelay:  10 * time.Millisecond,
 }
 
 func TestIsTransientError(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		err      error
-		expected bool
+		name     string `desc:"测试用例名称"`
+		err      error  `desc:"错误"`
+		expected bool   `desc:"预期结果"`
 	}{
 		{"nil error", nil, false},
 		{"non-gRPC error", errors.New("generic error"), false},
@@ -97,7 +99,9 @@ func TestRetry_ExhaustedRetries(t *testing.T) {
 	})
 
 	assert.Error(t, err)
-	assert.Equal(t, 3, attempts) // initial + 2 retries
+	// initial + 2 retries
+	// 首次调用加两次重试。
+	assert.Equal(t, 3, attempts)
 }
 
 func TestRetry_ContextCanceled(t *testing.T) {
@@ -177,6 +181,7 @@ func TestRetry_CustomDelays(t *testing.T) {
 
 	elapsed := time.Since(start)
 	// Should have delays: 50ms + 100ms (capped) = 150ms minimum
+	// 等待 50 毫秒再等待上限 100 毫秒，总计至少 150 毫秒。
 	assert.GreaterOrEqual(t, elapsed.Milliseconds(), int64(100))
 	assert.Equal(t, 3, attempts)
 }

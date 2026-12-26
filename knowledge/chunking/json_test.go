@@ -120,6 +120,7 @@ func TestJSONChunkingSplitJSONRejectsCycles(t *testing.T) {
 
 func TestJSONChunking(t *testing.T) {
 	// Test case 1: Simple JSON object.
+	// 用例一：简单 JSON 对象。
 	simpleJSON := `{
 		"name": "John Doe",
 		"age": 30,
@@ -148,6 +149,7 @@ func TestJSONChunking(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON.
+	// 验证每块都是合法的 JSON。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk.Content), &jsonData); err != nil {
@@ -158,6 +160,7 @@ func TestJSONChunking(t *testing.T) {
 
 func TestJSONChunkingWithArrays(t *testing.T) {
 	// Test case 2: JSON with arrays.
+	// 用例二：含数组的 JSON。
 	arrayJSON := `{
 		"users": [
 			{"id": 1, "name": "Alice", "roles": ["admin", "user"]},
@@ -187,6 +190,7 @@ func TestJSONChunkingWithArrays(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON.
+	// 验证每块都是合法的 JSON。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk.Content), &jsonData); err != nil {
@@ -197,6 +201,7 @@ func TestJSONChunkingWithArrays(t *testing.T) {
 
 func TestJSONChunkingLargeDocument(t *testing.T) {
 	// Test case 3: Large JSON document that should be split.
+	// 用例三：需要拆分的大型 JSON 文档。
 	largeJSON := `{
 		"metadata": {
 			"version": "1.0",
@@ -228,6 +233,7 @@ func TestJSONChunkingLargeDocument(t *testing.T) {
 	}
 
 	// Use a small chunk size to force splitting.
+	// 减小块大小以确保触发拆分。
 	chunker := NewJSONChunking(WithJSONChunkSize(200))
 	chunks, err := chunker.Chunk(doc)
 	if err != nil {
@@ -239,6 +245,7 @@ func TestJSONChunkingLargeDocument(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON.
+	// 验证每块都是合法的 JSON。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk.Content), &jsonData); err != nil {
@@ -253,6 +260,7 @@ func TestJSONChunkingLargeDocument(t *testing.T) {
 
 func TestJSONChunkingSplitJSONString(t *testing.T) {
 	// Test the SplitJSONString method directly.
+	// 直接测试 SplitJSONString 方法。
 	jsonStr := `{"name": "Test", "values": [1, 2, 3, 4, 5]}`
 
 	chunker := NewJSONChunking(WithJSONChunkSize(50))
@@ -266,6 +274,7 @@ func TestJSONChunkingSplitJSONString(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON.
+	// 验证每块都是合法的 JSON。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk), &jsonData); err != nil {
@@ -275,11 +284,12 @@ func TestJSONChunkingSplitJSONString(t *testing.T) {
 }
 
 // TestWithJSONMinChunkSize tests the WithJSONMinChunkSize option
+// 测试 JSON 最小分块大小选项。
 func TestWithJSONMinChunkSize(t *testing.T) {
 	tests := []struct {
-		name        string
-		minSize     int
-		expectedMin int
+		name        string `desc:"测试用例名称"`
+		minSize     int    `desc:"大小下限"`
+		expectedMin int    `desc:"预期下限"`
 	}{
 		{
 			name:        "custom_min_size",
@@ -309,6 +319,7 @@ func TestWithJSONMinChunkSize(t *testing.T) {
 }
 
 // TestJSONChunkingWithConvertLists tests splitJSON with convertLists=true
+// 测试启用列表转换时的内部拆分逻辑。
 func TestJSONChunkingWithConvertLists(t *testing.T) {
 	jsonStr := `{
 		"items": [
@@ -332,6 +343,7 @@ func TestJSONChunkingWithConvertLists(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON
+	// 检查每块的 JSON 格式是否合法。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk), &jsonData); err != nil {
@@ -341,6 +353,7 @@ func TestJSONChunkingWithConvertLists(t *testing.T) {
 }
 
 // TestJSONChunkingNameAndString tests Name() and String() methods
+// 测试策略名称和字符串表示。
 func TestJSONChunkingNameAndString(t *testing.T) {
 	chunker := NewJSONChunking(WithJSONChunkSize(1000), WithJSONMinChunkSize(800))
 
@@ -356,6 +369,7 @@ func TestJSONChunkingNameAndString(t *testing.T) {
 }
 
 // TestJSONChunkingSplitJSONWithConvertLists tests SplitJSON with convertLists
+// 测试启用列表转换时的公开拆分方法。
 func TestJSONChunkingSplitJSONWithConvertLists(t *testing.T) {
 	data := map[string]any{
 		"array": []any{1, 2, 3, 4, 5},
@@ -375,6 +389,7 @@ func TestJSONChunkingSplitJSONWithConvertLists(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON
+	// 检查每块的 JSON 格式是否合法。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk), &jsonData); err != nil {
@@ -384,6 +399,7 @@ func TestJSONChunkingSplitJSONWithConvertLists(t *testing.T) {
 }
 
 // TestJSONChunkingInvalidJSON tests error handling for invalid JSON
+// 测试无效 JSON 的错误处理。
 func TestJSONChunkingInvalidJSON(t *testing.T) {
 	invalidJSON := `{"invalid": json}`
 
@@ -400,6 +416,7 @@ func TestJSONChunkingInvalidJSON(t *testing.T) {
 }
 
 // TestJSONChunkingSplitJSONStringInvalidJSON tests error handling for SplitJSONString
+// 测试拆分 JSON 字符串时的错误处理。
 func TestJSONChunkingSplitJSONStringInvalidJSON(t *testing.T) {
 	invalidJSON := `{invalid json content}`
 
@@ -411,8 +428,10 @@ func TestJSONChunkingSplitJSONStringInvalidJSON(t *testing.T) {
 }
 
 // TestJSONChunkingNonMapRoot tests handling of non-map root elements
+// 测试根元素不是映射的情况。
 func TestJSONChunkingNonMapRoot(t *testing.T) {
 	// Test with array at root
+	// 以数组作为根元素。
 	arrayJSON := `[1, 2, 3, 4, 5]`
 
 	doc := &document.Document{
@@ -431,6 +450,7 @@ func TestJSONChunkingNonMapRoot(t *testing.T) {
 	}
 
 	// Verify it's wrapped in a "content" key
+	// 确认根值包装在 content 键下。
 	var jsonData map[string]any
 	if err := json.Unmarshal([]byte(chunks[0].Content), &jsonData); err != nil {
 		t.Fatalf("Chunk is not valid JSON: %v", err)
@@ -442,6 +462,7 @@ func TestJSONChunkingNonMapRoot(t *testing.T) {
 }
 
 // TestJSONChunkingDeepNesting tests deeply nested JSON structures
+// 测试深层嵌套的 JSON 结构。
 func TestJSONChunkingDeepNesting(t *testing.T) {
 	deepJSON := `{
 		"level1": {
@@ -472,6 +493,7 @@ func TestJSONChunkingDeepNesting(t *testing.T) {
 	}
 
 	// Verify each chunk is valid JSON
+	// 检查每块的 JSON 格式是否合法。
 	for i, chunk := range chunks {
 		var jsonData any
 		if err := json.Unmarshal([]byte(chunk.Content), &jsonData); err != nil {
@@ -479,6 +501,7 @@ func TestJSONChunkingDeepNesting(t *testing.T) {
 		}
 
 		// Verify chunk metadata
+		// 验证分块元数据。
 		if chunk.Metadata[source.MetaChunkType] != "json" {
 			t.Errorf("Chunk %d missing chunk_type metadata", i)
 		}

@@ -15,6 +15,7 @@ import (
 
 // TestMetadataPaginationStableDuringUpdatesIntegration exercises metadata pagination against a real PostgreSQL database.
 // Set PGVECTOR_TEST_DSN to opt in; the test creates and drops a uniquely named table.
+// 在真实 PostgreSQL 上验证更新期间元数据分页稳定性；设置测试连接串启用，测试会创建并删除唯一命名的表。
 func TestMetadataPaginationStableDuringUpdatesIntegration(t *testing.T) {
 	dsn := strings.TrimSpace(os.Getenv("PGVECTOR_TEST_DSN"))
 	if dsn == "" {

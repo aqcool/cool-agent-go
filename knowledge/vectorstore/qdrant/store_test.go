@@ -94,12 +94,15 @@ func TestNew(t *testing.T) {
 	t.Run("dimension mismatch detected during validation", func(t *testing.T) {
 		mock := newMockClient()
 		// Collection has dimension 4, but we request 1536 (default)
+		// 集合维度为 4，请求使用默认的 1536 维。
 		mock.GetCollectionInfoFn = func(ctx context.Context, name string) (*qdrant.CollectionInfo, error) {
 			return &qdrant.CollectionInfo{
 				Config: &qdrant.CollectionConfig{
 					Params: &qdrant.CollectionParams{
 						VectorsConfig: qdrant.NewVectorsConfig(&qdrant.VectorParams{
-							Size:     4, // Different from default 1536
+							// Different from default 1536
+							// 不同于默认的 1536 维。
+							Size:     4,
 							Distance: qdrant.Distance_Cosine,
 						}),
 					},
@@ -110,6 +113,7 @@ func TestNew(t *testing.T) {
 		vs, err := New(context.Background(),
 			WithClient(mock),
 			// Default dimension is 1536, collection has 4
+			// 默认维度为 1536，集合维度为 4。
 		)
 
 		require.Error(t, err)
@@ -165,7 +169,9 @@ func TestClose(t *testing.T) {
 
 		require.NoError(t, err1)
 		require.NoError(t, err2)
-		assert.Equal(t, 1, mock.closeCalls) // Only closed once
+		// Only closed once
+		// 只关闭一次。
+		assert.Equal(t, 1, mock.closeCalls)
 	})
 
 	t.Run("nil client is safe", func(t *testing.T) {

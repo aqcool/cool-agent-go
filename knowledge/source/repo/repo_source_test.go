@@ -527,8 +527,8 @@ func TestCloneRemoteRepositoryWithBranchTagAndDefault(t *testing.T) {
 	}}, nil)
 
 	for _, tc := range []struct {
-		name string
-		repo Repository
+		name string     `desc:"测试用例名称"`
+		repo Repository `desc:"代码仓库"`
 	}{
 		{name: "default", repo: Repository{URL: remoteURL}},
 		{name: "branch", repo: Repository{URL: remoteURL, Branch: "main"}},
@@ -1051,14 +1051,14 @@ func (r *testGoReader) parseFiles(baseDir string, files []testGoFile) (*codeast.
 }
 
 type testGoFile struct {
-	path    string
-	content string
+	path    string `desc:"路径"`
+	content string `desc:"正文内容"`
 }
 
 type testGoCall struct {
-	fromID      string
-	packagePath string
-	name        string
+	fromID      string `desc:"起点节点标识"`
+	packagePath string `desc:"包路径"`
+	name        string `desc:"名称"`
 }
 
 func testGoModule(baseDir string) (string, string) {
@@ -1252,8 +1252,8 @@ func (r *testProtoReader) document(name string, content string) *document.Docume
 }
 
 type stubReader struct {
-	fileDocs []*document.Document
-	fileErr  error
+	fileDocs []*document.Document `desc:"从文件读取的文档"`
+	fileErr  error                `desc:"文件读取错误"`
 }
 
 func (s *stubReader) ReadFromReader(_ string, _ io.Reader) ([]*document.Document, error) {
@@ -1280,9 +1280,9 @@ func (s *stubReader) SupportedExtensions() []string {
 }
 
 type stubDirectoryReader struct {
-	*stubReader
-	dirDocs []*document.Document
-	dirErr  error
+	*stubReader `desc:"模拟读取器"`
+	dirDocs     []*document.Document `desc:"从目录读取的文档"`
+	dirErr      error                `desc:"目录读取错误"`
 }
 
 func (s *stubDirectoryReader) ReadFromDirectory(_ string) ([]*document.Document, error) {
@@ -1374,9 +1374,9 @@ func hasGraphEdge(data *graph.Data, fromID, toID, edgeType string) bool {
 }
 
 type repoCommit struct {
-	branch string
-	files  map[string]string
-	tag    string
+	branch string            `desc:"仓库分支"`
+	files  map[string]string `desc:"文件列表"`
+	tag    string            `desc:"标签"`
 }
 
 func createRemoteRepo(t *testing.T, commits []repoCommit, extraBranches map[string]string) (string, map[string]string) {
@@ -1656,6 +1656,7 @@ func (r *testMarkdownReader) SupportedExtensions() []string                     
 // avoid importing the real golang reader package (which requires CGO / full
 // type checking). It returns an empty result so that code-path logic in
 // ReadGraph can be exercised without real Go AST parsing.
+// 测试目录解析器返回空结果，便于测试图读取分支，无须依赖 CGO、完整类型检查或实际 Go AST 解析。
 type stubDirectoryParser struct{}
 
 func (stubDirectoryParser) ParseDirectory(_ string, _ ...codeast.ParseOption) (*codeast.Result, error) {
@@ -1664,6 +1665,7 @@ func (stubDirectoryParser) ParseDirectory(_ string, _ ...codeast.ParseOption) (*
 
 // errorOnBadMarkdownReader returns an error for files named "bad.md",
 // used to test that readDocumentNodes continues past reader errors.
+// 读取 bad.md 时报错，用于验证文档节点扫描遇错后继续。
 type errorOnBadMarkdownReader struct{}
 
 func (r *errorOnBadMarkdownReader) ReadFromFile(filePath string) ([]*document.Document, error) {
@@ -1690,6 +1692,7 @@ func (r *errorOnBadMarkdownReader) SupportedExtensions() []string { return []str
 
 // multiChunkMarkdownReader returns multiple chunks including nil to test
 // chunk index extraction and nil doc skipping in readDocumentNodes.
+// 返回含 nil 的多个分块，验证分块索引提取及空文档跳过逻辑。
 type multiChunkMarkdownReader struct{}
 
 func (r *multiChunkMarkdownReader) ReadFromFile(filePath string) ([]*document.Document, error) {
@@ -1712,10 +1715,11 @@ func (r *multiChunkMarkdownReader) Name() string                  { return "mult
 func (r *multiChunkMarkdownReader) SupportedExtensions() []string { return []string{".md"} }
 
 // configurableDirectoryParser allows tests to inject specific parse results.
+// 允许测试注入指定解析结果。
 type configurableDirectoryParser struct {
-	result *codeast.Result
-	err    error
-	opts   []codeast.ParseOption
+	result *codeast.Result       `desc:"处理结果"`
+	err    error                 `desc:"错误"`
+	opts   []codeast.ParseOption `desc:"配置选项"`
 }
 
 func (p *configurableDirectoryParser) ParseDirectory(_ string, opts ...codeast.ParseOption) (*codeast.Result, error) {

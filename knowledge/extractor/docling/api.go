@@ -14,25 +14,25 @@ import (
 )
 
 type convertOptions struct {
-	ToFormats       []string     `json:"to_formats,omitempty"`
-	ImageExportMode ImageRefMode `json:"image_export_mode,omitempty"`
-	DoOCR           *bool        `json:"do_ocr,omitempty"`
+	ToFormats       []string     `json:"to_formats,omitempty" desc:"目标格式列表"`
+	ImageExportMode ImageRefMode `json:"image_export_mode,omitempty" desc:"图像导出模式"`
+	DoOCR           *bool        `json:"do_ocr,omitempty" desc:"是否执行文字识别"`
 }
 
 type convertDocumentResponse struct {
-	Document exportDocumentResponse `json:"document"`
-	Status   string                 `json:"status"`
+	Document exportDocumentResponse `json:"document" desc:"文档数据"`
+	Status   string                 `json:"status" desc:"处理状态"`
 	Errors   []struct {
-		ErrorMessage string `json:"error_message"`
-	} `json:"errors"`
+		ErrorMessage string `json:"error_message" desc:"错误消息"`
+	} `json:"errors" desc:"错误列表"`
 }
 
 type exportDocumentResponse struct {
-	Filename       string `json:"filename"`
-	MdContent      string `json:"md_content"`
-	TextContent    string `json:"text_content"`
-	HTMLContent    string `json:"html_content"`
-	DocTagsContent string `json:"doctags_content"`
+	Filename       string `json:"filename" desc:"文件名"`
+	MdContent      string `json:"md_content" desc:"Markdown 内容"`
+	TextContent    string `json:"text_content" desc:"纯文本内容"`
+	HTMLContent    string `json:"html_content" desc:"HTML 内容"`
+	DocTagsContent string `json:"doctags_content" desc:"文档标签内容"`
 }
 
 func buildConvertOptions(extOpts options, eopts *extractor.Options) convertOptions {

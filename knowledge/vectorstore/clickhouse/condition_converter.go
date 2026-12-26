@@ -19,9 +19,11 @@ import (
 // The individual reasons are unexported: they are implementation details of
 // this converter, and only the fact that the filter is invalid is a stable
 // contract.
+// 表示调用方过滤条件无法转换为 ClickHouse 谓词；所有校验失败均可用 errors.Is 匹配此错误，具体原因属于内部实现。
 var ErrInvalidFilter = errors.New("clickhouse: invalid filter")
 
 // Filter validation reasons, each wrapped by ErrInvalidFilter.
+// 各项过滤校验失败原因均包装为无效过滤错误。
 var (
 	errUnsupportedOperator = errors.New("filter operator is not supported by ClickHouse SQL")
 	errEmptyValueArray     = errors.New("in/not in value must be a non-empty array")
@@ -32,6 +34,7 @@ var (
 
 // invalidFilter wraps reason, and an optional detail, as an ErrInvalidFilter so
 // callers can match every filter validation failure with errors.Is.
+// 将原因和可选详情包装为统一过滤错误，便于 errors.Is 匹配。
 func invalidFilter(reason error, detail string) error {
 	if detail == "" {
 		return fmt.Errorf("%w: %w", ErrInvalidFilter, reason)
@@ -40,9 +43,11 @@ func invalidFilter(reason error, detail string) error {
 }
 
 // safeFilterIdentifier restricts field names to a conservative ASCII identifier subset.
+// 字段名仅允许保守的 ASCII 标识符子集。
 var safeFilterIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // validateFieldName checks the field name syntax and, when provided, its allowlist membership.
+// 检查字段名语法，提供允许列表时还要验证成员资格。
 func validateFieldName(field string, allowedFields map[string]struct{}) error {
 	if field == "" {
 		return invalidFilter(errFieldRequired, "")
@@ -60,6 +65,7 @@ func validateFieldName(field string, allowedFields map[string]struct{}) error {
 
 // buildFilterExpr converts a UniversalFilterCondition into a ClickHouse SQL
 // predicate. An empty string represents an empty filter.
+// 将通用过滤条件转为 ClickHouse SQL 谓词，空字符串表示无条件。
 func buildFilterExpr(cond *searchfilter.UniversalFilterCondition, allowedFields map[string]struct{}) (string, error) {
 	if cond == nil {
 		return "", nil
@@ -97,6 +103,7 @@ func buildFilterExpr(cond *searchfilter.UniversalFilterCondition, allowedFields 
 }
 
 // formatBinary builds a binary comparison such as `field = 'val'` or `field > 1000`.
+// 构建等于或大于等二元比较表达式。
 func formatBinary(field, op string, value any, allowedFields map[string]struct{}) (string, error) {
 	if err := validateFieldName(field, allowedFields); err != nil {
 		return "", err
@@ -109,6 +116,7 @@ func formatBinary(field, op string, value any, allowedFields map[string]struct{}
 }
 
 // formatIn builds a set expression such as `field IN ('a', 'b')` or `field NOT IN (1, 2, 3)`.
+// 构建 IN 或 NOT IN 集合表达式。
 func formatIn(field, op string, value any, allowedFields map[string]struct{}) (string, error) {
 	if err := validateFieldName(field, allowedFields); err != nil {
 		return "", err
@@ -132,6 +140,7 @@ func formatIn(field, op string, value any, allowedFields map[string]struct{}) (s
 }
 
 // formatBetween builds a range expression such as `field BETWEEN 1 AND 10`.
+// 构建 BETWEEN 范围表达式。
 func formatBetween(field string, value any, allowedFields map[string]struct{}) (string, error) {
 	if err := validateFieldName(field, allowedFields); err != nil {
 		return "", err
@@ -156,6 +165,7 @@ func formatBetween(field string, value any, allowedFields map[string]struct{}) (
 }
 
 // formatLogical joins subexpressions with AND or OR and preserves their precedence with parentheses.
+// 用 AND 或 OR 连接子表达式并用括号保持优先级。
 func formatLogical(value any, op string, allowedFields map[string]struct{}) (string, error) {
 	conds, err := toConditionSlice(value)
 	if err != nil {
@@ -184,11 +194,13 @@ func formatLogical(value any, op string, allowedFields map[string]struct{}) (str
 // dateTimeLiteralLayout formats time.Time values for the DateTime64(6) columns
 // the store creates. The layout is fixed to six fractional digits because
 // ClickHouse requires a constant scale in toDateTime64.
+// 为微秒时间列格式化时间，转换函数要求固定精度，因此固定保留六位小数。
 const dateTimeLiteralLayout = "2006-01-02 15:04:05.000000"
 
 // formatLiteral converts a value into a ClickHouse SQL literal.
 // Strings are single-quoted; booleans become true/false; numbers are emitted
 // directly; time.Time becomes a toDateTime64 call.
+// 转为 SQL 字面量：字符串加单引号，布尔值用真假常量，数字直接输出，时间使用高精度日期时间转换函数。
 func formatLiteral(v any) (string, error) {
 	switch x := v.(type) {
 	case nil:
@@ -198,6 +210,7 @@ func formatLiteral(v any) (string, error) {
 	case time.Time:
 		// Times are normalized to UTC so a literal does not depend on the
 		// caller's location, which keeps comparisons and tests deterministic.
+		// 时间统一为 UTC，避免调用方时区影响比较和测试。
 		return fmt.Sprintf("toDateTime64('%s', 6, 'UTC')", x.UTC().Format(dateTimeLiteralLayout)), nil
 	case bool:
 		if x {
@@ -237,6 +250,7 @@ func formatLiteral(v any) (string, error) {
 // single quotes. Backslashes must be escaped first because ClickHouse also
 // honors backslash escapes, so a value like `\' OR 1=1 --` could otherwise
 // escape the literal.
+// 用单引号包裹字符串并转义内部反斜杠和单引号；必须先转义反斜杠，避免后续引号被错误解释。
 func quoteString(s string) string {
 	s = strings.ReplaceAll(s, "\\", "\\\\")
 	s = strings.ReplaceAll(s, "'", "''")
@@ -244,6 +258,7 @@ func quoteString(s string) string {
 }
 
 // toAnySlice normalizes an IN/NOT IN/BETWEEN value to []any.
+// 将集合或区间条件的值统一为任意值切片。
 func toAnySlice(v any) ([]any, error) {
 	switch x := v.(type) {
 	case []any:
@@ -286,6 +301,7 @@ func toAnySlice(v any) ([]any, error) {
 }
 
 // toConditionSlice normalizes a logical operator value to []*UniversalFilterCondition.
+// 将逻辑运算值统一为通用过滤条件指针切片。
 func toConditionSlice(v any) ([]*searchfilter.UniversalFilterCondition, error) {
 	switch x := v.(type) {
 	case []*searchfilter.UniversalFilterCondition:
@@ -314,6 +330,7 @@ func toConditionSlice(v any) ([]*searchfilter.UniversalFilterCondition, error) {
 // allowedFilterFields builds the filter-field allowlist from fields explicitly
 // registered through WithFilterFields and the four built-in fields name,
 // content, created_at, and updated_at.
+// 从显式注册字段及名称、内容、创建时间和更新时间四个内置字段构建允许列表。
 func (vs *VectorStore) allowedFilterFields() map[string]struct{} {
 	o := vs.option
 	m := make(map[string]struct{}, len(o.filterFields)+5)
@@ -330,6 +347,7 @@ func (vs *VectorStore) allowedFilterFields() map[string]struct{} {
 // metadataMapToExpr builds a predicate joining metadata equality comparisons
 // with AND. Values are inlined as literals, so the predicate carries no
 // arguments.
+// 用 AND 连接元数据相等条件，值以内联字面量表示，无额外参数。
 func (vs *VectorStore) metadataMapToExpr(m map[string]any) (predicate, error) {
 	if len(m) == 0 {
 		return predicate{}, nil
@@ -351,6 +369,7 @@ func (vs *VectorStore) metadataMapToExpr(m map[string]any) (predicate, error) {
 
 // buildFilterFromSearch combines SearchFilter.Metadata and FilterCondition into
 // one predicate. It is empty when the filter carries no constraint.
+// 将元数据与复合过滤条件合为一个谓词，无约束时返回空串。
 func (vs *VectorStore) buildFilterFromSearch(f *vectorstore.SearchFilter) (predicate, error) {
 	if f == nil {
 		return predicate{}, nil
@@ -377,6 +396,7 @@ func (vs *VectorStore) buildFilterFromSearch(f *vectorstore.SearchFilter) (predi
 }
 
 // joinList joins fragments with ", ".
+// 以逗号和空格连接片段。
 func joinList(parts []string) string {
 	return strings.Join(parts, ", ")
 }
@@ -385,6 +405,7 @@ func joinList(parts []string) string {
 // surrounding parentheses, including when only one clause remains, so callers
 // can safely AND-append the result to another predicate even if the clause
 // contains a top-level OR.
+// 用 AND 连接非空子句，即使只有一条也保留括号，避免后续追加条件时改变顶层 OR 的作用域。
 func joinAnd(exprs ...string) string {
 	parts := make([]string, 0, len(exprs))
 	for _, e := range exprs {

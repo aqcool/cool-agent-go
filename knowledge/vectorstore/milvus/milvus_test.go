@@ -19,6 +19,7 @@ import (
 )
 
 // Helper function to create a VectorStore with mock client for testing
+// 使用模拟客户端创建测试用向量存储。
 func newVectorStoreWithMockClient(mockClient *mockClient, opts ...Option) *VectorStore {
 	option := defaultOptions
 	for _, opt := range opts {
@@ -47,14 +48,15 @@ func newVectorStoreWithMockClient(mockClient *mockClient, opts ...Option) *Vecto
 }
 
 // TestVectorStore_Add tests the Add method with various scenarios
+// 测试多种场景下的添加操作。
 func TestVectorStore_Add(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		vector    []float64          `desc:"向量数据"`
+		setupMock func(*mockClient)  `desc:"设置模拟行为的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_add_document",
@@ -104,7 +106,9 @@ func TestVectorStore_Add(t *testing.T) {
 				ID:      "test_003",
 				Content: "Test content",
 			},
-			vector:    []float64{1.0, 0.5}, // Only 2 dimensions, expected 3
+			// Only 2 dimensions, expected 3
+			// 只有两维，预期三维。
+			vector:    []float64{1.0, 0.5},
 			setupMock: func(m *mockClient) {},
 			wantErr:   true,
 			errMsg:    "dimension mismatch",
@@ -152,20 +156,22 @@ func TestVectorStore_Add(t *testing.T) {
 }
 
 // TestVectorStore_Get tests the Get method
+// 测试读取操作。
 func TestVectorStore_Get(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(*mockClient)
-		validate  func(*testing.T, *document.Document, []float64, error)
-		wantErr   bool
-		errMsg    string
+		name      string                                                 `desc:"测试用例名称"`
+		docID     string                                                 `desc:"文档标识"`
+		setupMock func(*mockClient)                                      `desc:"设置模拟行为的函数"`
+		validate  func(*testing.T, *document.Document, []float64, error) `desc:"校验函数"`
+		wantErr   bool                                                   `desc:"是否预期出错"`
+		errMsg    string                                                 `desc:"错误消息"`
 	}{
 		{
 			name:  "success_get_existing_document",
 			docID: "test_001",
 			setupMock: func(m *mockClient) {
 				// Pre-populate with a document
+				// 预先填入一篇文档。
 				m.AddDocument("test_001", &document.Document{
 					ID:       "test_001",
 					Name:     "Test Doc",
@@ -241,14 +247,15 @@ func TestVectorStore_Get(t *testing.T) {
 }
 
 // TestVectorStore_Update tests the Update method
+// 测试更新操作。
 func TestVectorStore_Update(t *testing.T) {
 	tests := []struct {
-		name      string
-		doc       *document.Document
-		vector    []float64
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string             `desc:"测试用例名称"`
+		doc       *document.Document `desc:"文档"`
+		vector    []float64          `desc:"向量数据"`
+		setupMock func(*mockClient)  `desc:"设置模拟行为的函数"`
+		wantErr   bool               `desc:"是否预期出错"`
+		errMsg    string             `desc:"错误消息"`
 	}{
 		{
 			name: "success_update_document",
@@ -261,6 +268,7 @@ func TestVectorStore_Update(t *testing.T) {
 			vector: []float64{0.9, 0.6, 0.3},
 			setupMock: func(m *mockClient) {
 				// Pre-add the document
+				// 预先添加该文档。
 				m.AddDocument("test_001", &document.Document{
 					ID:      "test_001",
 					Name:    "Original Name",
@@ -308,11 +316,13 @@ func TestVectorStore_Update(t *testing.T) {
 			vector: []float64{1.0, 0.5, 0.2},
 			setupMock: func(m *mockClient) {
 				// Pre-add the document
+				// 预先添加该文档。
 				m.AddDocument("test_003", &document.Document{
 					ID:      "test_003",
 					Content: "Original",
 				}, []float64{1.0, 0.5, 0.2})
 				// Set upsert error
+				// 设置插入或更新错误。
 				m.SetUpsertError(errors.New("update failed"))
 			},
 			wantErr: true,
@@ -361,19 +371,21 @@ func TestVectorStore_Update(t *testing.T) {
 }
 
 // TestVectorStore_Delete tests the Delete method
+// 测试删除操作。
 func TestVectorStore_Delete(t *testing.T) {
 	tests := []struct {
-		name      string
-		docID     string
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string            `desc:"测试用例名称"`
+		docID     string            `desc:"文档标识"`
+		setupMock func(*mockClient) `desc:"设置模拟行为的函数"`
+		wantErr   bool              `desc:"是否预期出错"`
+		errMsg    string            `desc:"错误消息"`
 	}{
 		{
 			name:  "success_delete_existing_document",
 			docID: "test_001",
 			setupMock: func(m *mockClient) {
 				// Pre-add a document
+				// 预先添加一篇文档。
 				m.AddDocument("test_001", &document.Document{
 					ID:      "test_001",
 					Content: "Test content",
@@ -427,14 +439,15 @@ func TestVectorStore_Delete(t *testing.T) {
 }
 
 // TestVectorStore_Search tests the Search method with vector search
+// 测试向量搜索。
 func TestVectorStore_Search(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
-		validate  func(*testing.T, *vectorstore.SearchResult)
+		name      string                                      `desc:"测试用例名称"`
+		query     *vectorstore.SearchQuery                    `desc:"查询条件"`
+		setupMock func(*mockClient)                           `desc:"设置模拟行为的函数"`
+		wantErr   bool                                        `desc:"是否预期出错"`
+		errMsg    string                                      `desc:"错误消息"`
+		validate  func(*testing.T, *vectorstore.SearchResult) `desc:"校验函数"`
 	}{
 		{
 			name: "success_vector_search",
@@ -446,6 +459,7 @@ func TestVectorStore_Search(t *testing.T) {
 			},
 			setupMock: func(m *mockClient) {
 				// Pre-populate with documents
+				// 预先填入多篇文档。
 				m.AddDocument("doc1", &document.Document{
 					ID:      "doc1",
 					Name:    "AI Document",
@@ -650,13 +664,14 @@ func TestVectorStore_Search(t *testing.T) {
 }
 
 // TestVectorStore_SearchByKeyword tests keyword-based search
+// 测试基于关键词的搜索。
 func TestVectorStore_SearchByKeyword(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string                   `desc:"测试用例名称"`
+		query     *vectorstore.SearchQuery `desc:"查询条件"`
+		setupMock func(*mockClient)        `desc:"设置模拟行为的函数"`
+		wantErr   bool                     `desc:"是否预期出错"`
+		errMsg    string                   `desc:"错误消息"`
 	}{
 		{
 			name: "success_keyword_search",
@@ -726,11 +741,11 @@ func TestVectorStore_SearchByKeyword(t *testing.T) {
 
 func TestVectorStore_SearchByFilter(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string                   `desc:"测试用例名称"`
+		query     *vectorstore.SearchQuery `desc:"查询条件"`
+		setupMock func(*mockClient)        `desc:"设置模拟行为的函数"`
+		wantErr   bool                     `desc:"是否预期出错"`
+		errMsg    string                   `desc:"错误消息"`
 	}{
 		{
 			name: "success_filter_search",
@@ -793,13 +808,14 @@ func TestVectorStore_SearchByFilter(t *testing.T) {
 }
 
 // TestVectorStore_SearchByHybrid tests hybrid search
+// 测试混合搜索。
 func TestVectorStore_SearchByHybrid(t *testing.T) {
 	tests := []struct {
-		name      string
-		query     *vectorstore.SearchQuery
-		setupMock func(*mockClient)
-		wantErr   bool
-		errMsg    string
+		name      string                   `desc:"测试用例名称"`
+		query     *vectorstore.SearchQuery `desc:"查询条件"`
+		setupMock func(*mockClient)        `desc:"设置模拟行为的函数"`
+		wantErr   bool                     `desc:"是否预期出错"`
+		errMsg    string                   `desc:"错误消息"`
 	}{
 		{
 			name: "success_hybrid_search",
@@ -877,13 +893,14 @@ func TestVectorStore_SearchByHybrid(t *testing.T) {
 }
 
 // TestVectorStore_DeleteByFilter tests the DeleteByFilter method
+// 测试按过滤条件删除。
 func TestVectorStore_DeleteByFilter(t *testing.T) {
 	tests := []struct {
-		name       string
-		setupMock  func(*mockClient)
-		deleteOpts func() []vectorstore.DeleteOption
-		wantErr    bool
-		errMsg     string
+		name       string                            `desc:"测试用例名称"`
+		setupMock  func(*mockClient)                 `desc:"设置模拟行为的函数"`
+		deleteOpts func() []vectorstore.DeleteOption `desc:"删除选项"`
+		wantErr    bool                              `desc:"是否预期出错"`
+		errMsg     string                            `desc:"错误消息"`
 	}{
 		{
 			name: "delete_by_document_ids",
@@ -974,13 +991,14 @@ func TestVectorStore_DeleteByFilter(t *testing.T) {
 }
 
 // TestVectorStore_Count tests the Count method
+// 测试计数操作。
 func TestVectorStore_Count(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient)
-		countOpts []vectorstore.CountOption
-		wantCount int
-		wantErr   bool
+		name      string                    `desc:"测试用例名称"`
+		setupMock func(*mockClient)         `desc:"设置模拟行为的函数"`
+		countOpts []vectorstore.CountOption `desc:"计数选项"`
+		wantCount int                       `desc:"预期计数"`
+		wantErr   bool                      `desc:"是否预期出错"`
 	}{
 		{
 			name:      "count_empty_store",
@@ -1044,13 +1062,14 @@ func TestVectorStore_Count(t *testing.T) {
 }
 
 // TestVectorStore_GetMetadata tests the GetMetadata method
+// 测试获取元数据。
 func TestVectorStore_GetMetadata(t *testing.T) {
 	tests := []struct {
-		name      string
-		setupMock func(*mockClient)
-		getOpts   func() []vectorstore.GetMetadataOption
-		wantCount int
-		wantErr   bool
+		name      string                                 `desc:"测试用例名称"`
+		setupMock func(*mockClient)                      `desc:"设置模拟行为的函数"`
+		getOpts   func() []vectorstore.GetMetadataOption `desc:"读取选项"`
+		wantCount int                                    `desc:"预期计数"`
+		wantErr   bool                                   `desc:"是否预期出错"`
 	}{
 		{
 			name: "get_all_metadata",
@@ -1161,6 +1180,7 @@ func TestVectorStore_GetMetadata(t *testing.T) {
 }
 
 // TestVectorStore_Close tests the Close method
+// 测试关闭操作。
 func TestVectorStore_Close(t *testing.T) {
 	mockClient := &mockClient{
 		documents: map[string]*mockDocument{},
@@ -1175,6 +1195,7 @@ func TestVectorStore_Close(t *testing.T) {
 	assert.Equal(t, 1, mockClient.GetCloseCalls())
 
 	// Close again to test idempotency
+	// 再次关闭以测试幂等性。
 	err = vs.Close()
 	require.NoError(t, err)
 
@@ -1184,6 +1205,7 @@ func TestVectorStore_Close(t *testing.T) {
 }
 
 // TestVectorStore_ConcurrentOperations tests concurrent add/get/delete operations
+// 测试并发添加、读取和删除。
 func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	mockClient := &mockClient{
 		documents: map[string]*mockDocument{},
@@ -1200,6 +1222,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	errChan := make(chan error, numGoroutines)
 
 	// Concurrent adds
+	// 并发添加。
 	for i := 0; i < numGoroutines; i++ {
 		wg.Add(1)
 		go func(idx int) {
@@ -1219,6 +1242,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 	close(errChan)
 
 	// Check for errors
+	// 检查错误。
 	for err := range errChan {
 		t.Errorf("concurrent operation failed: %v", err)
 	}
@@ -1227,6 +1251,7 @@ func TestVectorStore_ConcurrentOperations(t *testing.T) {
 }
 
 // TestConvertResultToDocument tests the convertResultToDocument method
+// 测试将结果转换为文档。
 func TestConvertResultToDocument(t *testing.T) {
 	vs := &VectorStore{
 		option: options{
@@ -1242,6 +1267,7 @@ func TestConvertResultToDocument(t *testing.T) {
 	}
 
 	// Create mock result set
+	// 创建模拟结果集。
 	now := time.Now().Unix()
 	resultSet := client.ResultSet{
 		ResultCount: 2,
@@ -1264,15 +1290,18 @@ func TestConvertResultToDocument(t *testing.T) {
 	assert.Equal(t, "Content1", docs[0].Content)
 	assert.Equal(t, 2, len(scores))
 	assert.Equal(t, float64(0.949999988079071), scores[0])
-	_ = embeddings // embeddings might be empty in this mock
+	// embeddings might be empty in this mock
+	// 此模拟结果中的向量可能为空。
+	_ = embeddings
 }
 
 // TestConvertToFloat32Vector tests the convertToFloat32Vector helper function
+// 测试转为单精度向量的辅助函数。
 func TestConvertToFloat32Vector(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    []float64
-		expected []float32
+		name     string    `desc:"测试用例名称"`
+		input    []float64 `desc:"输入数据"`
+		expected []float32 `desc:"预期结果"`
 	}{
 		{
 			name:     "normal_conversion",
@@ -1300,6 +1329,7 @@ func TestConvertToFloat32Vector(t *testing.T) {
 }
 
 // TestGetMaxResults tests the getMaxResults helper method
+// 测试获取最大结果数的辅助方法。
 func TestGetMaxResults(t *testing.T) {
 	vs := &VectorStore{
 		option: options{
@@ -1308,9 +1338,9 @@ func TestGetMaxResults(t *testing.T) {
 	}
 
 	tests := []struct {
-		name     string
-		input    int
-		expected int
+		name     string `desc:"测试用例名称"`
+		input    int    `desc:"输入数据"`
+		expected int    `desc:"预期结果"`
 	}{
 		{"zero_uses_default", 0, 10},
 		{"negative_uses_default", -1, 10},
@@ -1327,13 +1357,14 @@ func TestGetMaxResults(t *testing.T) {
 }
 
 // TestValidateDeleteConfig tests the validateDeleteConfig method
+// 测试删除配置校验。
 func TestValidateDeleteConfig(t *testing.T) {
 	vs := &VectorStore{}
 
 	tests := []struct {
-		name    string
-		config  *vectorstore.DeleteConfig
-		wantErr bool
+		name    string                    `desc:"测试用例名称"`
+		config  *vectorstore.DeleteConfig `desc:"配置参数"`
+		wantErr bool                      `desc:"是否预期出错"`
 	}{
 		{
 			name: "delete_all_with_document_ids",
@@ -1395,10 +1426,10 @@ func Test_buildDeleteFilterExpression(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		config  *vectorstore.DeleteConfig
-		want    string
-		wantErr bool
+		name    string                    `desc:"测试用例名称"`
+		config  *vectorstore.DeleteConfig `desc:"配置参数"`
+		want    string                    `desc:"预期结果"`
+		wantErr bool                      `desc:"是否预期出错"`
 	}{
 		{
 			name: "document_ids",

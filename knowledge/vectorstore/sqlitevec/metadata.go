@@ -10,6 +10,7 @@ import (
 )
 
 // metadataValueType enumerates the typed columns in the metadata index table.
+// 枚举元数据索引表中的类型化列。
 const (
 	metadataValueTypeText = "text"
 	metadataValueTypeNum  = "num"
@@ -18,18 +19,20 @@ const (
 )
 
 // metadataRow represents a single row in the metadata index table.
+// 表示元数据索引表的一行。
 type metadataRow struct {
-	docID     string
-	key       string
-	ordinal   int
-	valueType string
-	valueText sql.NullString
-	valueNum  sql.NullFloat64
-	valueBool sql.NullInt64
-	valueJSON sql.NullString
+	docID     string          `desc:"文档标识"`
+	key       string          `desc:"键名"`
+	ordinal   int             `desc:"顺序编号"`
+	valueType string          `desc:"值类型"`
+	valueText sql.NullString  `desc:"文本值"`
+	valueNum  sql.NullFloat64 `desc:"数值"`
+	valueBool sql.NullInt64   `desc:"布尔值"`
+	valueJSON sql.NullString  `desc:"序列化的 JSON 值"`
 }
 
 // insertMetadataRows inserts expanded metadata rows in the given transaction.
+// 在指定事务中插入展开后的元数据行。
 func (s *Store) insertMetadataRows(ctx context.Context, tx *sql.Tx, docID string, metadata map[string]any) error {
 	if len(metadata) == 0 {
 		return nil
@@ -67,6 +70,7 @@ func (s *Store) insertMetadataRows(ctx context.Context, tx *sql.Tx, docID string
 }
 
 // deleteMetadataRows deletes all metadata rows for the given document id.
+// 删除指定文档的所有元数据行。
 func (s *Store) deleteMetadataRows(ctx context.Context, tx *sql.Tx, docID string) error {
 	query := fmt.Sprintf(`DELETE FROM %s WHERE doc_id = ?`, s.opts.metadataTableName)
 	if _, err := tx.ExecContext(ctx, query, docID); err != nil {
@@ -77,6 +81,7 @@ func (s *Store) deleteMetadataRows(ctx context.Context, tx *sql.Tx, docID string
 
 // loadStoredMetadata loads metadata for a document from the metadata index table.
 // It reconstructs the original stored metadata shape using value_json and ordinal.
+// 从索引表读取文档元数据，利用原始 JSON 和元素序号还原存储结构。
 func (s *Store) loadStoredMetadata(ctx context.Context, docID string) (map[string]any, error) {
 	query := fmt.Sprintf(`SELECT key, value_ordinal, value_json
 FROM %s
@@ -90,8 +95,8 @@ ORDER BY key ASC, value_ordinal ASC`, s.opts.metadataTableName)
 	defer rows.Close()
 
 	type entry struct {
-		ordinal int
-		value   any
+		ordinal int `desc:"顺序编号"`
+		value   any `desc:"取值"`
 	}
 
 	grouped := make(map[string][]entry)
@@ -148,6 +153,7 @@ ORDER BY key ASC, value_ordinal ASC`, s.opts.metadataTableName)
 // classifyMetadataValues determines the typed representation of a metadata value.
 // Scalar values produce a single row with ordinal 0. Arrays/slices produce one
 // row per element.
+// 确定元数据值的类型表示；标量生成序号为零的一行，数组和切片按元素各生成一行。
 func classifyMetadataValues(docID, key string, value any) []metadataRow {
 	if value == nil {
 		return []metadataRow{classifyMetadataScalar(docID, key, 0, nil)}
@@ -177,6 +183,7 @@ func classifyMetadataScalar(docID, key string, ordinal int, value any) metadataR
 	}
 
 	// Serialize original JSON for round-trip.
+	// 序列化原始 JSON 以便读回还原。
 	jsonBytes, _ := json.Marshal(value)
 	row.valueJSON = sql.NullString{String: string(jsonBytes), Valid: true}
 
@@ -234,6 +241,7 @@ func classifyMetadataScalar(docID, key string, ordinal int, value any) metadataR
 		}
 	default:
 		// Complex types (slices, maps, etc.) are stored as JSON only.
+		// 切片和映射等复杂类型仅存储为 JSON。
 		row.valueType = metadataValueTypeJSON
 	}
 

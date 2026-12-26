@@ -14,8 +14,9 @@ import (
 )
 
 // mockClientForIndex is a mock postgres client for index creation testing
+// 用于测试创建索引的模拟 PostgreSQL 客户端。
 type mockClientForIndex struct {
-	execContextFunc func(ctx context.Context, query string, args ...any) (sql.Result, error)
+	execContextFunc func(ctx context.Context, query string, args ...any) (sql.Result, error) `desc:"带上下文的语句执行函数"`
 }
 
 func (m *mockClientForIndex) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
@@ -32,6 +33,7 @@ func (m *mockClientForIndex) Query(ctx context.Context, callback postgres.Handle
 func (m *mockClientForIndex) Transaction(ctx context.Context, fn postgres.TxFunc) error {
 	// For testing purposes, we just execute the function directly
 	// In real implementation, it would wrap with transaction
+	// 测试时直接执行函数，实际实现会包装在事务中。
 	return nil
 }
 
@@ -40,12 +42,13 @@ func (m *mockClientForIndex) Close() error {
 }
 
 // TestCreateVectorIndex_HNSW tests HNSW index creation
+// 测试创建 HNSW 索引。
 func TestCreateVectorIndex_HNSW(t *testing.T) {
 	tests := []struct {
-		name            string
-		hnswParams      *HNSWIndexParams
-		expectedM       int
-		expectedEfConst int
+		name            string           `desc:"测试用例名称"`
+		hnswParams      *HNSWIndexParams `desc:"分层图索引参数"`
+		expectedM       int              `desc:"预期连接数参数"`
+		expectedEfConst int              `desc:"预期构建候选集大小"`
 	}{
 		{
 			name:            "HNSW with default params",
@@ -106,6 +109,7 @@ func TestCreateVectorIndex_HNSW(t *testing.T) {
 			require.NoError(t, err)
 
 			// Verify SQL contains expected parameters
+			// 验证 SQL 包含预期参数。
 			assert.Contains(t, capturedSQL, "USING hnsw")
 			assert.Contains(t, capturedSQL, "test_table")
 			assert.Contains(t, capturedSQL, "embedding")
@@ -116,11 +120,12 @@ func TestCreateVectorIndex_HNSW(t *testing.T) {
 }
 
 // TestCreateVectorIndex_IVFFlat tests IVFFlat index creation
+// 测试创建 IVFFlat 索引。
 func TestCreateVectorIndex_IVFFlat(t *testing.T) {
 	tests := []struct {
-		name          string
-		ivfflatParams *IVFFlatIndexParams
-		expectedLists int
+		name          string              `desc:"测试用例名称"`
+		ivfflatParams *IVFFlatIndexParams `desc:"倒排向量索引参数"`
+		expectedLists int                 `desc:"预期分区数"`
 	}{
 		{
 			name:          "IVFFlat with default params",
@@ -167,6 +172,7 @@ func TestCreateVectorIndex_IVFFlat(t *testing.T) {
 			require.NoError(t, err)
 
 			// Verify SQL contains expected parameters
+			// 验证 SQL 包含预期参数。
 			assert.Contains(t, capturedSQL, "USING ivfflat")
 			assert.Contains(t, capturedSQL, "test_table")
 			assert.Contains(t, capturedSQL, "embedding")
@@ -176,6 +182,7 @@ func TestCreateVectorIndex_IVFFlat(t *testing.T) {
 }
 
 // TestCreateVectorIndex_UnsupportedType tests error handling for unsupported index types
+// 测试不支持的索引类型的错误处理。
 func TestCreateVectorIndex_UnsupportedType(t *testing.T) {
 	mockClient := &mockClientForIndex{}
 
@@ -192,6 +199,7 @@ func TestCreateVectorIndex_UnsupportedType(t *testing.T) {
 }
 
 // TestCreateVectorIndex_ExecError tests error handling when ExecContext fails
+// 测试执行索引语句失败时的错误处理。
 func TestCreateVectorIndex_ExecError(t *testing.T) {
 	expectedErr := fmt.Errorf("database error")
 	mockClient := &mockClientForIndex{
@@ -220,15 +228,16 @@ func TestCreateVectorIndex_ExecError(t *testing.T) {
 }
 
 // TestCreateVectorIndex_SQLFormat tests the exact SQL format
+// 测试 SQL 的确切格式。
 func TestCreateVectorIndex_SQLFormat(t *testing.T) {
 	tests := []struct {
-		name        string
-		indexType   VectorIndexType
-		table       string
-		field       string
-		hnswParams  *HNSWIndexParams
-		ivfParams   *IVFFlatIndexParams
-		expectedSQL string
+		name        string              `desc:"测试用例名称"`
+		indexType   VectorIndexType     `desc:"索引类型"`
+		table       string              `desc:"数据表名"`
+		field       string              `desc:"字段名称"`
+		hnswParams  *HNSWIndexParams    `desc:"分层图索引参数"`
+		ivfParams   *IVFFlatIndexParams `desc:"倒排索引参数"`
+		expectedSQL string              `desc:"预期的 SQL 语句"`
 	}{
 		{
 			name:      "HNSW SQL format",
@@ -278,6 +287,7 @@ func TestCreateVectorIndex_SQLFormat(t *testing.T) {
 			require.NoError(t, err)
 
 			// Normalize whitespace for comparison
+			// 统一空白字符后比较。
 			normalizeSpace := func(s string) string {
 				s = strings.TrimSpace(s)
 				re := regexp.MustCompile(`\s+`)
@@ -291,9 +301,9 @@ func TestCreateVectorIndex_SQLFormat(t *testing.T) {
 
 func TestVectorIndexType(t *testing.T) {
 	tests := []struct {
-		name      string
-		indexType VectorIndexType
-		expected  VectorIndexType
+		name      string          `desc:"测试用例名称"`
+		indexType VectorIndexType `desc:"索引类型"`
+		expected  VectorIndexType `desc:"预期结果"`
 	}{
 		{
 			name:      "HNSW index type",
@@ -316,8 +326,8 @@ func TestVectorIndexType(t *testing.T) {
 
 func TestWithVectorIndexType(t *testing.T) {
 	tests := []struct {
-		name      string
-		indexType VectorIndexType
+		name      string          `desc:"测试用例名称"`
+		indexType VectorIndexType `desc:"索引类型"`
 	}{
 		{
 			name:      "Set HNSW index",
@@ -340,10 +350,10 @@ func TestWithVectorIndexType(t *testing.T) {
 
 func TestWithHNSWIndexParams(t *testing.T) {
 	tests := []struct {
-		name       string
-		params     *HNSWIndexParams
-		expectedM  int
-		expectedEf int
+		name       string           `desc:"测试用例名称"`
+		params     *HNSWIndexParams `desc:"参数集合"`
+		expectedM  int              `desc:"预期连接数参数"`
+		expectedEf int              `desc:"预期候选集大小"`
 	}{
 		{
 			name: "Valid HNSW parameters",
@@ -380,6 +390,7 @@ func TestWithHNSWIndexParams(t *testing.T) {
 				assert.Equal(t, tt.expectedEf, opts.hnswParams.EfConstruction)
 			} else {
 				// nil params should not change defaults
+				// nil 参数不应改变默认值。
 				assert.Equal(t, defaultHNSWM, opts.hnswParams.M)
 				assert.Equal(t, defaultHNSWEfConstruction, opts.hnswParams.EfConstruction)
 			}
@@ -389,9 +400,9 @@ func TestWithHNSWIndexParams(t *testing.T) {
 
 func TestWithIVFFlatIndexParams(t *testing.T) {
 	tests := []struct {
-		name          string
-		params        *IVFFlatIndexParams
-		expectedLists int
+		name          string              `desc:"测试用例名称"`
+		params        *IVFFlatIndexParams `desc:"参数集合"`
+		expectedLists int                 `desc:"预期分区数"`
 	}{
 		{
 			name: "Valid IVFFlat parameters",
@@ -422,6 +433,7 @@ func TestWithIVFFlatIndexParams(t *testing.T) {
 				assert.Equal(t, tt.expectedLists, opts.ivfflatParams.Lists)
 			} else {
 				// nil params should not change defaults
+				// nil 参数不应改变默认值。
 				assert.Equal(t, defaultIVFFlatLists, opts.ivfflatParams.Lists)
 			}
 		})

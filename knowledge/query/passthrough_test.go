@@ -18,8 +18,10 @@ func TestPassthroughEnhancer(t *testing.T) {
 }
 
 // TestPassthroughEnhancer_WithOptions tests constructor with options.
+// 测试带选项的构造函数。
 func TestPassthroughEnhancer_WithOptions(t *testing.T) {
 	// Test with a mock option function to cover the option loop.
+	// 用模拟选项函数覆盖遍历选项的逻辑。
 	optionCalled := false
 	mockOption := func(p *PassthroughEnhancer) {
 		optionCalled = true
@@ -31,6 +33,7 @@ func TestPassthroughEnhancer_WithOptions(t *testing.T) {
 	}
 
 	// Verify the enhancer still works correctly.
+	// 验证增强器仍正常工作。
 	req := &Request{Query: "test"}
 	enhanced, err := pe.EnhanceQuery(nil, req)
 	if err != nil {

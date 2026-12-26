@@ -15,10 +15,10 @@ import (
 
 func TestConvertCondition(t *testing.T) {
 	tests := []struct {
-		name    string
-		cond    *searchfilter.UniversalFilterCondition
-		want    map[string]any
-		wantErr error
+		name    string                                 `desc:"测试用例名称"`
+		cond    *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		want    map[string]any                         `desc:"预期结果"`
+		wantErr error                                  `desc:"是否预期出错"`
 	}{
 		{name: "nil", cond: nil},
 		{
@@ -263,8 +263,8 @@ func TestCommonFieldSelectors(t *testing.T) {
 
 	t.Run("metadata fields and timestamps", func(t *testing.T) {
 		for _, tc := range []struct {
-			field string
-			want  string
+			field string `desc:"字段名称"`
+			want  string `desc:"预期结果"`
 		}{
 			{field: "source_name", want: "source_name"},
 			{field: "name", want: metaName},
@@ -337,10 +337,10 @@ func TestCommonFieldSelectors(t *testing.T) {
 
 	t.Run("metadata and content OR", func(t *testing.T) {
 		for _, tc := range []struct {
-			field string
-			op    string
-			value any
-			check func(filterSelectors) bool
+			field string                     `desc:"字段名称"`
+			op    string                     `desc:"运算符"`
+			value any                        `desc:"取值"`
+			check func(filterSelectors) bool `desc:"检查函数"`
 		}{
 			{
 				field: "kind", op: searchfilter.OperatorEqual, value: "a",
@@ -391,10 +391,10 @@ func TestCommonFieldSelectors(t *testing.T) {
 
 func TestSearchDocumentFilter(t *testing.T) {
 	tests := []struct {
-		name    string
-		in      map[string]any
-		want    map[string]any
-		wantErr string
+		name    string         `desc:"测试用例名称"`
+		in      map[string]any `desc:"输入值"`
+		want    map[string]any `desc:"预期结果"`
+		wantErr string         `desc:"是否预期出错"`
 	}{
 		{name: "nil"},
 		{name: "empty", in: map[string]any{}},
@@ -501,9 +501,9 @@ func TestValidateEqualityValueTypes(t *testing.T) {
 		}
 	}
 	invalid := []struct {
-		name  string
-		value any
-		want  string
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
+		want  string `desc:"预期结果"`
 	}{
 		{name: "invalid json number", value: json.Number("abc"), want: "not a valid number"},
 		{name: "float32 nan", value: float32(math.NaN()), want: "must be finite"},
@@ -548,9 +548,9 @@ func TestToAnySliceValidation(t *testing.T) {
 		t.Fatalf("ints = %#v, %v", got, err)
 	}
 	invalid := []struct {
-		name  string
-		value any
-		want  string
+		name  string `desc:"测试用例名称"`
+		value any    `desc:"取值"`
+		want  string `desc:"预期结果"`
 	}{
 		{name: "nil element", value: []any{nil}, want: "contains nil"},
 		{name: "unsupported element", value: []any{struct{}{}}, want: "unsupported type"},
@@ -595,9 +595,9 @@ func TestConverterSelectorTreeErrors(t *testing.T) {
 	}
 
 	errCases := []struct {
-		name string
-		cond *searchfilter.UniversalFilterCondition
-		want string
+		name string                                 `desc:"测试用例名称"`
+		cond *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		want string                                 `desc:"预期结果"`
 	}{
 		{
 			name: "bad logical value",
@@ -680,9 +680,9 @@ func TestConverterSelectorTreeErrors(t *testing.T) {
 
 func TestSearchDocumentFilterLogicalErrors(t *testing.T) {
 	errCases := []struct {
-		name string
-		in   map[string]any
-		want string
+		name string         `desc:"测试用例名称"`
+		in   map[string]any `desc:"输入值"`
+		want string         `desc:"预期结果"`
 	}{
 		{name: "mixed or", in: map[string]any{"$or": []any{map[string]any{"$contains": "a"}}, "$contains": "b"}, want: "mixes $or"},
 		{name: "multiple operators", in: map[string]any{"$contains": "a", "$regex": "b"}, want: "single operator"},

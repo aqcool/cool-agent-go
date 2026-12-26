@@ -13,16 +13,19 @@ func TestGenerateDocumentID(t *testing.T) {
 	id := GenerateDocumentID(name, content)
 
 	// Expect name spaces replaced with underscores followed by content hash and random bytes.
+	// 预期名称中的空格替换为下划线，后接内容哈希和随机字节。
 	if !strings.HasPrefix(id, "My_Test_Document_") {
 		t.Fatalf("unexpected id prefix: %s", id)
 	}
 
 	// ID should not contain spaces.
+	// 文档 ID 不应包含空格。
 	if strings.Contains(id, " ") {
 		t.Fatalf("id should not contain spaces: %s", id)
 	}
 
 	// Generate another ID with same content - should be different due to random bytes.
+	// 再次用同样的内容生成 ID；随机字节应使两个 ID 不同。
 	id2 := GenerateDocumentID(name, content)
 	if id == id2 {
 		t.Fatalf("IDs should be unique even for same content: %s == %s", id, id2)

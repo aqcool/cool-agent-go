@@ -1,4 +1,5 @@
 // helpers.go contains conversion utilities between Qdrant types and domain types.
+// 提供 Qdrant 类型和领域类型间的转换工具。
 package qdrant
 
 import (
@@ -18,11 +19,13 @@ import (
 
 // qdrantNamespace is a randomly generated UUID namespace for deterministic UUID v5 generation
 // from document IDs. Using a dedicated namespace prevents collisions with other systems.
+// 使用专用的随机 UUID 命名空间，由文档标识确定性生成版本 5 的 UUID，避免与其他系统冲突。
 var qdrantNamespace = uuid.MustParse("a3f2b8c1-7d4e-4f5a-9b6c-8e1d2f3a4b5c")
 
 // idToUUID converts a document ID to a UUID.
 // If the ID is already a valid UUID, it returns it as-is.
 // Otherwise, it generates a deterministic UUID v5 from the ID.
+// 文档标识已是合法 UUID 时原样返回，否则确定性生成版本 5 的 UUID。
 func idToUUID(id string) string {
 	if _, err := uuid.Parse(id); err == nil {
 		return id
@@ -31,6 +34,7 @@ func idToUUID(id string) string {
 }
 
 // toFloat32Slice converts a float64 slice to float32 for Qdrant vector storage.
+// 将双精度切片转为 Qdrant 存储使用的单精度切片。
 func toFloat32Slice(f64 []float64) []float32 {
 	f32 := make([]float32, len(f64))
 	for i, v := range f64 {
@@ -40,6 +44,7 @@ func toFloat32Slice(f64 []float64) []float32 {
 }
 
 // pointIDToStr converts a Qdrant PointId to its string representation.
+// 将 Qdrant 数据点标识转为字符串。
 func pointIDToStr(id *qdrant.PointId) string {
 	if id == nil {
 		return ""
@@ -55,6 +60,7 @@ func pointIDToStr(id *qdrant.PointId) string {
 }
 
 // stringsToPointIDs converts a slice of string IDs to Qdrant PointId pointers.
+// 将字符串标识切片转为数据点标识指针切片。
 func stringsToPointIDs(ids []string) []*qdrant.PointId {
 	result := make([]*qdrant.PointId, len(ids))
 	for i, id := range ids {
@@ -64,6 +70,7 @@ func stringsToPointIDs(ids []string) []*qdrant.PointId {
 }
 
 // getPayloadString extracts a string value from a Qdrant payload by key.
+// 按键提取载荷中的字符串。
 func getPayloadString(payload map[string]*qdrant.Value, key string) string {
 	if payload == nil {
 		return ""
@@ -79,6 +86,7 @@ func getPayloadString(payload map[string]*qdrant.Value, key string) string {
 }
 
 // getPayloadInt64 extracts an int64 value from a Qdrant payload by key.
+// 按键提取载荷中的 64 位整数。
 func getPayloadInt64(payload map[string]*qdrant.Value, key string) int64 {
 	if payload == nil {
 		return 0
@@ -97,6 +105,7 @@ func getPayloadInt64(payload map[string]*qdrant.Value, key string) int64 {
 }
 
 // extractPayloadMetadata extracts the metadata struct from a Qdrant payload.
+// 从载荷提取元数据结构。
 func extractPayloadMetadata(payload map[string]*qdrant.Value) map[string]any {
 	if payload == nil {
 		return nil
@@ -112,6 +121,7 @@ func extractPayloadMetadata(payload map[string]*qdrant.Value) map[string]any {
 }
 
 // convertStructToMap converts a Qdrant Struct to a Go map.
+// 将 Qdrant 结构转为 Go 映射。
 func convertStructToMap(s *qdrant.Struct) map[string]any {
 	if s == nil || s.Fields == nil {
 		return nil
@@ -124,6 +134,7 @@ func convertStructToMap(s *qdrant.Struct) map[string]any {
 }
 
 // convertValueToAny converts a Qdrant Value to its Go native type.
+// 将 Qdrant 值转为 Go 原生类型。
 func convertValueToAny(v *qdrant.Value) any {
 	if v == nil {
 		return nil
@@ -156,12 +167,14 @@ func convertValueToAny(v *qdrant.Value) any {
 }
 
 // metadataToCondition converts a metadata filter map to a UniversalFilterCondition.
+// 将元数据过滤映射转为通用过滤条件。
 func metadataToCondition(filter map[string]any) *searchfilter.UniversalFilterCondition {
 	if len(filter) == 0 {
 		return nil
 	}
 
 	// Extract and sort keys for deterministic ordering
+	// 提取键并排序以确保顺序稳定。
 	keys := make([]string, 0, len(filter))
 	for key := range filter {
 		keys = append(keys, key)
@@ -194,6 +207,7 @@ func metadataToCondition(filter map[string]any) *searchfilter.UniversalFilterCon
 
 // sanitizeMetadata recursively converts time.Time values to Unix timestamps
 // since Qdrant's NewValueMap doesn't support time.Time.
+// Qdrant 的值映射构造函数不支持时间类型，递归将其转换为 Unix 时间戳。
 func sanitizeMetadata(m map[string]any) map[string]any {
 	if m == nil {
 		return nil
@@ -206,6 +220,7 @@ func sanitizeMetadata(m map[string]any) map[string]any {
 }
 
 // sanitizeValue converts a single value, handling time.Time and nested structures.
+// 转换单个值，处理时间和嵌套结构。
 func sanitizeValue(v any) any {
 	if v == nil {
 		return nil
@@ -233,6 +248,7 @@ func sanitizeValue(v any) any {
 
 // toPoint converts a Document and embedding to a Qdrant PointStruct for storage.
 // Note: For BM25 mode, the caller should override point.Vectors with named vectors.
+// 将文档和向量转为待存储的数据点；BM25 模式下调用方应覆盖为命名向量。
 func toPoint(doc *document.Document, emb []float64) *qdrant.PointStruct {
 	now := time.Now().Unix()
 	createdAt := now
@@ -248,7 +264,9 @@ func toPoint(doc *document.Document, emb []float64) *qdrant.PointStruct {
 		Id:      qdrant.NewID(idToUUID(doc.ID)),
 		Vectors: qdrant.NewVectors(toFloat32Slice(emb)...),
 		Payload: qdrant.NewValueMap(map[string]any{
-			fieldID:        doc.ID, // Store original ID in payload
+			// Store original ID in payload
+			// 在载荷中保存原始标识。
+			fieldID:        doc.ID,
 			fieldName:      doc.Name,
 			fieldContent:   doc.Content,
 			fieldMetadata:  sanitizeMetadata(doc.Metadata),
@@ -259,8 +277,10 @@ func toPoint(doc *document.Document, emb []float64) *qdrant.PointStruct {
 }
 
 // payloadToDocument extracts a Document from a Qdrant point ID and payload.
+// 根据数据点标识和载荷还原文档。
 func payloadToDocument(id *qdrant.PointId, payload map[string]*qdrant.Value) *document.Document {
 	// Try to get original ID from payload, fallback to point ID
+	// 优先使用载荷中的原始标识，缺失时使用数据点标识。
 	docID := getPayloadString(payload, fieldID)
 	if docID == "" {
 		docID = pointIDToStr(id)
@@ -276,6 +296,7 @@ func payloadToDocument(id *qdrant.PointId, payload map[string]*qdrant.Value) *do
 }
 
 // toSearchResult converts Qdrant ScoredPoints to a SearchResult.
+// 将带分数的数据点转为搜索结果。
 func toSearchResult(results []*qdrant.ScoredPoint) *vectorstore.SearchResult {
 	searchResult := &vectorstore.SearchResult{
 		Results: make([]*vectorstore.ScoredDocument, 0, len(results)),
@@ -291,6 +312,7 @@ func toSearchResult(results []*qdrant.ScoredPoint) *vectorstore.SearchResult {
 
 // toFilterSearchResult converts Qdrant RetrievedPoints to a SearchResult.
 // Used for filter-only searches where there is no similarity score.
+// 将读取的数据点转为纯过滤搜索结果，此模式没有相似度分数。
 func toFilterSearchResult(points []*qdrant.RetrievedPoint) *vectorstore.SearchResult {
 	searchResult := &vectorstore.SearchResult{
 		Results: make([]*vectorstore.ScoredDocument, 0, len(points)),
@@ -298,13 +320,16 @@ func toFilterSearchResult(points []*qdrant.RetrievedPoint) *vectorstore.SearchRe
 	for _, pt := range points {
 		searchResult.Results = append(searchResult.Results, &vectorstore.ScoredDocument{
 			Document: payloadToDocument(pt.Id, pt.Payload),
-			Score:    0, // No similarity score for filter-only search
+			// No similarity score for filter-only search
+			// 纯过滤搜索没有相似度分数。
+			Score: 0,
 		})
 	}
 	return searchResult
 }
 
 // extractVectorData extracts float64 data from a VectorOutput.
+// 从向量输出提取双精度数据。
 func extractVectorData(v *qdrant.VectorOutput) []float64 {
 	if v == nil {
 		return nil

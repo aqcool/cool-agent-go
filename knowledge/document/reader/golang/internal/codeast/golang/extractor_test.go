@@ -179,6 +179,7 @@ type (
 	}
 
 	// Single type declaration branch: genDecl without lparen.
+	// 单个类型声明：通用声明没有左括号。
 	genSingle, ok := fileNode.Decls[0].(*goast.GenDecl)
 	if !ok {
 		t.Fatal("expected first decl to be *ast.GenDecl")
@@ -190,6 +191,7 @@ type (
 	}
 
 	// Group declaration branch: genDecl with lparen.
+	// 成组声明：通用声明带有左括号。
 	genGroup, ok := fileNode.Decls[1].(*goast.GenDecl)
 	if !ok {
 		t.Fatal("expected second decl to be *ast.GenDecl")
@@ -220,6 +222,7 @@ func TestGetCodeWithHelpersFallbackBranches(t *testing.T) {
 	spec := gen.Specs[0]
 
 	// filename empty -> fallback printer branch.
+	// 文件名为空时使用备用源码打印逻辑。
 	if got := getCodeWithGenDecl(fset, spec, gen, nil); got == "" {
 		t.Fatal("expected fallback printer output for getCodeWithGenDecl")
 	}
@@ -228,6 +231,7 @@ func TestGetCodeWithHelpersFallbackBranches(t *testing.T) {
 	}
 
 	// Nil node and nil expr guards.
+	// 检查节点或表达式为空指针的保护逻辑。
 	if got := getCodeWithComment(fset, nil, nil); got != "" {
 		t.Fatalf("getCodeWithComment(nil node) = %q, want empty", got)
 	}
@@ -236,6 +240,7 @@ func TestGetCodeWithHelpersFallbackBranches(t *testing.T) {
 	}
 
 	// formatFieldList / formatField empty cases.
+	// 测试字段列表和单个字段为空的情况。
 	if got := formatFieldList(fset, nil); got != "" {
 		t.Fatalf("formatFieldList(nil) = %q, want empty", got)
 	}
@@ -246,6 +251,7 @@ func TestGetCodeWithHelpersFallbackBranches(t *testing.T) {
 	}
 
 	// Ensure typeToString non-empty path is covered.
+	// 覆盖类型转字符串时结果非空的路径。
 	var b bytes.Buffer
 	_ = b
 	if got := typeToString(fset, &goast.Ident{Name: "int"}); got != "int" {

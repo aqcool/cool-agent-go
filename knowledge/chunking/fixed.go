@@ -9,17 +9,20 @@ import (
 )
 
 // FixedSizeChunking implements a chunking strategy that splits text into fixed-size chunks.
+// 按固定大小拆分文本。
 type FixedSizeChunking struct {
-	chunkSize      int
-	overlap        int
-	preserveLines  bool
-	trimWhitespace bool
+	chunkSize      int  `desc:"分块大小"`
+	overlap        int  `desc:"相邻分块重叠量"`
+	preserveLines  bool `desc:"是否保留行结构"`
+	trimWhitespace bool `desc:"是否去除首尾空白"`
 }
 
 // Option represents a functional option for configuring FixedSizeChunking.
+// 固定大小分块策略的函数式配置选项。
 type Option func(*FixedSizeChunking)
 
 // WithChunkSize sets the maximum size of each chunk in Unicode runes.
+// 按 Unicode 码点数设置每块的大小上限。
 func WithChunkSize(size int) Option {
 	return func(fsc *FixedSizeChunking) {
 		fsc.chunkSize = size
@@ -27,6 +30,7 @@ func WithChunkSize(size int) Option {
 }
 
 // WithOverlap sets the maximum number of Unicode runes to overlap between chunks.
+// 按 Unicode 码点数设置相邻块之间的最大重叠量。
 func WithOverlap(overlap int) Option {
 	return func(fsc *FixedSizeChunking) {
 		fsc.overlap = overlap
@@ -35,6 +39,7 @@ func WithOverlap(overlap int) Option {
 
 // WithPreserveLines keeps complete lines together whenever one line fits the
 // chunk budget. Oversized lines still use natural text and rune boundaries.
+// 只要单行未超出块大小限制就保留完整行，超长行仍按自然文本边界或码点边界拆分。
 func WithPreserveLines() Option {
 	return func(fsc *FixedSizeChunking) {
 		fsc.preserveLines = true
@@ -43,6 +48,7 @@ func WithPreserveLines() Option {
 
 // WithWhitespaceTrimming enables the legacy behavior that trims leading and
 // trailing whitespace from the document, every line, and chunk boundaries.
+// 启用旧版裁剪规则，去除文档、各行和分块首尾的空白。
 func WithWhitespaceTrimming() Option {
 	return func(fsc *FixedSizeChunking) {
 		fsc.trimWhitespace = true
@@ -50,12 +56,14 @@ func WithWhitespaceTrimming() Option {
 }
 
 // NewFixedSizeChunking creates a new fixed-size chunking strategy with options.
+// 按选项创建固定大小分块策略。
 func NewFixedSizeChunking(opts ...Option) *FixedSizeChunking {
 	fsc := &FixedSizeChunking{
 		chunkSize: defaultChunkSize,
 		overlap:   defaultOverlap,
 	}
 	// Apply options.
+	// 应用配置选项。
 	for _, opt := range opts {
 		opt(fsc)
 	}
@@ -63,6 +71,7 @@ func NewFixedSizeChunking(opts ...Option) *FixedSizeChunking {
 }
 
 // Chunk splits the document into fixed-size chunks with optional overlap.
+// 按固定大小切分文档，可保留相邻块的重叠内容。
 func (f *FixedSizeChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
 	if err := validateChunkConfig(f.chunkSize, f.overlap); err != nil {
 		return nil, err
@@ -85,6 +94,7 @@ func (f *FixedSizeChunking) Chunk(doc *document.Document) ([]*document.Document,
 	contentLength := encoding.RuneCount(content)
 
 	// If content is smaller than chunk size, return as single chunk.
+	// 内容未超出限制时作为单块返回。
 	if contentLength <= f.chunkSize {
 		chunk := createChunk(doc, content, 1)
 		return []*document.Document{chunk}, nil
@@ -191,9 +201,9 @@ func (f *FixedSizeChunking) Chunk(doc *document.Document) ([]*document.Document,
 }
 
 type fixedTextChunk struct {
-	content         string
-	startsNewLine   bool
-	separatorBefore string
+	content         string `desc:"正文内容"`
+	startsNewLine   bool   `desc:"是否另起一行"`
+	separatorBefore string `desc:"前置分隔符"`
 }
 
 func splitFixedLines(
@@ -422,6 +432,7 @@ func splitFixedText(
 		if chunk == "" {
 			// Keep a hard-split fallback to guarantee progress when a custom
 			// splitter returns an empty prefix.
+			// 自定义切分器返回空前缀时强制切分，避免处理停滞。
 			hardChunks := encoding.SafeSplitBySize(remaining, chunkSize)
 			chunk = hardChunks[0]
 			rest = remaining[len(chunk):]

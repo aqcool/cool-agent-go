@@ -17,6 +17,7 @@ import (
 )
 
 // createDocx creates a simple DOCX file with given text and returns its bytes.
+// 用给定文本创建简单的 DOCX 文件并返回字节数据。
 func createDocx(t *testing.T, text string) []byte {
 	t.Helper()
 
@@ -55,12 +56,14 @@ func TestReader_ReadFile_ChunkError(t *testing.T) {
 	tmp.Close()
 
 	// No chunking.
+	// 不分块。
 	rdr := New(reader.WithChunk(false))
 	docs, err := rdr.ReadFromFile(tmp.Name())
 	require.NoError(t, err)
 	require.Len(t, docs, 1)
 
 	// Trigger chunk error path.
+	// 触发分块出错的处理路径。
 	rdrErr := New(reader.WithCustomChunkingStrategy(errChunker{}))
 	_, err = rdrErr.ReadFromFile(tmp.Name())
 	if err == nil {
@@ -72,6 +75,7 @@ func TestReader_ReadFromReader_ChunkError(t *testing.T) {
 	data := createDocx(t, "Reader Mode")
 
 	// Trigger chunk error path in readFromReader.
+	// 触发流式读取中的分块错误分支。
 	rdrErr := New(reader.WithCustomChunkingStrategy(errChunker{}))
 	_, err := rdrErr.ReadFromReader("test", bytes.NewReader(data))
 	if err == nil {
@@ -81,6 +85,7 @@ func TestReader_ReadFromReader_ChunkError(t *testing.T) {
 
 func TestReader_BuildDefaultChunkingStrategy_Coverage(t *testing.T) {
 	// Cover branches in buildDefaultChunkingStrategy
+	// 覆盖默认分块策略构造函数的不同分支。
 	_ = New(reader.WithChunkSize(100))
 	_ = New(reader.WithChunkOverlap(10))
 	_ = New(reader.WithChunkSize(100), reader.WithChunkOverlap(10))
@@ -102,6 +107,7 @@ func TestReader_ReadFromURL(t *testing.T) {
 }
 
 // TestDOCXReader_SupportedExtensions verifies the list of supported extensions.
+// 检查 DOCX 读取器支持的扩展名。
 func TestDOCXReader_SupportedExtensions(t *testing.T) {
 	rdr := New()
 	exts := rdr.SupportedExtensions()
@@ -109,6 +115,7 @@ func TestDOCXReader_SupportedExtensions(t *testing.T) {
 	require.NotEmpty(t, exts, "expected non-empty supported extensions")
 
 	// DOCX reader should support .docx and .doc extensions
+	// 应支持 .docx 和 .doc 扩展名。
 	expectedExts := map[string]bool{
 		".docx": false,
 		".doc":  false,
@@ -128,6 +135,7 @@ func TestDOCXReader_SupportedExtensions(t *testing.T) {
 }
 
 // TestDOCXReader_ReadFromFileError verifies error handling for non-existent files.
+// 测试 DOCX 文件不存在时的错误处理。
 func TestDOCXReader_ReadFromFileError(t *testing.T) {
 	rdr := New()
 	_, err := rdr.ReadFromFile("/nonexistent/path/file.docx")
@@ -137,12 +145,13 @@ func TestDOCXReader_ReadFromFileError(t *testing.T) {
 }
 
 // TestDOCXReader_ReadFromURLErrors verifies error handling for invalid URLs.
+// 测试 DOCX 地址无效时的错误处理。
 func TestDOCXReader_ReadFromURLErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		url  string
+		name string `desc:"测试用例名称"`
+		url  string `desc:"资源地址"`
 	}{
 		{"invalid_scheme_ftp", "ftp://example.com/document.docx"},
 		{"invalid_scheme_file", "file:///local/document.docx"},
@@ -160,10 +169,12 @@ func TestDOCXReader_ReadFromURLErrors(t *testing.T) {
 }
 
 // TestDOCXReader_ChunkDocumentDefaultStrategy verifies default chunking strategy initialization.
+// 检查 DOCX 默认分块策略的初始化。
 func TestDOCXReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 	rdr := New(reader.WithChunk(true))
 
 	// Create a temporary DOCX file
+	// 创建临时 DOCX 文件。
 	tmpFile := filepath.Join(t.TempDir(), "test.docx")
 	docxBytes := createDocx(t, "Test content for chunking")
 	if err := os.WriteFile(tmpFile, docxBytes, 0644); err != nil {
@@ -180,13 +191,14 @@ func TestDOCXReader_ChunkDocumentDefaultStrategy(t *testing.T) {
 }
 
 // TestDOCXReader_ExtractFileNameFromURL tests URL filename extraction.
+// 测试从 DOCX 地址提取文件名。
 func TestDOCXReader_ExtractFileNameFromURL(t *testing.T) {
 	rdr := New().(*Reader)
 
 	tests := []struct {
-		name     string
-		url      string
-		expected string
+		name     string `desc:"测试用例名称"`
+		url      string `desc:"资源地址"`
+		expected string `desc:"预期结果"`
 	}{
 		{"simple_filename", "https://example.com/document.docx", "document"},
 		{"with_query_params", "https://example.com/report.docx?v=1", "report"},
@@ -205,12 +217,13 @@ func TestDOCXReader_ExtractFileNameFromURL(t *testing.T) {
 }
 
 // TestDOCXReader_ReadFromReaderErrors tests error handling for invalid data.
+// 测试输入流数据无效时的错误处理。
 func TestDOCXReader_ReadFromReaderErrors(t *testing.T) {
 	rdr := New()
 
 	tests := []struct {
-		name string
-		data []byte
+		name string `desc:"测试用例名称"`
+		data []byte `desc:"输入数据"`
 	}{
 		{"invalid_data", []byte("not a valid docx file")},
 		{"empty_content", createDocx(t, "")},
@@ -228,10 +241,12 @@ func TestDOCXReader_ReadFromReaderErrors(t *testing.T) {
 }
 
 // TestDOCXReader_ExtractTextFromDocWithMultipleParagraphs tests extracting text from complex documents.
+// 测试从复杂文档的多个段落提取文本。
 func TestDOCXReader_ExtractTextFromDocWithMultipleParagraphs(t *testing.T) {
 	rdr := New()
 
 	// Create a DOCX with multiple paragraphs
+	// 创建含多个段落的 DOCX 文档。
 	tmpFile := filepath.Join(t.TempDir(), "multi.docx")
 	docxBytes := createDocxWithMultipleParagraphs(t, []string{
 		"First paragraph",
@@ -250,6 +265,7 @@ func TestDOCXReader_ExtractTextFromDocWithMultipleParagraphs(t *testing.T) {
 	require.Len(t, docs, 1)
 
 	// Check that content contains all paragraphs
+	// 确认内容中包含全部段落。
 	content := docs[0].Content
 	if !strings.Contains(content, "First paragraph") ||
 		!strings.Contains(content, "Second paragraph") ||
@@ -259,6 +275,7 @@ func TestDOCXReader_ExtractTextFromDocWithMultipleParagraphs(t *testing.T) {
 }
 
 // TestDOCXReader_Name tests the Name method.
+// 测试 DOCX 读取器名称。
 func TestDOCXReader_Name(t *testing.T) {
 	reader := &Reader{}
 	name := reader.Name()
@@ -268,6 +285,7 @@ func TestDOCXReader_Name(t *testing.T) {
 }
 
 // createDocxWithMultipleParagraphs creates a DOCX with multiple paragraphs for testing.
+// 创建供测试使用的多段落 DOCX 文档。
 func createDocxWithMultipleParagraphs(t *testing.T, paragraphs []string) []byte {
 	t.Helper()
 

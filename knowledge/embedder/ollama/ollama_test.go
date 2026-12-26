@@ -17,18 +17,20 @@ import (
 )
 
 // TestEmbedderInterface verifies that our Embedder implements the interface.
+// 验证嵌入器实现了所需接口。
 func TestEmbedderInterface(t *testing.T) {
 	var _ embedder.Embedder = (*Embedder)(nil)
 }
 
 // TestNewEmbedder tests the constructor with various options.
+// 用不同选项测试嵌入器构造函数。
 func TestNewEmbedder(t *testing.T) {
 	tests := []struct {
-		name     string
-		opts     []Option
-		fn       func()
-		teardown func()
-		expected *Embedder
+		name     string    `desc:"测试用例名称"`
+		opts     []Option  `desc:"配置选项"`
+		fn       func()    `desc:"处理函数"`
+		teardown func()    `desc:"测试清理函数"`
+		expected *Embedder `desc:"预期结果"`
 	}{
 		{
 			name: "default options",
@@ -171,6 +173,7 @@ func TestNewEmbedder(t *testing.T) {
 }
 
 // Test_withHttpClient tests the withHttpClient option.
+// 测试内部 HTTP 客户端选项。
 func Test_withHttpClient(t *testing.T) {
 	client := &http.Client{}
 	e := New(withHttpClient(client))
@@ -180,10 +183,11 @@ func Test_withHttpClient(t *testing.T) {
 }
 
 // TestGetDimensions tests the GetDimensions method.
+// 测试获取向量维数。
 func TestGetDimensions(t *testing.T) {
 	tests := []struct {
-		name       string
-		dimensions int
+		name       string `desc:"测试用例名称"`
+		dimensions int    `desc:"向量维数"`
 	}{
 		{"default dimensions", DefaultDimensions},
 		{"custom dimensions", 512},
@@ -201,17 +205,20 @@ func TestGetDimensions(t *testing.T) {
 }
 
 // TestGetEmbeddingValidation tests input validation.
+// 测试嵌入输入校验。
 func TestGetEmbeddingValidation(t *testing.T) {
 	e := New()
 	ctx := context.Background()
 
 	// Test empty text.
+	// 测试空文本。
 	_, err := e.GetEmbedding(ctx, "")
 	if err == nil {
 		t.Error("expected error for empty text, got nil")
 	}
 
 	// Test empty text with usage.
+	// 测试请求用量信息时输入空文本。
 	_, _, err = e.GetEmbeddingWithUsage(ctx, "")
 	if err == nil {
 		t.Error("expected error for empty text with usage, got nil")
@@ -220,8 +227,10 @@ func TestGetEmbeddingValidation(t *testing.T) {
 
 func TestEmbedder_GetEmbedding(t *testing.T) {
 	// Prepare fake Ollama server.
+	// 准备模拟 Ollama 服务。
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Respond only to embeddings endpoint.
+		// 只响应嵌入接口请求。
 		if !strings.HasPrefix(r.URL.Path, "/api/embed") {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
@@ -316,6 +325,7 @@ func TestEmbedder_GetEmbedding(t *testing.T) {
 }
 
 // TestGetEmbeddingWithUsage_UsageFields tests usage field population
+// 测试用量字段是否正确填充。
 func TestGetEmbeddingWithUsage_UsageFields(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -351,6 +361,7 @@ func TestGetEmbeddingWithUsage_UsageFields(t *testing.T) {
 }
 
 // TestGetEmbedding_EmptyResponse tests handling of empty embedding responses
+// 测试嵌入响应为空的情况。
 func TestGetEmbedding_EmptyResponse(t *testing.T) {
 	t.Run("empty embeddings array", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -398,6 +409,7 @@ func TestGetEmbedding_EmptyResponse(t *testing.T) {
 }
 
 // TestGetEmbeddingWithUsage_EmptyResponse tests handling of empty responses with usage.
+// 测试获取用量时收到空响应的情况。
 func TestGetEmbeddingWithUsage_EmptyResponse(t *testing.T) {
 	t.Run("empty embeddings array with usage", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

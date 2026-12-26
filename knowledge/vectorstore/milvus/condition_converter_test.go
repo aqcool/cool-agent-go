@@ -11,16 +11,16 @@ import (
 
 func TestMilvusFilterConverter_Convert(t *testing.T) {
 	type args struct {
-		cond *searchfilter.UniversalFilterCondition
+		cond *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
 	}
 	type testHandler func(t *testing.T, res *convertResult, err error)
 
 	c := newMilvusFilterConverter("metadata")
 
 	tests := []struct {
-		name    string
-		args    args
-		handler testHandler
+		name    string      `desc:"测试用例名称"`
+		args    args        `desc:"调用参数"`
+		handler testHandler `desc:"处理函数"`
 	}{
 		{
 			name: "nil condition",
@@ -482,10 +482,10 @@ func TestMilvusFilterConverter_Convert(t *testing.T) {
 func Test_formatValue(t *testing.T) {
 	now := time.Now()
 	tests := []struct {
-		name    string
-		value   any
-		want    string
-		wantErr bool
+		name    string `desc:"测试用例名称"`
+		value   any    `desc:"取值"`
+		want    string `desc:"预期结果"`
+		wantErr bool   `desc:"是否预期出错"`
 	}{
 		{
 			name:  "string value",

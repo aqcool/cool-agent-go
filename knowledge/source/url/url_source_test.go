@@ -16,6 +16,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 
 	// Import readers to register them
+	// 导入读取器以完成注册。
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/docx"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
@@ -24,7 +25,7 @@ import (
 )
 
 type mockChunkingStrategy struct {
-	name string
+	name string `desc:"名称"`
 }
 
 func (m *mockChunkingStrategy) Chunk(doc *document.Document) ([]*document.Document, error) {
@@ -56,7 +57,7 @@ func (m *mockContentExtractor) Close() error {
 }
 
 type pngContentExtractor struct {
-	called bool
+	called bool `desc:"是否已调用"`
 }
 
 func (m *pngContentExtractor) Extract(ctx context.Context, data []byte, opts ...extractor.Option) (*extractor.Result, error) {
@@ -81,11 +82,15 @@ func (m *pngContentExtractor) Close() error {
 
 // TestReadDocuments verifies URL Source with and without custom chunk
 // configuration.
+// 验证 URL 源在默认和自定义分块配置下的读取行为。
 func TestReadDocuments(t *testing.T) {
 	ctx := context.Background()
 
-	content := strings.Repeat("0123456789", 5) // 50 chars
+	// 50 chars
+	// 50 个字符。
+	content := strings.Repeat("0123456789", 5)
 	// Create an HTTP test server returning plain text.
+	// 创建返回纯文本的 HTTP 测试服务器。
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte(content))
@@ -95,6 +100,7 @@ func TestReadDocuments(t *testing.T) {
 	rawURL := server.URL
 
 	// Sanity check parsed URL so that test fails early if invalid.
+	// 先检查解析后的 URL，无效时尽早终止测试。
 	if _, err := neturl.Parse(rawURL); err != nil {
 		t.Fatalf("failed to parse test URL: %v", err)
 	}
@@ -134,14 +140,15 @@ func TestReadDocuments(t *testing.T) {
 }
 
 // TestSource_getFileName ensures file name inference behaves as expected.
+// 验证文件名推断符合预期。
 func TestSource_getFileName(t *testing.T) {
 	s := &Source{}
 
 	testCases := []struct {
-		name        string
-		rawURL      string
-		contentType string
-		wantSuffix  string
+		name        string `desc:"测试用例名称"`
+		rawURL      string `desc:"原始地址"`
+		contentType string `desc:"内容类型"`
+		wantSuffix  string `desc:"预期后缀"`
 	}{
 		{
 			name:        "path-provides-name",
@@ -185,6 +192,7 @@ func TestReadDocuments_InvalidURL(t *testing.T) {
 }
 
 // TestWithMetadata verifies the WithMetadata option.
+// 验证元数据选项。
 func TestWithMetadata(t *testing.T) {
 	meta := map[string]any{
 		"source":   "test-source",
@@ -217,6 +225,7 @@ func TestWithMetadataCopiesInputMap(t *testing.T) {
 }
 
 // TestWithMetadataValue verifies the WithMetadataValue option.
+// 验证单项元数据选项。
 func TestWithMetadataValue(t *testing.T) {
 	const metaKey = "url_key"
 	const metaValue = "url_value"
@@ -229,6 +238,7 @@ func TestWithMetadataValue(t *testing.T) {
 }
 
 // TestSetMetadata verifies the SetMetadata method.
+// 验证元数据设置方法。
 func TestSetMetadata(t *testing.T) {
 	src := New([]string{"https://example.com"})
 
@@ -243,6 +253,7 @@ func TestSetMetadata(t *testing.T) {
 }
 
 // TestSetMetadataMultiple verifies setting multiple metadata values.
+// 验证设置多项元数据。
 func TestSetMetadataMultiple(t *testing.T) {
 	src := New([]string{"https://example.com"})
 
@@ -265,11 +276,12 @@ func TestSetMetadataMultiple(t *testing.T) {
 }
 
 // TestNameAndType verifies Name() and Type() methods.
+// 验证名称和类型方法。
 func TestNameAndType(t *testing.T) {
 	tests := []struct {
-		name         string
-		opts         []Option
-		expectedName string
+		name         string   `desc:"测试用例名称"`
+		opts         []Option `desc:"配置选项"`
+		expectedName string   `desc:"预期名称"`
 	}{
 		{
 			name:         "default_name",
@@ -299,6 +311,7 @@ func TestNameAndType(t *testing.T) {
 }
 
 // TestGetMetadata verifies GetMetadata returns a copy of metadata.
+// 验证获取的是元数据副本。
 func TestGetMetadata(t *testing.T) {
 	meta := map[string]any{
 		"key1": "value1",
@@ -310,6 +323,7 @@ func TestGetMetadata(t *testing.T) {
 	retrieved := src.GetMetadata()
 
 	// Verify metadata values match
+	// 验证元数据值一致。
 	for k, expectedValue := range meta {
 		if actualValue, ok := retrieved[k]; !ok || actualValue != expectedValue {
 			t.Errorf("GetMetadata()[%s] = %v, want %v", k, actualValue, expectedValue)
@@ -317,6 +331,7 @@ func TestGetMetadata(t *testing.T) {
 	}
 
 	// Verify modifying returned metadata doesn't affect original
+	// 验证修改返回值不影响原元数据。
 	retrieved["new_key"] = "new_value"
 	if _, ok := src.metadata["new_key"]; ok {
 		t.Error("GetMetadata() should return a copy, not reference")
@@ -324,6 +339,7 @@ func TestGetMetadata(t *testing.T) {
 }
 
 // TestReadDocumentsWithEmptyURLs verifies behavior with empty URLs.
+// 验证 URL 列表为空时的行为。
 func TestReadDocumentsWithEmptyURLs(t *testing.T) {
 	ctx := context.Background()
 	src := New([]string{})
@@ -338,6 +354,7 @@ func TestReadDocumentsWithEmptyURLs(t *testing.T) {
 }
 
 // TestSetMetadataWithNilMap verifies SetMetadata works when metadata is nil.
+// 验证元数据映射为 nil 时也能设置值。
 func TestSetMetadataWithNilMap(t *testing.T) {
 	src := &Source{}
 	src.SetMetadata("key", "value")
@@ -348,6 +365,7 @@ func TestSetMetadataWithNilMap(t *testing.T) {
 }
 
 // TestWithHTTPClient verifies WithHTTPClient option.
+// 验证 HTTP 客户端选项。
 func TestWithHTTPClient(t *testing.T) {
 	customClient := &http.Client{Timeout: 5 * time.Second}
 	src := New([]string{"https://example.com"}, WithHTTPClient(customClient))
@@ -358,14 +376,15 @@ func TestWithHTTPClient(t *testing.T) {
 }
 
 // TestGetFileNameVariants verifies getFileName with various edge cases.
+// 验证各种边界情况下的文件名推断。
 func TestGetFileNameVariants(t *testing.T) {
 	s := &Source{}
 
 	tests := []struct {
-		name        string
-		rawURL      string
-		contentType string
-		want        string
+		name        string `desc:"测试用例名称"`
+		rawURL      string `desc:"原始地址"`
+		contentType string `desc:"内容类型"`
+		want        string `desc:"预期结果"`
 	}{
 		{
 			name:        "csv_content_type",
@@ -420,6 +439,7 @@ func TestGetFileNameVariants(t *testing.T) {
 }
 
 // TestProcessURLHTTPError verifies error handling for non-200 HTTP status.
+// 验证 HTTP 状态码非 200 时的错误处理。
 func TestProcessURLHTTPError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
@@ -434,6 +454,7 @@ func TestProcessURLHTTPError(t *testing.T) {
 }
 
 // TestWithMetadataValueNilMetadata verifies WithMetadataValue initializes metadata map.
+// 验证设置单项元数据时会初始化映射。
 func TestWithMetadataValueNilMetadata(t *testing.T) {
 	src := &Source{}
 	opt := WithMetadataValue("key", "value")
@@ -445,6 +466,7 @@ func TestWithMetadataValueNilMetadata(t *testing.T) {
 }
 
 // TestProcessURLMetadata verifies metadata is properly set for URL documents.
+// 验证 URL 文档元数据设置正确。
 func TestProcessURLMetadata(t *testing.T) {
 	ctx := context.Background()
 
@@ -465,22 +487,26 @@ func TestProcessURLMetadata(t *testing.T) {
 	}
 
 	// Check custom metadata
+	// 检查自定义元数据。
 	if v, ok := docs[0].Metadata["custom_key"]; !ok || v != "custom_value" {
 		t.Errorf("custom metadata not set, got %v", docs[0].Metadata)
 	}
 
 	// Check URL metadata
+	// 检查 URL 元数据。
 	if v, ok := docs[0].Metadata[source.MetaURL]; !ok || v != server.URL {
 		t.Errorf("URL metadata not set correctly, got %v", docs[0].Metadata[source.MetaURL])
 	}
 
 	// Check source type
+	// 检查来源类型。
 	if v, ok := docs[0].Metadata[source.MetaSource]; !ok || v != source.TypeURL {
 		t.Errorf("source type not set correctly, got %v", docs[0].Metadata[source.MetaSource])
 	}
 }
 
 // TestWithCustomChunkingStrategy verifies the WithCustomChunkingStrategy option.
+// 验证自定义分块策略选项。
 func TestWithCustomChunkingStrategy(t *testing.T) {
 	strategy := &mockChunkingStrategy{name: "test-strategy"}
 	src := New([]string{"https://example.com"}, WithCustomChunkingStrategy(strategy))
@@ -491,14 +517,17 @@ func TestWithCustomChunkingStrategy(t *testing.T) {
 }
 
 // TestWithContentFetchingURL verifies the WithContentFetchingURL option functionality.
+// 验证内容获取地址选项。
 func TestWithContentFetchingURL(t *testing.T) {
 	ctx := context.Background()
 
 	// Content for different servers
+	// 不同服务器提供的内容。
 	identifierContent := "This is identifier content"
 	fetchContent := "This is fetch content"
 
 	// Create identifier server
+	// 创建标识地址对应的服务器。
 	identifierServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte(identifierContent))
@@ -506,6 +535,7 @@ func TestWithContentFetchingURL(t *testing.T) {
 	defer identifierServer.Close()
 
 	// Create fetch server
+	// 创建内容获取服务器。
 	fetchServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte(fetchContent))
@@ -513,10 +543,10 @@ func TestWithContentFetchingURL(t *testing.T) {
 	defer fetchServer.Close()
 
 	tests := []struct {
-		name           string
-		setupSource    func() *Source
-		expectedError  bool
-		validateResult func(t *testing.T, docs []*document.Document)
+		name           string                                        `desc:"测试用例名称"`
+		setupSource    func() *Source                                `desc:"初始化知识源的函数"`
+		expectedError  bool                                          `desc:"预期错误"`
+		validateResult func(t *testing.T, docs []*document.Document) `desc:"结果校验函数"`
 	}{
 		{
 			name: "basic_content_fetching_url",
@@ -532,10 +562,12 @@ func TestWithContentFetchingURL(t *testing.T) {
 					t.Fatal("expected at least one document")
 				}
 				// Content should come from fetch server
+				// 内容应来自获取服务器。
 				if !strings.Contains(docs[0].Content, fetchContent) {
 					t.Errorf("expected content from fetch server, got: %s", docs[0].Content)
 				}
 				// Metadata should use identifier URL
+				// 元数据应使用标识 URL。
 				if metaURL, ok := docs[0].Metadata[source.MetaURL].(string); !ok || !strings.Contains(metaURL, identifierServer.URL) {
 					t.Errorf("expected metadata URL to be identifier URL, got: %v", metaURL)
 				}
@@ -546,12 +578,15 @@ func TestWithContentFetchingURL(t *testing.T) {
 			setupSource: func() *Source {
 				return New(
 					[]string{identifierServer.URL + "/doc1.txt", identifierServer.URL + "/doc2.txt"},
-					WithContentFetchingURL([]string{fetchServer.URL + "/doc1.txt"}), // Only one fetch URL for two identifier URLs
+					// Only one fetch URL for two identifier URLs
+					// 两个标识 URL 只提供一个获取 URL。
+					WithContentFetchingURL([]string{fetchServer.URL + "/doc1.txt"}),
 				)
 			},
 			expectedError: true,
 			validateResult: func(t *testing.T, docs []*document.Document) {
 				// Should not reach here due to error
+				// 应因报错而无法执行到此处。
 			},
 		},
 		{
@@ -568,11 +603,13 @@ func TestWithContentFetchingURL(t *testing.T) {
 					t.Fatal("expected at least two documents")
 				}
 				// All documents should have content from fetch server
+				// 所有文档内容均应来自获取服务器。
 				for _, doc := range docs {
 					if !strings.Contains(doc.Content, fetchContent) {
 						t.Errorf("expected content from fetch server, got: %s", doc.Content)
 					}
 					// Metadata should use identifier URL
+					// 元数据应使用标识 URL。
 					if metaURL, ok := doc.Metadata[source.MetaURL].(string); !ok || !strings.Contains(metaURL, identifierServer.URL) {
 						t.Errorf("expected metadata URL to be identifier URL, got: %v", metaURL)
 					}
@@ -603,10 +640,11 @@ func TestWithContentFetchingURL(t *testing.T) {
 }
 
 // TestWithFileReaderType verifies the WithFileReaderType option.
+// 验证文件读取器类型选项。
 func TestWithFileReaderType(t *testing.T) {
 	tests := []struct {
-		name           string
-		fileReaderType source.FileReaderType
+		name           string                `desc:"测试用例名称"`
+		fileReaderType source.FileReaderType `desc:"指定的文件读取器类型"`
 	}{
 		{
 			name:           "markdown_reader_type",
@@ -638,11 +676,13 @@ func TestWithFileReaderType(t *testing.T) {
 }
 
 // TestFileReaderTypeOverridesContentType verifies that WithFileReaderType overrides content-type detection.
+// 验证显式读取器类型会覆盖内容类型检测。
 func TestFileReaderTypeOverridesContentType(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("plain_text_server_with_json_reader", func(t *testing.T) {
 		// Server returns text/plain content-type but content is JSON
+		// 服务器声明纯文本，实际内容为 JSON。
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/plain")
 			_, _ = w.Write([]byte(`{"key": "value"}`))
@@ -650,6 +690,7 @@ func TestFileReaderTypeOverridesContentType(t *testing.T) {
 		defer server.Close()
 
 		// Force JSON reader
+		// 强制使用 JSON 读取器。
 		src := New([]string{server.URL}, WithFileReaderType(source.FileReaderTypeJSON))
 		docs, err := src.ReadDocuments(ctx)
 		if err != nil {
@@ -662,6 +703,7 @@ func TestFileReaderTypeOverridesContentType(t *testing.T) {
 
 	t.Run("html_server_with_markdown_reader", func(t *testing.T) {
 		// Server returns text/html but we want markdown processing
+		// 服务器声明 HTML，但要求按 Markdown 处理。
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html")
 			_, _ = w.Write([]byte("# Title\n\nContent"))
@@ -701,6 +743,7 @@ func TestFileReaderTypeOverridesContentType(t *testing.T) {
 }
 
 // TestFileReaderTypeWithChunking verifies WithFileReaderType works with chunking options.
+// 验证指定读取器类型与分块选项可组合使用。
 func TestFileReaderTypeWithChunking(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
@@ -836,10 +879,11 @@ func TestReadDocuments_WithExtractor_ContentTypeFallbackForImages(t *testing.T) 
 }
 
 // mockTransformer is a simple Transformer implementation for testing.
+// 供测试使用的简单转换器。
 type mockTransformer struct {
-	name      string
-	preCalls  int
-	postCalls int
+	name      string `desc:"名称"`
+	preCalls  int    `desc:"预处理调用次数"`
+	postCalls int    `desc:"后处理调用次数"`
 }
 
 func (m *mockTransformer) Preprocess(docs []*document.Document) ([]*document.Document, error) {
@@ -863,6 +907,7 @@ func (m *mockTransformer) Name() string {
 }
 
 // TestWithTransformers verifies the WithTransformers option sets transformers correctly.
+// 验证选项正确设置转换器。
 func TestWithTransformers(t *testing.T) {
 	t1 := &mockTransformer{name: "t1"}
 	t2 := &mockTransformer{name: "t2"}
@@ -875,6 +920,7 @@ func TestWithTransformers(t *testing.T) {
 }
 
 // TestWithTransformers_AppliedToReaders verifies transformers are passed to readers via New().
+// 验证构造时将转换器传给读取器。
 func TestWithTransformers_AppliedToReaders(t *testing.T) {
 	ctx := context.Background()
 	transformer := &mockTransformer{name: "test-transformer"}
@@ -905,11 +951,12 @@ func TestWithTransformers_AppliedToReaders(t *testing.T) {
 }
 
 // TestExtractorExtFromContentType verifies all branches of extractorExtFromContentType.
+// 验证按内容类型推断提取器扩展名的所有分支。
 func TestExtractorExtFromContentType(t *testing.T) {
 	tests := []struct {
-		name        string
-		contentType string
-		want        string
+		name        string `desc:"测试用例名称"`
+		contentType string `desc:"内容类型"`
+		want        string `desc:"预期结果"`
 	}{
 		{name: "empty", contentType: "", want: ""},
 		{name: "text/html", contentType: "text/html; charset=utf-8", want: ".html"},
@@ -936,6 +983,7 @@ func TestExtractorExtFromContentType(t *testing.T) {
 }
 
 // errorExtractor simulates an extractor that always fails extraction.
+// 模拟始终提取失败的提取器。
 type errorExtractor struct{}
 
 func (e *errorExtractor) Extract(ctx context.Context, data []byte, opts ...extractor.Option) (*extractor.Result, error) {
@@ -955,6 +1003,7 @@ func (e *errorExtractor) Close() error {
 }
 
 // unknownFormatExtractor returns an unknown format so no reader is found.
+// 返回未知格式，使其找不到对应读取器。
 type unknownFormatExtractor struct{}
 
 func (e *unknownFormatExtractor) Extract(ctx context.Context, data []byte, opts ...extractor.Option) (*extractor.Result, error) {
@@ -974,6 +1023,7 @@ func (e *unknownFormatExtractor) Close() error {
 }
 
 // TestReadDocuments_ExtractorError verifies error propagation when ExtractFromReader fails.
+// 验证从流中提取失败时的错误传递。
 func TestReadDocuments_ExtractorError(t *testing.T) {
 	ctx := context.Background()
 
@@ -991,6 +1041,7 @@ func TestReadDocuments_ExtractorError(t *testing.T) {
 }
 
 // TestReadDocuments_ExtractorUnknownFormat verifies error when ExtractFromReader returns unknown format.
+// 验证提取器返回未知格式时的错误。
 func TestReadDocuments_ExtractorUnknownFormat(t *testing.T) {
 	ctx := context.Background()
 
@@ -1008,6 +1059,7 @@ func TestReadDocuments_ExtractorUnknownFormat(t *testing.T) {
 }
 
 // TestReadDocuments_UnknownContentTypeFallsBackToText verifies that unknown content-type falls back to text reader.
+// 验证未知内容类型回退到文本读取器。
 func TestReadDocuments_UnknownContentTypeFallsBackToText(t *testing.T) {
 	ctx := context.Background()
 
@@ -1018,6 +1070,7 @@ func TestReadDocuments_UnknownContentTypeFallsBackToText(t *testing.T) {
 	defer server.Close()
 
 	// Unknown content-type falls back to text reader, so no error expected.
+	// 未知内容类型会回退到文本读取器，因此不应报错。
 	src := New([]string{server.URL})
 	docs, err := src.ReadDocuments(ctx)
 	if err != nil {
@@ -1029,6 +1082,7 @@ func TestReadDocuments_UnknownContentTypeFallsBackToText(t *testing.T) {
 }
 
 // TestGetFileName_TextPlain verifies getFileName returns document.txt for text/plain.
+// 验证纯文本的默认文件名为 document.txt。
 func TestGetFileName_TextPlain(t *testing.T) {
 	s := &Source{}
 	parsed, _ := neturl.Parse("https://example.com/")
@@ -1039,6 +1093,7 @@ func TestGetFileName_TextPlain(t *testing.T) {
 }
 
 // TestGetFileName_NoHostNoPath verifies getFileName fallback when no host and no path.
+// 验证主机和路径均缺失时的文件名回退行为。
 func TestGetFileName_NoHostNoPath(t *testing.T) {
 	s := &Source{}
 	parsed := &neturl.URL{}
@@ -1049,6 +1104,7 @@ func TestGetFileName_NoHostNoPath(t *testing.T) {
 }
 
 // TestWithMetadata_NilMetadataInit verifies WithMetadata initializes nil metadata map.
+// 验证元数据选项会初始化 nil 映射。
 func TestWithMetadata_NilMetadataInit(t *testing.T) {
 	s := &Source{}
 	opt := WithMetadata(map[string]any{"key": "value"})
@@ -1060,6 +1116,7 @@ func TestWithMetadata_NilMetadataInit(t *testing.T) {
 }
 
 // TestReadDocuments_WithExtractor_WithMetadata verifies metadata is preserved when using a fetch URL.
+// 验证使用获取地址和提取器时保留元数据。
 func TestReadDocuments_WithExtractor_WithMetadata(t *testing.T) {
 	ctx := context.Background()
 	ext := &mockContentExtractor{}
@@ -1090,14 +1147,17 @@ func TestReadDocuments_WithExtractor_WithMetadata(t *testing.T) {
 	}
 
 	// Verify custom metadata is propagated
+	// 验证自定义元数据已传递。
 	if v, ok := docs[0].Metadata["custom_key"]; !ok || v != "custom_value" {
 		t.Errorf("custom metadata not propagated in readExtractedResult, got %v", docs[0].Metadata)
 	}
 	// Verify source metadata
+	// 验证来源元数据。
 	if v, ok := docs[0].Metadata[source.MetaSource]; !ok || v != source.TypeURL {
 		t.Errorf("source type not set in readExtractedResult, got %v", docs[0].Metadata[source.MetaSource])
 	}
 	// Verify source name
+	// 验证来源名称。
 	if v, ok := docs[0].Metadata[source.MetaSourceName]; !ok || v != "test-source" {
 		t.Errorf("source name not set in readExtractedResult, got %v", docs[0].Metadata[source.MetaSourceName])
 	}
@@ -1113,6 +1173,7 @@ func TestReadDocuments_WithExtractor_WithMetadata(t *testing.T) {
 }
 
 // TestReadDocuments_DocumentWithNilMetadata verifies that documents with nil Metadata are handled.
+// 验证能处理元数据为 nil 的文档。
 func TestReadDocuments_DocumentWithNilMetadata(t *testing.T) {
 	ctx := context.Background()
 
@@ -1131,6 +1192,7 @@ func TestReadDocuments_DocumentWithNilMetadata(t *testing.T) {
 		t.Fatal("expected at least one document")
 	}
 	// All documents should have metadata set
+	// 所有文档都应设置元数据。
 	for _, doc := range docs {
 		if doc.Metadata == nil {
 			t.Error("document metadata should not be nil after ReadDocuments")
@@ -1142,6 +1204,7 @@ func TestReadDocuments_DocumentWithNilMetadata(t *testing.T) {
 }
 
 // TestExtractFromResponse_UnknownFormat verifies error when ExtractFromReader returns unknown format.
+// 验证从响应中提取到未知格式时的错误。
 func TestExtractFromResponse_UnknownFormat(t *testing.T) {
 	ctx := context.Background()
 
@@ -1152,6 +1215,7 @@ func TestExtractFromResponse_UnknownFormat(t *testing.T) {
 	defer server.Close()
 
 	// unknownFormatExtractor returns an unknown format so no reader is found
+	// 返回未知格式，使其没有匹配的读取器。
 	src := New([]string{server.URL + "/doc.pdf"}, WithExtractor(&unknownFormatExtractor{}))
 	_, err := src.ReadDocuments(ctx)
 	if err == nil {
@@ -1160,6 +1224,7 @@ func TestExtractFromResponse_UnknownFormat(t *testing.T) {
 }
 
 // failReadExtractor returns markdown format but the reader will fail.
+// 提取结果为 Markdown，但后续读取会失败。
 type failReadExtractor struct{}
 
 func (e *failReadExtractor) Extract(ctx context.Context, data []byte, opts ...extractor.Option) (*extractor.Result, error) {
@@ -1180,6 +1245,7 @@ func (e *failReadExtractor) SupportedFormats() []string {
 func (e *failReadExtractor) Close() error { return nil }
 
 // TestFetchAndRead_CreateRequestError verifies error when request creation fails.
+// 验证创建请求失败时的错误。
 func TestFetchAndRead_CreateRequestError(t *testing.T) {
 	src := New([]string{"http://\x00invalid"})
 	_, err := src.ReadDocuments(context.Background())

@@ -4,6 +4,7 @@
 Usage: python python_parser.py <file_path> [module_path] [extract_imports]
 Output: JSON with nodes and edges to stdout.
 """
+# 解析 Python 抽象语法树，按上述命令传入文件、模块路径和导入提取选项，将节点与边以 JSON 输出到标准输出。
 import ast
 import json
 import sys
@@ -15,6 +16,7 @@ if not hasattr(ast, "unparse"):
 
 class PythonASTParser(ast.NodeVisitor):
     """Python AST parser that extracts code entities and relationships."""
+    # 从 Python 抽象语法树提取代码实体及其关系。
 
     def __init__(self, file_path: str, module_path: str, source_lines: List[str], extract_imports: bool = True):
         self.file_path = file_path
@@ -32,6 +34,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _get_code_with_comments(self, node) -> Tuple[str, int]:
         """Extract source code including preceding comments and decorators."""
+        # 提取源码及其前置注释和装饰器。
         start_line = node.lineno
         if hasattr(node, 'decorator_list') and node.decorator_list:
             start_line = node.decorator_list[0].lineno
@@ -61,6 +64,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _build_class_skeleton(self, node: ast.ClassDef) -> str:
         """Build skeleton: declaration + docstring + class vars + method signatures."""
+        # 由声明、文档字符串、类变量和方法签名构建代码骨架。
         lines = []
 
         for d in node.decorator_list:
@@ -104,6 +108,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _build_func_params(self, args: ast.arguments) -> str:
         """Build full parameter list string from ast.arguments."""
+        # 从参数节点构建完整的参数列表字符串。
         parts = []
         positional_args = args.posonlyargs + args.args
         defaults_offset = len(positional_args) - len(args.defaults)
@@ -144,6 +149,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def visit_Import(self, node: ast.Import):
         """Handle: import foo, import foo as bar"""
+        # 处理普通导入及带别名的导入。
         for alias in node.names:
             local_name = alias.asname or alias.name
             self.import_map[local_name] = alias.name
@@ -151,11 +157,13 @@ class PythonASTParser(ast.NodeVisitor):
             # edges: their targets are external modules without parsed nodes,
             # which would create dangling graph vertices. This aligns with the
             # Go reader, which also does not emit IMPORTS edges.
+            # 保留导入列表作为节点元数据，但与 Go 读取器一样不生成导入边，避免未解析的外部模块形成悬空顶点。
             if self.extract_imports:
                 self.imports.append(alias.name)
 
     def visit_ImportFrom(self, node: ast.ImportFrom):
         """Handle: from foo import bar, from foo import bar as baz"""
+        # 处理从模块导入名称及设置别名的语句。
         module = node.module or ""
         for alias in node.names:
             if alias.name == "*":
@@ -166,11 +174,13 @@ class PythonASTParser(ast.NodeVisitor):
             self.import_map[local_name] = import_target
             # Keep the imports list for node metadata, but do not emit IMPORTS
             # edges (see visit_Import for rationale).
+            # 仅记录导入元数据，不生成导入边，原因见普通导入处理逻辑。
             if self.extract_imports:
                 self.imports.append(import_target)
 
     def visit_ClassDef(self, node: ast.ClassDef):
         """Extract class definition."""
+        # 提取类定义。
         bases = [ast.unparse(b) for b in node.bases]
         is_interface = any(self._short_type_name(b) in ("Protocol", "ABC") for b in bases)
         entity_type = "Interface" if is_interface else "Class"
@@ -224,6 +234,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _visit_function(self, node, is_async: bool):
         """Extract function/method definition."""
+        # 提取函数或方法定义。
         is_method = self.current_class is not None
         entity_type = "Method" if is_method else "Function"
 
@@ -270,6 +281,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def visit_Call(self, node: ast.Call):
         """Extract function call relationships."""
+        # 提取函数调用关系。
         if self.current_function:
             resolved = self._resolve_call(node)
             if resolved:
@@ -282,6 +294,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign):
         """Extract module-level variable assignments."""
+        # 提取模块级变量赋值。
         if self.current_class is None and self.current_function is None:
             for target in node.targets:
                 if isinstance(target, ast.Name):
@@ -310,6 +323,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def visit_AnnAssign(self, node: ast.AnnAssign):
         """Extract annotated assignments: x: int = 1"""
+        # 提取带类型注解的赋值。
         if self.current_class is None and self.current_function is None:
             if isinstance(node.target, ast.Name):
                 node_id = "{}.{}".format(self.module_path, node.target.id)
@@ -338,7 +352,9 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _resolve_call(self, node: ast.Call) -> Optional[str]:
         """Resolve a call expression to a fully qualified callee ID."""
+        # 将调用表达式解析为被调用方的全限定标识。
         # Pattern: self.attr.method() — use instance_type_map to resolve type
+        # 调用实例属性的方法时，通过实例类型映射解析属性类型。
         if (isinstance(node.func, ast.Attribute) and
                 isinstance(node.func.value, ast.Attribute) and
                 isinstance(node.func.value.value, ast.Name) and
@@ -352,6 +368,7 @@ class PythonASTParser(ast.NodeVisitor):
                 return "{}.{}".format(resolved_type, method_name)
 
         # Fallback to original logic
+        # 回退到原有解析逻辑。
         callee = self._get_call_target(node)
         if callee and not self._is_builtin(callee):
             return self._resolve_symbol(callee)
@@ -359,6 +376,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _build_instance_type_map(self, class_node: ast.ClassDef) -> Dict[str, str]:
         """Build self.attr -> type mapping from __init__ and class body."""
+        # 从构造方法和类体中建立实例属性到类型的映射。
         type_map: Dict[str, str] = {}
         init_method = None
         for item in class_node.body:
@@ -369,6 +387,7 @@ class PythonASTParser(ast.NodeVisitor):
             return type_map
 
         # Build param -> type from annotations
+        # 根据注解建立参数到类型的映射。
         param_types: Dict[str, str] = {}
         for arg in init_method.args.args:
             if arg.arg == "self":
@@ -379,6 +398,7 @@ class PythonASTParser(ast.NodeVisitor):
                 param_types[arg.arg] = ann
 
         # Walk __init__ body for self.x = ... assignments
+        # 遍历构造方法，查找实例属性赋值。
         for stmt in ast.walk(init_method):
             if not isinstance(stmt, ast.Assign):
                 continue
@@ -389,6 +409,7 @@ class PythonASTParser(ast.NodeVisitor):
                     continue
                 attr_name = target.attr
                 # Priority 1: self.x = ClassName(...)
+                # 优先识别通过构造调用直接赋值的类型。
                 if isinstance(stmt.value, ast.Call):
                     call_func = stmt.value.func
                     if isinstance(call_func, ast.Name):
@@ -396,6 +417,7 @@ class PythonASTParser(ast.NodeVisitor):
                     elif isinstance(call_func, ast.Attribute):
                         type_map[attr_name] = ast.unparse(call_func)
                 # Priority 2: self.x = param (where param has annotation)
+                # 其次从赋给实例属性的参数注解推断类型。
                 elif isinstance(stmt.value, ast.Name) and stmt.value.id in param_types:
                     if attr_name not in type_map:
                         type_map[attr_name] = param_types[stmt.value.id]
@@ -404,6 +426,7 @@ class PythonASTParser(ast.NodeVisitor):
     @staticmethod
     def _unwrap_optional(ann: str) -> str:
         """Unwrap Optional[X] or X | None to the inner type X."""
+        # 从可选类型或与 None 的联合类型中提取内部类型。
         optional_marker = "Optional["
         optional_pos = ann.rfind(optional_marker)
         if optional_pos >= 0 and ann.endswith("]"):
@@ -419,15 +442,18 @@ class PythonASTParser(ast.NodeVisitor):
     @staticmethod
     def _strip_generic(name: str) -> str:
         """Strip generic parameters from a type name."""
+        # 移除类型名中的泛型参数。
         return name.split("[", 1)[0].strip()
 
     @classmethod
     def _short_type_name(cls, name: str) -> str:
         """Return the unqualified type name without generic parameters."""
+        # 返回不含限定路径和泛型参数的类型名。
         return cls._strip_generic(name).rsplit(".", 1)[-1]
 
     def _get_call_target(self, node: ast.Call) -> Optional[str]:
         """Get the call target name."""
+        # 获取调用目标的名称。
         if isinstance(node.func, ast.Name):
             return node.func.id
         elif isinstance(node.func, ast.Attribute):
@@ -438,6 +464,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _resolve_symbol(self, name: str) -> str:
         """Resolve a symbol using import_map."""
+        # 通过导入映射解析符号。
         if "." in name:
             parts = name.split(".", 1)
             if parts[0] in self.import_map:
@@ -448,6 +475,7 @@ class PythonASTParser(ast.NodeVisitor):
 
     def _is_builtin(self, name: str) -> bool:
         """Check if name is a Python builtin."""
+        # 检查名称是否为 Python 内置名称。
         builtins = {
             "len", "range", "print", "str", "int", "float", "bool", "list",
             "dict", "set", "tuple", "type", "isinstance", "issubclass",
@@ -461,6 +489,7 @@ class PythonASTParser(ast.NodeVisitor):
 
 def parse_file(file_path: str, module_path: str, extract_imports: bool = True) -> Dict[str, Any]:
     """Parse a Python file and return nodes and edges."""
+    # 解析 Python 文件并返回节点和边。
     with open(file_path, "r", encoding="utf-8") as f:
         source = f.read()
 

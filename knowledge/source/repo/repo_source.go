@@ -1,4 +1,5 @@
 // Package repo provides repository-based knowledge source implementation.
+// 提供基于代码仓库的知识源。
 package repo
 
 import (
@@ -22,34 +23,37 @@ import (
 const defaultRepoSourceName = "Repository Source"
 
 // Source represents a knowledge source for a code repository.
+// 表示代码仓库知识源。
 type Source struct {
-	repository       Repository
-	name             string
-	metadata         map[string]any
-	readers          map[string]reader.Reader
-	fileExtensions   []string
-	recursive        bool
-	transformers     []transform.Transformer
-	skipDirs         []string
-	skipSuffixes     []string
-	docExtensions    []string
-	parseConcurrency int
+	repository       Repository               `desc:"目标代码仓库"`
+	name             string                   `desc:"名称"`
+	metadata         map[string]any           `desc:"元数据"`
+	readers          map[string]reader.Reader `desc:"已配置的读取器"`
+	fileExtensions   []string                 `desc:"允许处理的扩展名"`
+	recursive        bool                     `desc:"是否递归扫描目录"`
+	transformers     []transform.Transformer  `desc:"文档转换器列表"`
+	skipDirs         []string                 `desc:"扫描时跳过的目录"`
+	skipSuffixes     []string                 `desc:"排除的文件后缀"`
+	docExtensions    []string                 `desc:"作为文档节点导入的扩展名"`
+	parseConcurrency int                      `desc:"代码解析并发数"`
 }
 
 // Repository describes one repository input and its version/scope configuration.
+// 描述单个仓库输入及其版本和范围配置。
 type Repository struct {
-	URL         string
-	Dir         string
-	Branch      string
-	Tag         string
-	Commit      string
-	Subdir      string
-	RepoName    string
-	Description string
-	RepoURL     string
+	URL         string `desc:"仓库地址"`
+	Dir         string `desc:"本地目录"`
+	Branch      string `desc:"仓库分支"`
+	Tag         string `desc:"仓库标签"`
+	Commit      string `desc:"提交标识"`
+	Subdir      string `desc:"仓库子目录"`
+	RepoName    string `desc:"仓库名称"`
+	Description string `desc:"描述信息"`
+	RepoURL     string `desc:"仓库地址"`
 }
 
 // New creates a new repository knowledge source.
+// 创建仓库知识源。
 func New(opts ...Option) *Source {
 	s := &Source{
 		name:      defaultRepoSourceName,
@@ -73,6 +77,7 @@ func (s *Source) initializeReaders() {
 }
 
 // ReadDocuments reads all repository inputs and returns documents.
+// 读取所有仓库输入并返回文档。
 func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
 	repository := s.repository
 	repoRoot, repoInfo, cleanup, err := s.resolveRepository(ctx, repository)
@@ -102,6 +107,7 @@ func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error
 	var allDocuments []*document.Document
 
 	// Step 1: directory-level language parsers (e.g. Go).
+	// 第一步：按目录解析语言，例如 Go。
 	for _, fileType := range fc.dirTypes {
 		docs, err := s.processDirectory(rootToScan, fileType, repoRoot, repoInfo, fc.allowedByType[fileType])
 		if err != nil {
@@ -111,6 +117,7 @@ func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error
 	}
 
 	// Step 2: code language file parsers (e.g. Proto) – before plain-text readers.
+	// 第二步：在纯文本读取前按文件解析代码，例如 Proto。
 	for _, filePath := range fc.codeFiles {
 		docs, err := s.processFile(filePath, repoRoot, repoInfo)
 		if err != nil {
@@ -120,6 +127,7 @@ func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error
 	}
 
 	// Step 3: plain-text / doc file readers (e.g. md, txt).
+	// 第三步：读取纯文本和文档文件，例如 Markdown 和 TXT。
 	for _, filePath := range fc.textFiles {
 		docs, err := s.processFile(filePath, repoRoot, repoInfo)
 		if err != nil {
@@ -133,11 +141,20 @@ func (s *Source) ReadDocuments(ctx context.Context) ([]*document.Document, error
 
 // fileClassification groups file paths by processing priority, matching trpc-ast-rag order:
 // directory-level parsers first, code-file parsers second, plain-text readers last.
+// 按处理优先级分组路径，与 trpc-ast-rag 一致：先解析目录，再解析代码文件，最后读取文本。
 type fileClassification struct {
-	dirTypes      []string                       // file types with directoryReader (e.g. "go"), sorted
-	codeFiles     []string                       // code language files (e.g. .proto), sorted
-	textFiles     []string                       // plain-text/doc files (e.g. .md, .txt), sorted
-	allowedByType map[string]map[string]struct{} // allowed repo-relative paths per fileType
+	// file types with directoryReader (e.g. "go"), sorted
+	// 由目录读取器处理的文件类型，已排序。
+	dirTypes []string `desc:"目录类型"`
+	// code language files (e.g. .proto), sorted
+	// 代码文件路径，已排序。
+	codeFiles []string `desc:"代码文件列表"`
+	// plain-text/doc files (e.g. .md, .txt), sorted
+	// 文本和文档路径，已排序。
+	textFiles []string `desc:"文本文件列表"`
+	// allowed repo-relative paths per fileType
+	// 各文件类型允许的仓库相对路径。
+	allowedByType map[string]map[string]struct{} `desc:"按类型分组的允许文件"`
 }
 
 func resolveScanRoot(repoRoot, subdir string) (string, error) {
@@ -217,12 +234,15 @@ func missingReaderError(fileType string) error {
 }
 
 // Name returns the source name.
+// 返回来源名称。
 func (s *Source) Name() string { return s.name }
 
 // Type returns the source type.
+// 返回来源类型。
 func (s *Source) Type() string { return source.TypeRepo }
 
 // GetMetadata returns source metadata.
+// 返回来源元数据。
 func (s *Source) GetMetadata() map[string]any {
 	return maps.Clone(s.metadata)
 }
@@ -230,6 +250,7 @@ func (s *Source) GetMetadata() map[string]any {
 // RepositoryDescriptor exposes the configured repository name/description for
 // tool-layer prompt construction. It is intentionally source-level metadata and
 // is not copied into per-chunk document metadata.
+// 向工具层提供仓库名称和描述以构建提示词；这些来源级信息不复制到各分块元数据。
 func (s *Source) RepositoryDescriptor() (name, description string, ok bool) {
 	repository := s.repository
 	rawInput := repository.URL
@@ -243,10 +264,10 @@ func (s *Source) RepositoryDescriptor() (name, description string, ok bool) {
 }
 
 type repoInfo struct {
-	name       string
-	url        string
-	branch     string
-	targetKind checkoutTargetKind
+	name       string             `desc:"名称"`
+	url        string             `desc:"资源地址"`
+	branch     string             `desc:"仓库分支"`
+	targetKind checkoutTargetKind `desc:"检出目标类型"`
 }
 
 type checkoutTargetKind string
@@ -265,6 +286,7 @@ type directoryReader interface {
 // isCodeFileType returns true for file types handled by language/code parsers
 // (but not via directoryReader). These run before plain-text file readers to
 // match trpc-ast-rag's processing order: language parsers first, text readers last.
+// 判断文件是否由非目录级代码解析器处理；与 trpc-ast-rag 一致，此类解析先于纯文本读取。
 func isCodeFileType(fileType string) bool {
 	switch fileType {
 	case "proto":
@@ -375,6 +397,7 @@ func (s *Source) getFilePaths(dirPath string) ([]string, error) {
 			}
 			// Skip git submodule directories that have not been checked out.
 			// Populated submodules (with actual source files) are scanned normally.
+			// 跳过未检出的 Git 子模块，正常扫描含源码的子模块。
 			if isUnpopulatedGitLink(path) {
 				return filepath.SkipDir
 			}
@@ -400,27 +423,33 @@ func (s *Source) getFilePaths(dirPath string) ([]string, error) {
 // (not the usual .git directory) but no actual source files.
 // Fully cloned submodules have a .git file plus real source files and are
 // allowed through.
+// 判断是否为未检出的子模块目录：只有 .git 指针文件而无源码时跳过，含实际文件时保留。
 func isUnpopulatedGitLink(dirPath string) bool {
 	fi, err := os.Lstat(filepath.Join(dirPath, ".git"))
 	if err != nil || fi.IsDir() {
 		// No .git entry, or .git is a directory (a regular repo root) → not a submodule link.
+		// 没有 .git 或它是普通仓库目录时，不是子模块链接。
 		return false
 	}
 	// .git is a file → this directory is a git submodule.
 	// If it contains nothing else, the submodule has not been checked out.
+	// 若 .git 是文件且目录没有其他内容，则子模块尚未检出。
 	entries, err := os.ReadDir(dirPath)
 	if err != nil {
 		return false
 	}
 	for _, e := range entries {
 		if e.Name() != ".git" {
-			return false // has other content → submodule is populated
+			// has other content → submodule is populated
+			// 存在其他内容，子模块已检出。
+			return false
 		}
 	}
 	return true
 }
 
 // buildBaseMetadata returns common metadata shared by all documents produced from this source.
+// 返回此来源所有文档共用的基础元数据。
 func (s *Source) buildBaseMetadata(repoRoot string, info *repoInfo) map[string]any {
 	metadata := make(map[string]any, len(s.metadata)+6)
 	for k, v := range s.metadata {
@@ -631,6 +660,7 @@ func chooseRepoURL(explicit, input string) string {
 }
 
 // firstNonEmpty returns the first non-empty string from vals.
+// 返回首个非空字符串。
 func firstNonEmpty(vals ...string) string {
 	for _, v := range vals {
 		if v != "" {

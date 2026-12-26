@@ -10,9 +10,11 @@ import (
 )
 
 // defaultBatchSize is the page size used when GetMetadata has Limit=-1.
+// 读取全部元数据时使用的分页大小。
 const defaultBatchSize = 1000
 
 // limitOrDefault returns limit when positive, or options.maxResults otherwise.
+// 正限制值直接使用，否则取配置的最大结果数。
 func (vs *VectorStore) limitOrDefault(limit int) int {
 	if limit > 0 {
 		return limit
@@ -21,6 +23,7 @@ func (vs *VectorStore) limitOrDefault(limit int) int {
 }
 
 // Search dispatches to the Vector, Filter, Keyword, or Hybrid implementation.
+// 按模式分派到向量、过滤、关键词或混合搜索。
 func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuery) (*vectorstore.SearchResult, error) {
 	if query == nil {
 		return nil, errors.New("clickhouse: search query is required")
@@ -41,6 +44,7 @@ func (vs *VectorStore) Search(ctx context.Context, query *vectorstore.SearchQuer
 
 // buildWherePredicate combines the IDs and the metadata or filter condition of a
 // SearchFilter into one predicate.
+// 将标识与元数据或过滤条件组合为一个谓词。
 func (vs *VectorStore) buildWherePredicate(f *vectorstore.SearchFilter) (predicate, error) {
 	if f == nil {
 		return predicate{}, nil
@@ -53,6 +57,7 @@ func (vs *VectorStore) buildWherePredicate(f *vectorstore.SearchFilter) (predica
 }
 
 // searchByVector performs KNN vector search with optional expression prefiltering.
+// 执行近邻向量搜索，可先用表达式过滤。
 func (vs *VectorStore) searchByVector(
 	ctx context.Context,
 	q *vectorstore.SearchQuery,
@@ -82,6 +87,7 @@ func (vs *VectorStore) searchByVector(
 
 // queryScored executes a query whose trailing column is the raw distance/product
 // and returns the rows as scored documents with the metric-normalized score.
+// 执行末列为原始距离或内积的查询，按度量归一化后返回带分数的文档。
 func (vs *VectorStore) queryScored(ctx context.Context, sql string, args ...any) ([]*vectorstore.ScoredDocument, error) {
 	rows, err := vs.client.Query(ctx, sql, args...)
 	if err != nil {
@@ -111,11 +117,13 @@ func (vs *VectorStore) queryScored(ctx context.Context, sql string, args ...any)
 }
 
 // searchByFilter performs a filter-only scan without vector computation.
+// 仅按过滤条件扫描，不进行向量计算。
 func (vs *VectorStore) searchByFilter(
 	ctx context.Context,
 	q *vectorstore.SearchQuery,
 ) (*vectorstore.SearchResult, error) {
 	// Return no results when Filter mode has no constraints to avoid a full scan.
+	// 纯过滤模式无约束时返回空结果，避免全表扫描。
 	if q.Filter == nil ||
 		(len(q.Filter.IDs) == 0 && len(q.Filter.Metadata) == 0 && q.Filter.FilterCondition == nil) {
 		return &vectorstore.SearchResult{Results: nil}, nil
@@ -125,6 +133,7 @@ func (vs *VectorStore) searchByFilter(
 		return nil, err
 	}
 	// No effective constraint: avoid a full scan.
+	// 无有效约束，避免全表扫描。
 	if where.empty() {
 		return &vectorstore.SearchResult{Results: nil}, nil
 	}
@@ -161,6 +170,7 @@ func (vs *VectorStore) searchByFilter(
 // searchByKeyword performs a substring keyword match on the content column.
 // ClickHouse has no built-in BM25 here, so a case-insensitive substring match is
 // used. Results carry no meaningful similarity score.
+// 在内容列中忽略大小写匹配子串；此处未使用 BM25，结果没有实际相似度分数。
 func (vs *VectorStore) searchByKeyword(
 	ctx context.Context,
 	q *vectorstore.SearchQuery,
@@ -206,6 +216,7 @@ func (vs *VectorStore) searchByKeyword(
 // searchByHybrid combines a keyword prefilter with vector ranking: the content
 // must contain the query text, and the remaining candidates are ranked by vector
 // similarity.
+// 先要求内容包含查询文本，再按向量相似度对候选排序。
 func (vs *VectorStore) searchByHybrid(
 	ctx context.Context,
 	q *vectorstore.SearchQuery,
@@ -239,12 +250,14 @@ func (vs *VectorStore) searchByHybrid(
 
 // applyMinScore retains documents whose score is at least minScore.
 // Non-positive thresholds disable filtering.
+// 只保留达到最低分的文档，非正阈值禁用过滤。
 func applyMinScore(docs []*vectorstore.ScoredDocument, minScore float64) []*vectorstore.ScoredDocument {
 	if minScore <= 0 {
 		return docs
 	}
 	// A fresh slice is allocated instead of reusing docs[:0], which would
 	// overwrite the caller's backing array.
+	// 分配新切片，避免复用原切片覆盖调用方的底层数组。
 	out := make([]*vectorstore.ScoredDocument, 0, len(docs))
 	for _, d := range docs {
 		if d.Score >= minScore {

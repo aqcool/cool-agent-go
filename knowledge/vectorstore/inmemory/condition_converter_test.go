@@ -1,4 +1,5 @@
 // Package inmemory provides an in-memory vector store implementation.
+// 提供内存向量存储实现。
 package inmemory
 
 import (
@@ -17,12 +18,12 @@ import (
 
 func Test_isValidField(t *testing.T) {
 	type args struct {
-		field string
+		field string `desc:"字段名称"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want bool
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want bool   `desc:"预期结果"`
 	}{
 
 		{
@@ -126,14 +127,14 @@ func Test_fieldValue(t *testing.T) {
 	}
 
 	type args struct {
-		doc   *document.Document
-		field string
+		doc   *document.Document `desc:"文档"`
+		field string             `desc:"字段名称"`
 	}
 	tests := []struct {
-		name  string
-		args  args
-		want  any
-		want1 bool
+		name  string `desc:"测试用例名称"`
+		args  args   `desc:"调用参数"`
+		want  any    `desc:"预期结果"`
+		want1 bool   `desc:"预期返回值"`
 	}{
 
 		{
@@ -228,12 +229,12 @@ func Test_fieldValue(t *testing.T) {
 
 func Test_valueType(t *testing.T) {
 	type args struct {
-		value any
+		value any `desc:"取值"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want string
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want string `desc:"预期结果"`
 	}{
 		{
 			name: "string type",
@@ -322,14 +323,14 @@ func Test_valueType_EdgeCases(t *testing.T) {
 
 func Test_compareBool(t *testing.T) {
 	type args struct {
-		docValue  any
-		condValue any
-		operator  string
+		docValue  any    `desc:"文档字段值"`
+		condValue any    `desc:"条件比较值"`
+		operator  string `desc:"运算符"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want bool
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want bool   `desc:"预期结果"`
 	}{
 
 		{
@@ -408,13 +409,13 @@ func Test_compareBool(t *testing.T) {
 
 func Test_toFloat64(t *testing.T) {
 	type args struct {
-		value any
+		value any `desc:"取值"`
 	}
 	tests := []struct {
-		name  string
-		args  args
-		want  float64
-		want1 bool
+		name  string  `desc:"测试用例名称"`
+		args  args    `desc:"调用参数"`
+		want  float64 `desc:"预期结果"`
+		want1 bool    `desc:"预期返回值"`
 	}{
 
 		{
@@ -511,13 +512,13 @@ func Test_inmemoryConverter_buildInCondition(t *testing.T) {
 	}
 
 	type args struct {
-		cond *searchfilter.UniversalFilterCondition
+		cond *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
 	}
 	tests := []struct {
-		name     string
-		args     args
-		wantErr  bool
-		testFunc func(comparisonFunc) bool
+		name     string                    `desc:"测试用例名称"`
+		args     args                      `desc:"调用参数"`
+		wantErr  bool                      `desc:"是否预期出错"`
+		testFunc func(comparisonFunc) bool `desc:"测试函数"`
 	}{
 		{
 			name: "invalid field",
@@ -627,14 +628,14 @@ func Test_inmemoryConverter_buildInCondition(t *testing.T) {
 
 func Test_compareNumber(t *testing.T) {
 	type args struct {
-		docValue  any
-		condValue any
-		operator  string
+		docValue  any    `desc:"文档字段值"`
+		condValue any    `desc:"条件比较值"`
+		operator  string `desc:"运算符"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want bool
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want bool   `desc:"预期结果"`
 	}{
 
 		{
@@ -742,14 +743,14 @@ func Test_compareTime(t *testing.T) {
 	laterTime := baseTime.Add(1 * time.Hour)
 
 	type args struct {
-		docValue  any
-		condValue any
-		operator  string
+		docValue  any    `desc:"文档字段值"`
+		condValue any    `desc:"条件比较值"`
+		operator  string `desc:"运算符"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want bool
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want bool   `desc:"预期结果"`
 	}{
 
 		{
@@ -853,14 +854,14 @@ func Test_compareTime(t *testing.T) {
 
 func Test_compareString(t *testing.T) {
 	type args struct {
-		docValue  any
-		condValue any
-		operator  string
+		docValue  any    `desc:"文档字段值"`
+		condValue any    `desc:"条件比较值"`
+		operator  string `desc:"运算符"`
 	}
 	tests := []struct {
-		name string
-		args args
-		want bool
+		name string `desc:"测试用例名称"`
+		args args   `desc:"调用参数"`
+		want bool   `desc:"预期结果"`
 	}{
 
 		{
@@ -978,11 +979,11 @@ func Test_inmemoryConverter_buildComparisonCondition(t *testing.T) {
 	testTime := now.Add(1 * time.Hour)
 
 	tests := []struct {
-		name        string
-		cond        *searchfilter.UniversalFilterCondition
-		wantErr     bool
-		testDoc     *document.Document
-		expectMatch bool
+		name        string                                 `desc:"测试用例名称"`
+		cond        *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		wantErr     bool                                   `desc:"是否预期出错"`
+		testDoc     *document.Document                     `desc:"测试文档"`
+		expectMatch bool                                   `desc:"预期是否匹配"`
 	}{
 
 		{
@@ -1114,9 +1115,9 @@ func Test_inmemoryConverter_buildComparisonCondition(t *testing.T) {
 
 func Test_valueTypeDetection(t *testing.T) {
 	tests := []struct {
-		name     string
-		input    any
-		expected string
+		name     string `desc:"测试用例名称"`
+		input    any    `desc:"输入数据"`
+		expected string `desc:"预期结果"`
 	}{
 		{"string type", "test", valueTypeString},
 		{"int type", 42, valueTypeNumber},
@@ -1148,9 +1149,9 @@ func Test_fieldValueRetrieval(t *testing.T) {
 	}
 
 	tests := []struct {
-		name     string
-		field    string
-		expected any
+		name     string `desc:"测试用例名称"`
+		field    string `desc:"字段名称"`
+		expected any    `desc:"预期结果"`
 	}{
 		{"id field", "id", "doc1"},
 		{"name field", "name", "Test Document"},
@@ -1175,9 +1176,9 @@ func Test_inmemoryConverter_convertCondition(t *testing.T) {
 	validTime := now.Add(-24 * time.Hour)
 
 	tests := []struct {
-		name    string
-		cond    *searchfilter.UniversalFilterCondition
-		wantErr bool
+		name    string                                 `desc:"测试用例名称"`
+		cond    *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		wantErr bool                                   `desc:"是否预期出错"`
 	}{
 
 		{
@@ -1303,10 +1304,10 @@ func TestComparisonFuncBehavior(t *testing.T) {
 	now := time.Now()
 
 	tests := []struct {
-		name     string
-		cond     *searchfilter.UniversalFilterCondition
-		doc      *document.Document
-		expected bool
+		name     string                                 `desc:"测试用例名称"`
+		cond     *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		doc      *document.Document                     `desc:"文档"`
+		expected bool                                   `desc:"预期结果"`
 	}{
 		{
 			name: "EQ operator matches ID",
@@ -1360,15 +1361,15 @@ func TestComparisonFuncBehavior(t *testing.T) {
 
 func Test_inmemoryConverter_Convert(t *testing.T) {
 	type docCheck struct {
-		doc  *document.Document
-		want bool
+		doc  *document.Document `desc:"文档"`
+		want bool               `desc:"预期结果"`
 	}
 	tests := []struct {
-		name      string
-		cond      *searchfilter.UniversalFilterCondition
-		docChecks []docCheck
-		wantErr   bool
-		wantNil   bool
+		name      string                                 `desc:"测试用例名称"`
+		cond      *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		docChecks []docCheck                             `desc:"文档检查项"`
+		wantErr   bool                                   `desc:"是否预期出错"`
+		wantNil   bool                                   `desc:"是否预期为空"`
 	}{
 		{
 			name:    "nil condition",
@@ -1577,12 +1578,12 @@ func Test_inmemoryConverter_Convert(t *testing.T) {
 
 func TestInmemoryConverter_buildBetweenCondition(t *testing.T) {
 	tests := []struct {
-		name       string
-		cond       *searchfilter.UniversalFilterCondition
-		doc        *document.Document
-		wantErr    bool
-		wantErrMsg string
-		wantResult bool
+		name       string                                 `desc:"测试用例名称"`
+		cond       *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		doc        *document.Document                     `desc:"文档"`
+		wantErr    bool                                   `desc:"是否预期出错"`
+		wantErrMsg string                                 `desc:"预期错误消息"`
+		wantResult bool                                   `desc:"预期结果"`
 	}{
 		{
 			name: "between 10 and 20",
@@ -1704,8 +1705,8 @@ func TestInmemoryConverter_buildBetweenCondition(t *testing.T) {
 
 func TestLikePatternToRegex(t *testing.T) {
 	tests := []struct {
-		pattern string
-		want    string
+		pattern string `desc:"匹配模式"`
+		want    string `desc:"预期结果"`
 	}{
 		{"test", "^test$"},
 		{"test%", "^test.*$"},
@@ -1732,12 +1733,12 @@ func TestBuildLikeCondition(t *testing.T) {
 	converter := &inmemoryConverter{}
 
 	tests := []struct {
-		name        string
-		cond        *searchfilter.UniversalFilterCondition
-		doc         *document.Document
-		wantErr     bool
-		errContains string
-		expected    bool
+		name        string                                 `desc:"测试用例名称"`
+		cond        *searchfilter.UniversalFilterCondition `desc:"过滤条件"`
+		doc         *document.Document                     `desc:"文档"`
+		wantErr     bool                                   `desc:"是否预期出错"`
+		errContains string                                 `desc:"错误消息应包含的文本"`
+		expected    bool                                   `desc:"预期结果"`
 	}{
 		{
 			name: "invalid field",

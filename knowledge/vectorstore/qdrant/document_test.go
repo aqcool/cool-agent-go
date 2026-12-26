@@ -187,7 +187,9 @@ func TestAddBatch(t *testing.T) {
 		}
 		embeddings := [][]float64{
 			make([]float64, testDimension),
-			{0.1, 0.2}, // Wrong dimension
+			// Wrong dimension
+			// 维度错误。
+			{0.1, 0.2},
 		}
 
 		err := vs.AddBatch(context.Background(), docs, embeddings)
@@ -550,6 +552,7 @@ func TestAddGetDeleteFlow(t *testing.T) {
 	vs := newTestVectorStore(mock)
 
 	// Add
+	// 添加操作。
 	doc := &document.Document{
 		ID:       "test-doc",
 		Name:     "Test Document",
@@ -560,16 +563,19 @@ func TestAddGetDeleteFlow(t *testing.T) {
 	require.NoError(t, err)
 
 	// Get
+	// 读取操作。
 	retrieved, vec, err := vs.Get(context.Background(), "test-doc")
 	require.NoError(t, err)
 	assert.Equal(t, doc.ID, retrieved.ID)
 	assert.Len(t, vec, testDimension)
 
 	// Delete
+	// 删除操作。
 	err = vs.Delete(context.Background(), "test-doc")
 	require.NoError(t, err)
 
 	// Verify counts
+	// 核对各项计数。
 	assert.Equal(t, 1, mock.upsertCalls)
 	assert.Equal(t, 1, mock.getCalls)
 	assert.Equal(t, 1, mock.deleteCalls)

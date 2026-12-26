@@ -23,11 +23,12 @@ import (
 
 // stubKnowledge implements the knowledge.Knowledge interface for testing.
 // It can be configured to return a predetermined result or error.
+// 实现知识库接口的测试替身，可预设返回结果或错误。
 
 type stubKnowledge struct {
-	result  *knowledge.SearchResult
-	err     error
-	capture func(*knowledge.SearchRequest)
+	result  *knowledge.SearchResult        `desc:"处理结果"`
+	err     error                          `desc:"错误"`
+	capture func(*knowledge.SearchRequest) `desc:"捕获的调用数据"`
 }
 
 func (s stubKnowledge) Search(ctx context.Context, req *knowledge.SearchRequest) (*knowledge.SearchResult, error) {
@@ -116,10 +117,10 @@ func TestConversationMessageFromEvent(t *testing.T) {
 	}, false)
 	validEvent := historyEvent(model.NewUserMessage(" question "), false)
 	tests := []struct {
-		name   string
-		evt    *event.Event
-		want   knowledge.ConversationMessage
-		wantOK bool
+		name   string                        `desc:"测试用例名称"`
+		evt    *event.Event                  `desc:"事件数据"`
+		want   knowledge.ConversationMessage `desc:"预期结果"`
+		wantOK bool                          `desc:"预期是否成功"`
 	}{
 		{
 			name:   "nil event",
@@ -354,9 +355,11 @@ func TestKnowledgeSearchTool(t *testing.T) {
 		rsp := res.(*KnowledgeSearchResponse)
 		require.Len(t, rsp.Documents, 1)
 		// Should include public metadata
+		// 应包含公开元数据。
 		require.Contains(t, rsp.Documents[0].Metadata, "public_key")
 		require.Contains(t, rsp.Documents[0].Metadata, "custom_field")
 		// Should NOT include internal metadata with cool_agent_go_ prefix
+		// 不应包含带 cool_agent_go_ 前缀的内部元数据。
 		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_source")
 		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_file_path")
 	})
@@ -365,6 +368,7 @@ func TestKnowledgeSearchTool(t *testing.T) {
 		kb := stubKnowledge{}
 
 		// Verify Declaration metadata is populated.
+		// 验证工具声明已填入元数据。
 		ttool := NewKnowledgeSearchTool(kb)
 		decl := ttool.Declaration()
 		require.NotEmpty(t, decl.Name)
@@ -373,34 +377,40 @@ func TestKnowledgeSearchTool(t *testing.T) {
 		require.NotNil(t, decl.OutputSchema)
 
 		// Verify WithToolName option
+		// 验证工具名称选项。
 		customName := "custom_search_tool"
 		ttool = NewKnowledgeSearchTool(kb, WithToolName(customName))
 		decl = ttool.Declaration()
 		require.Equal(t, customName, decl.Name)
 
 		// Verify WithToolDescription option
+		// 验证工具描述选项。
 		customDesc := "Custom search description"
 		ttool = NewKnowledgeSearchTool(kb, WithToolDescription(customDesc))
 		decl = ttool.Declaration()
 		require.Equal(t, customDesc, decl.Description)
 
 		// Verify WithFilter option
+		// 验证过滤器选项。
 		customFilter := map[string]any{"source": "internal"}
 		ttool = NewKnowledgeSearchTool(kb, WithFilter(customFilter))
 		decl = ttool.Declaration()
 		require.NotEmpty(t, decl.Name)
 
 		// Verify WithMaxResults option
+		// 验证最大结果数选项。
 		ttool = NewKnowledgeSearchTool(kb, WithMaxResults(5))
 		decl = ttool.Declaration()
 		require.NotEmpty(t, decl.Name)
 
 		// Verify WithMinScore option
+		// 验证最低分选项。
 		ttool = NewKnowledgeSearchTool(kb, WithMinScore(0.5))
 		decl = ttool.Declaration()
 		require.NotEmpty(t, decl.Name)
 
 		// Verify all options together
+		// 验证各选项组合使用。
 		ttool = NewKnowledgeSearchTool(kb, WithToolName(customName), WithToolDescription(customDesc), WithFilter(customFilter), WithMaxResults(10), WithMinScore(0.7))
 		decl = ttool.Declaration()
 		require.Equal(t, customName, decl.Name)
@@ -601,9 +611,11 @@ func TestAgenticFilterSearchTool(t *testing.T) {
 		rsp := res.(*KnowledgeSearchResponse)
 		require.Len(t, rsp.Documents, 1)
 		// Should include public metadata
+		// 应包含公开元数据。
 		require.Contains(t, rsp.Documents[0].Metadata, "category")
 		require.Contains(t, rsp.Documents[0].Metadata, "author")
 		// Should NOT include internal metadata with cool_agent_go_ prefix
+		// 不应包含带 cool_agent_go_ 前缀的内部元数据。
 		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_source")
 		require.NotContains(t, rsp.Documents[0].Metadata, "cool_agent_go_file_name")
 	})
@@ -612,12 +624,14 @@ func TestAgenticFilterSearchTool(t *testing.T) {
 		kb := stubKnowledge{}
 
 		// Verify WithToolName option
+		// 验证工具名称选项。
 		customName := "custom_agentic_search"
 		searchTool := NewAgenticFilterSearchTool(kb, agenticFilterInfo, WithToolName(customName))
 		decl := searchTool.Declaration()
 		require.Equal(t, customName, decl.Name)
 
 		// Verify WithToolDescription option
+		// 验证工具描述选项。
 		customDesc := "Custom agentic description"
 		searchTool = NewAgenticFilterSearchTool(kb, agenticFilterInfo, WithToolDescription(customDesc))
 		decl = searchTool.Declaration()
@@ -628,17 +642,20 @@ func TestAgenticFilterSearchTool(t *testing.T) {
 		require.NotContains(t, decl.Description, "filter info:")
 
 		// Verify WithFilter option
+		// 验证过滤器选项。
 		customFilter := map[string]any{"source": "internal"}
 		searchTool = NewAgenticFilterSearchTool(kb, agenticFilterInfo, WithFilter(customFilter))
 		decl = searchTool.Declaration()
 		require.NotEmpty(t, decl.Name)
 
 		// Verify WithMinScore option
+		// 验证最低分选项。
 		searchTool = NewAgenticFilterSearchTool(kb, agenticFilterInfo, WithMinScore(0.6))
 		decl = searchTool.Declaration()
 		require.NotEmpty(t, decl.Name)
 
 		// Verify all options together
+		// 验证各选项组合使用。
 		searchTool = NewAgenticFilterSearchTool(kb, agenticFilterInfo, WithToolName(customName), WithToolDescription(customDesc), WithFilter(customFilter), WithMinScore(0.8))
 		decl = searchTool.Declaration()
 		require.Equal(t, customName, decl.Name)
@@ -675,6 +692,7 @@ func TestKnowledgeSearchRequestWithFilter_AutoGeneratedSchema(t *testing.T) {
 	require.Equal(t, "string", filterSchema.Properties["operator"].Type)
 	// value holds a scalar, an array, or nested conditions, so the generated
 	// schema must leave the type open instead of claiming an object.
+	// 值可以是标量、数组或嵌套条件，生成的模式不应将其限制为对象。
 	require.Empty(t, filterSchema.Properties["value"].Type)
 	valueJSON, err := json.Marshal(filterSchema.Properties["value"])
 	require.NoError(t, err)
@@ -687,6 +705,7 @@ func TestKnowledgeSearchRequestWithFilter_AutoGeneratedSchema(t *testing.T) {
 
 // filterRoundTripMessages builds the saved history of one filter tool round:
 // the user turn, the assistant tool call, and the tool result.
+// 构建一轮过滤工具调用保存的历史，包括用户消息、助手调用及工具结果。
 func filterRoundTripMessages(toolName, args string) []model.Message {
 	return []model.Message{
 		model.NewUserMessage("find documents about the topic"),
@@ -720,8 +739,8 @@ func TestAgenticFilterSearchTool_ToolRoundTripKeepsValidFilterArguments(t *testi
 	tools := map[string]ctool.Tool{decl.Name: searchTool}
 
 	cases := []struct {
-		name string
-		args string
+		name string `desc:"测试用例名称"`
+		args string `desc:"调用参数"`
 	}{
 		{
 			name: "eq string",
@@ -825,6 +844,7 @@ func TestConvertMetadataToFilterCondition(t *testing.T) {
 func TestMergeFilterConditions(t *testing.T) {
 	t.Run("merge with priority - agent > runner", func(t *testing.T) {
 		// Agent level filter (highest priority)
+		// 智能体级过滤器，优先级最高。
 		agentCondition := &searchfilter.UniversalFilterCondition{
 			Field:    "source",
 			Operator: searchfilter.OperatorEqual,
@@ -832,6 +852,7 @@ func TestMergeFilterConditions(t *testing.T) {
 		}
 
 		// Runner level filter (medium priority)
+		// 运行器级过滤器，优先级居中。
 		runnerCondition := &searchfilter.UniversalFilterCondition{
 			Field:    "region",
 			Operator: searchfilter.OperatorEqual,
@@ -845,6 +866,7 @@ func TestMergeFilterConditions(t *testing.T) {
 		conditions := result.Value.([]*searchfilter.UniversalFilterCondition)
 		require.Len(t, conditions, 2)
 		// Agent condition comes first (higher priority)
+		// 智能体条件优先，排在前面。
 		require.Equal(t, "source", conditions[0].Field)
 		require.Equal(t, "region", conditions[1].Field)
 	})
@@ -882,27 +904,32 @@ func TestGenerateAgenticFilterPrompt(t *testing.T) {
 		prompt := generateAgenticFilterPrompt(filterInfo)
 
 		// Check for new prompt structure
+		// 检查新的提示词结构。
 		require.Contains(t, prompt, "Available filters:")
 		require.Contains(t, prompt, "category")
 		require.Contains(t, prompt, "protocol")
 		require.Contains(t, prompt, "empty")
 
 		// Check for filter usage sections
+		// 检查过滤器用法部分。
 		require.Contains(t, prompt, "Filter Usage")
 		require.Contains(t, prompt, "filter")
 
 		// Check for operator information
+		// 检查运算符信息。
 		require.Contains(t, prompt, "eq")
 		require.Contains(t, prompt, "or")
 		require.Contains(t, prompt, "and")
 
 		// Check for examples with double quotes
+		// 检查示例中是否使用双引号。
 		require.Contains(t, prompt, "Filter Examples")
 		require.Contains(t, prompt, `"field"`)
 		require.Contains(t, prompt, `"operator"`)
 		require.Contains(t, prompt, `"value"`)
 
 		// Check for separated value sections
+		// 检查是否按值分区。
 		require.Contains(t, prompt, "Fields with predefined values")
 		require.Contains(t, prompt, "Fields accepting any value")
 	})
@@ -916,18 +943,22 @@ func TestGenerateAgenticFilterPrompt(t *testing.T) {
 		prompt := generateAgenticFilterPrompt(filterInfo)
 
 		// Print for manual inspection
+		// 输出供人工检查。
 		t.Logf("Generated prompt:\n%s", prompt)
 
 		// Verify double quotes in examples
+		// 验证示例中的双引号。
 		require.Contains(t, prompt, `"field":`)
 		require.Contains(t, prompt, `"operator":`)
 		require.Contains(t, prompt, `"value":`)
 
 		// Verify sections are separated
+		// 验证各部分独立展示。
 		require.Contains(t, prompt, "Fields with predefined values (use exact values only):")
 		require.Contains(t, prompt, "Fields accepting any value:")
 
 		// Verify structure: fields with values listed first, then fields without values
+		// 验证先列出有预定义值的字段，再列出无预定义值的字段。
 		require.Contains(t, prompt, "category:")
 		require.Contains(t, prompt, "status:")
 		require.Contains(t, prompt, "- tag")

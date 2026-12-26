@@ -1,4 +1,5 @@
 // Package golang provides Go source file reader implementation.
+// golang 包实现 Go 源文件读取器。
 package golang
 
 import (
@@ -23,22 +24,26 @@ import (
 
 var (
 	// supportedExtensions defines the file extensions supported by this reader.
+	// 当前读取器支持的文件扩展名。
 	supportedExtensions = []string{".go"}
 )
 
 // init registers the Go reader with the global registry.
+// 将 Go 读取器注册到全局注册表。
 func init() {
 	reader.RegisterReader(supportedExtensions, New)
 }
 
 // Reader reads Go files and extracts AST-based entities.
+// 读取 Go 文件，从语法树中提取实体。
 type Reader struct {
-	chunk        bool
-	transformers []transform.Transformer
-	parser       *codegolang.Parser
+	chunk        bool                    `desc:"文档分块"`
+	transformers []transform.Transformer `desc:"文档转换器列表"`
+	parser       *codegolang.Parser      `desc:"解析器"`
 }
 
 // New creates a new Go reader with the given options.
+// 根据给定选项创建 Go 读取器。
 func New(opts ...reader.Option) reader.Reader {
 	config := &reader.Config{Chunk: true}
 	for _, opt := range opts {
@@ -53,6 +58,7 @@ func New(opts ...reader.Option) reader.Reader {
 }
 
 // ReadFromReader reads Go content from an io.Reader and returns a list of documents.
+// 从输入流读取 Go 源码并返回文档列表。
 func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document, error) {
 	content, err := io.ReadAll(rd)
 	if err != nil {
@@ -63,6 +69,7 @@ func (r *Reader) ReadFromReader(name string, rd io.Reader) ([]*document.Document
 }
 
 // ReadFromFile reads a Go file and returns a list of AST entity documents.
+// 读取 Go 文件并返回语法树实体文档。
 func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 	if strings.ToLower(filepath.Ext(filePath)) != ".go" {
 		return nil, fmt.Errorf("unsupported file extension: %s", filepath.Ext(filePath))
@@ -100,6 +107,7 @@ func (r *Reader) ReadFromFile(filePath string) ([]*document.Document, error) {
 }
 
 // ReadFromURL reads Go content from a URL and returns a list of documents.
+// 从 URL 读取 Go 源码并返回文档列表。
 func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 	parsedURL, err := url.Parse(urlStr)
 	if err != nil {
@@ -129,6 +137,7 @@ func (r *Reader) ReadFromURL(urlStr string) ([]*document.Document, error) {
 
 // ReadFromDirectory reads a Go module or directory and returns AST entity documents.
 // It performs package-aware parsing across the directory instead of processing files independently.
+// 读取 Go 模块或目录，按包联合解析目录内的文件，而非逐文件独立解析，返回语法树实体文档。
 func (r *Reader) ReadFromDirectory(dirPath string) ([]*document.Document, error) {
 	result, err := parseGoDirectory(dirPath, r.parser)
 	if err != nil {
@@ -276,11 +285,13 @@ func (r *Reader) extractFileNameFromURL(urlStr string) string {
 }
 
 // Name returns the name of this reader.
+// 返回读取器名称。
 func (r *Reader) Name() string {
 	return "GoReader"
 }
 
 // SupportedExtensions returns the file extensions this reader supports.
+// 返回读取器支持的文件扩展名。
 func (r *Reader) SupportedExtensions() []string {
 	return supportedExtensions
 }
@@ -288,6 +299,7 @@ func (r *Reader) SupportedExtensions() []string {
 // resolveScope returns the AST scope ("code" or "example") for a file-level
 // document. When baseMetadata provides a repository root under
 // source.MetaRepoPath, detection is anchored at that root.
+// 判断文件级文档的范围是代码还是示例。基础元数据提供仓库根目录时，以该目录为判断基准。
 func resolveScope(filePath string, baseMetadata map[string]any) string {
 	if codeast.IsExamplePath(filePath, repoRootFromMetadata(baseMetadata)) {
 		return string(codeast.ScopeExample)

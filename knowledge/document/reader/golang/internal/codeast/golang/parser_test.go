@@ -562,11 +562,11 @@ func TestBuildNodeEmbeddingText(t *testing.T) {
 
 func TestParserModuleConcurrencyUsesTotalBudget(t *testing.T) {
 	tests := []struct {
-		name        string
-		concurrency int
-		modules     int
-		wantModules int
-		wantPer     int
+		name        string `desc:"测试用例名称"`
+		concurrency int    `desc:"并发数"`
+		modules     int    `desc:"模块列表"`
+		wantModules int    `desc:"预期模块列表"`
+		wantPer     int    `desc:"各项预期结果"`
 	}{
 		{
 			name:        "default four modules",

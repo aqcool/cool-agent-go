@@ -62,8 +62,8 @@ func TestProtoFileWithDirSource(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	protoFiles := []struct {
-		name    string
-		content string
+		name    string `desc:"测试用例名称"`
+		content string `desc:"正文内容"`
 	}{
 		{
 			name: "user.proto",
