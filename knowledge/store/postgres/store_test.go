@@ -40,9 +40,11 @@ func openDB(t *testing.T) *gorm.DB {
 	check(t, admin.Exec("CREATE SCHEMA "+name).Error)
 	t.Cleanup(func() { check(t, admin.Exec("DROP SCHEMA "+name+" CASCADE").Error) })
 	db := connect(dsn + " search_path=" + name)
-	ddl, err := os.ReadFile("migrations/001_store.sql")
-	check(t, err)
-	check(t, db.Transaction(func(tx *gorm.DB) error { return tx.Exec(string(ddl)).Error }))
+	for _, path := range []string{"migrations/001_store.sql", "migrations/002_item_updated.sql", "migrations/004_parser_key.sql"} {
+		ddl, err := os.ReadFile(path)
+		check(t, err)
+		check(t, db.Transaction(func(tx *gorm.DB) error { return tx.Exec(string(ddl)).Error }))
+	}
 	return db
 }
 

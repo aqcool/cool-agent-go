@@ -104,7 +104,7 @@ func TestModelRoundTrip(t *testing.T) {
 
 	uri := "https://example.com/档案.pdf?year=2026"
 	item, err := s.CreateItem(ctx, scope, store.NewItem{
-		ItemSpec: store.ItemSpec{Title: "扫描件", ContentType: "application/pdf", URI: uri},
+		ItemSpec: store.ItemSpec{Title: "扫描件", ContentType: "application/pdf", URI: uri, ParserKey: "ocr"},
 	})
 	check(t, err)
 	if item.Metadata["ref"] != large || item.URI != uri {
@@ -114,8 +114,15 @@ func TestModelRoundTrip(t *testing.T) {
 	check(t, err)
 	got, err := s.GetItem(ctx, scope, item.ID)
 	check(t, err)
-	if got.ContentType != "text/plain" || got.URI != "/data/updated.txt" || !reflect.DeepEqual(item, got) {
+	if got.ParserKey != "ocr" || got.ContentType != "text/plain" || got.URI != "/data/updated.txt" || !reflect.DeepEqual(item, got) {
 		t.Fatalf("资源地址未更新 %+v %+v", item, got)
+	}
+
+	got.ParserKey = "text"
+	updated, err := s.UpdateItem(ctx, scope, got.ID, got.ItemSpec)
+	check(t, err)
+	if updated.ParserKey != "text" {
+		t.Fatal("parser selection was not updated")
 	}
 
 	page, err := s.ListItems(ctx, scope, store.ItemQuery{ContentType: "text/plain"})

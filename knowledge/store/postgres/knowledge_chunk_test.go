@@ -3,11 +3,13 @@ package postgres_test
 import (
 	"context"
 	"fmt"
+	"os"
 	"reflect"
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	pg "github.com/aqcool/cool-agent-go/knowledge/store/postgres"
+	"gorm.io/gorm"
 )
 
 func checkPreview(t *testing.T, s *pg.Store, scope store.Scope, itemID int64, expected []store.Chunk) {
@@ -200,5 +202,113 @@ func TestChunkIDCollisionRollsBack(t *testing.T) {
 	if *page.Total != 1 || !reflect.DeepEqual(page.Rows, old) ||
 		saved.ProcessStatus != store.ProcessStatusReady || !reflect.DeepEqual(saved.Artifacts, artifacts) {
 		t.Fatalf("第二批写入失败后旧数据未恢复 %v %v", page, saved)
+	}
+}
+
+func TestSearchChunks(t *testing.T) {
+	db := openDB(t)
+	s, err := pg.New(db)
+	check(t, err)
+	scope := base(t, s)
+	item, err := s.CreateItem(ctx, scope, input("资料"))
+	check(t, err)
+	chunks, err := s.ReplaceChunks(ctx, scope, item.ID, []store.ChunkSpec{
+		{Index: 0, Content: "大数据治理与档案管理"},
+		{Index: 1, Content: "档案档案档案"},
+		{Index: 2, Content: "档案档案档案档案", Status: store.StatusDisabled},
+		{Index: 3, Content: "档，案 PostgreSQL17"},
+		{Index: 4, Type: store.ChunkTypeParent, Content: "档案档案档案档案"},
+	}, nil)
+	check(t, err)
+
+	// Existing chunks must become searchable without re-ingestion.
+	ddl, err := os.ReadFile("migrations/003_fulltext.sql")
+	check(t, err)
+	check(t, db.Transaction(func(tx *gorm.DB) error { return tx.Exec(string(ddl)).Error }))
+
+	_, err = s.SearchChunks(ctx, scope, "  ", 10)
+	want(t, err, store.ErrInvalid)
+	_, err = s.SearchChunks(ctx, scope, "档案", 0)
+	want(t, err, store.ErrInvalid)
+	checkPreview(t, s, scope, item.ID, chunks)
+	parents, err := s.GetChunks(ctx, scope, []int64{chunks[4].ID})
+	check(t, err)
+	if len(parents) != 1 || parents[0].Type != store.ChunkTypeParent {
+		t.Fatal(parents)
+	}
+	hits, err := s.SearchChunks(ctx, scope, "档案", 10)
+	check(t, err)
+	if len(hits) != 2 || hits[0].ID != chunks[1].ID || hits[1].ID != chunks[0].ID ||
+		hits[0].Score <= hits[1].Score || hits[1].Score <= 0 {
+		t.Fatal(hits)
+	}
+	hits, err = s.SearchChunks(ctx, scope, "档案", 1)
+	check(t, err)
+	if len(hits) != 1 || hits[0].ID != chunks[1].ID {
+		t.Fatal(hits)
+	}
+	hits, err = s.SearchChunks(ctx, scope, "不存在 | !postgresql17", 10)
+	check(t, err)
+	if len(hits) != 1 || hits[0].ID != chunks[3].ID {
+		t.Fatal(hits)
+	}
+
+	empty := func(scope store.Scope, text string) {
+		t.Helper()
+		got, err := s.SearchChunks(ctx, scope, text, 10)
+		check(t, err)
+		if len(got) != 0 {
+			t.Fatal(got)
+		}
+	}
+	empty(scope, "' & ! | :*")
+	empty(store.Scope{TenantID: 2, KnowledgeID: scope.KnowledgeID}, "档案")
+	_, err = s.SetItemStatus(ctx, scope, item.ID, store.StatusDisabled)
+	check(t, err)
+	empty(scope, "档案")
+	_, err = s.SetItemStatus(ctx, scope, item.ID, store.StatusEnabled)
+	check(t, err)
+	_, err = s.ReplaceChunks(ctx, scope, item.ID, []store.ChunkSpec{{Content: "新版正文"}, {Index: 1, Content: "新版正文"}}, nil)
+	check(t, err)
+	empty(scope, "档案")
+	hits, err = s.SearchChunks(ctx, scope, "新版", 10)
+	check(t, err)
+	if len(hits) != 2 || hits[0].Score != hits[1].Score || hits[0].ID >= hits[1].ID {
+		t.Fatal(hits)
+	}
+	check(t, s.DeleteKnowledge(ctx, scope))
+	empty(scope, "新版")
+}
+
+func TestGetChunkParents(t *testing.T) {
+	s := open(t)
+	scope := base(t, s)
+	parent := 0
+	makeChunks := func(title string) []store.Chunk {
+		item, err := s.CreateItem(ctx, scope, input(title))
+		check(t, err)
+		rows, err := s.ReplaceChunks(ctx, scope, item.ID, []store.ChunkSpec{
+			{Type: store.ChunkTypeParent, Content: title},
+			{Index: 1, Type: "text", ParentIndex: &parent, Content: "first"},
+			{Index: 2, Type: "text", ParentIndex: &parent, Content: "second"},
+		}, nil)
+		check(t, err)
+		return rows
+	}
+	a, b := makeChunks("one"), makeChunks("two")
+	ids := []int64{a[1].ID, a[2].ID, b[1].ID}
+	_, err := s.SetChunkStatus(ctx, scope, b[1].ID, store.StatusDisabled)
+	check(t, err)
+	got, err := s.GetChunkParents(ctx, scope, ids)
+	check(t, err)
+	if len(got) != 1 || got[0].ID != a[0].ID {
+		t.Fatal(got)
+	}
+	_, err = s.SetChunkStatus(ctx, scope, a[0].ID, store.StatusDisabled)
+	check(t, err)
+	got, err = s.GetChunkParents(ctx, scope, ids)
+	check(t, err)
+	if len(got) != 0 {
+		t.Fatal(got)
 	}
 }
