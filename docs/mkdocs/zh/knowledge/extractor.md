@@ -1,146 +1,125 @@
-# Extractor 内容提取
+# 文档解析
 
-> **完整示例**: [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
+[完整示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
 
-Extractor 用于在进入 Reader 和 Chunking 之前，先把复杂原始内容转换成更适合后续处理的中间格式。
+CoolDoc 在本地解析文件。DocBolt 和 MinerU 提供 HTTP 客户端，支持独立调用。只需要 OCR、导出文件或查询任务时，可以直接使用原生方法。要做知识库分块时，用 `Parse` 获取布局。已有原生结果也可以调用 `Convert`，无需重复识别。
 
-典型处理链路如下：
-
-```text
-原始文件 / URL 响应体 -> Extractor -> markdown / text -> Reader -> Chunking -> Document
-```
-
-这类能力适合 PDF、HTML、Office 文档、图片等不适合直接按文本切块的输入。
-
-## Extractor、Reader、OCR 的区别
-
-- **Extractor**：把复杂格式转换为 `markdown` 或 `text`，本质上更偏“文档转换”；某些实现内部也可能带 OCR 能力
-- **Reader**：读取 `markdown` / `text` / `json` / `csv` 等内容，并执行 chunking
-- **OCR**：从图片或扫描页中识别文字，通常作为 PDF Reader 的内部增强能力
-
-可以简单理解为：
-
-- `Extractor` 解决“先把内容变成可读文本”
-- `Reader` 解决“如何把文本组织成文档与分块”
-- `OCR` 解决“图像里有没有文字可识别”
-
-如果你的输入已经是 `.md`、`.txt`、`.json` 这类格式，通常不需要额外引入 Extractor，直接交给 Reader 即可。
-
-如果输入属于复杂的静态网页、复杂格式的 PDF、论文、海报等版面结构较强的内容，则更推荐优先使用 `Extractor`，尤其是像 `Docling` 这类能够更好保留结构信息的实现。
-
-## 当前接入方式
-
-目前以下 Source 支持通过 `WithExtractor(...)` 接入内容提取器：
-
-- `filesource.WithExtractor(...)`
-- `dirsource.WithExtractor(...)`
-- `urlsource.WithExtractor(...)`
-- `autosource.WithExtractor(...)`
-
-其中 `URL Source` 的典型链路是：
-
-```text
-URL -> 下载响应体 -> Extractor -> markdown -> Markdown Reader -> MarkdownChunking
-```
-
-这意味着当链接返回的是 `application/pdf`、`text/html` 等复杂内容时，可以先交给 Extractor，再交给对应 Reader 继续处理。
-
-对于支持直接远程取源的 Extractor（例如 Docling），`URL Source` 还可以直接走服务端的 URL 转换接口，而不是先由本地下载响应体后再上传。
-
-## Docling 提取器
-
-当前仓库内置的内容提取器实现是 `Docling`：
-
-- 包路径：`github.com/aqcool/cool-agent-go/knowledge/extractor/docling`
-- 默认支持：`.pdf`、`.html`、`.docx`、`.pptx`、图片、`.csv` 等格式
-- 默认输出：`markdown`
-
-如果你想在本地快速体验，可以直接用 Docker 启动 `Docling Serve`：
-
-```bash
-docker run -p 5001:5001 ghcr.io/docling-project/docling-serve
-```
-
-`Docling` 的部署门槛相对较低，适合本地开发机直接跑起来做文档转换实验，不需要额外搭建复杂服务。
-
-Docling 适合：
-
-- PDF -> Markdown
-- HTML 网页 -> Markdown
-- Office 文档 -> Markdown / 文本
-
-对于扫描 PDF、图片型 PDF、结构复杂的 HTML / Office 文档，**推荐优先使用 Docling 作为主处理路径**。
-
-同时需要注意：`Docling` 本身已经内置 OCR 能力，因此在这类链路里通常**不需要再额外配置独立的 OCR 能力**。
-
-## 使用示例
-
-下面的示例展示了如何将 Docling 注入到 URL Source 中，对链接内容先提取再切分：
+## 统一布局
 
 ```go
-package main
-
-import (
-    "context"
-
-    "github.com/aqcool/cool-agent-go/knowledge/extractor/docling"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-
-    // 注册 markdown reader，用于处理 extractor 输出的 markdown 内容。
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
-)
-
-func main() {
-    ctx := context.Background()
-
-    ext := docling.New(
-        docling.WithEndpoint("http://localhost:5001"),
-    )
-    defer ext.Close()
-
-    src := urlsource.New(
-        []string{
-            "https://arxiv.org/pdf/1706.03762",
-            "https://www.rfc-editor.org/rfc/rfc9110.html",
-        },
-        urlsource.WithExtractor(ext),
-        urlsource.WithChunkSize(500),
-        urlsource.WithChunkOverlap(50),
-    )
-
-    docs, err := src.ReadDocuments(ctx)
-    if err != nil {
-        panic(err)
-    }
-
-    _ = docs
+var parser extractor.Parser = docbolt.New(docbolt.WithEndpoint(endpoint))
+// 也可以使用 mineru.New(mineru.WithEndpoint(endpoint))。
+doc, err := parser.Parse(ctx, extractor.Input{
+    Filename:    "archive.pdf",
+    ContentType: "application/pdf",
+    Reader:      file,
+})
+if err != nil {
+    return err
 }
+return json.NewEncoder(output).Encode(doc)
 ```
 
-更完整的示例可参考 [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)。
+调用方打开和关闭原件，通过 context 设置截止时间。`Size` 是可选的原件字节数。DocBolt 和 MinerU 的默认根地址均为 `http://localhost:8000`，可通过 `WithEndpoint` 和 `WithHTTPClient` 指定可信服务与传输策略。
 
-## 什么时候用 Extractor
+`extractor.Document.Pages` 保留空白页。布局块按阅读顺序排列，ID 在文档内唯一。`Regions` 的页码从 1 开始，坐标按左、上、右、下归一化到 0～1。无法确定尺寸时只记录页码。表格保留 HTML，独立公式保留 LaTeX。
 
-推荐使用 `Extractor` 的情况：
+## CoolDoc 本地解析
 
-- 希望 PDF / HTML 保留更好的结构信息
-- 原始格式不适合直接用现有 Reader 读取
-- 需要统一将多种复杂格式转成 Markdown 后再进入同一套切分流程
+独立模块 `github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc` 使用 Go 1.26。按文件名扩展名调用 [CoolDoc Go v1.8.0](https://github.com/aqcool/cool-doc-go/releases/tag/v1.8.0) 解析 DOC、XLS、PPT、新版 Office、CAD、Markdown 等文件。可通过 `extractor.Supports(parser, ".doc")` 查询支持情况。`.json` 仅用于读取统一布局。
 
-不一定需要 `Extractor` 的情况：
+CoolDoc v1.8.0 已移除 PDF 解析和 OCR。解析 PNG、JPEG 等图片时只返回图片块和位置，省略 `SaveAsset` 后图片块没有 URI。需要解析 PDF 或识别扫描件文字时，请直接选择 DocBolt 或 MinerU。
 
-- 输入本身已经是 `.md`、`.txt`、`.json` 等可直接读取格式
-- 只需要 PDF 的纯文本抽取，不在意 Markdown 结构
-- 只需要 OCR 图像识别，而不是完整文档格式转换
+```go
+parser := cooldoc.New(cooldoc.WithParseOptions(cooldoc.ParseOptions{
+    MaxFileBytes:  64 << 20,
+    MaxImageBytes: 4 << 20,
+}))
+doc, err := parser.Parse(ctx, extractor.Input{
+    Filename:  "report.doc",
+    Reader:    file,
+    SaveAsset: saveImage,
+})
+```
 
-推荐优先使用 `OCR` 而不是 `Extractor` 的情况：
+`saveImage` 是调用方提供的 `extractor.AssetSaver`。同一份文档中相同的内嵌资源只保存一次。省略 `SaveAsset` 时保留图片块和位置，去掉内嵌数据。外部 URI 原样保留，不会主动下载。已有原生布局时可直接调用 `cooldoc.Convert(ctx, result, saveImage)`。
 
-- 输入本身是单张图片或纯图片流
-- 你只关心识别出的纯文本，不关心 Markdown 结构和版面保留
-- 你希望将 OCR 能力作为某个 Reader 的内部增强，而不是引入完整文档转换服务
+解析前会把原件读入内存，默认最多读取 128 MiB，各格式另有自身限制。上例限制原件为 64 MiB、单张内嵌图片为 4 MiB。可用 `MaxCADPagePixels` 和 `MaxXLSXCells` 分别限制 CAD 单页像素数和工作簿单元格总数。取消请求可以阻止后续步骤，无法中断正在执行的原生解析。
 
-## 相关文档
+## DocBolt
 
-- [文档源](source.md) - Source 类型与配置方式
-- [OCR 图片文字识别](ocr.md) - 扫描件和图片文字识别
-- [Knowledge 概述](index.md) - Knowledge 模块整体结构与能力
+```go
+client := docbolt.New(docbolt.WithEndpoint(endpoint))
+page, err := client.Recognize(ctx, imageReader, docbolt.Options{Words: true})
+if err != nil {
+    return err
+}
+// page.Results 保留行、词、置信度和像素四边形。
+doc, err := docbolt.Convert([]docbolt.Page{*page})
+```
+
+| 用途 | 方法 |
+|---|---|
+| 单图、Base64、像素、批量 OCR | `Recognize`、`RecognizeBase64`、`RecognizePixels`、`RecognizeBatch` |
+| PDF、逐页流式识别 | `RecognizePDF`、`Stream` |
+| 图片 Markdown、区域表格或公式 | `Markdown`、`InferRegion` |
+| 服务探测 | `Health`、`Live`、`Ready`、`Capabilities`、`Metrics`、`Profile` |
+
+`Parse` 请求段落聚合，需要服务启用布局模型。PDF 默认按页自动选择文本层或 OCR。表格和公式后端启用后，可通过 `WithParseOptions` 设置 `Tables` 与 `Formulas`。普通 OCR 可以独立使用，不要求加载布局模型。
+
+构造 `ParseOptions` 时，把 `Tables`、`Formulas`、`Text` 等通用参数放进 `Options`。`Parse` 自行设置 `Layout` 和 `Blocks`，表格和公式的后端路由只用于图片。
+
+```go
+on := true
+parser := docbolt.New(
+    docbolt.WithEndpoint(endpoint),
+    docbolt.WithParseOptions(docbolt.ParseOptions{
+        Options: docbolt.Options{Tables: &on},
+        DPI:     150,
+    }),
+)
+```
+
+原生 PDF 可设置 `PDFOptions.Markdown`、`AsPages` 或 `Images` 导出其他产物。要转换布局，使用普通 JSON 结果并传入 `docbolt.Convert(result.Pages)`。流式识别、图片 Markdown 和区域推理依赖 GPU 服务。收到乱序页面时，先检查 `Stream` 的返回错误，再转换收集的页面。批量请求要逐项检查 `Errors`。
+
+单图接口缺少尺寸时，客户端使用 Go 已注册的图片解码器读取图像头，内置 JPEG、PNG 和 GIF。其他格式可由应用注册解码器，或在调用 `Convert` 前填入 `Page.Width` 与 `Page.Height`。
+
+同一个区域中的完整表格或公式只输出一次。段落没有覆盖的 OCR 行会按纵坐标插入，保留段落和文字行各自的阅读顺序。无法比较位置时保留已有顺序。
+
+## MinerU 4.1+
+
+`Parse` 默认连接 [Tasks 服务](https://opendatalab.github.io/MinerU/usage/tasks/)，依次提交清单、按需上传、轮询并下载 ZIP。若文件状态为 `waiting-file` 却没有上传地址，`Parse` 会直接报错，避免无效轮询。原件无法定位且未知大小时会暂存到临时文件。结果 ZIP 也使用临时文件，转换结束自动清理。独立部署的 [file-parse 服务](https://opendatalab.github.io/MinerU/usage/file_parse/) 使用 `mineru.WithFileParse()`，端口通常是 8003。
+
+| 用途 | 方法 |
+|---|---|
+| 原生批量、URL 输入、取消 | `CreateTask`、`Upload`、`GetTask`、`WaitTask`、`CancelTask` |
+| 文件及导出产物 | `FileInfo`、`FileContent`、`Download` |
+| 独立单文件服务 | `ParseFile`、`FileStatus`、`FileResult` |
+| 服务信息 | `Health`、`Models`、`Model`、`Tiers`、`Usage` |
+
+传入服务根地址，不含 `/v1`。通过 `WithAPIKey` 设置同源令牌。仅对服务返回的上传和下载地址使用 `Upload` 和 `Download`。任务可能部分成功，逐项检查 `Task.Files`，例如 `file.Status == mineru.StatusCompleted`。取消 context 仅停止本地等待。要取消服务端任务，使用任务 ID 调用 `CancelTask`。原生附件的读取流由调用方关闭。
+
+```go
+client := mineru.New(
+    mineru.WithEndpoint(endpoint),
+    mineru.WithParseOptions(mineru.ParseOptions{Tier: "standard"}),
+    mineru.WithLimits(mineru.Limits{MaxImageBytes: 64 << 20}),
+)
+doc, err := client.Parse(ctx, extractor.Input{
+    Filename:  "report.pdf",
+    Reader:    file,
+    SaveAsset: saveImage,
+})
+```
+
+`Input.SaveAsset` 只对当前文档生效，同一客户端可并发使用不同的保存函数。`saveImage(ctx, name, reader)` 在返回前保存图片并返回持久 URI 和错误。业务端负责给不同文档分配独立的存储路径。不传回调时，保留图片块、图注和位置，省略 ZIP 内的临时地址。
+
+已有默认格式的 ZIP 时调用 `mineru.Convert(ctx, archive, saveImage, mineru.Limits{})`，其中 `archive` 是 `*zip.Reader`。第四个参数必填，传 `mineru.Limits{}` 使用默认值。转换读取 `structured_content.json`，保留原文页码、图注、脚注和明确的续段关系。页码检查通过后，同一文档内相同的图片来源只保存一次。
+
+`MaxPages` 默认限制原文页码为 100 万，`MaxContentBytes` 和 `MaxImageBytes` 分别限制布局 JSON 和单张图片大小，默认各为 128 MiB。非正值沿用默认值。
+
+只需要 DOCX、HTML、LaTeX 等原生导出时，通过原生请求设置 `OutputFormats`。
+
+## 与 Source 的关系
+
+处理器为每份原件选择解析器标识。消费端按标识找到 `extractor.Parser`。复用流式 Reader 时可注册 `reader.Parser{Reader: markdown.New()}`。如使用 `knowledge.WithChunker`，请关闭 Reader 内部分块。

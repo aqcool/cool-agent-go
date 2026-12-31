@@ -192,7 +192,7 @@ func TestJSONReader_FileAndURL(t *testing.T) {
 // 模拟分块器返回错误，确认进入文档分块路径。
 type errChunker struct{}
 
-func (e errChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (e errChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("fail")
 }
 

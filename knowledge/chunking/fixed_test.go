@@ -15,14 +15,14 @@ func TestFixedSizeChunking_Errors(t *testing.T) {
 
 	// Nil document should return ErrNilDocument.
 	// 传入 nil 文档应返回 ErrNilDocument。
-	chunks, err := fsc.Chunk(nil)
+	chunks, err := fsc.Split(nil)
 	require.ErrorIs(t, err, ErrNilDocument)
 	require.Nil(t, chunks)
 
 	// Empty document should return ErrEmptyDocument.
 	// 空文档应返回 ErrEmptyDocument。
 	emptyDoc := &document.Document{ID: "empty", Content: ""}
-	_, err = fsc.Chunk(emptyDoc)
+	_, err = fsc.Split(emptyDoc)
 	require.ErrorIs(t, err, ErrEmptyDocument)
 }
 
@@ -73,7 +73,7 @@ func TestFixedSizeChunking_ConfigValidation(t *testing.T) {
 			)
 
 			doc := &document.Document{ID: "test", Content: "This is a test content for chunking validation"}
-			chunks, err := fsc.Chunk(doc)
+			chunks, err := fsc.Split(doc)
 			require.ErrorIs(t, err, tt.wantErr)
 			require.Nil(t, chunks)
 		})
@@ -101,7 +101,7 @@ func TestFixedSizeChunking_SplitOverlap(t *testing.T) {
 		WithOverlap(overlap),
 	)
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1, "expected multiple chunks due to small chunk size")
 	contents := make([]string, 0, len(chunks))
@@ -146,7 +146,7 @@ func TestFixedSizeChunking_UnicodeOverlapWithinChunkSize(t *testing.T) {
 	doc := &document.Document{ID: "unicode", Content: "甲乙丙丁戊己庚辛"}
 	fsc := NewFixedSizeChunking(WithChunkSize(chunkSize), WithOverlap(overlap))
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Equal(t, []string{"甲乙丙丁", "丁戊己庚", "庚辛"}, []string{
 		chunks[0].Content,
@@ -175,7 +175,7 @@ func TestFixedSizeChunking_LargeOverlapWithinChunkSize(t *testing.T) {
 		WithOverlap(overlap),
 	)
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 2)
 	for i, chunk := range chunks {
@@ -193,7 +193,7 @@ func TestFixedSizeChunking_WithoutOverlapUnchanged(t *testing.T) {
 	doc := &document.Document{ID: "no-overlap", Content: "abcdefghij"}
 	fsc := NewFixedSizeChunking(WithChunkSize(4), WithOverlap(0))
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Equal(t, []string{"abcd", "efgh", "ij"}, []string{
 		chunks[0].Content,
@@ -207,7 +207,7 @@ func TestFixedSizeChunking_DefaultWithoutOverlapBalancesTail(t *testing.T) {
 	doc := &document.Document{ID: "default-no-overlap", Content: content}
 	fsc := NewFixedSizeChunking()
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Zero(t, fsc.overlap)
 	require.Equal(t, []string{
@@ -223,7 +223,7 @@ func TestFixedSizeChunking_CustomSizeWithoutOverlap(t *testing.T) {
 	doc := &document.Document{ID: "custom-size", Content: "abcdefghijklmnopqrstuvwxyz"}
 	fsc := NewFixedSizeChunking(WithChunkSize(10))
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Zero(t, fsc.overlap)
 	require.Equal(t, []string{"abcdefghij", "klmnopqrst", "uvwxyz"}, []string{
@@ -240,7 +240,7 @@ func TestFixedSizeChunking_PrefersNearbyWordBoundary(t *testing.T) {
 	}
 	fsc := NewFixedSizeChunking(WithChunkSize(12))
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Equal(t, []string{"alpha beta", " gamma delta"}, []string{
 		chunks[0].Content,
@@ -252,7 +252,7 @@ func TestFixedSizeChunking_WhitespaceTrimmingRestoresBoundaries(t *testing.T) {
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(12),
 		WithWhitespaceTrimming(),
-	).Chunk(&document.Document{
+	).Split(&document.Document{
 		ID:      "legacy-boundary",
 		Content: "alpha beta gamma delta",
 	})
@@ -269,7 +269,7 @@ func TestFixedSizeChunking_PrefersSentenceBoundary(t *testing.T) {
 		"Second sentence continues with enough words to exceed the budget."
 	fsc := NewFixedSizeChunking(WithChunkSize(60))
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "sentence-boundary",
 		Content: content,
 	})
@@ -290,7 +290,7 @@ func TestFixedSizeChunking_WhitespaceModes(t *testing.T) {
 
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(128),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 1)
 	require.Equal(t, content, chunks[0].Content)
@@ -298,7 +298,7 @@ func TestFixedSizeChunking_WhitespaceModes(t *testing.T) {
 	legacyChunks, err := NewFixedSizeChunking(
 		WithChunkSize(128),
 		WithWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 1)
 	require.Equal(
@@ -309,7 +309,7 @@ func TestFixedSizeChunking_WhitespaceModes(t *testing.T) {
 }
 
 func TestFixedSizeChunking_WhitespaceOnlyDocument(t *testing.T) {
-	chunks, err := NewFixedSizeChunking().Chunk(
+	chunks, err := NewFixedSizeChunking().Split(
 		&document.Document{Content: " \n\t "},
 	)
 	require.ErrorIs(t, err, ErrEmptyDocument)
@@ -324,7 +324,7 @@ func TestFixedSizeChunking_PreserveLinesDropsWhitespaceOnlyChunks(t *testing.T) 
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(chunkSize),
 		WithPreserveLines(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
 	require.Equal(t, []string{" \t\naa", "aaa\n\t"}, []string{
@@ -340,7 +340,7 @@ func TestFixedSizeChunking_PreserveLinesDropsWhitespaceOnlyChunks(t *testing.T) 
 		WithChunkSize(chunkSize),
 		WithPreserveLines(),
 		WithWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 1)
 	require.Equal(t, "aaaaa", legacyChunks[0].Content)
@@ -351,7 +351,7 @@ func TestFixedSizeChunking_PreserveLinesAttachesWhitespaceWhenItFits(t *testing.
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(chunkSize),
 		WithPreserveLines(),
-	).Chunk(&document.Document{Content: " \nAA\nBBBB"})
+	).Split(&document.Document{Content: " \nAA\nBBBB"})
 
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
@@ -369,7 +369,7 @@ func TestFixedSizeChunking_PreserveLinesRebalancesWhitespaceOnlyLine(t *testing.
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(chunkSize),
 		WithPreserveLines(),
-	).Chunk(&document.Document{Content: content})
+	).Split(&document.Document{Content: content})
 
 	require.NoError(t, err)
 	var rebuilt strings.Builder
@@ -391,7 +391,7 @@ func TestFixedSizeChunking_PreserveLinesSkipsEmptyChunks(t *testing.T) {
 	chunks, err := NewFixedSizeChunking(
 		WithChunkSize(chunkSize),
 		WithPreserveLines(),
-	).Chunk(doc)
+	).Split(doc)
 
 	require.NoError(t, err)
 	require.Len(t, chunks, 3)
@@ -421,7 +421,7 @@ func TestFixedSizeChunking_PreserveLinesOverlapSkipsEmptyChunks(t *testing.T) {
 		WithChunkSize(chunkSize),
 		WithOverlap(overlap),
 		WithPreserveLines(),
-	).Chunk(doc)
+	).Split(doc)
 
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(chunks), 2)
@@ -444,7 +444,7 @@ func TestFixedSizeChunking_PreservesCompleteLines(t *testing.T) {
 		WithPreserveLines(),
 	)
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "complete-lines",
 		Content: strings.Join(lines, "\n"),
 	})
@@ -470,7 +470,7 @@ func TestFixedSizeChunking_PreserveLinesOverlapKeepsRecordBoundary(t *testing.T)
 		WithPreserveLines(),
 	)
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "record-boundary",
 		Content: firstRecord + "\n" + secondRecord,
 	})
@@ -498,7 +498,7 @@ func TestFixedSizeChunking_PreserveLinesOverlapDoesNotSplitOneRecord(t *testing.
 		WithPreserveLines(),
 	)
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "record-continuation",
 		Content: strings.Repeat("a", 100),
 	})
@@ -518,7 +518,7 @@ func TestFixedSizeChunking_BalancesOversizedLine(t *testing.T) {
 		WithPreserveLines(),
 	)
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "oversized-line",
 		Content: content,
 	})
@@ -536,7 +536,7 @@ func TestFixedSizeChunking_BalancesUnbrokenTail(t *testing.T) {
 	content := strings.Repeat("a", chunkSize*2+1)
 	fsc := NewFixedSizeChunking(WithChunkSize(chunkSize))
 
-	chunks, err := fsc.Chunk(&document.Document{
+	chunks, err := fsc.Split(&document.Document{
 		ID:      "balanced-tail",
 		Content: content,
 	})
@@ -564,7 +564,7 @@ func TestFixedSizeChunking_OverlapStartsAtWordBoundary(t *testing.T) {
 		WithOverlap(overlap),
 	)
 
-	chunks, err := fsc.Chunk(doc)
+	chunks, err := fsc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 	for i, chunk := range chunks {

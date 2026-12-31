@@ -16,6 +16,8 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
+	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/session"
 	ctool "github.com/aqcool/cool-agent-go/tool"
@@ -1249,4 +1251,14 @@ func TestSearchToolAdditionalOptionCoverage(t *testing.T) {
 		require.NotNil(t, kb.lastRequest.SearchFilter)
 		require.Same(t, condition, kb.lastRequest.SearchFilter.FilterCondition)
 	})
+}
+
+func TestSearchToolKeepsLocator(t *testing.T) {
+	start, end := int64(0), int64(1200)
+	loc := store.Locator{StartMS: &start, EndMS: &end}
+	m := map[string]any{source.MetaLocator: loc, source.MetaEmbeddingText: "private"}
+	raw, err := json.Marshal(filterMetadata(m, nil))
+	require.NoError(t, err)
+	require.JSONEq(t, `{"cool_agent_go_locator":{"start_ms":0,"end_ms":1200}}`, string(raw))
+	require.Empty(t, filterMetadata(m, map[string]struct{}{source.MetaLocator: {}}))
 }

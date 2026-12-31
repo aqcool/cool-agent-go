@@ -14,12 +14,9 @@ import (
 	"github.com/aqcool/cool-agent-go/log"
 )
 
-// Strategy defines the interface for document chunking strategies.
-// 定义文档分块策略的通用接口。
-type Strategy interface {
-	// Chunk splits a document into smaller chunks based on the strategy's algorithm.
-	// 按当前策略将文档拆成较小的块。
-	Chunk(doc *document.Document) ([]*document.Document, error)
+// Splitter splits a single text document for readers and child chunks.
+type Splitter interface {
+	Split(doc *document.Document) ([]*document.Document, error)
 }
 
 var (
@@ -259,7 +256,7 @@ func createChunk(originalDoc *document.Document, content string, chunkNumber int
 		chunkID = "chunk_" + strconv.Itoa(chunkNumber)
 	}
 
-	return &document.Document{
+	chunk := &document.Document{
 		ID:        chunkID,
 		Name:      originalDoc.Name,
 		Content:   content,
@@ -267,6 +264,10 @@ func createChunk(originalDoc *document.Document, content string, chunkNumber int
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
 	}
+	if content == originalDoc.Content {
+		chunk.EmbeddingText = originalDoc.EmbeddingText
+	}
+	return chunk
 }
 
 func joinWithOverlapMode(

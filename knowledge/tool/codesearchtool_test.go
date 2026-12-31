@@ -13,8 +13,6 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
-	reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	ctool "github.com/aqcool/cool-agent-go/tool"
 )
@@ -28,15 +26,6 @@ type captureKnowledge struct {
 func (s *captureKnowledge) Search(ctx context.Context, req *knowledge.SearchRequest) (*knowledge.SearchResult, error) {
 	s.lastRequest = req
 	return s.result, s.err
-}
-
-type captureSourceKnowledge struct {
-	*captureKnowledge `desc:"捕获检索请求的模拟知识库"`
-	sources           []source.Source `desc:"知识源列表"`
-}
-
-func (s *captureSourceKnowledge) Sources() []source.Source {
-	return s.sources
 }
 
 type captureGraphKnowledge struct {
@@ -55,75 +44,6 @@ func (s *captureGraphKnowledge) FindPaths(
 	query *graph.PathQuery,
 ) (*graph.PathResult, error) {
 	return nil, nil
-}
-
-type captureGraphSourceKnowledge struct {
-	*captureKnowledge `desc:"捕获检索请求的模拟知识库"`
-	sources           []source.Source `desc:"知识源列表"`
-}
-
-func (s *captureGraphSourceKnowledge) Sources() []source.Source {
-	return s.sources
-}
-
-func (s *captureGraphSourceKnowledge) Traverse(
-	ctx context.Context,
-	query *graph.TraverseQuery,
-) (*graph.TraverseResult, error) {
-	return nil, nil
-}
-
-func (s *captureGraphSourceKnowledge) FindPaths(
-	ctx context.Context,
-	query *graph.PathQuery,
-) (*graph.PathResult, error) {
-	return nil, nil
-}
-
-type stubRepoDescriptorSource struct {
-	name        string `desc:"名称"`
-	description string `desc:"描述信息"`
-	ok          bool   `desc:"是否成功"`
-}
-
-func (s *stubRepoDescriptorSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
-	return nil, nil
-}
-
-func (s *stubRepoDescriptorSource) Name() string {
-	return s.name
-}
-
-func (s *stubRepoDescriptorSource) Type() string {
-	return source.TypeRepo
-}
-
-func (s *stubRepoDescriptorSource) GetMetadata() map[string]any {
-	return nil
-}
-
-func (s *stubRepoDescriptorSource) RepositoryDescriptor() (name, description string, ok bool) {
-	return s.name, s.description, s.ok
-}
-
-type stubPlainSource struct {
-	name string `desc:"名称"`
-}
-
-func (s *stubPlainSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
-	return nil, nil
-}
-
-func (s *stubPlainSource) Name() string {
-	return s.name
-}
-
-func (s *stubPlainSource) Type() string {
-	return source.TypeFile
-}
-
-func (s *stubPlainSource) GetMetadata() map[string]any {
-	return nil
 }
 
 func marshalCodeSearchFilterArgs(t *testing.T, query string, filter *searchfilter.UniversalFilterCondition) []byte {
@@ -213,20 +133,6 @@ func TestCodeSearchTool(t *testing.T) {
 		require.Contains(t, decl.Description, "repo-a")
 		require.NotNil(t, decl.InputSchema)
 		require.NotNil(t, decl.OutputSchema)
-	})
-
-	t.Run("declaration auto-derives repo descriptions from repo sources", func(t *testing.T) {
-		kb := knowledge.New(knowledge.WithSources([]source.Source{
-			reposource.New(reposource.WithRepository(reposource.Repository{
-				URL:         "https://example.com/repo-a.git",
-				RepoName:    "repo-a",
-				Description: "core framework",
-			})),
-		}))
-		searchTool := NewCodeSearchTool(kb)
-		decl := searchTool.Declaration()
-		require.Contains(t, decl.Description, "repo-a")
-		require.Contains(t, decl.Description, "core framework")
 	})
 
 	t.Run("passes configured max score and static filter through wrapper", func(t *testing.T) {
@@ -354,38 +260,6 @@ func TestCodeSearchOptionHelpersAndDerivation(t *testing.T) {
 		require.Equal(t, []string{"internal_a", "internal_b"}, opts.extraExcludeMetadataKeys)
 		require.False(t, opts.dedupEnabled)
 		require.Equal(t, 2, opts.maxDedupKeysPerInvocation)
-	})
-
-	t.Run("derive repo infos skips duplicates blanks and non-repo sources", func(t *testing.T) {
-		kb := &captureSourceKnowledge{
-			captureKnowledge: &captureKnowledge{},
-			sources: []source.Source{
-				&stubRepoDescriptorSource{name: "repo-a", description: " core ", ok: true},
-				&stubRepoDescriptorSource{name: "repo-a", description: "duplicate", ok: true},
-				&stubRepoDescriptorSource{name: "", description: "blank", ok: true},
-				&stubRepoDescriptorSource{name: "repo-b", description: "", ok: true},
-				&stubRepoDescriptorSource{name: "repo-c", description: "ignored", ok: false},
-				&stubPlainSource{name: "plain"},
-			},
-		}
-
-		infos := deriveCodeRepoInfos(kb)
-		require.Equal(t, []CodeRepoInfo{
-			{Name: "repo-a", Description: "core"},
-			{Name: "repo-b", Description: ""},
-		}, infos)
-	})
-
-	t.Run("derive repo infos returns nil when knowledge does not expose sources", func(t *testing.T) {
-		require.Nil(t, deriveCodeRepoInfos(&captureKnowledge{}))
-	})
-
-	t.Run("derive repo infos returns nil when source provider has no sources", func(t *testing.T) {
-		kb := &captureSourceKnowledge{
-			captureKnowledge: &captureKnowledge{},
-			sources:          []source.Source{},
-		}
-		require.Nil(t, deriveCodeRepoInfos(kb))
 	})
 
 	t.Run("build repo section omits blank descriptions", func(t *testing.T) {
@@ -552,19 +426,6 @@ func TestCodeGraphSearchToolEdgeCases(t *testing.T) {
 		tools := toolSet.Tools(context.Background())
 		require.Contains(t, tools[0].Declaration().Description, "my custom graph search description")
 		require.NotContains(t, tools[0].Declaration().Description, "AVAILABLE REPOSITORIES")
-	})
-
-	t.Run("auto-derives repo infos from source provider", func(t *testing.T) {
-		kb := &captureGraphSourceKnowledge{
-			captureKnowledge: &captureKnowledge{},
-			sources: []source.Source{
-				&stubRepoDescriptorSource{name: "graph-repo", description: "a graph repo", ok: true},
-			},
-		}
-		toolSet := NewCodeGraphSearchTool(kb)
-		tools := toolSet.Tools(context.Background())
-		require.Contains(t, tools[0].Declaration().Description, "graph-repo")
-		require.Contains(t, tools[0].Declaration().Description, "a graph repo")
 	})
 
 	t.Run("conditioned filter is passed through", func(t *testing.T) {

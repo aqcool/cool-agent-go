@@ -60,9 +60,12 @@ func NewJSONChunking(opts ...JSONOption) *JSONChunking {
 	return j
 }
 
-// Chunk splits a JSON document into smaller chunks while preserving structure.
+// Split splits a JSON document into smaller chunks while preserving structure.
 // 在保留结构的前提下拆分 JSON 文档。
-func (j *JSONChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (j *JSONChunking) Split(doc *document.Document) ([]*document.Document, error) {
+	if doc == nil {
+		return nil, ErrNilDocument
+	}
 	// Parse JSON content.
 	// 解析 JSON 内容。
 	var jsonData any

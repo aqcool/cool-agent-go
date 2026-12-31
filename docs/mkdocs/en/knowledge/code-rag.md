@@ -27,118 +27,27 @@ The sections below cover usage: "Repo Source" is the ingest side (how to configu
 
 ## Repo Source
 
-The repo source is the data entry point of a code knowledge base: it owns the front "ingest + parse" stage — load a remote **Git URL** or a locally checked-out **repository directory**, walk the files, and dispatch them to the matching reader by type, processing Go / Python / Proto / Markdown and other content uniformly for a single repo. This section covers how to configure the repo, control scan scope, and what metadata is produced.
-
-> **Current open-source status**: AST-aware code parsing is currently open-sourced for **Go**, **Python**, and **Proto / PB**. Support for `C++`, `JavaScript`, and other languages is being progressively open-sourced. For languages not yet open-sourced, the repo source can still process text files via plain document readers, but without AST-level semantic entities.
-
-### Basic Usage
+Set `Snapshot: true` for cross-file analysis. Authorize each checkout and set a unique, stable `RepoName`. Only use trusted repositories. The handler saves a single tar original. The consumer imports the Go or Python reader, registers `code.Parser` from `knowledge/extractor/code` and runs [HandleTask](index.md).
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
-    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-)
-
-repoSrc := reposource.New(
-    reposource.WithRepository(
-        reposource.Repository{
-            URL:    "https://github.com/trpc-group/trpc-go",
-            Branch: "main",
+sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+    knowledge.BindSource("repo", repo.Handler{
+        Snapshot: true, Authorize: authorizeRepo, Save: originals.Save,
+        Select: func(context.Context, store.Scope, source.FileInfo) (string, error) {
+            return "code", nil
         },
-    ),
-    reposource.WithName("Code Repository"),
-    reposource.WithFileExtensions([]string{".go", ".py", ".md"}),
-)
+    }),
+})
+parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{}}})
+kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
+id, err := kb.Add(ctx, scope, "repo", repo.Input{
+    Repository: repo.Repository{Dir: checkoutDir, RepoName: "demo"},
+    FileExtensions: []string{".go", ".mod", ".md"},
+    SkipDirs: []string{"vendor"}, SkipSuffixes: []string{"_test.go"},
+})
 ```
 
-The Go AST reader and Python AST reader are optional modules that require blank imports for registration:
-
-- Scanning `.go` files → `knowledge/document/reader/golang`
-- Scanning `.py` files → `knowledge/document/reader/python`
-
-The Proto reader is registered by default and needs no extra import.
-
-> **Note**: The Python reader uses an embedded Python script for AST parsing. It requires Python 3.9+ installed on the system (only uses the standard library `ast` module, no third-party dependencies).
-
-### Repository Struct
-
-`Repository` describes a single repository input with independent version and scope configuration:
-
-| Field | Description |
-|-------|-------------|
-| `URL` | Remote Git repository URL |
-| `Dir` | Local repository directory |
-| `Branch` | Target branch |
-| `Tag` | Target tag |
-| `Commit` | Target commit |
-| `Subdir` | Scan only a subdirectory within the repository |
-| `RepoName` | Custom repository name |
-| `Description` | Repository description; read by the `code_search` tool and embedded into the tool description so the LLM knows what the repo is about |
-| `RepoURL` | Custom repository URL (overrides auto-detection) |
-
-> `URL` and `Dir` are mutually exclusive. A single `repo.Source` processes only one repository input.
-
-### Version Selection Priority
-
-When multiple version fields are set, the priority is:
-
-1. `Commit`
-2. `Tag`
-3. `Branch`
-
-That is, if both `Commit` and `Branch` are provided, `Commit` is checked out.
-
-### Scan Scope Control
-
-- [`WithFileExtensions`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file extensions are scanned
-- [`WithSkipDirs`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which directory names are skipped
-- [`WithSkipSuffixes`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) — controls which file suffixes are skipped
-- `Repository.Subdir` — restricts scanning to a subdirectory within the repository
-
-Example: scan only Go and Markdown files under `server/`:
-
-```go
-repoSrc := reposource.New(
-    reposource.WithRepository(
-        reposource.Repository{
-            URL:    "https://github.com/trpc-group/trpc-go",
-            Branch: "main",
-            Subdir: "server",
-        },
-    ),
-    reposource.WithFileExtensions([]string{".go", ".md"}),
-    reposource.WithSkipSuffixes([]string{".pb.go", ".trpc.go", "_mock.go"}),
-)
-```
-
-### Metadata
-
-The repo source enriches documents produced by readers with repository-level metadata:
-
-| Metadata Key | Description |
-|---|---|
-| `cool_agent_go_source=repo` | Document originates from a repo source |
-| `cool_agent_go_repo_path` | Local root directory of the cloned repository |
-| `trpc_ast_repo_name` | Repository name |
-| `trpc_ast_repo_url` | Repository URL |
-| `trpc_ast_branch` | Version identifier being parsed (branch/tag/commit) |
-| `trpc_ast_file_path` | Repo-relative file path |
-
-Notes:
-
-- `trpc_ast_file_path` represents the **logical path within the repository**, not a remote Git URL.
-- For Git URL inputs, the repo source first clones to a temporary directory, then writes the repo-relative path into `trpc_ast_file_path`.
-
-### Relation to AST Readers
-
-The repo source does not parse code itself; it dispatches to the appropriate reader based on file type:
-
-- `.go` → Go AST reader
-- `.py` → Python AST reader
-- `.proto` → Proto AST reader
-- `.md` → Markdown reader
-- Other registered extensions → corresponding reader
+Use exactly one of `Dir` or `URL`. Remote revision priority is `Commit`, `Tag`, then `Branch`. With `Snapshot` disabled the handler delivers files individually.
 
 ### Parsed Output Example
 
@@ -200,41 +109,14 @@ For most "where is this code / who implements X / where does this error come fro
 #### Basic Usage
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-    "github.com/aqcool/cool-agent-go/tool"
+processor := knowledge.New(knowledge.WithKnowStore(db), sources, parsers,
+    knowledge.WithOriginalOpener(openOriginal),
+    knowledge.WithVectorStore(vectorStore), knowledge.WithEmbedder(embedder),
 )
-
-// 1. Repo source (set Description — code_search puts it into the tool description)
-repoSrc := repo.New(
-    repo.WithRepository(repo.Repository{
-        URL:         "https://github.com/aqcool/cool-agent-go",
-        Branch:      "main",
-        RepoName:    "cool-agent-go",
-        Description: "tRPC agent framework for Go.",
+searchTool := knowledgetool.NewCodeSearchTool(processor,
+    knowledgetool.WithCodeSearchRepoInfos([]knowledgetool.CodeRepoInfo{
+        {Name: "demo", Description: "Go example"},
     }),
-    repo.WithFileExtensions([]string{".go", ".md"}),
-    repo.WithSkipSuffixes([]string{".pb.go", ".trpc.go", "_mock.go", "_test.go"}),
-)
-
-// 2. A plain Knowledge (vector store + embedder) is enough; no graph database
-kb := knowledge.New(
-    knowledge.WithVectorStore(vectorStore),
-    knowledge.WithEmbedder(embedder),
-    knowledge.WithSources([]source.Source{repoSrc}),
-)
-if err := kb.Load(ctx); err != nil {
-    return err
-}
-
-// 3. Create the code_search tool and inject it into the agent
-searchTool := knowledgetool.NewCodeSearchTool(
-    kb,
     knowledgetool.WithCodeSearchMaxResults(5),
 )
 ag := llmagent.New(
@@ -253,10 +135,9 @@ ag := llmagent.New(
 | `WithCodeSearchMaxResults(n)` | Max number of results per call (default `10`) |
 | `WithCodeSearchMinScore(score)` | Similarity floor (default `0.1`) |
 | `WithCodeSearchFilter(map)` / `WithCodeSearchConditionedFilter(cond)` | Static filter always applied (e.g. pin to one repo) |
-| `WithCodeSearchRepoInfos([]CodeRepoInfo)` | Declare repo name / description manually, overriding auto-detection from sources |
+| `WithCodeSearchRepoInfos([]CodeRepoInfo)` | Supply repository descriptions explicitly |
 | `WithCodeSearchDedup(enabled)` | Toggle per-turn dedup (on by default) |
 
-> When repo info is not provided explicitly, `code_search` auto-detects the repository name and `Description` from the Knowledge repo source and embeds them into the tool description, helping the LLM pick the right `trpc_ast_repo_name` filter in multi-repo setups.
 
 #### Reuse via MCP
 
@@ -286,23 +167,6 @@ Beyond vector retrieval (embedding + vector store), the repo source also support
 #### Usage
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
-    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-    "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-)
-
-// 1. Configure repo source
-repoSrc := repo.New(
-    repo.WithRepository(repo.Repository{URL: "https://github.com/example/repo"}),
-    repo.WithFileExtensions([]string{".go", ".py"}),
-)
-
-// 2. Create GraphKnowledge (graph + vector hybrid retrieval)
 ageStore, err := agegraphstore.New(
     agegraphstore.WithClientDSN(ageDSN),
     agegraphstore.WithGraphName("my_graph"),
@@ -324,13 +188,13 @@ gk := knowledge.NewGraphKnowledge(
     knowledge.WithGraphEmbedder(embedder),
 )
 
-// 3. Load graph data
-gk.LoadGraphSource(ctx, repoSrc)
-
-// 4. Inject graph tools into the Agent
+processor := knowledge.New(knowledge.WithKnowStore(db), sources, parsers,
+    knowledge.WithOriginalOpener(openOriginal), knowledge.WithGraphIndex(gk),
+)
 toolSet := knowledgetool.NewCodeGraphSearchTool(gk)
-// Exposes code_graph_search / code_graph_traverse / code_graph_find_paths
 ```
+
+Isolate the graph and seed vector stores by scope. Graph writes precede the chunk commit and cannot be rolled back by the SQL transaction.
 
 #### Agent Graph Tools
 

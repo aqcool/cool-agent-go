@@ -37,7 +37,7 @@ func init() {
 // 读取 JSON 文档并应用分块策略。
 type Reader struct {
 	chunk            bool                    `desc:"文档分块"`
-	chunkingStrategy chunking.Strategy       `desc:"分块策略"`
+	chunkingStrategy chunking.Splitter       `desc:"分块策略"`
 	chunkingErr      error                   `desc:"分块错误"`
 	transformers     []transform.Transformer `desc:"文档转换器列表"`
 }
@@ -76,7 +76,7 @@ func New(opts ...reader.Option) reader.Reader {
 // buildDefaultChunkingStrategy builds the default chunking strategy for JSON reader.
 // JSON uses JSONChunking with configurable chunk size.
 // 构造可指定块大小的 JSON 专用分块策略。
-func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Strategy {
+func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Splitter {
 	var opts []chunking.JSONOption
 	if chunkSize != 0 {
 		opts = append(opts, chunking.WithJSONChunkSize(chunkSize))
@@ -242,7 +242,7 @@ func (r *Reader) chunkDocuments(docs []*document.Document) ([]*document.Document
 
 	var result []*document.Document
 	for _, doc := range docs {
-		chunks, err := r.chunkingStrategy.Chunk(doc)
+		chunks, err := r.chunkingStrategy.Split(doc)
 		if err != nil {
 			return nil, err
 		}

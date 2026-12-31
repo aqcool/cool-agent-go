@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/filter"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
@@ -45,7 +46,7 @@ type VectorStore struct {
 	// 搜索结果数上限。
 	maxResults int `desc:"最多返回的结果数"`
 
-	filterConverter searchfilter.Converter[comparisonFunc] `desc:"过滤条件转换器"`
+	filterConverter searchfilter.Converter[filter.Predicate] `desc:"过滤条件转换器"`
 }
 
 // Option represents a functional option for configuring VectorStore.
@@ -70,7 +71,7 @@ func New(opts ...Option) *VectorStore {
 		documents:       make(map[string]*document.Document),
 		embeddings:      make(map[string][]float64),
 		maxResults:      defaultMaxResults,
-		filterConverter: &inmemoryConverter{},
+		filterConverter: &filter.Converter{},
 	}
 
 	// Apply options.

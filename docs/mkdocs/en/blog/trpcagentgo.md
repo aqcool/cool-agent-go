@@ -1160,18 +1160,7 @@ type SearchResult struct {
 #### Integration with Agent
 
 ```go
-// Create a knowledge base.
-kb := knowledge.New(
-    knowledge.WithVectorStore(inmemory.New()),
-    knowledge.WithEmbedder(openai.New()),
-    knowledge.WithSources([]source.Source{
-        file.New([]string{"./docs/llm.md"}),
-        url.New([]string{"https://wikipedia.org/wiki/LLM"}),
-    }),
-)
-
-// Load the knowledge base.
-kb.Load(ctx)
+kb := knowledge.New(knowledge.WithVectorStore(indexedStore), knowledge.WithEmbedder(openai.New()))
 
 // Create an Agent with a knowledge base.
 agent := llmagent.New(

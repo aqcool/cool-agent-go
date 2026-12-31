@@ -200,11 +200,11 @@ func TestCSVReader_InvalidCSV(t *testing.T) {
 	require.ErrorContains(t, err, "parse csv")
 }
 
-// mockErrorChunker implements chunking.Strategy returning error.
+// mockErrorChunker implements chunking.Splitter returning error.
 // 总是返回错误的模拟分块策略。
 type mockErrorChunker struct{}
 
-func (m mockErrorChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (m mockErrorChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("chunking error")
 }
 
@@ -219,11 +219,11 @@ func TestCSVReader_ChunkError(t *testing.T) {
 	}
 }
 
-// mockChunker implements chunking.Strategy returning doc unchanged to test custom strategy path.
+// mockChunker implements chunking.Splitter returning doc unchanged to test custom strategy path.
 // 原样返回文档的模拟分块器，用于测试自定义策略分支。
 type mockChunker struct{}
 
-func (m mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (m mockChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return []*document.Document{doc}, nil
 }
 

@@ -225,7 +225,7 @@ func TestTextReader_FileAndURL(t *testing.T) {
 
 type failChunker struct{}
 
-func (failChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (failChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("fail")
 }
 

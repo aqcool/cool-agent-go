@@ -72,9 +72,9 @@ func TestJSONChunkingChunkEmitsArrayIndexesInOrder(t *testing.T) {
 	}
 	chunks, err := NewJSONChunking(
 		WithJSONChunkSize(100),
-	).Chunk(&document.Document{Content: string(content)})
+	).Split(&document.Document{Content: string(content)})
 	if err != nil {
-		t.Fatalf("Chunk() error = %v", err)
+		t.Fatalf("Split() error = %v", err)
 	}
 
 	var contents []string
@@ -86,10 +86,10 @@ func TestJSONChunkingChunkEmitsArrayIndexesInOrder(t *testing.T) {
 	for i := range values {
 		position := strings.Index(joined, fmt.Sprintf(`"%d":`, i))
 		if position < 0 {
-			t.Fatalf("Chunk() output does not contain index %d: %s", i, joined)
+			t.Fatalf("Split() output does not contain index %d: %s", i, joined)
 		}
 		if position <= previous {
-			t.Fatalf("Chunk() index %d is out of order: %s", i, joined)
+			t.Fatalf("Split() index %d is out of order: %s", i, joined)
 		}
 		previous = position
 	}
@@ -139,7 +139,7 @@ func TestJSONChunking(t *testing.T) {
 	}
 
 	chunker := NewJSONChunking(WithJSONChunkSize(100))
-	chunks, err := chunker.Chunk(doc)
+	chunks, err := chunker.Split(doc)
 	if err != nil {
 		t.Fatalf("Failed to chunk JSON: %v", err)
 	}
@@ -180,7 +180,7 @@ func TestJSONChunkingWithArrays(t *testing.T) {
 	}
 
 	chunker := NewJSONChunking(WithJSONChunkSize(150))
-	chunks, err := chunker.Chunk(doc)
+	chunks, err := chunker.Split(doc)
 	if err != nil {
 		t.Fatalf("Failed to chunk JSON with arrays: %v", err)
 	}
@@ -235,7 +235,7 @@ func TestJSONChunkingLargeDocument(t *testing.T) {
 	// Use a small chunk size to force splitting.
 	// 减小块大小以确保触发拆分。
 	chunker := NewJSONChunking(WithJSONChunkSize(200))
-	chunks, err := chunker.Chunk(doc)
+	chunks, err := chunker.Split(doc)
 	if err != nil {
 		t.Fatalf("Failed to chunk large JSON: %v", err)
 	}
@@ -409,7 +409,7 @@ func TestJSONChunkingInvalidJSON(t *testing.T) {
 	}
 
 	chunker := NewJSONChunking()
-	_, err := chunker.Chunk(doc)
+	_, err := chunker.Split(doc)
 	if err == nil {
 		t.Error("Expected error for invalid JSON, got nil")
 	}
@@ -440,7 +440,7 @@ func TestJSONChunkingNonMapRoot(t *testing.T) {
 	}
 
 	chunker := NewJSONChunking(WithJSONChunkSize(50))
-	chunks, err := chunker.Chunk(doc)
+	chunks, err := chunker.Split(doc)
 	if err != nil {
 		t.Fatalf("Failed to chunk array JSON: %v", err)
 	}
@@ -483,7 +483,7 @@ func TestJSONChunkingDeepNesting(t *testing.T) {
 	}
 
 	chunker := NewJSONChunking(WithJSONChunkSize(100))
-	chunks, err := chunker.Chunk(doc)
+	chunks, err := chunker.Split(doc)
 	if err != nil {
 		t.Fatalf("Failed to chunk deeply nested JSON: %v", err)
 	}
@@ -521,12 +521,12 @@ func TestJSONChunkingSplitsLongStringWithinByteBudget(t *testing.T) {
 
 	chunks, err := NewJSONChunking(
 		WithJSONChunkSize(100),
-	).Chunk(&document.Document{
+	).Split(&document.Document{
 		ID:      "long-string",
 		Content: string(content),
 	})
 	if err != nil {
-		t.Fatalf("Chunk() error = %v", err)
+		t.Fatalf("Split() error = %v", err)
 	}
 	if len(chunks) < 2 {
 		t.Fatalf("len(chunks) = %d, want multiple chunks", len(chunks))
@@ -576,9 +576,9 @@ func TestJSONChunkingOrderIsDeterministic(t *testing.T) {
 
 	var baseline string
 	for run := 0; run < 20; run++ {
-		chunks, err := chunker.Chunk(doc)
+		chunks, err := chunker.Split(doc)
 		if err != nil {
-			t.Fatalf("Chunk() run %d error = %v", run, err)
+			t.Fatalf("Split() run %d error = %v", run, err)
 		}
 		contents := make([]string, 0, len(chunks))
 		for _, chunk := range chunks {
@@ -593,7 +593,7 @@ func TestJSONChunkingOrderIsDeterministic(t *testing.T) {
 			continue
 		}
 		if current != baseline {
-			t.Fatalf("Chunk() run %d produced a different order", run)
+			t.Fatalf("Split() run %d produced a different order", run)
 		}
 	}
 }
@@ -612,12 +612,12 @@ func TestJSONChunkingPreservesNumbers(t *testing.T) {
 			if len(chunks) != 1 || chunks[0] != input {
 				t.Fatalf("SplitJSONString() = %v, want [%s]", chunks, input)
 			}
-			docs, err := chunker.Chunk(&document.Document{Content: input})
+			docs, err := chunker.Split(&document.Document{Content: input})
 			if err != nil {
 				t.Fatal(err)
 			}
 			if len(docs) != 1 || docs[0].Content != input {
-				t.Fatalf("Chunk() = %v, want %s", docs, input)
+				t.Fatalf("Split() = %v, want %s", docs, input)
 			}
 		})
 	}
@@ -629,8 +629,8 @@ func TestJSONChunkingRejectsTrailingData(t *testing.T) {
 		if _, err := chunker.SplitJSONString(input, false); err == nil {
 			t.Errorf("SplitJSONString(%q) accepted trailing data", input)
 		}
-		if _, err := chunker.Chunk(&document.Document{Content: input}); err == nil {
-			t.Errorf("Chunk(%q) accepted trailing data", input)
+		if _, err := chunker.Split(&document.Document{Content: input}); err == nil {
+			t.Errorf("Split(%q) accepted trailing data", input)
 		}
 	}
 }

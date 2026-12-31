@@ -8,12 +8,10 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
@@ -71,14 +69,6 @@ func (s *stubGraphStore) FindPaths(
 }
 
 func (s *stubGraphStore) Close() error { return nil }
-
-type stubGraphSource struct {
-	data *graph.Data `desc:"输入数据"`
-}
-
-func (s *stubGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
-	return s.data, nil
-}
 
 type stubGraphEmbedder struct{}
 
@@ -172,14 +162,14 @@ func (s *fixedScoreGraphVectorStore) Close() error {
 	return nil
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceAndSearch(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphAndSearch(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(
 		WithGraphStore(store),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{
 			{
 				ID:      "example.com/demo.Service.Do",
@@ -194,10 +184,10 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAndSearch(t *testing.T) {
 				Type:   "METHOD",
 			},
 		},
-	}}
+	}
 
-	if err := gk.LoadGraphSource(context.Background(), src); err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+	if err := indexForTest(gk, context.Background(), src); err != nil {
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	if len(store.nodes) == 0 {
 		t.Fatal("expected AddNodes to receive graph nodes")
@@ -241,16 +231,16 @@ func TestBuiltinGraphKnowledge_SearchPreservesVectorScore(t *testing.T) {
 	}
 }
 
-func TestNewGraphLoadConfig_OverrideConcurrency(t *testing.T) {
-	want := GraphLoadConcurrency{AddNodeRoutines: 3, AddEdgeRoutines: 4, EmbeddingRoutines: 5}
-	cfg := newGraphLoadConfig(WithGraphLoadConcurrency(want))
+func TestNewGraphIndexConfig_OverrideConcurrency(t *testing.T) {
+	want := GraphIndexConcurrency{AddNodeRoutines: 3, AddEdgeRoutines: 4, EmbeddingRoutines: 5}
+	cfg := newGraphIndexConfig(WithGraphIndexConcurrency(want))
 	if cfg.concurrency != want {
 		t.Fatalf("concurrency = %+v, want %+v", cfg.concurrency, want)
 	}
 }
 
-func TestNewGraphLoadConfig_DefaultConcurrency(t *testing.T) {
-	cfg := newGraphLoadConfig()
+func TestNewGraphIndexConfig_DefaultConcurrency(t *testing.T) {
+	cfg := newGraphIndexConfig()
 	if cfg.concurrency.AddNodeRoutines != defaultGraphStoreRoutines {
 		t.Fatalf("AddNodeRoutines = %d, want %d", cfg.concurrency.AddNodeRoutines, defaultGraphStoreRoutines)
 	}
@@ -262,8 +252,8 @@ func TestNewGraphLoadConfig_DefaultConcurrency(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceRequiresConsistentBackends(t *testing.T) {
-	src := &stubGraphSource{data: &graph.Data{}}
+func TestBuiltinGraphKnowledge_IndexGraphRequiresConsistentBackends(t *testing.T) {
+	src := &graph.Data{}
 	tests := []struct {
 		name string                 `desc:"测试用例名称"`
 		gk   *BuiltinGraphKnowledge `desc:"图知识库"`
@@ -304,15 +294,15 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceRequiresConsistentBackends(t *test
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.gk.LoadGraphSource(context.Background(), src)
+			err := indexForTest(tt.gk, context.Background(), src)
 			if err == nil || err.Error() != tt.want {
-				t.Fatalf("LoadGraphSource() error = %v, want %q", err, tt.want)
+				t.Fatalf("IndexGraph() error = %v, want %q", err, tt.want)
 			}
 		})
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceIndexesVectorStoreDocuments(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphIndexesVectorStoreDocuments(t *testing.T) {
 	vectorStore := inmemory.New()
 	embedder := &recordingGraphEmbedder{}
 	gk := NewGraphKnowledge(
@@ -320,16 +310,16 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceIndexesVectorStoreDocuments(t *tes
 		WithGraphVectorStore(vectorStore),
 		WithGraphEmbedder(embedder),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{
 			ID:      "example.com/demo.Service.Do",
 			Name:    "Do",
 			Content: "Service Do method body",
 		}},
-	}}
+	}
 
-	if err := gk.LoadGraphSource(context.Background(), src); err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+	if err := indexForTest(gk, context.Background(), src); err != nil {
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	doc, _, err := vectorStore.Get(context.Background(), "example.com/demo.Service.Do")
 	if err != nil {
@@ -377,7 +367,7 @@ func TestGraphSeedEmbeddingTextUsesStructuredFieldsAndTruncatesContent(t *testin
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceTruncatesStoredContent(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphTruncatesStoredContent(t *testing.T) {
 	store := &stubGraphStore{}
 	vectorStore := inmemory.New()
 	embedder := &recordingGraphEmbedder{}
@@ -387,16 +377,16 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceTruncatesStoredContent(t *testing.
 		WithGraphEmbedder(embedder),
 	)
 	longContent := strings.Repeat("x", defaultGraphNodeContentRunes+1)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{
 			ID:      "node-1",
 			Name:    "node",
 			Content: longContent,
 		}},
-	}}
+	}
 
-	if err := gk.LoadGraphSource(context.Background(), src); err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+	if err := indexForTest(gk, context.Background(), src); err != nil {
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	if len(store.nodes) != 1 {
 		t.Fatalf("stored nodes = %d, want 1", len(store.nodes))
@@ -419,7 +409,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceTruncatesStoredContent(t *testing.
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceAndVectorSeeds(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphAndVectorSeeds(t *testing.T) {
 	store := &stubGraphStore{}
 	vectorStore := inmemory.New()
 	gk := NewGraphKnowledge(
@@ -427,7 +417,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAndVectorSeeds(t *testing.T) {
 		WithGraphVectorStore(vectorStore),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{
 			ID:      "example.com/demo.Service.Do",
 			Name:    "Do",
@@ -438,10 +428,10 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAndVectorSeeds(t *testing.T) {
 			ToID:   "example.com/demo.Helper",
 			Type:   "CALLS",
 		}},
-	}}
+	}
 
-	if err := gk.LoadGraphSource(context.Background(), src); err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+	if err := indexForTest(gk, context.Background(), src); err != nil {
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	result, err := gk.Search(context.Background(), &SearchRequest{
 		Query:      "natural language",
@@ -477,7 +467,7 @@ func (e *failingGraphEmbedder) GetDimensions() int {
 	return 1
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceWorkerFailure(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphWorkerFailure(t *testing.T) {
 	store := &stubGraphStore{}
 	nodes := make([]*graph.Node, 10)
 	for i := range nodes {
@@ -487,14 +477,14 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceWorkerFailure(t *testing.T) {
 			Content: "content",
 		}
 	}
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes}}
+	src := &graph.Data{Nodes: nodes}
 	gk := NewGraphKnowledge(
 		WithGraphStore(store),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(&failingGraphEmbedder{failAfter: 3}),
 	)
 
-	err := gk.LoadGraphSource(context.Background(), src, WithGraphLoadConcurrency(GraphLoadConcurrency{
+	err := indexForTest(gk, context.Background(), src, WithGraphIndexConcurrency(GraphIndexConcurrency{
 		EmbeddingRoutines: 4,
 	}))
 	if err == nil {
@@ -505,7 +495,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceWorkerFailure(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceContextCancellation(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphContextCancellation(t *testing.T) {
 	store := &stubGraphStore{}
 	nodes := make([]*graph.Node, 20)
 	for i := range nodes {
@@ -515,7 +505,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceContextCancellation(t *testing.T) 
 			Content: "content",
 		}
 	}
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes}}
+	src := &graph.Data{Nodes: nodes}
 	gk := NewGraphKnowledge(
 		WithGraphStore(store),
 		WithGraphVectorStore(inmemory.New()),
@@ -525,7 +515,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceContextCancellation(t *testing.T) 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err := gk.LoadGraphSource(ctx, src, WithGraphLoadConcurrency(GraphLoadConcurrency{
+	err := indexForTest(gk, ctx, src, WithGraphIndexConcurrency(GraphIndexConcurrency{
 		AddNodeRoutines:   2,
 		EmbeddingRoutines: 4,
 	}))
@@ -611,43 +601,34 @@ func TestNewGraphKnowledgeOptions(t *testing.T) {
 	}
 }
 
-func TestGraphLoadOptions(t *testing.T) {
+func TestGraphIndexOptions(t *testing.T) {
 	tests := []struct {
-		name  string                                   `desc:"测试用例名称"`
-		opts  []GraphLoadOption                        `desc:"配置选项"`
-		check func(t *testing.T, cfg *graphLoadConfig) `desc:"检查函数"`
+		name  string                                    `desc:"测试用例名称"`
+		opts  []GraphIndexOption                        `desc:"配置选项"`
+		check func(t *testing.T, cfg *graphIndexConfig) `desc:"检查函数"`
 	}{
 		{
-			name: "WithGraphLoadProgress enables progress",
-			opts: []GraphLoadOption{WithGraphLoadProgress(true)},
-			check: func(t *testing.T, cfg *graphLoadConfig) {
+			name: "WithGraphIndexProgress enables progress",
+			opts: []GraphIndexOption{WithGraphIndexProgress(true)},
+			check: func(t *testing.T, cfg *graphIndexConfig) {
 				if !cfg.showProgress {
 					t.Fatal("showProgress should be true")
 				}
 			},
 		},
 		{
-			name: "WithGraphLoadProgressStepSize sets step size",
-			opts: []GraphLoadOption{WithGraphLoadProgressStepSize(50)},
-			check: func(t *testing.T, cfg *graphLoadConfig) {
+			name: "WithGraphIndexProgressStepSize sets step size",
+			opts: []GraphIndexOption{WithGraphIndexProgressStepSize(50)},
+			check: func(t *testing.T, cfg *graphIndexConfig) {
 				if cfg.progressStepSize != 50 {
 					t.Fatalf("progressStepSize = %d, want 50", cfg.progressStepSize)
 				}
 			},
 		},
 		{
-			name: "WithGraphLoadReadGraphOpts appends options",
-			opts: []GraphLoadOption{WithGraphLoadReadGraphOpts(source.WithReadGraphParseConcurrency(8))},
-			check: func(t *testing.T, cfg *graphLoadConfig) {
-				if len(cfg.readGraphOpts) != 1 {
-					t.Fatalf("readGraphOpts length = %d, want 1", len(cfg.readGraphOpts))
-				}
-			},
-		},
-		{
 			name: "default step size when not set or zero",
 			opts: nil,
-			check: func(t *testing.T, cfg *graphLoadConfig) {
+			check: func(t *testing.T, cfg *graphIndexConfig) {
 				if cfg.progressStepSize != 100 {
 					t.Fatalf("default progressStepSize = %d, want 100", cfg.progressStepSize)
 				}
@@ -657,7 +638,7 @@ func TestGraphLoadOptions(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := newGraphLoadConfig(tt.opts...)
+			cfg := newGraphIndexConfig(tt.opts...)
 			tt.check(t, cfg)
 		})
 	}
@@ -795,51 +776,6 @@ func TestBuiltinGraphKnowledge_FindPathsDelegates(t *testing.T) {
 	}
 }
 
-type namedStubGraphSource struct {
-	stubGraphSource `desc:"模拟图数据源"`
-	name            string `desc:"名称"`
-}
-
-func (s *namedStubGraphSource) Name() string { return s.name }
-
-func TestGraphSourceName(t *testing.T) {
-	tests := []struct {
-		name string             `desc:"测试用例名称"`
-		src  source.GraphSource `desc:"输入源"`
-		want string             `desc:"预期结果"`
-	}{
-		{
-			name: "unnamed source returns default",
-			src:  &stubGraphSource{},
-			want: "graph source",
-		},
-		{
-			name: "named source returns its name",
-			src:  &namedStubGraphSource{name: "my-source"},
-			want: "my-source",
-		},
-		{
-			name: "named source with empty name returns default",
-			src:  &namedStubGraphSource{name: ""},
-			want: "graph source",
-		},
-		{
-			name: "named source with whitespace-only name returns default",
-			src:  &namedStubGraphSource{name: "   "},
-			want: "graph source",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := graphSourceName(tt.src)
-			if got != tt.want {
-				t.Fatalf("graphSourceName() = %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
 // --- stubs for error paths ---
 // 用于错误分支的测试替身。
 
@@ -874,20 +810,6 @@ func (s *failingGraphStore) AddEdges(ctx context.Context, edges []*graph.Edge) e
 	}
 	s.edges = append(s.edges, edges...)
 	return nil
-}
-
-type failingGraphSource struct {
-	err error `desc:"错误"`
-}
-
-func (s *failingGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
-	return nil, s.err
-}
-
-type nilDataGraphSource struct{}
-
-func (s *nilDataGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
-	return nil, nil
 }
 
 type emptyResultVectorStore struct {
@@ -1087,46 +1009,13 @@ func TestBuiltinGraphKnowledge_SearchResultFields(t *testing.T) {
 	}
 }
 
-// --- LoadGraphSource error path tests ---
-// 图数据源导入失败路径测试。
-
-func TestBuiltinGraphKnowledge_LoadGraphSourceNilSource(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphNilData(t *testing.T) {
 	gk := NewGraphKnowledge(
 		WithGraphStore(&stubGraphStore{}),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	err := gk.LoadGraphSource(context.Background(), nil)
-	if err == nil {
-		t.Fatal("expected error for nil source")
-	}
-	if !strings.Contains(err.Error(), "graph source cannot be nil") {
-		t.Fatalf("error = %v, want 'graph source cannot be nil'", err)
-	}
-}
-
-func TestBuiltinGraphKnowledge_LoadGraphSourceReadError(t *testing.T) {
-	gk := NewGraphKnowledge(
-		WithGraphStore(&stubGraphStore{}),
-		WithGraphVectorStore(inmemory.New()),
-		WithGraphEmbedder(stubGraphEmbedder{}),
-	)
-	err := gk.LoadGraphSource(context.Background(), &failingGraphSource{err: errors.New("read boom")})
-	if err == nil {
-		t.Fatal("expected error from ReadGraph failure")
-	}
-	if !strings.Contains(err.Error(), "read graph source") {
-		t.Fatalf("error = %v, want 'read graph source'", err)
-	}
-}
-
-func TestBuiltinGraphKnowledge_LoadGraphSourceNilData(t *testing.T) {
-	gk := NewGraphKnowledge(
-		WithGraphStore(&stubGraphStore{}),
-		WithGraphVectorStore(inmemory.New()),
-		WithGraphEmbedder(stubGraphEmbedder{}),
-	)
-	err := gk.LoadGraphSource(context.Background(), &nilDataGraphSource{})
+	err := indexForTest(gk, context.Background(), nil)
 	if err == nil {
 		t.Fatal("expected error for nil graph data")
 	}
@@ -1135,19 +1024,19 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceNilData(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceEmptyData(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphEmptyData(t *testing.T) {
 	gk := NewGraphKnowledge(
 		WithGraphStore(&stubGraphStore{}),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	err := gk.LoadGraphSource(context.Background(), &stubGraphSource{data: &graph.Data{}})
+	err := indexForTest(gk, context.Background(), &graph.Data{})
 	if err != nil {
-		t.Fatalf("LoadGraphSource() error = %v, want nil for empty data", err)
+		t.Fatalf("IndexGraph() error = %v, want nil for empty data", err)
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceWithProgress(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphWithProgress(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(
 		WithGraphStore(store),
@@ -1170,18 +1059,18 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceWithProgress(t *testing.T) {
 			Type:   "CALLS",
 		}
 	}
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes, Edges: edges}}
-	err := gk.LoadGraphSource(context.Background(), src,
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(2),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{
+	src := &graph.Data{Nodes: nodes, Edges: edges}
+	err := indexForTest(gk, context.Background(), src,
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(2),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{
 			AddNodeRoutines:   1,
 			AddEdgeRoutines:   1,
 			EmbeddingRoutines: 1,
 		}),
 	)
 	if err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	if len(store.nodes) != 5 {
 		t.Fatalf("stored nodes = %d, want 5", len(store.nodes))
@@ -1191,7 +1080,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceWithProgress(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceWithProgressAndConcurrency(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphWithProgressAndConcurrency(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(
 		WithGraphStore(store),
@@ -1214,56 +1103,34 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceWithProgressAndConcurrency(t *test
 			Type:   "CALLS",
 		}
 	}
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes, Edges: edges}}
-	err := gk.LoadGraphSource(context.Background(), src,
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(3),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{
+	src := &graph.Data{Nodes: nodes, Edges: edges}
+	err := indexForTest(gk, context.Background(), src,
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(3),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{
 			AddNodeRoutines:   2,
 			AddEdgeRoutines:   2,
 			EmbeddingRoutines: 3,
 		}),
 	)
 	if err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
+		t.Fatalf("IndexGraph() error = %v", err)
 	}
 	if len(store.nodes) != 10 {
 		t.Fatalf("stored nodes = %d, want 10", len(store.nodes))
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceNamedSource(t *testing.T) {
-	store := &stubGraphStore{}
-	gk := NewGraphKnowledge(
-		WithGraphStore(store),
-		WithGraphVectorStore(inmemory.New()),
-		WithGraphEmbedder(stubGraphEmbedder{}),
-	)
-	src := &namedStubGraphSource{
-		stubGraphSource: stubGraphSource{data: &graph.Data{
-			Nodes: []*graph.Node{{ID: "ns-1", Name: "NS1", Content: "c"}},
-		}},
-		name: "test-source",
-	}
-	err := gk.LoadGraphSource(context.Background(), src, WithGraphLoadProgress(true))
-	if err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
-	}
-}
-
-// --- addGraphNodes / addGraphEdges error tests ---
-// 节点和边写入错误测试。
-
-func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesError(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphAddNodesError(t *testing.T) {
 	gk := NewGraphKnowledge(
 		WithGraphStore(&failingGraphStore{addNodesErr: errors.New("add nodes boom")}),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{ID: "n1", Name: "N1", Content: "c"}},
-	}}
-	err := gk.LoadGraphSource(context.Background(), src)
+	}
+	err := indexForTest(gk, context.Background(), src)
 	if err == nil {
 		t.Fatal("expected error from AddNodes failure")
 	}
@@ -1272,17 +1139,17 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesError(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceAddEdgesError(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphAddEdgesError(t *testing.T) {
 	gk := NewGraphKnowledge(
 		WithGraphStore(&failingGraphStore{addEdgesErr: errors.New("add edges boom")}),
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{ID: "n1", Name: "N1", Content: "c"}},
 		Edges: []*graph.Edge{{FromID: "n1", ToID: "n2", Type: "CALLS"}},
-	}}
-	err := gk.LoadGraphSource(context.Background(), src)
+	}
+	err := indexForTest(gk, context.Background(), src)
 	if err == nil {
 		t.Fatal("expected error from AddEdges failure")
 	}
@@ -1291,7 +1158,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAddEdgesError(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesBatchError(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphAddNodesBatchError(t *testing.T) {
 	nodes := make([]*graph.Node, 20)
 	for i := range nodes {
 		nodes[i] = &graph.Node{
@@ -1308,10 +1175,10 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesBatchError(t *testing.T) {
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes}}
-	err := gk.LoadGraphSource(context.Background(), src,
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddNodeRoutines: 3}),
-		WithGraphLoadProgressStepSize(5),
+	src := &graph.Data{Nodes: nodes}
+	err := indexForTest(gk, context.Background(), src,
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddNodeRoutines: 3}),
+		WithGraphIndexProgressStepSize(5),
 	)
 	if err == nil {
 		t.Fatal("expected error from batch node failure")
@@ -1324,16 +1191,16 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceAddNodesBatchError(t *testing.T) {
 // --- indexGraphDataDocuments error test ---
 // 图文档索引失败测试。
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceIndexError(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphIndexError(t *testing.T) {
 	gk := NewGraphKnowledge(
 		WithGraphStore(&stubGraphStore{}),
 		WithGraphVectorStore(&failingVectorStore{addErr: errors.New("add doc boom")}),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{
+	src := &graph.Data{
 		Nodes: []*graph.Node{{ID: "idx-1", Name: "Idx1", Content: "c"}},
-	}}
-	err := gk.LoadGraphSource(context.Background(), src)
+	}
+	err := indexForTest(gk, context.Background(), src)
 	if err == nil {
 		t.Fatal("expected error from addGraphDocument failure")
 	}
@@ -1342,7 +1209,7 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceIndexError(t *testing.T) {
 	}
 }
 
-func TestBuiltinGraphKnowledge_LoadGraphSourceIndexErrorConcurrent(t *testing.T) {
+func TestBuiltinGraphKnowledge_IndexGraphIndexErrorConcurrent(t *testing.T) {
 	nodes := make([]*graph.Node, 10)
 	for i := range nodes {
 		nodes[i] = &graph.Node{
@@ -1356,9 +1223,9 @@ func TestBuiltinGraphKnowledge_LoadGraphSourceIndexErrorConcurrent(t *testing.T)
 		WithGraphVectorStore(&failingVectorStore{addErr: errors.New("concurrent add boom")}),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	src := &stubGraphSource{data: &graph.Data{Nodes: nodes}}
-	err := gk.LoadGraphSource(context.Background(), src,
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 4}),
+	src := &graph.Data{Nodes: nodes}
+	err := indexForTest(gk, context.Background(), src,
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 4}),
 	)
 	if err == nil {
 		t.Fatal("expected error from concurrent addGraphDocument failure")
@@ -1668,48 +1535,6 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentEmbeddingError(t *testing.T) {
 	}
 }
 
-// --- readGraphSourceData with showProgress ---
-// 显示进度时读取图源数据。
-
-func TestReadGraphSourceData_WithProgress(t *testing.T) {
-	src := &stubGraphSource{data: &graph.Data{
-		Nodes: []*graph.Node{{ID: "rp-1", Name: "RP1", Content: "c"}},
-		Edges: []*graph.Edge{{FromID: "rp-1", ToID: "rp-2", Type: "X"}},
-	}}
-	config := newGraphLoadConfig(WithGraphLoadProgress(true))
-	data, err := readGraphSourceData(context.Background(), src, "test-src", config, time.Now())
-	if err != nil {
-		t.Fatalf("readGraphSourceData() error = %v", err)
-	}
-	if len(data.Nodes) != 1 {
-		t.Fatalf("nodes = %d, want 1", len(data.Nodes))
-	}
-}
-
-func TestReadGraphSourceData_ReadError(t *testing.T) {
-	src := &failingGraphSource{err: errors.New("read error")}
-	config := newGraphLoadConfig()
-	_, err := readGraphSourceData(context.Background(), src, "fail-src", config, time.Now())
-	if err == nil {
-		t.Fatal("expected error from ReadGraph failure")
-	}
-	if !strings.Contains(err.Error(), "read graph source") {
-		t.Fatalf("error = %v, want 'read graph source'", err)
-	}
-}
-
-func TestReadGraphSourceData_NilData(t *testing.T) {
-	src := &nilDataGraphSource{}
-	config := newGraphLoadConfig()
-	_, err := readGraphSourceData(context.Background(), src, "nil-src", config, time.Now())
-	if err == nil {
-		t.Fatal("expected error for nil data")
-	}
-	if !strings.Contains(err.Error(), "graph data cannot be nil") {
-		t.Fatalf("error = %v, want 'graph data cannot be nil'", err)
-	}
-}
-
 // --- truncateGraphSeedContent ---
 // 截断图种子内容。
 
@@ -1746,7 +1571,7 @@ func TestTruncateGraphSeedContent_EmptyContent(t *testing.T) {
 	}
 }
 
-// --- LoadGraphSource with concurrency=1 but showProgress=true ---
+// --- IndexGraph with concurrency=1 but showProgress=true ---
 // 启用进度显示且并发数为 1 时导入图源。
 
 func TestBuiltinGraphKnowledge_AddGraphNodesLowConcurrencyProgress(t *testing.T) {
@@ -1760,10 +1585,10 @@ func TestBuiltinGraphKnowledge_AddGraphNodesLowConcurrencyProgress(t *testing.T)
 	for i := range nodes {
 		nodes[i] = &graph.Node{ID: fmt.Sprintf("lc-%d", i), Name: fmt.Sprintf("LC%d", i), Content: "c"}
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(2),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddNodeRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(2),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddNodeRoutines: 1}),
 	)
 	err := gk.addGraphNodes(context.Background(), nodes, config)
 	if err != nil {
@@ -1785,10 +1610,10 @@ func TestBuiltinGraphKnowledge_AddGraphEdgesLowConcurrencyProgress(t *testing.T)
 	for i := range edges {
 		edges[i] = &graph.Edge{FromID: fmt.Sprintf("le-%d", i), ToID: fmt.Sprintf("le-%d", i+1), Type: "X"}
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(2),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddEdgeRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(2),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddEdgeRoutines: 1}),
 	)
 	err := gk.addGraphEdges(context.Background(), edges, config)
 	if err != nil {
@@ -1846,7 +1671,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsContextCancel(t *testing.T) {
 	)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	config := newGraphLoadConfig(WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 4}))
+	config := newGraphIndexConfig(WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 4}))
 	err := gk.addGraphDocuments(ctx, docs, config)
 	if err == nil {
 		t.Fatal("expected error from context cancellation")
@@ -1859,7 +1684,7 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsContextCancel(t *testing.T) {
 func TestBuiltinGraphKnowledge_StoreGraphDataNodesOnly(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(WithGraphStore(store))
-	config := newGraphLoadConfig()
+	config := newGraphIndexConfig()
 	err := gk.storeGraphData(context.Background(), &graph.Data{
 		Nodes: []*graph.Node{{ID: "s1", Name: "S1", Content: "c"}},
 	}, config)
@@ -1874,7 +1699,7 @@ func TestBuiltinGraphKnowledge_StoreGraphDataNodesOnly(t *testing.T) {
 func TestBuiltinGraphKnowledge_StoreGraphDataEdgesOnly(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(WithGraphStore(store))
-	config := newGraphLoadConfig()
+	config := newGraphIndexConfig()
 	err := gk.storeGraphData(context.Background(), &graph.Data{
 		Edges: []*graph.Edge{{FromID: "a", ToID: "b", Type: "CALLS"}},
 	}, config)
@@ -1889,7 +1714,7 @@ func TestBuiltinGraphKnowledge_StoreGraphDataEdgesOnly(t *testing.T) {
 func TestBuiltinGraphKnowledge_StoreGraphDataEmpty(t *testing.T) {
 	store := &stubGraphStore{}
 	gk := NewGraphKnowledge(WithGraphStore(store))
-	config := newGraphLoadConfig()
+	config := newGraphIndexConfig()
 	err := gk.storeGraphData(context.Background(), &graph.Data{}, config)
 	if err != nil {
 		t.Fatalf("storeGraphData() error = %v", err)
@@ -1905,7 +1730,7 @@ func TestBuiltinGraphKnowledge_IndexGraphDataDocumentsEmpty(t *testing.T) {
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	config := newGraphLoadConfig(WithGraphLoadProgress(true))
+	config := newGraphIndexConfig(WithGraphIndexProgress(true))
 	n, err := gk.indexGraphDataDocuments(context.Background(), &graph.Data{}, config)
 	if err != nil {
 		t.Fatalf("indexGraphDataDocuments() error = %v", err)
@@ -1921,10 +1746,10 @@ func TestBuiltinGraphKnowledge_IndexGraphDataDocumentsWithProgress(t *testing.T)
 		WithGraphVectorStore(inmemory.New()),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(1),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(1),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 1}),
 	)
 	data := &graph.Data{
 		Nodes: []*graph.Node{
@@ -1952,8 +1777,8 @@ func TestBuiltinGraphKnowledge_AddGraphNodesDirectPath(t *testing.T) {
 		{ID: "dp-1", Name: "DP1", Content: "c1"},
 		{ID: "dp-2", Name: "DP2", Content: "c2"},
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddNodeRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddNodeRoutines: 1}),
 	)
 	if err := gk.addGraphNodes(context.Background(), nodes, config); err != nil {
 		t.Fatalf("addGraphNodes() error = %v", err)
@@ -1970,8 +1795,8 @@ func TestBuiltinGraphKnowledge_AddGraphEdgesDirectPath(t *testing.T) {
 		{FromID: "dp-1", ToID: "dp-2", Type: "CALLS"},
 		{FromID: "dp-2", ToID: "dp-3", Type: "CALLS"},
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddEdgeRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddEdgeRoutines: 1}),
 	)
 	if err := gk.addGraphEdges(context.Background(), edges, config); err != nil {
 		t.Fatalf("addGraphEdges() error = %v", err)
@@ -1988,9 +1813,9 @@ func TestBuiltinGraphKnowledge_AddGraphNodesConcurrentNoProgress(t *testing.T) {
 	for i := range nodes {
 		nodes[i] = &graph.Node{ID: fmt.Sprintf("cnp-%d", i), Name: fmt.Sprintf("CNP%d", i), Content: "c"}
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddNodeRoutines: 3}),
-		WithGraphLoadProgressStepSize(2),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddNodeRoutines: 3}),
+		WithGraphIndexProgressStepSize(2),
 	)
 	if err := gk.addGraphNodes(context.Background(), nodes, config); err != nil {
 		t.Fatalf("addGraphNodes() error = %v", err)
@@ -2007,9 +1832,9 @@ func TestBuiltinGraphKnowledge_AddGraphEdgesConcurrentNoProgress(t *testing.T) {
 	for i := range edges {
 		edges[i] = &graph.Edge{FromID: fmt.Sprintf("enp-%d", i), ToID: fmt.Sprintf("enp-%d", i+1), Type: "CALLS"}
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddEdgeRoutines: 3}),
-		WithGraphLoadProgressStepSize(2),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddEdgeRoutines: 3}),
+		WithGraphIndexProgressStepSize(2),
 	)
 	if err := gk.addGraphEdges(context.Background(), edges, config); err != nil {
 		t.Fatalf("addGraphEdges() error = %v", err)
@@ -2072,8 +1897,8 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrencyCapToDocs(t *testing.
 		{ID: "cap-1", Name: "Cap1", Content: "c1"},
 		{ID: "cap-2", Name: "Cap2", Content: "c2"},
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 100}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 100}),
 	)
 	if err := gk.addGraphDocuments(context.Background(), docs, config); err != nil {
 		t.Fatalf("addGraphDocuments() error = %v", err)
@@ -2157,45 +1982,11 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialSkipsNil(t *testing.T)
 		nil,
 		{ID: "seq-1", Name: "Seq1", Content: "c1"},
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 1}),
 	)
 	if err := gk.addGraphDocuments(context.Background(), docs, config); err != nil {
 		t.Fatalf("addGraphDocuments() error = %v", err)
-	}
-}
-
-// --- LoadGraphSource with readGraphOpts passed through ---
-// 加载时透传图读取选项。
-
-type recordingGraphSource struct {
-	data *graph.Data              `desc:"输入数据"`
-	opts []source.ReadGraphOption `desc:"配置选项"`
-}
-
-func (s *recordingGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
-	s.opts = opts
-	return s.data, nil
-}
-
-func TestBuiltinGraphKnowledge_LoadGraphSourcePassesReadGraphOpts(t *testing.T) {
-	store := &stubGraphStore{}
-	src := &recordingGraphSource{data: &graph.Data{
-		Nodes: []*graph.Node{{ID: "rgo-1", Name: "RGO1", Content: "c"}},
-	}}
-	gk := NewGraphKnowledge(
-		WithGraphStore(store),
-		WithGraphVectorStore(inmemory.New()),
-		WithGraphEmbedder(stubGraphEmbedder{}),
-	)
-	err := gk.LoadGraphSource(context.Background(), src,
-		WithGraphLoadReadGraphOpts(source.WithReadGraphParseConcurrency(16)),
-	)
-	if err != nil {
-		t.Fatalf("LoadGraphSource() error = %v", err)
-	}
-	if len(src.opts) != 1 {
-		t.Fatalf("ReadGraph opts = %d, want 1", len(src.opts))
 	}
 }
 
@@ -2206,10 +1997,10 @@ func TestBuiltinGraphKnowledge_StoreGraphDataAddNodesErrorWithProgress(t *testin
 	gk := NewGraphKnowledge(
 		WithGraphStore(&failingGraphStore{addNodesErr: errors.New("node fail")}),
 	)
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddNodeRoutines: 2}),
-		WithGraphLoadProgressStepSize(2),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddNodeRoutines: 2}),
+		WithGraphIndexProgressStepSize(2),
 	)
 	err := gk.storeGraphData(context.Background(), &graph.Data{
 		Nodes: []*graph.Node{{ID: "sfp-1", Name: "SFP1", Content: "c"}},
@@ -2223,10 +2014,10 @@ func TestBuiltinGraphKnowledge_StoreGraphDataAddEdgesErrorWithProgress(t *testin
 	gk := NewGraphKnowledge(
 		WithGraphStore(&failingGraphStore{addEdgesErr: errors.New("edge fail")}),
 	)
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{AddEdgeRoutines: 2}),
-		WithGraphLoadProgressStepSize(2),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{AddEdgeRoutines: 2}),
+		WithGraphIndexProgressStepSize(2),
 	)
 	err := gk.storeGraphData(context.Background(), &graph.Data{
 		Edges: []*graph.Edge{{FromID: "a", ToID: "b", Type: "CALLS"}},
@@ -2273,10 +2064,10 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentWithProgress(t *testin
 			Content: "c",
 		}
 	}
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(2),
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 3}),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(2),
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 3}),
 	)
 	if err := gk.addGraphDocuments(context.Background(), docs, config); err != nil {
 		t.Fatalf("addGraphDocuments() error = %v", err)
@@ -2288,9 +2079,9 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentWithProgress(t *testin
 
 func TestBuiltinGraphKnowledge_ReportGraphDocumentProgressSteps(t *testing.T) {
 	gk := &BuiltinGraphKnowledge{}
-	config := newGraphLoadConfig(
-		WithGraphLoadProgress(true),
-		WithGraphLoadProgressStepSize(3),
+	config := newGraphIndexConfig(
+		WithGraphIndexProgress(true),
+		WithGraphIndexProgressStepSize(3),
 	)
 	gk.reportGraphDocumentProgress(context.Background(), config, 1, 10)
 	gk.reportGraphDocumentProgress(context.Background(), config, 3, 10)
@@ -2299,7 +2090,7 @@ func TestBuiltinGraphKnowledge_ReportGraphDocumentProgressSteps(t *testing.T) {
 
 func TestBuiltinGraphKnowledge_ReportGraphDocumentProgressNoProgress(t *testing.T) {
 	gk := &BuiltinGraphKnowledge{}
-	config := newGraphLoadConfig()
+	config := newGraphIndexConfig()
 	gk.reportGraphDocumentProgress(context.Background(), config, 1, 10)
 }
 
@@ -2364,8 +2155,8 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsConcurrentLateError(t *testing.T
 		WithGraphVectorStore(&failingVectorStore{addErr: errors.New("late add error")}),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 2}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 2}),
 	)
 	err := gk.addGraphDocuments(context.Background(), docs, config)
 	if err == nil {
@@ -2386,8 +2177,8 @@ func TestBuiltinGraphKnowledge_AddGraphDocumentsSequentialError(t *testing.T) {
 		WithGraphVectorStore(&failingVectorStore{addErr: errors.New("seq add error")}),
 		WithGraphEmbedder(stubGraphEmbedder{}),
 	)
-	config := newGraphLoadConfig(
-		WithGraphLoadConcurrency(GraphLoadConcurrency{EmbeddingRoutines: 1}),
+	config := newGraphIndexConfig(
+		WithGraphIndexConcurrency(GraphIndexConcurrency{EmbeddingRoutines: 1}),
 	)
 	err := gk.addGraphDocuments(context.Background(), docs, config)
 	if err == nil {
@@ -2414,50 +2205,7 @@ func TestGraphSeedEmbeddingText_ContentWithCodePrefix(t *testing.T) {
 	}
 }
 
-// --- validateGraphSource ---
-// 校验图数据源。
-
-func TestBuiltinGraphKnowledge_ValidateGraphSource(t *testing.T) {
-	tests := []struct {
-		name    string                 `desc:"测试用例名称"`
-		gk      *BuiltinGraphKnowledge `desc:"图知识库"`
-		src     source.GraphSource     `desc:"输入源"`
-		wantErr string                 `desc:"是否预期出错"`
-	}{
-		{
-			name:    "nil source",
-			gk:      NewGraphKnowledge(WithGraphStore(&stubGraphStore{}), WithGraphVectorStore(inmemory.New()), WithGraphEmbedder(stubGraphEmbedder{})),
-			src:     nil,
-			wantErr: "graph source cannot be nil",
-		},
-		{
-			name:    "nil store",
-			gk:      NewGraphKnowledge(WithGraphVectorStore(inmemory.New()), WithGraphEmbedder(stubGraphEmbedder{})),
-			src:     &stubGraphSource{data: &graph.Data{}},
-			wantErr: "graph store is not configured",
-		},
-		{
-			name:    "nil vector store",
-			gk:      NewGraphKnowledge(WithGraphStore(&stubGraphStore{}), WithGraphEmbedder(stubGraphEmbedder{})),
-			src:     &stubGraphSource{data: &graph.Data{}},
-			wantErr: "graph vector store is not configured",
-		},
-		{
-			name:    "nil embedder",
-			gk:      NewGraphKnowledge(WithGraphStore(&stubGraphStore{}), WithGraphVectorStore(inmemory.New())),
-			src:     &stubGraphSource{data: &graph.Data{}},
-			wantErr: "graph embedder is not configured",
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := tt.gk.validateGraphSource(tt.src)
-			if err == nil {
-				t.Fatalf("expected error %q", tt.wantErr)
-			}
-			if !strings.Contains(err.Error(), tt.wantErr) {
-				t.Fatalf("error = %v, want %q", err, tt.wantErr)
-			}
-		})
-	}
+func indexForTest(g *BuiltinGraphKnowledge, ctx context.Context, data *graph.Data, opts ...GraphIndexOption) error {
+	k := New(WithGraphIndex(g, opts...))
+	return k.indexGraph(ctx, data)
 }

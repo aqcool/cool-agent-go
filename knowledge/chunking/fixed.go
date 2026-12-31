@@ -70,9 +70,9 @@ func NewFixedSizeChunking(opts ...Option) *FixedSizeChunking {
 	return fsc
 }
 
-// Chunk splits the document into fixed-size chunks with optional overlap.
+// Split splits the document into fixed-size chunks with optional overlap.
 // 按固定大小切分文档，可保留相邻块的重叠内容。
-func (f *FixedSizeChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (f *FixedSizeChunking) Split(doc *document.Document) ([]*document.Document, error) {
 	if err := validateChunkConfig(f.chunkSize, f.overlap); err != nil {
 		return nil, err
 	}

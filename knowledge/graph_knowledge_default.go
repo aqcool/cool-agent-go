@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -14,9 +15,10 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/internal/evidence"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/aqcool/cool-agent-go/log"
+	"github.com/aqcool/cool-agent-go/model"
 )
 
 const (
@@ -30,14 +32,12 @@ const (
 // GraphKnowledgeOption 用于配置 BuiltinGraphKnowledge。
 type GraphKnowledgeOption func(*BuiltinGraphKnowledge)
 
-// GraphLoadOption configures graph source loading behavior.
-// GraphLoadOption 用于配置图数据源的导入行为。
-type GraphLoadOption func(*graphLoadConfig)
+// GraphIndexOption configures graph indexing behavior.
+type GraphIndexOption func(*graphIndexConfig)
 
-// GraphLoadConcurrency configures concurrency for graph knowledge ingestion stages.
-// Source-specific parsing concurrency is configured on the source itself.
-// GraphLoadConcurrency 配置图知识库各导入阶段的并发数。数据源特有的解析并发数由数据源自行配置。
-type GraphLoadConcurrency struct {
+// GraphIndexConcurrency configures concurrency for graph knowledge ingestion stages.
+// Configure parsing concurrency on the registered parser.
+type GraphIndexConcurrency struct {
 	// AddNodeRoutines controls graph node insertion routines.
 	// AddNodeRoutines 控制并发写入图节点的 goroutine 数量。
 	AddNodeRoutines int `desc:"并发写入图节点的 goroutine 数量"`
@@ -49,11 +49,11 @@ type GraphLoadConcurrency struct {
 	EmbeddingRoutines int `desc:"生成种子文档嵌入并写入向量存储的 goroutine 数量"`
 }
 
-type graphLoadConfig struct {
-	showProgress     bool                     `desc:"是否记录导入进度"`
-	progressStepSize int                      `desc:"导入进度的报告间隔"`
-	concurrency      GraphLoadConcurrency     `desc:"图导入各阶段的并发配置"`
-	readGraphOpts    []source.ReadGraphOption `desc:"传给图数据源读取方法的选项"`
+type graphIndexConfig struct {
+	extraction       model.Model
+	showProgress     bool                  `desc:"是否记录导入进度"`
+	progressStepSize int                   `desc:"导入进度的报告间隔"`
+	concurrency      GraphIndexConcurrency `desc:"图导入各阶段的并发配置"`
 }
 
 // BuiltinGraphKnowledge is the default graph-plus-vector implementation of
@@ -99,37 +99,28 @@ func WithGraphEmbedder(e embedder.Embedder) GraphKnowledgeOption {
 	}
 }
 
-// WithGraphLoadProgress enables or disables progress logging during graph source load.
-// WithGraphLoadProgress 控制图数据源导入时是否记录进度日志。
-func WithGraphLoadProgress(show bool) GraphLoadOption {
-	return func(config *graphLoadConfig) {
+// WithGraphIndexProgress enables or disables progress logging during graph indexing.
+func WithGraphIndexProgress(show bool) GraphIndexOption {
+	return func(config *graphIndexConfig) {
 		config.showProgress = show
 	}
 }
 
-// WithGraphLoadProgressStepSize sets the graph source load progress update granularity.
-// WithGraphLoadProgressStepSize 设置图源导入进度的报告间隔。
-func WithGraphLoadProgressStepSize(stepSize int) GraphLoadOption {
-	return func(config *graphLoadConfig) {
+// WithGraphIndexProgressStepSize sets the graph indexing progress interval.
+func WithGraphIndexProgressStepSize(stepSize int) GraphIndexOption {
+	return func(config *graphIndexConfig) {
 		config.progressStepSize = stepSize
 	}
 }
 
-// WithGraphLoadConcurrency configures concurrency for graph source loading stages.
-// WithGraphLoadConcurrency 设置图数据源各导入阶段的并发数。
-func WithGraphLoadConcurrency(concurrency GraphLoadConcurrency) GraphLoadOption {
-	return func(config *graphLoadConfig) {
+// WithGraphIndexConcurrency configures graph indexing concurrency. Zero values use the defaults.
+func WithGraphIndexConcurrency(concurrency GraphIndexConcurrency) GraphIndexOption {
+	return func(config *graphIndexConfig) {
 		config.concurrency = concurrency
 	}
 }
 
-// WithGraphLoadReadGraphOpts passes options to the GraphSource.ReadGraph call.
-// WithGraphLoadReadGraphOpts 将选项传给 GraphSource.ReadGraph。
-func WithGraphLoadReadGraphOpts(opts ...source.ReadGraphOption) GraphLoadOption {
-	return func(config *graphLoadConfig) {
-		config.readGraphOpts = append(config.readGraphOpts, opts...)
-	}
-}
+var errNoGraphSeeds = errors.New("no relevant information found")
 
 // Search implements Knowledge by using graph-native retrieval.
 // Search 通过图检索实现 Knowledge 的查询接口。
@@ -137,6 +128,19 @@ func (gk *BuiltinGraphKnowledge) Search(
 	ctx context.Context,
 	req *SearchRequest,
 ) (*SearchResult, error) {
+	return gk.search(ctx, req, false)
+}
+
+// Only the built-in implementation can reuse the embedding across both seed
+// lookups. Wrappers may override Search and must keep their own search behavior.
+func searchGraphSeeds(ctx context.Context, g GraphKnowledge, req *SearchRequest) (*SearchResult, error) {
+	if builtin, ok := g.(*BuiltinGraphKnowledge); ok {
+		return builtin.search(ctx, req, true)
+	}
+	return g.Search(ctx, req)
+}
+
+func (gk *BuiltinGraphKnowledge) search(ctx context.Context, req *SearchRequest, split bool) (*SearchResult, error) {
 	if req == nil {
 		return nil, errors.New("search request cannot be nil")
 	}
@@ -144,12 +148,12 @@ func (gk *BuiltinGraphKnowledge) Search(
 		return nil, errors.New("search query cannot be empty")
 	}
 
-	seeds, err := gk.retrieveSeedNodes(ctx, req)
+	seeds, err := gk.retrieveSeedNodes(ctx, req, split)
 	if err != nil {
 		return nil, err
 	}
 	if len(seeds) == 0 {
-		return nil, errors.New("no relevant information found")
+		return nil, errNoGraphSeeds
 	}
 
 	docResults := make([]*Result, 0, len(seeds))
@@ -174,23 +178,32 @@ func (gk *BuiltinGraphKnowledge) Search(
 	}, nil
 }
 
-// LoadGraphSource reads graph data from a graph-native source.
-// LoadGraphSource 从图数据源读取并导入图数据。
-func (gk *BuiltinGraphKnowledge) LoadGraphSource(
-	ctx context.Context,
-	src source.GraphSource,
-	opts ...GraphLoadOption,
-) error {
-	if err := gk.validateGraphSource(src); err != nil {
+// WithGraphIndex sends graphs produced by registered parsers to a borrowed
+// graph knowledge base during ingestion. Nil disables graph indexing.
+// The caller must isolate the graph and seed stores by authorized scope.
+// Parser graphs are committed with the chunks before indexing. A block whose
+// ID matches a node supplies evidence when the chunker preserves its metadata.
+// Retrying a ready item replays its stored graph without reopening the original.
+func WithGraphIndex(g *BuiltinGraphKnowledge, opts ...GraphIndexOption) Option {
+	config := newGraphIndexConfig(opts...)
+	return func(k *BuiltinKnowledge) {
+		k.graphIndex = g
+		k.graphConfig = config
+	}
+}
+
+func (k *BuiltinKnowledge) indexGraph(ctx context.Context, data *graph.Data) error {
+	return k.graphIndex.index(ctx, data, k.graphConfig)
+}
+
+func (gk *BuiltinGraphKnowledge) index(ctx context.Context, data *graph.Data, config *graphIndexConfig) error {
+	if data == nil {
+		return errors.New("graph data cannot be nil")
+	}
+	if err := gk.validateIndex(); err != nil {
 		return err
 	}
-	config := newGraphLoadConfig(opts...)
 	start := time.Now()
-	sourceName := graphSourceName(src)
-	data, err := readGraphSourceData(ctx, src, sourceName, config, start)
-	if err != nil {
-		return err
-	}
 	truncateGraphDataContent(data)
 	if err := gk.storeGraphData(ctx, data, config); err != nil {
 		return err
@@ -200,16 +213,13 @@ func (gk *BuiltinGraphKnowledge) LoadGraphSource(
 		return err
 	}
 	if config.showProgress {
-		log.InfofContext(ctx, "Loaded graph source %s | nodes %d | edges %d | seeds %d | elapsed %s",
-			sourceName, len(data.Nodes), len(data.Edges), indexedSeeds, time.Since(start).Truncate(time.Second))
+		log.InfofContext(ctx, "Indexed graph | nodes %d | edges %d | seeds %d | elapsed %s",
+			len(data.Nodes), len(data.Edges), indexedSeeds, time.Since(start).Truncate(time.Second))
 	}
 	return nil
 }
 
-func (gk *BuiltinGraphKnowledge) validateGraphSource(src source.GraphSource) error {
-	if src == nil {
-		return errors.New("graph source cannot be nil")
-	}
+func (gk *BuiltinGraphKnowledge) validateIndex() error {
 	if gk.store == nil {
 		return errors.New("graph store is not configured")
 	}
@@ -222,8 +232,8 @@ func (gk *BuiltinGraphKnowledge) validateGraphSource(src source.GraphSource) err
 	return nil
 }
 
-func newGraphLoadConfig(opts ...GraphLoadOption) *graphLoadConfig {
-	config := &graphLoadConfig{}
+func newGraphIndexConfig(opts ...GraphIndexOption) *graphIndexConfig {
+	config := &graphIndexConfig{}
 	for _, opt := range opts {
 		opt(config)
 	}
@@ -242,31 +252,7 @@ func newGraphLoadConfig(opts ...GraphLoadOption) *graphLoadConfig {
 	return config
 }
 
-func readGraphSourceData(
-	ctx context.Context,
-	src source.GraphSource,
-	sourceName string,
-	config *graphLoadConfig,
-	start time.Time,
-) (*graph.Data, error) {
-	if config.showProgress {
-		log.InfofContext(ctx, "Reading graph source %s", sourceName)
-	}
-	data, err := src.ReadGraph(ctx, config.readGraphOpts...)
-	if err != nil {
-		return nil, fmt.Errorf("read graph source: %w", err)
-	}
-	if data == nil {
-		return nil, errors.New("graph data cannot be nil")
-	}
-	if config.showProgress {
-		log.InfofContext(ctx, "Read graph source %s: %d node(s), %d edge(s) | elapsed %s",
-			sourceName, len(data.Nodes), len(data.Edges), time.Since(start).Truncate(time.Second))
-	}
-	return data, nil
-}
-
-func (gk *BuiltinGraphKnowledge) storeGraphData(ctx context.Context, data *graph.Data, config *graphLoadConfig) error {
+func (gk *BuiltinGraphKnowledge) storeGraphData(ctx context.Context, data *graph.Data, config *graphIndexConfig) error {
 	if len(data.Nodes) > 0 {
 		if config.showProgress {
 			log.InfofContext(ctx, "Adding %d graph node(s)", len(data.Nodes))
@@ -289,7 +275,7 @@ func (gk *BuiltinGraphKnowledge) storeGraphData(ctx context.Context, data *graph
 func (gk *BuiltinGraphKnowledge) indexGraphDataDocuments(
 	ctx context.Context,
 	data *graph.Data,
-	config *graphLoadConfig,
+	config *graphIndexConfig,
 ) (int, error) {
 	docs := graphDataDocuments(data)
 	if config.showProgress {
@@ -301,19 +287,7 @@ func (gk *BuiltinGraphKnowledge) indexGraphDataDocuments(
 	return len(docs), nil
 }
 
-func graphSourceName(src source.GraphSource) string {
-	type namedSource interface {
-		Name() string
-	}
-	if named, ok := src.(namedSource); ok {
-		if name := strings.TrimSpace(named.Name()); name != "" {
-			return name
-		}
-	}
-	return "graph source"
-}
-
-func (gk *BuiltinGraphKnowledge) addGraphNodes(ctx context.Context, nodes []*graph.Node, config *graphLoadConfig) error {
+func (gk *BuiltinGraphKnowledge) addGraphNodes(ctx context.Context, nodes []*graph.Node, config *graphIndexConfig) error {
 	concurrency := config.concurrency.AddNodeRoutines
 	if concurrency <= 1 && !config.showProgress {
 		return gk.store.AddNodes(ctx, nodes)
@@ -327,7 +301,7 @@ func (gk *BuiltinGraphKnowledge) addGraphNodes(ctx context.Context, nodes []*gra
 	})
 }
 
-func (gk *BuiltinGraphKnowledge) addGraphEdges(ctx context.Context, edges []*graph.Edge, config *graphLoadConfig) error {
+func (gk *BuiltinGraphKnowledge) addGraphEdges(ctx context.Context, edges []*graph.Edge, config *graphIndexConfig) error {
 	concurrency := config.concurrency.AddEdgeRoutines
 	if concurrency <= 1 && !config.showProgress {
 		return gk.store.AddEdges(ctx, edges)
@@ -451,6 +425,7 @@ func (gk *BuiltinGraphKnowledge) FindPaths(
 func (gk *BuiltinGraphKnowledge) retrieveSeedNodes(
 	ctx context.Context,
 	req *SearchRequest,
+	split bool,
 ) ([]*graphSeed, error) {
 	if gk.vectorStore == nil {
 		return nil, errors.New("graph vector store is not configured")
@@ -474,14 +449,40 @@ func (gk *BuiltinGraphKnowledge) retrieveSeedNodes(
 		searchMode = vectorstore.SearchModeFilter
 	}
 
-	result, err := gk.vectorStore.Search(ctx, &vectorstore.SearchQuery{
+	q := vectorstore.SearchQuery{
 		Query:      query,
 		Vector:     embedding,
 		Limit:      maxSeeds,
 		MinScore:   req.MinScore,
 		Filter:     convertSearchFilter(req.SearchFilter),
 		SearchMode: searchMode,
-	})
+	}
+	if split {
+		lookup := func(kind string) ([]*graphSeed, error) {
+			request := q
+			meta := maps.Clone(q.Filter.Metadata)
+			meta[evidence.Kind] = kind
+			request.Filter = &vectorstore.SearchFilter{Metadata: meta}
+			return gk.searchSeeds(ctx, &request)
+		}
+		entities, err := lookup(evidence.Entity)
+		if err != nil {
+			return nil, err
+		}
+		relations, err := lookup(evidence.Relation)
+		if err != nil {
+			return nil, err
+		}
+		if len(entities)+len(relations) > 0 {
+			return append(entities, relations...), nil
+		}
+		// Existing indexes may only contain untyped per-chunk facts.
+	}
+	return gk.searchSeeds(ctx, &q)
+}
+
+func (gk *BuiltinGraphKnowledge) searchSeeds(ctx context.Context, q *vectorstore.SearchQuery) ([]*graphSeed, error) {
+	result, err := gk.vectorStore.Search(ctx, q)
 	if err != nil {
 		return nil, fmt.Errorf("search graph seeds: %w", err)
 	}
@@ -546,7 +547,7 @@ func graphNodeFromDocument(doc *document.Document) *graph.Node {
 func (gk *BuiltinGraphKnowledge) addGraphDocuments(
 	ctx context.Context,
 	docs []*document.Document,
-	config *graphLoadConfig,
+	config *graphIndexConfig,
 ) error {
 	concurrency := config.concurrency.EmbeddingRoutines
 	if concurrency <= 1 || len(docs) <= 1 {
@@ -606,7 +607,7 @@ func (gk *BuiltinGraphKnowledge) addGraphDocuments(
 	}
 }
 
-func (gk *BuiltinGraphKnowledge) reportGraphDocumentProgress(ctx context.Context, config *graphLoadConfig, processed, total int) {
+func (gk *BuiltinGraphKnowledge) reportGraphDocumentProgress(ctx context.Context, config *graphIndexConfig, processed, total int) {
 	if !config.showProgress {
 		return
 	}
@@ -736,7 +737,7 @@ func graphDataDocuments(data *graph.Data) []*document.Document {
 	}
 	docs := make([]*document.Document, 0, len(data.Nodes))
 	for _, node := range data.Nodes {
-		if node == nil || node.ID == "" {
+		if node == nil || node.ID == "" || node.Metadata[evidence.Kind] == evidence.Source {
 			continue
 		}
 		metadata := cloneMetadata(node.Metadata)

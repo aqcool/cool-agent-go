@@ -27,122 +27,27 @@ cool-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代
 
 ## 仓库源 (Repo Source)
 
-仓库源是代码知识库的数据入口，负责整条链路最前面的「摄取 + 解析」：直接加载远程 **Git URL** 或本地 checkout 的**仓库目录**，遍历文件并按类型分发到对应 reader，对单个仓库统一处理 Go / Python / Proto / Markdown 等内容。本节关注怎么配置仓库、控制扫描范围、产出哪些 metadata。
-
-> **当前开源状态说明**：目前 AST-aware 代码解析能力已开源支持 **Go**、**Python** 和 **Proto / PB**。`C++`、`JavaScript` 等语言能力正在逐步开源中。对于这些尚未开源的语言，仓库源仍可通过普通文档 reader 处理对应文本类文件，但不会产出同等级别的 AST 语义实体。
-
-### 基本用法
+跨文件分析需要 `Snapshot: true`。宿主授权每次检出，设置稳定且唯一的 `RepoName`，只允许可信仓库。处理器将选定文件保存为一份 tar 原件。消费端导入 Go 或 Python Reader，注册 `knowledge/extractor/code` 的 `code.Parser`，并运行 [HandleTask](index.md)。
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
-    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-)
-
-repoSrc := reposource.New(
-    reposource.WithRepository(
-        reposource.Repository{
-            URL:    "https://github.com/trpc-group/trpc-go",
-            Branch: "main",
+sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+    knowledge.BindSource("repo", repo.Handler{
+        Snapshot: true, Authorize: authorizeRepo, Save: originals.Save,
+        Select: func(context.Context, store.Scope, source.FileInfo) (string, error) {
+            return "code", nil
         },
-    ),
-    reposource.WithName("Code Repository"),
-    reposource.WithFileExtensions([]string{".go", ".py", ".md"}),
-)
+    }),
+})
+parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{}}})
+kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
+id, err := kb.Add(ctx, scope, "repo", repo.Input{
+    Repository: repo.Repository{Dir: checkoutDir, RepoName: "demo"},
+    FileExtensions: []string{".go", ".mod", ".md"},
+    SkipDirs: []string{"vendor"}, SkipSuffixes: []string{"_test.go"},
+})
 ```
 
-Go AST reader 和 Python AST reader 是可选模块，需要手动 blank import 完成注册：
-
-- 扫描 `.go` 文件 → `knowledge/document/reader/golang`
-- 扫描 `.py` 文件 → `knowledge/document/reader/python`
-
-Proto reader 默认注册，无需额外导入。
-
-> **注意**：Python reader 通过内嵌的 Python 脚本进行 AST 解析，运行时需要系统安装 Python 3.9+（仅使用标准库 `ast` 模块，无第三方依赖）。
-
-### Repository 结构说明
-
-`Repository` 用于描述单个仓库输入，可分别配置版本与范围：
-
-| 字段 | 说明 |
-|------|------|
-| `URL` | 远程 Git 仓库地址 |
-| `Dir` | 本地仓库目录 |
-| `Branch` | 指定分支 |
-| `Tag` | 指定 tag |
-| `Commit` | 指定 commit |
-| `Subdir` | 仅扫描仓库中的某个子目录 |
-| `RepoName` | 自定义仓库名称 |
-| `Description` | 仓库描述；`code_search` 工具会读取它并写入工具说明，帮助 LLM 知道该仓库是做什么的 |
-| `RepoURL` | 自定义仓库 URL（覆盖默认推导） |
-
-> `URL` 与 `Dir` 通常二选一。当前一个 `repo.Source` 仅处理一个仓库输入。
-
-### 版本选择优先级
-
-当同时配置多个版本字段时，优先级为：
-
-1. `Commit`
-2. `Tag`
-3. `Branch`
-
-也就是说，如果同时给出 `Commit` 和 `Branch`，最终会 checkout `Commit`。
-
-### 扫描范围控制
-
-仓库源当前推荐暴露的是“仓库语义”相关配置：
-
-- [`WithFileExtensions`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制扫描哪些文件后缀
-- [`WithSkipDirs`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些目录名
-- [`WithSkipSuffixes`](https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go) 控制跳过哪些文件后缀
-- `Repository.Subdir` 控制某个仓库只扫描部分目录
-
-例如只扫描仓库内 `server/` 目录下的 Go 与 Markdown：
-
-```go
-repoSrc := reposource.New(
-    reposource.WithRepository(
-        reposource.Repository{
-            URL:    "https://github.com/trpc-group/trpc-go",
-            Branch: "main",
-            Subdir: "server",
-        },
-    ),
-    reposource.WithFileExtensions([]string{".go", ".md"}),
-    reposource.WithSkipSuffixes([]string{".pb.go", ".trpc.go", "_mock.go"}),
-)
-```
-
-### Metadata 行为
-
-仓库源会在 reader 产出的文档基础上补充仓库级 metadata，例如：
-
-| Metadata | 说明 |
-|----------|------|
-| `cool_agent_go_source=repo` | 文档来自仓库源 |
-| `cool_agent_go_repo_path` | 本地克隆后的仓库根目录 |
-| `trpc_ast_repo_name` | 仓库名称 |
-| `trpc_ast_repo_url` | 仓库 URL |
-| `trpc_ast_branch` | 当前解析的版本标识（branch/tag/commit） |
-| `trpc_ast_file_path` | 仓库内相对路径 |
-
-注意：
-
-- `trpc_ast_file_path` 语义上表示 **仓库内逻辑路径**，不是远程 Git URL
-- 如果输入来自 Git URL，仓库源会先 clone 到临时目录，再以相对路径形式写入 `trpc_ast_file_path`
-
-### 与 AST Reader 的关系
-
-仓库源不会自己解析代码，而是根据文件类型分发到底层 reader：
-
-- `.go` → Go AST reader
-- `.py` → Python AST reader
-- `.proto` → Proto AST reader
-- `.md` → Markdown reader
-- 其他已注册扩展 → 对应 reader
-
-因此，仓库源非常适合演示和构建“**同一个仓库内多语言 / 多类型内容统一 ingest**”的知识库。
+`Dir` 和 `URL` 二选一。远端检出优先级为 `Commit`、`Tag`、`Branch`。关闭 `Snapshot` 时按文件逐份交付。
 
 ### 解析效果示例
 
@@ -207,41 +112,14 @@ trpc_ast_language: go
 #### 基本用法
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-    "github.com/aqcool/cool-agent-go/tool"
+processor := knowledge.New(knowledge.WithKnowStore(db), sources, parsers,
+    knowledge.WithOriginalOpener(openOriginal),
+    knowledge.WithVectorStore(vectorStore), knowledge.WithEmbedder(embedder),
 )
-
-// 1. 仓库源（写上 Description，code_search 会把它放进工具说明）
-repoSrc := repo.New(
-    repo.WithRepository(repo.Repository{
-        URL:         "https://github.com/aqcool/cool-agent-go",
-        Branch:      "main",
-        RepoName:    "cool-agent-go",
-        Description: "tRPC agent framework for Go.",
+searchTool := knowledgetool.NewCodeSearchTool(processor,
+    knowledgetool.WithCodeSearchRepoInfos([]knowledgetool.CodeRepoInfo{
+        {Name: "demo", Description: "Go example"},
     }),
-    repo.WithFileExtensions([]string{".go", ".md"}),
-    repo.WithSkipSuffixes([]string{".pb.go", ".trpc.go", "_mock.go", "_test.go"}),
-)
-
-// 2. 普通 Knowledge（向量库 + embedder）即可，无需图数据库
-kb := knowledge.New(
-    knowledge.WithVectorStore(vectorStore),
-    knowledge.WithEmbedder(embedder),
-    knowledge.WithSources([]source.Source{repoSrc}),
-)
-if err := kb.Load(ctx); err != nil {
-    return err
-}
-
-// 3. 创建 code_search 工具并注入 Agent
-searchTool := knowledgetool.NewCodeSearchTool(
-    kb,
     knowledgetool.WithCodeSearchMaxResults(5),
 )
 ag := llmagent.New(
@@ -260,10 +138,9 @@ ag := llmagent.New(
 | `WithCodeSearchMaxResults(n)` | 单次返回结果数上限（默认 `10`） |
 | `WithCodeSearchMinScore(score)` | 相似度下限（默认 `0.1`） |
 | `WithCodeSearchFilter(map)` / `WithCodeSearchConditionedFilter(cond)` | 始终叠加的静态过滤（如锁定某个 repo） |
-| `WithCodeSearchRepoInfos([]CodeRepoInfo)` | 手动声明仓库名 / 描述，覆盖从源自动推导的结果 |
+| `WithCodeSearchRepoInfos([]CodeRepoInfo)` | 显式提供仓库名和说明 |
 | `WithCodeSearchDedup(enabled)` | 开关同轮去重（默认开启） |
 
-> 若未显式提供 repo 信息，`code_search` 会从 Knowledge 的仓库源自动推导仓库名与 `Description` 写进工具说明，方便 LLM 在多仓库场景里选对 `trpc_ast_repo_name` 过滤。
 
 #### 通过 MCP 复用
 
@@ -293,23 +170,6 @@ ag := llmagent.New(
 #### 用法
 
 ```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
-    "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-    "github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-)
-
-// 1. 配置仓库源
-repoSrc := repo.New(
-    repo.WithRepository(repo.Repository{URL: "https://github.com/example/repo"}),
-    repo.WithFileExtensions([]string{".go", ".py"}),
-)
-
-// 2. 创建 GraphKnowledge（图 + 向量混合检索）
 ageStore, err := agegraphstore.New(
     agegraphstore.WithClientDSN(ageDSN),
     agegraphstore.WithGraphName("my_graph"),
@@ -331,13 +191,13 @@ gk := knowledge.NewGraphKnowledge(
     knowledge.WithGraphEmbedder(embedder),
 )
 
-// 3. 加载图数据
-gk.LoadGraphSource(ctx, repoSrc)
-
-// 4. 将图工具注入 Agent
+processor := knowledge.New(knowledge.WithKnowStore(db), sources, parsers,
+    knowledge.WithOriginalOpener(openOriginal), knowledge.WithGraphIndex(gk),
+)
 toolSet := knowledgetool.NewCodeGraphSearchTool(gk)
-// 暴露 code_graph_search / code_graph_traverse / code_graph_find_paths 三个工具
 ```
+
+宿主按访问范围隔离图和种子向量存储。写图在提交分块之前完成，SQL 事务无法回滚外部图写入。
 
 #### Agent 可用的图工具
 

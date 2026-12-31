@@ -1,5 +1,8 @@
 package store
 
+// ChunkTypeParent marks context stored for child hits and excluded from search.
+const ChunkTypeParent = "parent"
+
 // ChunkSpec 描述待写入的分块。父子关系通过同一条知识内的序号表达。
 type ChunkSpec struct {
 	// Index 同一条知识内从 0 开始连续编号。
@@ -26,6 +29,12 @@ type Chunk struct {
 	// ItemID 标识当前知识库中的所属知识。
 	ItemID    int64 `json:"item_id" desc:"所属知识ID"`
 	ChunkSpec `desc:"分块内容与定位信息"`
+}
+
+// ChunkHit pairs a visible chunk with its backend-specific relevance score.
+type ChunkHit struct {
+	Chunk
+	Score float64
 }
 
 // PageSpan 记录页码及该页对应的布局块。

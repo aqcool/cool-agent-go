@@ -13,8 +13,7 @@
 //	filter := transform.NewCharFilter("\n", "\t")
 //	dedup := transform.NewCharDedup(" ")
 //
-//	// Use with source
-//	source := file.New(paths, file.WithTransformers(filter, dedup))
+//	parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(filter, dedup))}
 //
 // 提供文档转换功能。文档先预处理、再分块、最后后处理；示例为文件源配置字符过滤和空格去重。
 package transform

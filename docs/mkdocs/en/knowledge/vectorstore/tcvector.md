@@ -164,7 +164,7 @@ vectorStore, err := vectortcvector.New(
 )
 
 // Optional: Build additional indexes for frequently queried fields to optimize performance (use with WithFilterAll(true))
-metadataKeys := source.GetAllMetadataKeys(sources)
+metadataKeys := []string{"topic", "category"}
 vectorStore, err := vectortcvector.New(
     vectortcvector.WithURL("https://your-endpoint"),
     vectortcvector.WithFilterAll(true),

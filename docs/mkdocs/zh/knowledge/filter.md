@@ -6,44 +6,13 @@ Knowledge 系统提供了强大的过滤器功能，允许基于文档元数据�
 
 ## 配置元数据源
 
-为了使过滤器功能正常工作，需要在创建文档源时添加元数据：
+先在知识库中声明字段，在每次提交的来源参数中传入字段值。
 
 ```go
-import (
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-)
-
-sources := []source.Source{
-    // 文件源配置元数据
-    filesource.New(
-        []string{"./docs/api.md"},
-        filesource.WithName("API Documentation"),
-        filesource.WithMetadataValue("category", "documentation"),
-        filesource.WithMetadataValue("topic", "api"),
-        filesource.WithMetadataValue("service_type", "gateway"),
-        filesource.WithMetadataValue("protocol", "trpc-go"),
-        filesource.WithMetadataValue("version", "v1.0"),
-    ),
-
-    // 目录源配置元数据
-    dirsource.New(
-        []string{"./tutorials"},
-        dirsource.WithName("Tutorials"),
-        dirsource.WithMetadataValue("category", "tutorial"),
-        ...
-    ),
-
-    // URL 源配置元数据
-    urlsource.New(
-        []string{"https://example.com/wiki/rpc"},
-        urlsource.WithName("RPC Wiki"),
-        urlsource.WithMetadataValue("category", "encyclopedia"),
-        ...
-    ),
-}
+id, err := kb.Add(ctx, scope, "file", file.Input{
+    URI: "db://originals/42", Title: "API",
+    Metadata: store.Metadata{"topic": "api", "category": "documentation"},
+})
 ```
 
 > **提示**：更多文档源配置详见 [文档源配置](source.md)。
@@ -218,45 +187,15 @@ eventCh, err := appRunner.Run(
 
 启用智能过滤器时，需要通过 `WithKnowledgeAgenticFilterInfo` 提供可用于过滤的元数据字段信息。这些信息将作为提示词的一部分，引导 LLM 生成正确的过滤条件。
 
-支持以下三种配置方式：
-
-**方式一：自动提取（推荐）**
-
-从配置的文档源中自动提取元数据信息：
-
-1.  **提取字段和值**：使用 `source.GetAllMetadata(sources)`，LLM 将在提取的枚举值范围内进行选择（适合有限枚举值）。
-2.  **仅提取字段**：使用 `source.GetAllMetadataWithoutValues(sources)`，LLM 将根据用户查询自由推断值（适合开放域值）。
-
-```go
-import (
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-)
-
-// 1. 提取所有元数据信息（包括字段名和所有出现过的值）
-// 例如：{"metadata.category": ["doc", "tutorial"], "metadata.topic": ["api", "rpc"]}
-sourcesMetadata := source.GetAllMetadata(sources)
-
-// 2. 或者仅提取字段名（不限制取值范围，由 LLM 推断）
-// 例如：{"metadata.category": [], "metadata.topic": []}
-// sourcesMetadata := source.GetAllMetadataWithoutValues(sources)
-
-llmAgent := llmagent.New(
-    // ...
-    llmagent.WithEnableKnowledgeAgenticFilter(true),
-    llmagent.WithKnowledgeAgenticFilterInfo(sourcesMetadata),
-)
-```
-
-**方式二：手动配置（指定字段和值）**
+**方式一：手动配置（指定字段和值）**
 
 手动指定允许过滤的字段及其允许值枚举，适合枚举值有限的场景（如状态、分类）：
 
 ```go
 // 手动指定字段和可选值
-customMetadata := map[string][]string{
-    "category": {"documentation", "tutorial", "blog"},
-    "language": {"en", "zh"},
+customMetadata := map[string][]any{
+    "metadata.category": {"documentation", "tutorial", "blog"},
+    "metadata.language": {"en", "zh"},
 }
 
 llmAgent := llmagent.New(
@@ -266,16 +205,16 @@ llmAgent := llmagent.New(
 )
 ```
 
-**方式三：手动配置（指定字段，由 LLM 推断值）**
+**方式二：手动配置（指定字段，由 LLM 推断值）**
 
 仅指定允许过滤的字段，值列表留空（`nil` 或空切片），让 LLM 根据用户查询自由推断值（适合 ID、名称等枚举值过多的开放域字段）：
 
 ```go
 // 仅指定字段，不限制取值范围
-customMetadata := map[string][]string{
-    "author_id": nil,       // LLM 自动提取 author_id
-    "publish_year": nil,    // LLM 自动提取年份
-    "category": {"news"},   // 混合使用：category 限制为 "news"
+customMetadata := map[string][]any{
+    "metadata.author_id": nil,       // LLM 自动提取 author_id
+    "metadata.publish_year": nil,    // LLM 自动提取年份
+    "metadata.category": {"news"},   // 混合使用：category 限制为 "news"
 }
 
 llmAgent := llmagent.New(

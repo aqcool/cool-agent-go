@@ -45,7 +45,7 @@ func TestReader_ReadFromReader_NoChunk(t *testing.T) {
 
 type errChunker struct{}
 
-func (errChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (errChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("chunk fail")
 }
 

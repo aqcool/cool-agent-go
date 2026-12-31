@@ -6,6 +6,100 @@
 
 源模块提供了多种文档源类型，每种类型都支持丰富的配置选项。
 
+## 按实例注册与分发
+
+下例注册文本、文件、目录、URL、自动识别和仓库六个处理器，`urlsource` 是 `knowledge/source/url` 的导入别名。宿主授权 `scope`，提供业务存储 `db`、原件服务 `originals`、抓取回调 `web.Fetch`、仓库授权回调 `authorizeRepo` 及三个解析器。选择规则支持纯文本、HTML 和 PDF，缺少已验证的 MIME 时按扩展名匹配。
+
+```go
+selectParser := func(_ context.Context, _ store.Scope, info source.FileInfo) (string, error) {
+    unknown := info.ContentType == "application/octet-stream"
+    switch strings.ToLower(filepath.Ext(info.Filename)) {
+    case ".txt":
+        if unknown || info.ContentType == "text/plain" {
+            return "plain", nil
+        }
+    case ".html", ".htm":
+        if unknown || info.ContentType == "text/html" {
+            return "html", nil
+        }
+    case ".pdf":
+        if unknown || info.ContentType == "application/pdf" {
+            return "ocr", nil
+        }
+    }
+    return "", errors.New("unsupported file type")
+}
+
+kb := knowledge.New(
+    knowledge.WithKnowStore(db), knowledge.WithWorker(submitter),
+    knowledge.WithOriginalOpener(openOriginal),
+    knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+        knowledge.BindSource("text", text.Handler{Save: originals.Save, Select: selectParser}),
+        knowledge.BindSource("file", file.Handler{
+            Save: originals.Save, Resolve: originals.Resolve, Select: selectParser,
+        }),
+        knowledge.BindSource("folder", dir.Handler{ResolveRoot: resolveRoot, Save: originals.Save, Select: selectParser}),
+        knowledge.BindSource("url", urlsource.Handler{
+            Fetch: web.Fetch, Save: originals.Save, Select: selectParser,
+        }),
+        knowledge.BindSource("auto", auto.Handler{
+            ResolveRoot: resolveRoot, Fetch: web.Fetch, Save: originals.Save, Select: selectParser,
+        }),
+        knowledge.BindSource("repo", repo.Handler{
+            Authorize: authorizeRepo, Save: originals.Save, Select: selectParser,
+        }),
+    }),
+    knowledge.WithParsers([]knowledge.ParserBinding{
+        {Key: "plain", Parser: textParser},
+        {Key: "html", Parser: htmlParser},
+        {Key: "ocr", Parser: ocrParser},
+    }),
+)
+id, err := kb.Add(ctx, scope, "file", file.Input{URI: "db://originals/42"})
+if err != nil { return err }
+fmt.Println(id)
+```
+
+按[知识处理任务](index.md)配置提交端和消费端。上传文件先保存原件，再提交 URI。目录和自动识别通过消费端的 `ResolveRoot` 获取授权根目录。底层 `DispatchSource` 仅分发资料给回调，不投递任务或执行入库。下文的流和文件系统参数仅供处理器直接读取。
+
+- `text.Input` 需要标题和非空白 UTF-8 正文，默认按 `text/plain` 保存。使用 Markdown 时设置 `ContentType: "text/markdown"`，并为 `.md` 配置选择规则和解析器。
+- 上传时传入已核验的 `Info` 和 `Reader`。处理器先调用 `Select`，再调用 `Save`。保存端应同步读取、校验实际大小和内容，返回持久 URI 及可选哈希。调用方负责关闭流。
+- 复用原件时只传 `URI` 和可选的标题、元数据。`Resolve` 必须先在指定库内鉴权，再返回文件信息和可选哈希。处理器跳过保存。
+- `dir.Input.Root` 由宿主按当前库授权。仅对可信、稳定的目录使用 `os.DirFS`。目录处理器默认只扫描当前层，跳过符号链接和特殊文件，按相对路径命名，逐个文件选择解析器和保存。选择器收到的 MIME 为 `application/octet-stream`，保存前仍需核验内容。出错或取消时停止，之前的交付保留。
+- `urlsource.Input` 每次接收一个不含用户信息的 HTTP(S) 地址。`Fetch(ctx, scope, target)` 返回 `(source.FileInfo, io.ReadCloser, error)`。宿主负责授权初始地址及每次重定向、限制耗时和解压后大小，失败时清理资源。成功后处理器负责关闭流。它保留签名查询串并去掉片段，将快照保存到持久 URI。原始链接不会自动写入元数据。
+- `auto.Input.Values` 按顺序识别 URL、文件、目录和文本。路径探测只在传入的授权 `Root` 内进行，未设置时不访问本地文件系统。目录默认不递归。未匹配的普通字符串按纯文本交付。已识别的来源失败时立即停止。
+- `repo.Handler.Authorize(ctx, scope, repository)` 必须在访问前批准仓库位置、传输方式、版本和子目录。仅允许可信的稳定工作树和远程仓库。`Dir` 读取当前工作树，`URL` 使用 Git 临时检出，版本优先级为 Commit、Tag、Branch。递归扫描跳过 `.git`，以仓库相对路径为标题。按需配置扩展名、排除目录和文件后缀。使用 `Snapshot: true` 和 `code.Parser` 处理跨文件 AST 和图谱。
+- `Select` 应返回已注册标识。若注册表中没有该标识，分发会拒绝交付，此时原件可能已经保存。
+
+`WithSourceHandlers` 和 `WithParsers` 分别接收一个切片。可使用 `BindSource` 将不同输入类型的处理器放入同一个切片。选项会浅拷贝切片，空切片不改变已有注册。
+
+`DispatchSource` 按实例中的精确标识查找处理器。输入类型不匹配、注册重复、未配置业务存储或库范围无效时，处理器不会读取资料。回调按顺序接收每份资料和选中的解析器，未注册的解析器、回调错误或取消会中止分发。处理器负责校验来源内容及原件访问权限。分发本身不解析、不写库、不投递任务。
+
+### 飞书文档与云盘文件夹
+
+从 `github.com/aqcool/cool-agent-go/knowledge/source/feishu` 导入处理器。宿主提供飞书适配器 `client`，在每次请求时按 `scope` 鉴权。为 `content.md`（`text/markdown`）和允许的附件类型配置 `selectParser` 和解析器列表 `parsers`。
+
+```go
+kb := knowledge.New(
+    knowledge.WithKnowStore(db), knowledge.WithWorker(submitter),
+    knowledge.WithOriginalOpener(openOriginal),
+    knowledge.WithParsers(parsers),
+    knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+        knowledge.BindSource("feishu", feishu.Handler{
+            ListFolder: client.ListFolder, ReadDocument: client.ReadDocument,
+            Save: originals.Save, Select: selectParser,
+        }),
+    }),
+)
+id, err := kb.Add(ctx, scope, "feishu", feishu.Input{DocumentID: documentID})
+```
+
+将输入换为 `feishu.Input{FolderToken: folderToken}` 可逐页导入云盘文件夹的直属文档和普通文件。两个目标只能选一个。仅导入单篇文档时可省略 `ListFolder`。
+
+- `ListFolder` 按顺序返回一页 `[]feishu.Entry` 和下一页游标。首次传入空游标，返回空游标表示结束。每项只填 `DocumentID` 或 `OpenFile`。宿主过滤子目录和快捷方式，限制页数。
+- `ReadDocument` 从同一版本生成 `feishu.Document`，包含标题、UTF-8 Markdown 和按正文顺序排列的附件回调。处理器先交付正文，再逐个打开附件。只有附件时跳过空白正文。
+- `feishu.OpenFile` 在轮到文件时鉴权并下载，返回文件信息和流。宿主限制下载大小，失败时清理资源。成功后由处理器关闭流。每份资料独立选择解析器并保存。出错或取消时停止，已交付的资料保留，重复导入可能产生重复记录。
+
 ## 支持的文档源类型
 
 | 源类型 | 说明 | 示例 |
@@ -16,195 +110,7 @@
 | **URL 源 (url)** | 从网页获取内容 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/url-source) |
 | **自动源 (auto)** | 智能识别类型 | [示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/sources/auto-source) |
 
-## 文件源 (File Source)
-
-单个文件处理，支持 .txt, .md, .json, .doc, .csv 等等格式：
-
-```go
-import (
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-)
-
-fileSrc := filesource.New(
-    []string{"./data/llm.md"},
-    filesource.WithChunkSize(1000),      // 分块大小
-    filesource.WithChunkOverlap(200),    // 分块重叠
-    filesource.WithName("LLM Doc"),
-    filesource.WithMetadataValue("type", "documentation"),
-)
-```
-
-## 目录源 (Directory Source)
-
-批量处理目录，支持递归和过滤：
-
-```go
-import (
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-)
-
-dirSrc := dirsource.New(
-    []string{"./docs"},
-    dirsource.WithRecursive(true),                           // 递归处理子目录
-    dirsource.WithFileExtensions([]string{".md", ".txt"}),   // 文件扩展名过滤
-    dirsource.WithChunkSize(800),
-    dirsource.WithName("Documentation"),
-)
-```
-
-## URL 源 (URL Source)
-
-从网页和 API 获取内容：
-
-```go
-import (
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-)
-
-urlSrc := urlsource.New(
-    []string{"https://en.wikipedia.org/wiki/Artificial_intelligence"},
-    urlsource.WithChunkSize(1000),
-    urlsource.WithChunkOverlap(200),
-    urlsource.WithName("Web Content"),
-)
-```
-
-### URL 源高级配置
-
-分离内容获取和文档标识：
-
-```go
-import (
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-)
-
-urlSrcAlias := urlsource.New(
-    []string{"https://trpc-go.com/docs/api.md"},     // 标识符 URL（用于文档 ID 和元数据）
-    urlsource.WithContentFetchingURL([]string{"https://github.com/trpc-group/trpc-go/raw/main/docs/api.md"}), // 实际内容获取 URL
-    urlsource.WithName("TRPC API Docs"),
-    urlsource.WithMetadataValue("source", "github"),
-)
-```
-
-> **注意**：使用 `WithContentFetchingURL` 时，标识符 URL 应保留获取内容的URL的文件信息，比如：
-> - 正确：标识符 URL 为 `https://trpc-go.com/docs/api.md`，获取 URL 为 `https://github.com/.../docs/api.md`
-> - 错误：标识符 URL 为 `https://trpc-go.com`，会丢失文档路径信息
-
-## 自动源 (Auto Source)
-
-智能识别类型，自动选择处理器：
-
-```go
-import (
-    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
-)
-
-autoSrc := autosource.New(
-    []string{
-        "Cloud computing provides on-demand access to computing resources.",
-        "https://docs.example.com/api",
-        "./config.yaml",
-    },
-    autosource.WithName("Mixed Sources"),
-    autosource.WithChunkSize(1000),
-)
-```
-
-## 仓库源 (Repo Source)
-
-仓库源面向代码仓库场景：把一个 Git 仓库（或本地 checkout 目录）整体 ingest 进知识库，按文件类型分发到对应 reader，对 `.go` / `.py` / `.proto` 等做 AST 语义切块。它是「代码知识库 / Code RAG」的数据入口。
-
-```go
-import (
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
-    reposource "github.com/aqcool/cool-agent-go/knowledge/source/repo"
-)
-
-repoSrc := reposource.New(
-    reposource.WithRepository(reposource.Repository{
-        URL:    "https://github.com/trpc-group/trpc-go",
-        Branch: "main",
-    }),
-    reposource.WithFileExtensions([]string{".go", ".py", ".md"}),
-)
-```
-
-> 仓库源的完整摄取配置（Repository 结构、版本与扫描控制、metadata、AST 解析效果），以及配套的代码检索工具（`code_search` 向量检索 / `code_graph_*` 图检索），详见 [代码知识库与检索（Code RAG）](code-rag.md)。
-
-## 组合使用
-
-```go
-import (
-    "github.com/aqcool/cool-agent-go/knowledge"
-    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
-    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
-)
-
-// 组合多种源
-sources := []source.Source{fileSrc, dirSrc, urlSrc, autoSrc}
-
-embedder := openaiembedder.New(openaiembedder.WithModel("text-embedding-3-small"))
-vectorStore := vectorinmemory.New()
-
-// 传递给 Knowledge
-kb := knowledge.New(
-    knowledge.WithEmbedder(embedder),
-    knowledge.WithVectorStore(vectorStore),
-    knowledge.WithSources(sources),
-)
-
-// 加载所有源
-if err := kb.Load(ctx); err != nil {
-    log.Fatalf("Failed to load knowledge base: %v", err)
-}
-```
-
-
-## 配置元数据
-
-为了使过滤器功能正常工作，建议在创建文档源时添加丰富的元数据。
-
-> 详细的过滤器使用指南，请参考 [过滤器文档](filter.md)。
-
-```go
-sources := []source.Source{
-    // 文件源配置元数据
-    filesource.New(
-        []string{"./docs/api.md"},
-        filesource.WithName("API Documentation"),
-        filesource.WithMetadataValue("category", "documentation"),
-        filesource.WithMetadataValue("topic", "api"),
-        filesource.WithMetadataValue("service_type", "gateway"),
-        filesource.WithMetadataValue("protocol", "trpc-go"),
-        filesource.WithMetadataValue("version", "v1.0"),
-    ),
-
-    // 目录源配置元数据
-    dirsource.New(
-        []string{"./tutorials"},
-        dirsource.WithName("Tutorials"),
-        dirsource.WithMetadataValue("category", "tutorial"),
-        dirsource.WithMetadataValue("difficulty", "beginner"),
-        dirsource.WithMetadataValue("topic", "programming"),
-    ),
-
-    // URL 源配置元数据
-    urlsource.New(
-        []string{"https://example.com/wiki/rpc"},
-        urlsource.WithName("RPC Wiki"),
-        urlsource.WithMetadataValue("category", "encyclopedia"),
-        urlsource.WithMetadataValue("source_type", "web"),
-        urlsource.WithMetadataValue("topic", "rpc"),
-        urlsource.WithMetadataValue("language", "zh"),
-    ),
-}
-```
+仓库快照见[代码检索](code-rag.md)，元数据见[过滤器](filter.md)。
 
 ## 分块策略 (Chunking Strategy)
 
@@ -223,7 +129,7 @@ sources := []source.Source{
 
 ### 默认行为
 
-多数应用只需要配置 Source 或 Reader，不需要直接创建 Chunking
+多数应用只需要配置 Reader，不需要直接创建 Chunking
 Strategy。Reader 会按文档类型选择默认行为：
 
 | 文档类型 | Reader 默认行为 |
@@ -234,7 +140,7 @@ Strategy。Reader 会按文档类型选择默认行为：
 | `.csv` | 保留完整行的 FixedSizeChunking；仅当单条记录超过当前新正文预算时拆分 |
 | `.pdf`、`.doc`、`.docx` | 导入可选格式 Reader 后使用 FixedSizeChunking |
 | `.proto` | ProtoReader 按 AST 实体分块 |
-| `.go`、`.py` | 导入可选语言 Reader 后按 AST 实体分块；未导入时 Source 回退到 TextReader |
+| `.go`、`.py` | 导入可选语言 Reader 后按 AST 实体分块 |
 
 如果普通文本需要按分隔符层级处理，可以显式使用 RecursiveChunking
 作为自定义策略。
@@ -289,7 +195,7 @@ markdown := chunking.NewMarkdownChunking(
 )
 ```
 
-通过 `WithCustomChunkingStrategy` 传入实际使用的策略。每个兼容选项都会按
+通过 `knowledge.WithChunker` 传入实际使用的策略。每个兼容选项都会按
 旧版本行为裁剪整个文档、每一行和保留的 chunk 边界。
 
 文本分块策略会在调用 `Chunk` 时校验配置：`chunkSize` 必须大于 0，
@@ -305,18 +211,74 @@ JSONChunking 会按确定顺序遍历对象字段，并按数值顺序遍历数�
 可通过 `WithChunkSize` 和 `WithChunkOverlap` 调整默认策略的参数：
 
 ```go
-fileSrc := filesource.New(
-    []string{"./data/document.txt"},
-    filesource.WithChunkSize(512),     // 最大 Unicode rune 数
-    filesource.WithChunkOverlap(64),   // 最大重叠 Unicode rune 数
+parser := reader.Parser{Reader: textreader.New(reader.WithChunkSize(512), reader.WithChunkOverlap(64))}
+```
+
+### 整份文档分块
+
+`WithChunker` 在解析后处理完整的 `extractor.Document`，默认每个非空布局块入库一次。解析器注册项上的 `Chunker` 优先于实例默认策略。使用 Reader 作为解析器时，传入 `reader.WithChunk(false)` 避免提前分块。
+
+`chunking.Auto{}` 按标题组织段落，保留代码、表格、图片边界和页码。单块文本会尝试 JSON、Markdown、编号章节，剩余文本递归拆分。默认大小为 1024 个字符，JSON 按字节计算。无法满足 JSON 预算时回退到文本分块。需要严格的 JSON 输出时，显式使用 `NewJSONChunking`。
+
+```go
+parser := reader.Parser{Reader: textreader.New(reader.WithChunk(false))}
+kb := knowledge.New(
+    knowledge.WithKnowStore(db),
+    knowledge.WithSearchScope(scope),
+    knowledge.WithVectorStore(index),
+    knowledge.WithChunker(chunking.Auto{}),
+    knowledge.WithParsers([]knowledge.ParserBinding{{
+        Key: "text", Parser: parser,
+        Chunker: chunking.ParentChild{
+            Parent: chunking.Auto{Size: 1600},
+            Child: chunking.NewRecursiveChunking(
+                chunking.WithRecursiveChunkSize(400),
+                chunking.WithRecursiveOverlap(40),
+            ),
+        },
+    }}),
 )
 ```
 
+父块仅在拆出多个子块时保存。子块继承父块的定位信息。宿主将已授权的范围传给 `WithSearchScope` 后，Search 回查可见分块并合并同一父块的命中。启用混合融合时在统一重排前合并，其他查询在检索器返回后合并。返回的 `chunk_id` 标识命中子块，`context_chunk_id` 标识实际正文。省略该选项时直接返回检索器结果。
+
+### 表格、音频和视频分块
+
+`Auto` 会在混合文档中识别结构化表格和连续的带时间戳片段。有场景或关键帧时使用视频规则，其余片段使用音频规则。使用 `Auto.Size` 作为字符预算，默认 1024。需要单独控制时可按解析器注册策略。
+
+```go
+knowledge.WithParsers([]knowledge.ParserBinding{
+    {Key: "sheet", Parser: sheetParser, Chunker: chunking.Table{Size: 1024}},
+    {Key: "audio", Parser: audioParser, Chunker: chunking.Audio{Duration: 30 * time.Second}},
+    {Key: "video", Parser: videoParser, Chunker: chunking.Video{}},
+})
+```
+
+- `Table` 读取 `extractor.Table.Rows`，以制表符分列。每块重复 `HeaderRows` 指定的表头，续表没有表头时沿用 `ContinuedFrom` 所指前表的表头。默认 1024 字符，含表头和分隔符。整行、跨行合并区域和只有 HTML 的表格可以超出预算。没有行结构的文本不会被猜测为表格。
+- `Audio` 按时间排序，相邻同类片段累计到 30 秒或 800 字符时分组，单个片段保持完整。转录和声音事件分别成块。
+- `Video` 每个明确的场景生成一块，合并与之有时间交集的转录、声音事件和关键帧描述。跨场景的语音会关联多个场景。没有场景边界或未被场景覆盖的片段按时间和字符预算聚合，默认值与 `Audio` 相同。明确的场景不受这两个预算限制。
+- `ParentChild` 跳过表格和时间片段的二次文本切分。需要限制它们的大小时，请给父策略设置预算。
+
+数据行的 `row_start`、`row_end` 是源布局块内从 1 开始的行号，含首尾，计入原表头行。页码和布局块 ID 在 `Locator.Pages` 中。单个区域可另带工作表名 `sheet_name` 和原始区域 `source_range`。
+
+音视频解析器提供下列布局。每个片段使用原件时间轴上的毫秒区间 `[start_ms, end_ms)`，必须满足 `0 <= start_ms < end_ms`。分块策略只处理已有描述，不执行转录或抽帧。
+
+```json
+{"blocks":[
+  {"id":"s1","type":"video_scene","start_ms":0,"end_ms":6000,"text":"Meeting"},
+  {"id":"f1","type":"keyframe","start_ms":1000,"end_ms":1001,"text":"Budget chart"},
+  {"id":"t1","type":"transcript","start_ms":1500,"end_ms":4000,"text":"Revenue grew","metadata":{"speaker_id":"A"}},
+  {"id":"a1","type":"audio_event","start_ms":4500,"end_ms":4900,"text":"Applause","metadata":{"label":"applause"}}
+]}
+```
+
+该样例产生一条覆盖 0 至 6000 毫秒的场景块。`Locator.StartMS` 与 `EndMS` 用于播放定位。`source_segment_ids` 关联原始片段，元数据按需记录 `scene_id`、`frame_ids`、`frame_timestamps_ms`、`speaker_ids` 和 `event_labels`。
+
 ### 自定义分块策略
 
-使用 `WithCustomChunkingStrategy` 可覆盖默认分块策略。
+自定义 `chunking.Strategy` 实现 `Chunk(context.Context, *extractor.Document) ([]store.ChunkSpec, error)`。结果按序从 0 编号，正文不能为空。子块的 `ParentIndex` 指向前面的 `store.ChunkTypeParent`。策略必须支持并发调用并保持输入不变。
 
-> **注意**：自定义分块策略会完全覆盖 `WithChunkSize` 和 `WithChunkOverlap` 的配置，分块参数需在自定义策略内部设置。
+原先只处理单段文本的 `Chunk(doc)` 迁移到 `chunking.Splitter.Split(doc)`，适用于 Reader 和子块拆分。固定、递归、Markdown 和 JSON 四种算法同时支持这两个接口。
 
 #### FixedSizeChunking - 固定大小分块
 
@@ -325,7 +287,7 @@ fileSrc := filesource.New(
 ```go
 import (
     "github.com/aqcool/cool-agent-go/knowledge/chunking"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // 创建固定大小分块策略
@@ -334,10 +296,7 @@ fixedChunking := chunking.NewFixedSizeChunking(
     chunking.WithOverlap(64),      // 最大重叠 64 个 Unicode rune
 )
 
-fileSrc := filesource.New(
-    []string{"./data/document.md"},
-    filesource.WithCustomChunkingStrategy(fixedChunking),
-)
+opt := knowledge.WithChunker(fixedChunking)
 ```
 
 当输入中的每一行都是一条逻辑记录时，可以配置
@@ -352,7 +311,7 @@ fileSrc := filesource.New(
 ```go
 import (
     "github.com/aqcool/cool-agent-go/knowledge/chunking"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
+    "github.com/aqcool/cool-agent-go/knowledge"
 )
 
 // 创建递归分块策略
@@ -363,10 +322,7 @@ recursiveChunking := chunking.NewRecursiveChunking(
     chunking.WithRecursiveSeparators([]string{"\n\n", "\n", ". ", " "}),
 )
 
-fileSrc := filesource.New(
-    []string{"./data/article.txt"},
-    filesource.WithCustomChunkingStrategy(recursiveChunking),
-)
+opt := knowledge.WithChunker(recursiveChunking)
 ```
 
 **分隔符优先级说明**：
@@ -386,116 +342,16 @@ Markdown 标题作用域或无关的结构化记录，因此语义完整的短�
 保留为较小的 chunk。
 
 
-
-
-## 内容转换器 (Transformer)
-
-> **示例代码**: [examples/knowledge/features/transform](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/transform)
-
-Transformer 用于在文档分块（Chunking）前后对内容进行预处理和后处理。这对于清理从 PDF、网页等来源提取的文本特别有用，可以去除多余的空白字符、重复字符等噪声。
-
-### 处理流程
-
-```
-文档 → Preprocess（预处理） → 处理后的文档 → Chunking（分块） → 分块 → Postprocess（后处理） → 最终分块
-```
-
-### 内置转换器
-
-#### CharFilter - 字符过滤器
-
-移除指定的字符或字符串：
+## 内容转换器与可选 Reader
 
 ```go
-import "github.com/aqcool/cool-agent-go/knowledge/transform"
-
-// 移除换行符和制表符
-filter := transform.NewCharFilter("\n", "\t", "\r")
+parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(
+    transform.NewCharFilter("\t"), transform.NewCharDedup(" ", "\n"),
+))}
 ```
 
-#### CharDedup - 字符去重器
-
-将连续重复的字符或字符串合并为单个：
+在 Reader 上配置分块前后的处理。使用 PDF 时显式导入 PDF Reader。将需要的解析器标识注册到消费端。
 
 ```go
-import "github.com/aqcool/cool-agent-go/knowledge/transform"
-
-// 将多个连续空格合并为单个空格，多个换行合并为单个换行
-dedup := transform.NewCharDedup(" ", "\n")
-
-// 示例：
-// 输入:  "hello     world\n\n\nfoo"
-// 输出:  "hello world\nfoo"
+import _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 ```
-
-### 使用方式
-
-Transformer 通过 `WithTransformers` 选项传递给各类文档源：
-
-```go
-import (
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-    autosource "github.com/aqcool/cool-agent-go/knowledge/source/auto"
-    "github.com/aqcool/cool-agent-go/knowledge/transform"
-)
-
-// 创建转换器
-filter := transform.NewCharFilter("\t")           // 移除制表符
-dedup := transform.NewCharDedup(" ", "\n")        // 合并连续空格和换行
-
-// 文件源使用转换器
-fileSrc := filesource.New(
-    []string{"./data/document.pdf"},
-    filesource.WithTransformers(filter, dedup),
-)
-
-// 目录源使用转换器
-dirSrc := dirsource.New(
-    []string{"./docs"},
-    dirsource.WithTransformers(filter, dedup),
-)
-
-// URL 源使用转换器
-urlSrc := urlsource.New(
-    []string{"https://example.com/article"},
-    urlsource.WithTransformers(filter, dedup),
-)
-
-// 自动源使用转换器
-autoSrc := autosource.New(
-    []string{"./mixed-content"},
-    autosource.WithTransformers(filter, dedup),
-)
-```
-
-### 组合多个转换器
-
-多个转换器按顺序依次执行：
-
-```go
-// 先移除制表符，再合并连续空格
-filter := transform.NewCharFilter("\t")
-dedup := transform.NewCharDedup(" ")
-
-src := filesource.New(
-    []string{"./data/messy.txt"},
-    filesource.WithTransformers(filter, dedup),  // 按顺序执行
-)
-```
-
-## PDF 文件支持
-
-由于 PDF reader 依赖第三方库，为避免主模块引入不必要的依赖，PDF reader 采用独立 `go.mod` 管理。
-
-如需支持 PDF 文件读取，需在代码中手动引入 PDF reader 包进行注册：
-
-```go
-import (
-    // 引入 PDF reader 以支持 .pdf 文件解析
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
-)
-```
-
-> **注意**：其他格式（.txt/.md/.csv/.json 等）的 reader 已自动注册，无需手动引入。

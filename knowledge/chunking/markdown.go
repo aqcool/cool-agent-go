@@ -4,9 +4,7 @@ package chunking
 
 import (
 	"bytes"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/encoding"
@@ -83,9 +81,9 @@ func NewMarkdownChunking(opts ...MarkdownOption) *MarkdownChunking {
 	return mc
 }
 
-// Chunk splits the document using markdown-aware chunking.
+// Split splits the document using markdown-aware chunking.
 // 根据 Markdown 结构拆分文档。
-func (m *MarkdownChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (m *MarkdownChunking) Split(doc *document.Document) ([]*document.Document, error) {
 	if err := validateChunkConfig(m.chunkSize, m.overlap); err != nil {
 		return nil, err
 	}
@@ -1306,43 +1304,11 @@ func (m *MarkdownChunking) createMarkdownChunkWithPath(
 	chunkNumber int,
 	headerPath []string,
 ) *document.Document {
-	// Create a copy of the original metadata.
-	// 复制原文档的元数据。
-	metadata := make(map[string]any)
-	for k, v := range originalDoc.Metadata {
-		metadata[k] = v
-	}
-
-	// Add chunk-specific metadata.
-	// 补充分块专属的元数据。
-	metadata[source.MetaChunkIndex] = chunkNumber
-	metadata[source.MetaChunkSize] = encoding.RuneCount(content)
-
-	// Add header path if available
-	// 有标题路径时将其写入元数据。
+	chunk := createChunk(originalDoc, content, chunkNumber)
 	if len(headerPath) > 0 {
-		metadata[source.MetaMarkdownHeaderPath] = strings.Join(headerPath, " > ")
+		chunk.Metadata[source.MetaMarkdownHeaderPath] = strings.Join(headerPath, " > ")
 	}
-
-	// Generate chunk ID.
-	// 生成分块标识。
-	var chunkID string
-	if originalDoc.ID != "" {
-		chunkID = originalDoc.ID + "_" + strconv.Itoa(chunkNumber)
-	} else if originalDoc.Name != "" {
-		chunkID = originalDoc.Name + "_" + strconv.Itoa(chunkNumber)
-	} else {
-		chunkID = "chunk_" + strconv.Itoa(chunkNumber)
-	}
-
-	return &document.Document{
-		ID:        chunkID,
-		Name:      originalDoc.Name,
-		Content:   content,
-		Metadata:  metadata,
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
-	}
+	return chunk
 }
 
 // applyOverlap applies overlap between consecutive chunks.

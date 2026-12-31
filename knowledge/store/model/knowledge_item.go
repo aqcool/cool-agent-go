@@ -15,6 +15,7 @@ type KnowledgeItem struct {
 	ContentType   string            `gorm:"column:content_type;not null;comment:原始资源内容类型" desc:"原始资源内容类型"`
 	Title         string            `gorm:"column:title;not null;comment:知识标题" desc:"知识标题"`
 	ContentHash   string            `gorm:"column:content_hash;not null;comment:原始内容哈希值" desc:"原始内容哈希值"`
+	ParserKey     string            `gorm:"column:parser_key;not null;comment:解析器标识" desc:"解析器标识"`
 	URI           string            `gorm:"column:uri;not null;comment:原始资源地址" desc:"原始资源地址"`
 	Metadata      store.Metadata    `gorm:"column:metadata;serializer:knowledge_json;not null;comment:知识动态元数据" desc:"知识动态元数据"`
 	Artifacts     map[string]string `gorm:"column:artifacts;serializer:json;not null;comment:解析产物地址" desc:"解析产物地址"`

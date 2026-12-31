@@ -21,12 +21,12 @@ import (
 func TestRecursiveChunking_Errors(t *testing.T) {
 	rc := NewRecursiveChunking()
 
-	if _, err := rc.Chunk(nil); !errors.Is(err, ErrNilDocument) {
+	if _, err := rc.Split(nil); !errors.Is(err, ErrNilDocument) {
 		t.Fatalf("expected ErrNilDocument, got %v", err)
 	}
 
 	emptyDoc := &document.Document{}
-	if _, err := rc.Chunk(emptyDoc); !errors.Is(err, ErrEmptyDocument) {
+	if _, err := rc.Split(emptyDoc); !errors.Is(err, ErrEmptyDocument) {
 		t.Fatalf("expected ErrEmptyDocument, got %v", err)
 	}
 }
@@ -56,7 +56,7 @@ func TestRecursiveChunking_Basic(t *testing.T) {
 		WithRecursiveSeparators([]string{"\n\n", "\n", " ", ""}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -102,7 +102,7 @@ func TestRecursiveChunking_Overlap(t *testing.T) {
 		WithRecursiveOverlap(overlap),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -139,7 +139,7 @@ func TestRecursiveChunking_LargeOverlapWithinChunkSize(t *testing.T) {
 		WithRecursiveSeparators([]string{" ", ""}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 2)
 	for i, chunk := range chunks {
@@ -168,7 +168,7 @@ func TestRecursiveChunking_NoSeparators(t *testing.T) {
 		WithRecursiveSeparators([]string{""}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -195,7 +195,7 @@ func TestRecursiveChunking_BalancesUnbrokenTail(t *testing.T) {
 		WithRecursiveSeparators([]string{""}),
 	)
 
-	chunks, err := rc.Chunk(&document.Document{Content: content})
+	chunks, err := rc.Split(&document.Document{Content: content})
 
 	require.NoError(t, err)
 	require.Equal(t, []int{50, 26, 25}, []int{
@@ -227,7 +227,7 @@ func TestRecursiveChunking_ForceSplit(t *testing.T) {
 		WithRecursiveSeparators([]string{","}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -257,7 +257,7 @@ func TestRecursiveChunking_CustomSep(t *testing.T) {
 		WithRecursiveSeparators([]string{" ", ""}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -292,7 +292,7 @@ func TestRecursiveChunking_MergesSmallSeparatorFragments(t *testing.T) {
 		WithRecursiveSeparators([]string{" ", ""}),
 	)
 
-	chunks, err := rc.Chunk(doc)
+	chunks, err := rc.Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
 	require.Equal(t, "alpha beta gamma delta ", chunks[0].Content)
@@ -302,7 +302,7 @@ func TestRecursiveChunking_MergesSmallSeparatorFragments(t *testing.T) {
 		WithRecursiveChunkSize(24),
 		WithRecursiveSeparators([]string{" ", ""}),
 		WithRecursiveWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 2)
 	require.Equal(t, "alpha beta gamma delta", legacyChunks[0].Content)
@@ -315,7 +315,7 @@ func TestRecursiveChunking_WhitespaceModes(t *testing.T) {
 
 	chunks, err := NewRecursiveChunking(
 		WithRecursiveChunkSize(128),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 1)
 	require.Equal(t, content, chunks[0].Content)
@@ -323,7 +323,7 @@ func TestRecursiveChunking_WhitespaceModes(t *testing.T) {
 	legacyChunks, err := NewRecursiveChunking(
 		WithRecursiveChunkSize(128),
 		WithRecursiveWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 1)
 	require.Equal(
@@ -334,7 +334,7 @@ func TestRecursiveChunking_WhitespaceModes(t *testing.T) {
 }
 
 func TestRecursiveChunking_WhitespaceOnlyDocument(t *testing.T) {
-	chunks, err := NewRecursiveChunking().Chunk(
+	chunks, err := NewRecursiveChunking().Split(
 		&document.Document{Content: " \n\t "},
 	)
 	require.ErrorIs(t, err, ErrEmptyDocument)
@@ -349,7 +349,7 @@ func TestRecursiveChunking_PreservesWhitespaceBoundaryFragments(t *testing.T) {
 	chunks, err := NewRecursiveChunking(
 		WithRecursiveChunkSize(chunkSize),
 		WithRecursiveSeparators([]string{" "}),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
 	require.Equal(t, "   a", chunks[0].Content)
@@ -363,7 +363,7 @@ func TestRecursiveChunking_PreservesWhitespaceBoundaryFragments(t *testing.T) {
 		WithRecursiveChunkSize(chunkSize),
 		WithRecursiveSeparators([]string{" "}),
 		WithRecursiveWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 1)
 	require.Equal(t, "aaa", legacyChunks[0].Content)
@@ -406,7 +406,7 @@ func TestRecursiveChunking_PreservesSentenceAtoms(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			chunks, err := NewRecursiveChunking(
 				WithRecursiveChunkSize(tt.chunkSize),
-			).Chunk(&document.Document{Content: tt.content})
+			).Split(&document.Document{Content: tt.content})
 
 			require.NoError(t, err)
 			require.Greater(t, len(chunks), 1)
@@ -446,7 +446,7 @@ func BenchmarkRecursiveChunking(b *testing.B) {
 	ctx := context.Background()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := rc.Chunk(doc); err != nil {
+		if _, err := rc.Split(doc); err != nil {
 			b.Fatalf("chunking failed: %v", err)
 		}
 		// Reset context to avoid retaining cancelled contexts between runs.
@@ -502,7 +502,7 @@ func TestRecursiveChunking_ConfigValidation(t *testing.T) {
 			)
 
 			doc := &document.Document{ID: "test", Content: "Test content for recursive chunking validation with some text"}
-			chunks, err := rc.Chunk(doc)
+			chunks, err := rc.Split(doc)
 			require.ErrorIs(t, err, tt.wantErr)
 			require.Nil(t, chunks)
 		})

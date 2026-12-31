@@ -8,6 +8,14 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 )
 
+// EvidencePruner removes source nodes and then unsupported relations and entities.
+// IDs must belong to the graph's authorized scope. PruneEvidence returns only
+// relation and entity IDs safe to drop from the seed index, including those
+// already removed by a previous attempt.
+type EvidencePruner interface {
+	PruneEvidence(ctx context.Context, sources, relations, entities []string) ([]string, error)
+}
+
 // Store defines graph storage operations.
 // Store 定义图数据存储操作。
 type Store interface {

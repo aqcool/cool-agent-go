@@ -202,7 +202,7 @@ func TestMarkdownReader_FileAndURL(t *testing.T) {
 
 type failChunk struct{}
 
-func (failChunk) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (failChunk) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("chunking fail")
 }
 

@@ -15,12 +15,8 @@ import (
 var ErrParserUnavailable = errors.New("codeast: directory parser runtime unavailable")
 
 // FileType constants for directory parser registration.
-// These mirror source.FileReaderType values and live here to avoid import cycles
-// between codeast and source packages.
-// 用于注册目录解析器的文件类型常量，取值与源包的读取器类型一致，单独定义以避免循环依赖。
 const (
 	FileTypeGo     = "go"
-	FileTypeProto  = "proto"
 	FileTypePython = "python"
 )
 

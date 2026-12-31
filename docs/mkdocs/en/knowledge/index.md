@@ -2,195 +2,155 @@
 
 ![Knowledge Chunking Viewer](../../assets/img/knowledge/chunk-viewer.png)
 
-## Overview
-
-Knowledge is the knowledge management system in the Cool Agent Go framework, providing Retrieval-Augmented Generation (RAG) capabilities for Agents. By integrating vector data, embedding models, and document processing components, the Knowledge system helps Agents access and retrieve relevant knowledge information, providing more accurate and well-grounded responses.
-
-### Usage Pattern
-
-The Knowledge system follows this usage pattern:
-
-1. **Create Knowledge**: Configure vector store, Embedder, and knowledge sources
-2. **Load Documents**: Load and index documents from various sources
-3. **Create Search Tool**: Use `NewKnowledgeSearchTool` to create a knowledge search tool
-4. **Integrate with Agent**: Add the search tool to the Agent's tool list
-5. **Knowledge Base Management**: Enable intelligent sync mechanism via `WithEnableSourceSync(true)` to keep vector store data consistent with configured sources (see [Knowledge Base Management](management.md))
-
-This pattern provides:
-
-- **Intelligent Retrieval**: Semantic search based on vector similarity
-- **Multi-source Support**: Support for files, directories, URLs, and other knowledge sources
-- **Complex Document Extraction**: Support extracting PDFs, HTML, and other complex formats into Markdown or text before loading
-- **Flexible Storage**: Support for in-memory, PostgreSQL, TcVector, and other storage backends
-- **High-performance Processing**: Concurrent processing and batch document loading
-- **Knowledge Filtering**: Support for static filtering and Agent intelligent filtering via metadata
-- **Extensible Architecture**: Support for custom Embedder, Retriever, and Reranker
-
-### Agent Integration
-
-Ways to integrate the Knowledge system with Agents:
-
-- **Manual Tool Creation (Recommended)**: Use `NewKnowledgeSearchTool` to create search tools with flexible tool names and descriptions, supporting multiple knowledge bases
-- **Intelligent Filter Tool**: Use `NewAgenticFilterSearchTool` to create search tools with intelligent filtering
-- **Auto Integration**: Use `WithKnowledge()` option to automatically add `knowledge_search` tool (for simple scenarios)
-- **Context Enhancement**: Retrieved knowledge content is automatically added to the Agent's context
-- **Metadata Filtering**: Support for precise search based on document metadata
-
 ## Quick Start
 
-> **Complete Example**: [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)
+Use [source handlers](source.md) and parsers registered on the instance. Submit a typed input with `kb.Add`. Run `kb.HandleTask` on Asynq or Hatchet. Search after the consumer has indexed the item. Without a worker, submission fails.
 
-### Requirements
+**Breaking change.** The synchronous loader, document source lists, automatic synchronization and load callbacks have been removed. Use [Store](management.md) to manage items. For a runnable example with PostgreSQL and Redis, see [basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic) and its [setup](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge#environment).
 
-- Valid LLM API key (OpenAI compatible interface)
-- Vector database (optional, for production environments)
+## Knowledge processing tasks
 
-### Environment Variables
+`Add` checks the scope and input, submits one task and returns its backend ID. It fails without a worker. The consumer calls `HandleTask` to process each material in order within that task. Separate processes can use separate instances with matching source keys and input types. Before upgrading Store, apply `knowledge/store/postgres/migrations/004_parser_key.sql` for PostgreSQL or ParadeDB, or its MySQL counterpart.
 
-```bash
-# OpenAI API configuration
-export OPENAI_API_KEY="your-openai-api-key"
-export OPENAI_BASE_URL="your-openai-base-url"
-
-# Embedding model configuration (optional, requires manual reading)
-export OPENAI_EMBEDDING_MODEL="text-embedding-3-small"
-```
-
-### Minimal Example
+Supply the store, Feishu handler, parser and a scope-authorizing `openOriginal(ctx, scope, uri)` returning `(extractor.Input, error)`. Knowledge closes closable readers after parsing and saves `layout.json` when `Input.SaveAsset` is set. Each nonempty layout block becomes one chunk by default. Use `WithChunker` to split it further.
 
 ```go
-package main
+// import "github.com/aqcool/cool-agent-go/knowledge/source/feishu"
 
-import (
-    "context"
-    "log"
-
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
-    "github.com/aqcool/cool-agent-go/model"
-    "github.com/aqcool/cool-agent-go/model/openai"
-    "github.com/aqcool/cool-agent-go/runner"
-    "github.com/aqcool/cool-agent-go/session/inmemory"
-    "github.com/aqcool/cool-agent-go/tool"
-
-    // To support PDF files, manually import PDF reader (separate go.mod to avoid unnecessary dependencies)
-    // _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
+sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+    knowledge.BindSource("feishu", feishuHandler),
+})
+processor := knowledge.New(knowledge.WithKnowStore(db), sources,
+    knowledge.WithParsers([]knowledge.ParserBinding{
+        {Key: "markdown", Parser: markdownParser},
+        {Key: "pdf", Parser: pdfParser},
+    }),
+    knowledge.WithOriginalOpener(openOriginal),
 )
+handle := processor.HandleTask
+```
 
-func main() {
-    ctx := context.Background()
+### Asynq
 
-    // 1. Create embedder
-    embedder := openaiembedder.New(
-        openaiembedder.WithModel("text-embedding-3-small"),
-    )
+The adapter module uses Go 1.24.0. Register the handler on the host's `*asynq.ServeMux` and start the Asynq server with that mux. Use the same Redis and queue on both sides.
 
-    // 2. Create vector store
-    vectorStore := vectorinmemory.New()
+```go
+// import jobasynq "github.com/aqcool/cool-agent-go/knowledge/worker/asynq"
+// import "github.com/hibiken/asynq"
 
-    // 3. Create knowledge sources, auto-detects file formats
-    sources := []source.Source{
-        filesource.New([]string{"./data/llm.md"}),
-        dirsource.New([]string{"./dir"}),
-    }
+submitter := jobasynq.New(client, asynq.MaxRetry(3))
+handler := jobasynq.NewHandler(handle)
+mux.Handle(jobasynq.SourceTaskName, handler)
+mux.Handle(jobasynq.TaskName, handler)
+mux.Handle(jobasynq.CleanupTaskName, handler)
+```
 
-    // 4. Create Knowledge
-    kb := knowledge.New(
-        knowledge.WithEmbedder(embedder),
-        knowledge.WithVectorStore(vectorStore),
-        knowledge.WithSources(sources),
-        knowledge.WithEnableSourceSync(true),
-    )
+### Hatchet
 
-    // 5. Load documents
-    if err := kb.Load(ctx); err != nil {
-        log.Fatalf("Failed to load knowledge base: %v", err)
-    }
+The adapter module uses Go 1.26.10. Use the same Hatchet namespace on both sides. Start the consumer with `consumer.StartBlocking(ctx)`.
 
-    // 6. Create search tool
-    searchTool := knowledgetool.NewKnowledgeSearchTool(
-        kb,
-        knowledgetool.WithToolName("knowledge_search"),
-        knowledgetool.WithToolDescription("Search for relevant information in the knowledge base."),
-    )
+```go
+// import jobhatchet "github.com/aqcool/cool-agent-go/knowledge/worker/hatchet"
+// import hatchet "github.com/hatchet-dev/hatchet/sdks/go"
 
-    // 7. Create Agent and add tools
-    modelInstance := openai.New("claude-4-sonnet-20250514")
-    llmAgent := llmagent.New(
-        "knowledge-assistant",
-        llmagent.WithModel(modelInstance),
-        llmagent.WithTools([]tool.Tool{searchTool}),
-    )
-
-    // 8. Create Runner and execute
-    sessionService := inmemory.NewSessionService()
-    appRunner := runner.NewRunner("knowledge-chat", llmAgent, runner.WithSessionService(sessionService))
-
-    message := model.NewUserMessage("Tell me about LLM")
-    _, err := appRunner.Run(ctx, "user123", "session456", message)
-    if err != nil {
-        log.Fatalf("Failed to run agent: %v", err)
-    }
+submitter := jobhatchet.New(client)
+task, err := jobhatchet.NewTask(client, handle, hatchet.WithRetries(3))
+if err != nil {
+    return err
+}
+sourceTask, err := jobhatchet.NewSourceTask(client, handle)
+if err != nil {
+    return err
+}
+cleanup, err := jobhatchet.NewCleanupTask(client, handle, hatchet.WithRetries(3))
+if err != nil {
+    return err
+}
+consumer, err := client.NewWorker("knowledge", hatchet.WithWorkflows(sourceTask, task, cleanup))
+if err != nil {
+    return err
 }
 ```
 
-## Core Concepts
+### Submit a source and retry one item
 
-The [knowledge module](https://github.com/aqcool/cool-agent-go/tree/main/knowledge) is the knowledge management core of the Cool Agent Go framework, providing complete RAG capabilities. The module uses a modular design, supporting various document sources, vector storage backends, and embedding models.
+```go
+kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
+id, err := kb.Add(ctx, scope, "feishu", feishu.Input{DocumentID: docID})
+```
 
+Use JSON-compatible arguments of the registered type. Keep credentials, streams and filesystems out of the queue. Pass `file.Input.URI` for stored files and configure `ResolveRoot` on directory or auto handlers in the consumer. Source tasks disable automatic retries. Duplicate submissions or deliveries can still create duplicates. The first failure stops the batch and preserves prior commits. In the consumer, use `errors.As` to extract `*knowledge.ItemError` and submit its `ItemID` separately.
+
+```go
+// import "github.com/aqcool/cool-agent-go/knowledge/worker"
+
+retryID, err := kb.Worker().Enqueue(ctx, worker.Task{
+    Scope: scope, ItemID: itemID, Type: worker.ItemIngest,
+})
 ```
-knowledge/
-├── knowledge.go          # Core interface definitions and main implementation
-├── source/               # Document source management
-│   ├── source.go        # Source interface definition
-│   ├── file/            # File source implementation
-│   ├── dir/             # Directory source implementation
-│   ├── url/             # URL source implementation
-│   └── auto/            # Auto source type detection
-├── vectorstore/          # Vector storage backends
-│   ├── vectorstore.go   # VectorStore interface definition
-│   ├── inmemory/        # In-memory vector store (dev/test)
-│   ├── pgvector/        # PostgreSQL + pgvector implementation
-│   ├── tcvector/        # Tencent Cloud vector database implementation
-│   ├── elasticsearch/   # Elasticsearch implementation
-│   ├── milvus/          # Milvus vector database implementation
-│   ├── qdrant/          # Qdrant vector database implementation
-│   └── chroma/          # ChromaDB vector database implementation
-├── embedder/             # Text embedding models
-│   ├── embedder.go      # Embedder interface definition
-│   ├── openai/          # OpenAI embedding model
-│   ├── gemini/          # Gemini embedding model
-│   ├── ollama/          # Ollama local embedding model
-│   └── huggingface/     # HuggingFace embedding model
-├── reranker/             # Result reranking
-│   ├── reranker.go      # Reranker interface definition
-│   ├── topk/            # TopK simple truncation implementation
-│   ├── cohere/          # Cohere SaaS Rerank implementation
-│   └── infinity/        # Infinity/TEI standard Rerank API implementation
-├── transform/            # Content transformers
-│   ├── transform.go     # Transformer interface definition
-│   ├── charfilter.go    # Character filter (remove specified characters)
-│   └── chardedup.go     # Character deduplicator (merge consecutive duplicate characters)
-├── extractor/            # Content extractors (convert complex formats into markdown/text first)
-│   ├── extractor.go     # Extractor interface definition
-│   └── docling/         # Docling extractor implementation
-├── document/             # Document processing
-│   ├── document.go      # Document structure definition
-│   └── reader/          # Document readers (supports txt/md/csv/json/docx/pdf, etc.)
-├── query/                # Query enhancers
-│   ├── query.go         # QueryEnhancer interface definition
-│   ├── passthrough.go   # Default passthrough enhancer
-│   └── llm.go           # LLM query rewriting enhancer
-└── ocr/                  # OCR text recognition
-    ├── ocr.go           # Extractor interface definition
-    └── tesseract/       # Tesseract OCR implementation (separate go.mod)
+
+Item tasks retain backend retry settings and reuse the saved original and parser key. Ready items refresh the configured vector index and replay stored parser graphs when graph indexing is enabled. Model relations are replayed when extraction is enabled. Mark them `pending` to parse again. The host isolates queue and index access, starts and stops consumers and closes clients.
+
+### Deletion and cleanup
+
+After authorizing the caller, use `kb.DeleteItem(ctx, scope, itemID)` or `kb.DeleteKnowledge(ctx, scope)`. Both return a task ID and an error. Scoped searches hide the target as soon as the soft delete commits. Direct Store deletes only perform the soft delete.
+
+Configure the consumer with the same vector and graph stores used for indexing. It releases vectors and graph evidence for deleted items, preserving relations, entities and seeds with remaining sources. It then removes each item and its chunks. The built-in SQL stores implement `store.Cleaner`. AGE implements `graphstore.EvidencePruner`. If ingestion uses `SaveAsset`, register `knowledge.WithArtifactCleaner` on the consumer to release derived assets and retain shared objects. Originals remain host-owned.
+
+If submission fails after deletion, enqueue `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}` again. Use zero for the item ID when reclaiming a deleted knowledge base. Failed cleanup retains the current item for retry. External cleanup operations must be idempotent.
+
+## Lifecycle hooks
+
+Register `knowledge.WithHooks` on the instance that runs `HandleTask` or `Search`. Callbacks run synchronously in registration order for each stage. The zero value does nothing. This example adds a restriction and error reporting to existing options for a knowledge base with a boolean `published` field.
+
+```go
+hooks := knowledge.Hooks{
+    BeforeSearch: func(ctx context.Context, event knowledge.HookEvent, query string) (*searchfilter.UniversalFilterCondition, error) {
+        return searchfilter.Equal("metadata.published", true), nil
+    },
+    OnError: func(ctx context.Context, event knowledge.HookEvent, err error) {
+        log.Printf("stage=%s task=%s item=%d attempt=%d err=%v", event.Stage, event.TaskID, event.ItemID, event.Attempt, err)
+    },
+}
+opts = append(opts, knowledge.WithHooks(hooks))
 ```
+
+- `BeforeIngest` validates each item. `BeforeParse` may adjust filename, media type and size. `AfterParse` and `BeforeChunk` edit the layout. Edits by `AfterChunk` are validated again. Processing failures preserve previously committed chunks.
+- With indexing enabled, `BeforeIndex` may supply schema-defined fields for non-parent chunks. Values are type checked and cannot overwrite existing fields or identity. Ready-item retries reuse the saved chunks and fields.
+- `AfterIndex` runs after all configured indexes succeed and `AfterIngest` after each successful item. A failed notification is logged and retried once if the context is active. Callbacks must handle concurrency and repeated delivery.
+- `BeforeSearch` can only add an AND condition. `AfterSearch` returns formatted passage text. Use `OnProgress` and `OnError` to observe stages and failures. Delivery attempts start at one. Direct calls have no backend task ID.
+
+## Hybrid search with source locations
+
+`WithSearchScope` checks the visibility of indexed chunks against the authorized store. Each hit carries `item_id` and `chunk_id` in `Document.Metadata`. When available, `source.MetaLocator` contains pages and block IDs, UTF-8 byte offsets or media times in milliseconds. Ranges exclude the end. The location points to the matched child even when the response includes its parent. The search tool preserves the locator by default. Authorize access by item ID before opening the original. Search does not add its URI.
+
+```go
+// Add to the worker options alongside the source and parser bindings.
+workerOptions = append(workerOptions, knowledge.WithGraphIndex(g, knowledge.WithGraphExtraction(llm)))
+
+// Use a separate search instance for each authorized scope.
+kb := knowledge.New(
+    knowledge.WithKnowStore(db), knowledge.WithSearchScope(scope),
+    knowledge.WithVectorStore(vectors), knowledge.WithEmbedder(emb),
+    knowledge.WithHybridSearch(g), knowledge.WithReranker(ranker),
+)
+result, err := kb.Search(ctx, &knowledge.SearchRequest{Query: query, MaxResults: 5})
+if err != nil {
+    return err
+}
+loc, ok := result.Document.Metadata[source.MetaLocator].(store.Locator)
+if ok && loc.StartMS != nil && loc.EndMS != nil {
+    fmt.Println(*loc.StartMS, *loc.EndMS)
+}
+```
+
+- **Indexing.** Create `g` with `knowledge.NewGraphKnowledge` and isolate its graph and seed vector stores per authorized scope. Enabling `WithGraphExtraction` sends each searchable chunk's text, including transcripts and captions, to the supplied model. Parsers that supply a graph skip extraction. Each chunk supports up to 32 relations. Both entity names must occur in the text. Identical names share a node within a scope. Identical subject, predicate and object triples share a relation node within the same scope. Each contributing chunk has its own `SUPPORTS` edge. Check model predictions against that source.
+- **Retrieval.** Use `WithHybridSearch(nil)` for full-text and vector search. Pass a `knowledge.GraphKnowledge` implementation to include graph evidence. The store must implement `store.ChunkSearcher`. Apply `003_fulltext.sql` on PostgreSQL. Nonblank hybrid queries support filters. The vector request retains its filters. Before fusion, all channels are checked against visible source documents by document ID, metadata and filter conditions. Use `metadata.<key>` for business fields. The full-text and graph candidate windows can each double up to three times. Fewer hits may be returned. Other modes keep the existing retriever.
+- **Ranking.** Each channel requests 10 hits by default. Reciprocal rank fusion (offset 60) counts each chunk once per channel and normalizes against a first-place hit in every channel before applying `MinScore`. The default retriever enhances the query once for all channels. Search fetches visible text, merges children of each visible parent within an item, and retains the highest-ranked child’s location. If a parent is unavailable, its visible children remain separate. The configured reranker runs once on the merged text before `MaxResults` is applied. A custom retriever supplies vector candidates in its own order. Any channel error fails the search. Hits found only through text or graph search may lack vector-index titles and extra metadata.
+
+**Existing data.** Mark older items `pending` and reprocess them to extract relations for the first time. Chunks retain a structured array under the internal metadata key `cool_agent_go_relations`. Index retries also read legacy JSON strings and reuse the stored relations without calling the model. The built-in graph searches entities and relations separately with one query embedding. It follows `SUBJECT`, `OBJECT` and `SUPPORTS` to fetch visible source text. Untyped seeds are queried when both searches miss. Replay items with stored relations during upgrades to avoid missing older results in a mixed index.
+
+**Parser graphs.** Chunks and graph fragments (internal metadata key `cool_agent_go_parser_graph`) commit together before indexing. Retry the item task if indexing fails. The code parser uses matching block and node IDs so hybrid hits can include file paths and line numbers. Custom chunkers should preserve block metadata. Mark older items without parser graph snapshots `pending` and reprocess them. When exposing graph tools directly, isolate access and clean up nodes for deleted or replaced chunks.
 
 ## Agent Integration
 
@@ -220,29 +180,13 @@ searchTool := knowledgetool.NewKnowledgeSearchTool(
 
 Intelligent filter search tool, Agent can automatically build filter conditions based on user queries.
 
-Supports multiple configuration methods such as automatic extraction, manually specifying enum values, and manually specifying fields:
+Choose allowed fields from the knowledge schema. Leave the value list empty to let the model infer values.
 
 ```go
-import (
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-)
-
-// Way 1 (Recommended): Automatically extract metadata info from all sources (for intelligent filtering)
-sourcesMetadata := source.GetAllMetadata(sources)
-
-// Way 2: Manually configure allowed filter fields and values (suitable for limited enum values)
-// sourcesMetadata := map[string][]string{
-//     "category": {"doc", "blog"},
-//     "status":   {"published", "draft"},
-// }
-
-// Way 3: Manually configure fields, values inferred by LLM (suitable for excessive enum values)
-// sourcesMetadata := map[string][]string{
-//     "author_id": nil,
-//     "year":      nil,
-// }
-
+sourcesMetadata := map[string][]any{
+    "metadata.category": {"doc", "blog"},
+    "metadata.author_id": nil,
+}
 filterSearchTool := knowledgetool.NewAgenticFilterSearchTool(
     kb,                    // Knowledge instance
     sourcesMetadata,       // Metadata information
@@ -306,97 +250,9 @@ llmAgent := llmagent.New(
 )
 ```
 
-## Performance Options at Loading
+## Batch embedding
 
-Knowledge supports batch document processing and concurrent loading, which can significantly improve performance when handling large amounts of documents:
-
-```go
-import "github.com/aqcool/cool-agent-go/knowledge"
-
-err := kb.Load(ctx,
-    knowledge.WithShowProgress(true),      // Print progress log
-    knowledge.WithProgressStepSize(10),    // Progress step size
-    knowledge.WithShowStats(true),         // Print statistics
-    knowledge.WithSourceConcurrency(4),    // Source-level concurrency
-    knowledge.WithDocConcurrency(64),      // Document-level concurrency
-)
-```
-
-> **About Performance and Rate Limiting**:
->
-> - Increasing concurrency will increase the call frequency to Embedder services (OpenAI/Gemini), which may trigger rate limiting.
-> - Adjust `WithSourceConcurrency()` and `WithDocConcurrency()` according to throughput, cost, and rate limits.
-> - Default values are balanced for most scenarios; increase for speed if needed, decrease if rate limiting occurs.
-
-### Batch Embedding
-
-By default each document is embedded with its own request, so loading a source of `N` documents issues `N` embedding requests. `WithEmbeddingBatchSize(B)` groups documents into a single multi-input request, reducing the request count for that source to `ceil(N/B)`:
-
-```go
-err := kb.Load(ctx,
-    knowledge.WithDocConcurrency(4),       // Up to 4 batches in flight
-    knowledge.WithEmbeddingBatchSize(32),  // Up to 32 documents per request
-)
-```
-
-Batching is off by default and only applies when the configured embedder implements `embedder.BatchEmbedder`. The built-in OpenAI-compatible embedder (`knowledge/embedder/openai`) implements it and sends the texts as an input array. When the embedder does not support batching, when no embedder is configured (vector stores that embed remotely), or when source sync is enabled via `WithEnableSourceSync(true)`, loading keeps the unchanged per-document path and logs that the configured batch size was ignored, so an ineffective configuration is visible.
-
-The two options compose: `WithDocConcurrency(n)` bounds the number of concurrent batches, so up to `n * B` documents may be in flight at once.
-
-> **About Correctness and Limits**:
->
-> - A batch never spans sources, because each source is loaded as an independent unit of work. Loading `k` sources issues the sum of `ceil(Ni/B)` requests over all sources, so splitting the same documents across many small sources reduces the benefit; `k` sources of one document each still issue `k` requests.
-> - A batch is embedded and validated as a whole. If the provider returns the wrong number of vectors, an empty vector, an inconsistent dimension, or a non-finite value, the whole batch fails and none of its documents are written.
-> - A failed batch is not retried as individual requests, so it never silently multiplies the request count. An embedder may still retry the batch as a whole, exactly as it may retry a per-document request, so `N` and `ceil(N/B)` count the requests loading issues rather than the attempts that reach the provider.
-> - If a vector store write fails part-way through a batch, the documents already written are kept and `Load` returns the error, matching the existing non-transactional behavior.
-> - Choose `B` within the provider's per-request limits on input count, total tokens, and payload size. The framework does not split a batch to satisfy those limits.
-> - Each input still receives exactly one vector, matched back to it by response index. Whether a provider returns identical vectors for a text embedded alone and in a batch is a property of that provider, not a framework guarantee.
-> - Batching reduces the number of embedding requests. It does not change the input text or the model, and it does not reduce the number of vector store writes; measure your own workload before assuming an end-to-end throughput gain.
-
-The [batch embedding example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding) loads the same file with and without a batch size and prints how many embedding requests each load issued.
-
-### Load Progress Callback
-
-Use `WithLoadProgressCallback` to register a structured progress callback for driving custom UIs, metrics collection, or other observability integrations without parsing log output:
-
-```go
-import "github.com/aqcool/cool-agent-go/knowledge"
-
-err := kb.Load(ctx,
-    knowledge.WithLoadProgressCallback(func(ctx context.Context, evt knowledge.LoadProgressEvent) {
-        if evt.Done {
-            fmt.Printf("All sources loaded. total: %d docs, elapsed: %s\n",
-                evt.Total, evt.TotalElapsed)
-            return
-        }
-        if evt.Err != nil {
-            fmt.Printf("Source %s failed: %v\n", evt.SourceName, evt.Err)
-            return
-        }
-        fmt.Printf("Source %s: %d/%d docs, ETA: %s\n",
-            evt.SourceName, evt.SourceProcessed, evt.SourceTotal, evt.SourceETA)
-    }),
-)
-```
-
-`LoadProgressEvent` contains the following fields:
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `SourceNames` | `[]string` | All source names involved in the current Load call |
-| `SourceName` | `string` | Name of the source currently being loaded |
-| `SourceProcessed` | `int` | Number of documents processed so far in this source |
-| `SourceTotal` | `int` | Total number of documents in this source |
-| `SourceElapsed` | `time.Duration` | Time elapsed since this source started loading |
-| `SourceETA` | `time.Duration` | Estimated time remaining for this source |
-| `Total` | `int` | Cumulative documents processed across all sources |
-| `TotalElapsed` | `time.Duration` | Wall-clock time elapsed since the Load call started |
-| `Done` | `bool` | Whether the entire Load operation has finished |
-| `Err` | `error` | Non-nil when a source encounters an error |
-
-> **Note**: When using concurrent loading (`WithSourceConcurrency > 1` or `WithDocConcurrency > 1`), the callback may be invoked from multiple goroutines concurrently. Callers must synchronize any shared state accessed inside the callback.
-
-For a complete example, see [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic), which demonstrates a multi-line progress bar UI built on top of the progress callback.
+Pass `knowledge.WithEmbeddingBatchSize(32)` to the consumer instance. A batch contains chunks from one item. Values below two and embedders without `embedder.BatchEmbedder` use single requests. Control task concurrency in Asynq or Hatchet.
 
 ## Evaluation and Comparison
 
@@ -427,19 +283,19 @@ To ensure fair comparison, all four systems use identical configurations:
 
 ### Corpus-Specific Contextual Retrieval Trial
 
-The [contextual retrieval example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval) uses the existing public `source.Source` and `document.Document.EmbeddingText` contracts to compare original and contextualized index text while returning the original chunk content to the Agent.
+The [contextual retrieval example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval) uses the existing public `extractor.Parser` and `extractor.Block.EmbeddingText` contracts to compare original and contextualized index text while returning the original chunk content to the Agent.
 
 This is an opt-in, corpus-specific evaluation recipe, not a default Knowledge behavior or a claim of general benefit. Keep the model, embedder, chunking, vector store, retrieval settings, query set, and evaluation protocol identical between variants, and review the example's data-handling and cost notes before sending parent documents to the configured context model.
 
 
 ## More Content
 
+- [Document parsing](extractor.md) - CoolDoc, DocBolt, MinerU and shared layouts
 - [Vector Store](vectorstore/index.md) - Configure various vector database backends
 - [Embedder](embedder.md) - Text vectorization model configuration
 - [Reranker](reranker.md) - Retrieval result reranking
 - [Query Enhancer](query-enhancer.md) - Multi-turn query rewriting and enhancement
 - [Document Sources](source.md) - File, directory, URL, and other knowledge source configuration
-- [OCR Text Recognition](ocr.md) - Configure OCR-based text extraction for images and scanned content
 - [Filters](filter.md) - Basic filters and intelligent filters
-- [Knowledge Base Management](management.md) - Dynamic source management and status monitoring
+- [Knowledge Base Management](management.md) - Item metadata and processing status
 - [Common Issues](troubleshooting.md) - Common issues and solutions

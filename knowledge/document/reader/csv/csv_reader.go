@@ -36,7 +36,7 @@ func init() {
 // 读取 CSV 文档并应用分块策略。
 type Reader struct {
 	chunk            bool                    `desc:"文档分块"`
-	chunkingStrategy chunking.Strategy       `desc:"分块策略"`
+	chunkingStrategy chunking.Splitter       `desc:"分块策略"`
 	transformers     []transform.Transformer `desc:"文档转换器列表"`
 }
 
@@ -70,7 +70,7 @@ func New(opts ...reader.Option) reader.Reader {
 // Newlines keep complete records together whenever one record fits the budget.
 // Oversized records are refined by natural text boundaries.
 // 构造 CSV 默认分块策略。单条记录能放下时按换行保留整条记录，超长记录则按自然文本边界继续拆分。
-func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Strategy {
+func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Splitter {
 	opts := []chunking.Option{chunking.WithPreserveLines()}
 	if chunkSize != 0 {
 		opts = append(opts, chunking.WithChunkSize(chunkSize))
@@ -236,7 +236,7 @@ func (r *Reader) chunkDocuments(docs []*document.Document) ([]*document.Document
 
 	var result []*document.Document
 	for _, doc := range docs {
-		chunks, err := r.chunkingStrategy.Chunk(doc)
+		chunks, err := r.chunkingStrategy.Split(doc)
 		if err != nil {
 			return nil, err
 		}

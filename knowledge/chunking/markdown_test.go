@@ -30,7 +30,7 @@ Second paragraph more text.`
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 
@@ -60,11 +60,11 @@ Second paragraph more text.`
 func TestMarkdownChunking_Errors(t *testing.T) {
 	mc := NewMarkdownChunking()
 
-	_, err := mc.Chunk(nil)
+	_, err := mc.Split(nil)
 	require.ErrorIs(t, err, ErrNilDocument)
 
 	empty := &document.Document{ID: "e", Content: ""}
-	_, err = mc.Chunk(empty)
+	_, err = mc.Split(empty)
 	require.ErrorIs(t, err, ErrEmptyDocument)
 }
 
@@ -90,7 +90,7 @@ func TestMarkdownChunking_ChineseContent(t *testing.T) {
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 
@@ -126,7 +126,7 @@ func TestMarkdownChunking_NoStructure(t *testing.T) {
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1, "Long text should be split into multiple chunks")
 
@@ -161,7 +161,7 @@ func TestMarkdownChunking_LargeOverlapWithinChunkSize(t *testing.T) {
 		WithMarkdownOverlap(overlap),
 	)
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 	for i, chunk := range chunks {
@@ -198,7 +198,7 @@ func TestMarkdownChunking_LargeParagraph(t *testing.T) {
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 3, "Large paragraph should be split into multiple chunks")
 
@@ -230,7 +230,7 @@ func TestMarkdownChunking_LargeParagraphPrefersSentenceBoundary(t *testing.T) {
 	}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(240))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
 	require.Contains(t, chunks[0].Content, "another step is required.")
@@ -247,7 +247,7 @@ func TestMarkdownChunking_LargeParagraphPrefersSentenceBoundary(t *testing.T) {
 	legacyChunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(240),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 2)
 	require.Equal(t,
@@ -267,7 +267,7 @@ func TestMarkdownChunking_DoesNotEmitStandaloneHeading(t *testing.T) {
 	}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(240))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
 	require.True(t, strings.HasPrefix(chunks[0].Content, heading+"\n\n"))
@@ -388,7 +388,7 @@ func TestMarkdownChunkingBalancesLongBlockAfterHeading(t *testing.T) {
 	const chunkSize = 240
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(doc)
+	).Split(doc)
 
 	require.NoError(t, err)
 	require.Len(t, chunks, 2)
@@ -428,7 +428,7 @@ func TestMarkdownChunking_WhitespaceModes(t *testing.T) {
 
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(128),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, chunks, 1)
 	require.Equal(t, content, chunks[0].Content)
@@ -436,7 +436,7 @@ func TestMarkdownChunking_WhitespaceModes(t *testing.T) {
 	legacyChunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(128),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.Len(t, legacyChunks, 1)
 	require.Equal(
@@ -457,7 +457,7 @@ func TestMarkdownChunking_WhitespaceModesWithOverlap(t *testing.T) {
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
 		WithMarkdownOverlap(overlap),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(chunks), 2)
 	require.Contains(t, chunks[1].Content, "\treturn 1")
@@ -473,7 +473,7 @@ func TestMarkdownChunking_WhitespaceModesWithOverlap(t *testing.T) {
 		WithMarkdownChunkSize(chunkSize),
 		WithMarkdownOverlap(overlap),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(legacyChunks), 2)
 	require.NotContains(t, legacyChunks[1].Content, "\treturn 1")
@@ -494,7 +494,7 @@ func TestMarkdownChunking_PreservesWhitespaceOnlyParagraphBoundary(t *testing.T)
 
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(chunks), 2)
 	require.Equal(t, "first\n \t\nsecond", chunks[0].Content)
@@ -502,7 +502,7 @@ func TestMarkdownChunking_PreservesWhitespaceOnlyParagraphBoundary(t *testing.T)
 	legacyChunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(legacyChunks), 2)
 	require.Equal(t, "first\n\nsecond", legacyChunks[0].Content)
@@ -515,7 +515,7 @@ func TestMarkdownChunking_PreservesSeparatorAtChunkBoundary(t *testing.T) {
 
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(chunks), 2)
 	var rebuilt strings.Builder
@@ -532,7 +532,7 @@ func TestMarkdownChunking_PreservesSeparatorAtChunkBoundary(t *testing.T) {
 	legacyChunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	var legacyContent strings.Builder
 	for _, chunk := range legacyChunks {
@@ -569,7 +569,7 @@ func TestMarkdownChunking_PreservesWhitespacePreambleBeforeHeader(t *testing.T) 
 
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 
 	var rebuilt strings.Builder
@@ -582,7 +582,7 @@ func TestMarkdownChunking_PreservesWhitespacePreambleBeforeHeader(t *testing.T) 
 	legacyChunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
 		WithMarkdownWhitespaceTrimming(),
-	).Chunk(doc)
+	).Split(doc)
 	require.NoError(t, err)
 	require.NotEmpty(t, legacyChunks)
 	require.True(t, strings.HasPrefix(legacyChunks[0].Content, "# Header"))
@@ -605,7 +605,7 @@ func TestMarkdownChunking_HeaderOnlyPreservesSourceTerminator(t *testing.T) {
 			doc := &document.Document{ID: tt.name, Content: tt.content}
 			chunks, err := NewMarkdownChunking(
 				WithMarkdownChunkSize(chunkSize),
-			).Chunk(doc)
+			).Split(doc)
 			require.NoError(t, err)
 
 			var rebuilt strings.Builder
@@ -623,7 +623,7 @@ func TestMarkdownChunking_HeaderOnlyPreservesSourceTerminator(t *testing.T) {
 			legacyChunks, err := NewMarkdownChunking(
 				WithMarkdownChunkSize(chunkSize),
 				WithMarkdownWhitespaceTrimming(),
-			).Chunk(doc)
+			).Split(doc)
 			require.NoError(t, err)
 			require.NotEmpty(t, legacyChunks)
 			require.False(
@@ -638,7 +638,7 @@ func TestMarkdownChunking_HeaderOnlyPreservesSourceTerminator(t *testing.T) {
 }
 
 func TestMarkdownChunking_WhitespaceOnlyDocument(t *testing.T) {
-	chunks, err := NewMarkdownChunking().Chunk(
+	chunks, err := NewMarkdownChunking().Split(
 		&document.Document{Content: " \n\t "},
 	)
 	require.ErrorIs(t, err, ErrEmptyDocument)
@@ -654,7 +654,7 @@ func TestMarkdownChunkingBalancesLongFencedCodeTail(t *testing.T) {
 		"```"
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(chunkSize))
 
-	chunks, err := mc.Chunk(&document.Document{
+	chunks, err := mc.Split(&document.Document{
 		ID:      "long-code",
 		Content: content,
 	})
@@ -697,7 +697,7 @@ sibling context marker.`
 	for _, chunkSize := range []int{120, 500} {
 		t.Run(strconv.Itoa(chunkSize), func(t *testing.T) {
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(chunkSize))
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.NoError(t, err)
 
 			for marker, expectedPath := range expectedPaths {
@@ -743,7 +743,7 @@ Third section has enough text to represent the final semantic unit.`
 	const chunkSize = 180
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(&document.Document{
+	).Split(&document.Document{
 		ID:      "small-sections",
 		Content: content,
 	})
@@ -787,7 +787,7 @@ Following section content should stay with all heading-only sections before it.`
 	const chunkSize = 170
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(&document.Document{
+	).Split(&document.Document{
 		ID:      "heading-only",
 		Content: content,
 	})
@@ -831,7 +831,7 @@ child exact marker.
 	const chunkSize = 120
 	chunks, err := NewMarkdownChunking(
 		WithMarkdownChunkSize(chunkSize),
-	).Chunk(&document.Document{
+	).Split(&document.Document{
 		ID:      "exact-header-path",
 		Content: content,
 	})
@@ -916,7 +916,7 @@ This section has both English and 中文 content mixed together. Both 语言 sho
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 
@@ -979,7 +979,7 @@ func TestMarkdownChunking_CaseMDFormat(t *testing.T) {
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(size), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 20, "Large table should be split into multiple chunks")
 
@@ -1073,7 +1073,7 @@ func TestMarkdownChunking_EdgeCases(t *testing.T) {
 			doc := &document.Document{ID: tc.name, Content: tc.content}
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(tc.size), WithMarkdownOverlap(tc.overlap))
 
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.NoError(t, err)
 			require.GreaterOrEqual(t, len(chunks), tc.minChunks, "Expected at least %d chunks", tc.minChunks)
 
@@ -1718,7 +1718,7 @@ This is the fifth paragraph to ensure we test the grouping logic properly.`
 	// 选择适中的块大小以触发段落分组。
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(100), WithMarkdownOverlap(20))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1, "Should create multiple chunks")
 
@@ -1761,7 +1761,7 @@ func TestMarkdownChunking_MixedParagraphSizes(t *testing.T) {
 	doc := &document.Document{ID: "mixed-sizes", Content: mdContent}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(150), WithMarkdownOverlap(30))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1, "Mixed content should create multiple chunks")
 
@@ -1824,7 +1824,7 @@ func TestMarkdownChunking_ConfigValidation(t *testing.T) {
 			)
 
 			doc := &document.Document{ID: "test", Content: "# Header\n\nTest content for validation"}
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.ErrorIs(t, err, tt.wantErr)
 			require.Nil(t, chunks)
 		})
@@ -1857,7 +1857,7 @@ func TestMarkdownChunking_Level1HeaderOnly(t *testing.T) {
 			doc := &document.Document{ID: tt.name, Content: tt.content}
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(50), WithMarkdownOverlap(5))
 
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.NoError(t, err)
 			require.NotEmpty(t, chunks)
 
@@ -1896,7 +1896,7 @@ func TestMarkdownChunking_DeepNesting(t *testing.T) {
 	doc := &document.Document{ID: "deep-nesting", Content: content}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(30), WithMarkdownOverlap(5))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.NotEmpty(t, chunks)
 
@@ -1942,7 +1942,7 @@ func TestMarkdownChunking_EmptyLines(t *testing.T) {
 			doc := &document.Document{ID: tt.name, Content: tt.content}
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(50), WithMarkdownOverlap(5))
 
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.NoError(t, err)
 			require.NotEmpty(t, chunks)
 
@@ -1982,7 +1982,7 @@ code block
 	doc := &document.Document{ID: "special-chars", Content: content}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(80), WithMarkdownOverlap(10))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.NotEmpty(t, chunks)
 
@@ -2029,7 +2029,7 @@ func TestMarkdownChunking_OnlyWhitespace(t *testing.T) {
 			doc := &document.Document{ID: tt.name, Content: tt.content}
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(50), WithMarkdownOverlap(5))
 
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.ErrorIs(t, err, ErrEmptyDocument)
 			require.Empty(t, chunks)
 		})
@@ -2050,7 +2050,7 @@ func TestMarkdownChunking_VeryLargeDocument(t *testing.T) {
 	doc := &document.Document{ID: "very-large", Content: largeContent}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(500), WithMarkdownOverlap(50))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 100, "Large document should create many chunks")
 
@@ -2080,7 +2080,7 @@ Paragraph 3 with even more content.
 	doc := &document.Document{ID: "no-overlap", Content: content}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(30), WithMarkdownOverlap(0))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.Greater(t, len(chunks), 1)
 
@@ -2120,7 +2120,7 @@ func TestMarkdownChunking_HeaderWithoutContent(t *testing.T) {
 	doc := &document.Document{ID: "headers-no-content", Content: content}
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(50), WithMarkdownOverlap(5))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err)
 	require.NotEmpty(t, chunks)
 
@@ -2166,7 +2166,7 @@ func TestMarkdownChunking_MixedNewlines(t *testing.T) {
 			doc := &document.Document{ID: tt.name, Content: tt.content}
 			mc := NewMarkdownChunking(WithMarkdownChunkSize(50), WithMarkdownOverlap(5))
 
-			chunks, err := mc.Chunk(doc)
+			chunks, err := mc.Split(doc)
 			require.NoError(t, err)
 			require.NotEmpty(t, chunks)
 
@@ -2175,13 +2175,6 @@ func TestMarkdownChunking_MixedNewlines(t *testing.T) {
 			}
 		})
 	}
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 func min(a, b int) int {
@@ -2324,7 +2317,7 @@ This section contains extensive technical documentation that will be split into 
 
 	mc := NewMarkdownChunking(WithMarkdownChunkSize(chunkSize), WithMarkdownOverlap(overlap))
 
-	chunks, err := mc.Chunk(doc)
+	chunks, err := mc.Split(doc)
 	require.NoError(t, err, "Chunk should succeed for complex document")
 	require.Greater(t, len(chunks), 10, "Complex document should generate many chunks")
 
@@ -2489,7 +2482,7 @@ func TestMarkdownChunking_PreservesTrailingHeaderOnlySection(t *testing.T) {
 		"\n\n# Empty"
 	chunker := NewMarkdownChunking(WithMarkdownChunkSize(80))
 
-	chunks, err := chunker.Chunk(&document.Document{
+	chunks, err := chunker.Split(&document.Document{
 		ID:      "header-only",
 		Content: content,
 	})
@@ -2518,7 +2511,7 @@ func TestMarkdownChunking_ReservesBudgetForExplicitOverlap(t *testing.T) {
 		WithMarkdownOverlap(overlap),
 	)
 
-	chunks, err := chunker.Chunk(&document.Document{
+	chunks, err := chunker.Split(&document.Document{
 		ID:      "overlap-budget",
 		Content: strings.Repeat("x", 300),
 	})

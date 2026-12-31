@@ -1,6 +1,8 @@
 package knowledge_test
 
 import (
+	"context"
+	"strings"
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge"
@@ -13,6 +15,14 @@ type borrowedStore struct {
 }
 
 func (s *borrowedStore) Close() error { s.closed = true; return nil }
+
+func TestSearchWithOnlyKnowStore(t *testing.T) {
+	kb := knowledge.New(knowledge.WithKnowStore(&borrowedStore{}))
+	result, err := kb.Search(context.Background(), &knowledge.SearchRequest{Query: "test"})
+	if result != nil || err == nil || !strings.Contains(err.Error(), "vector store not configured") {
+		t.Fatalf("expected a missing vector store error, got result %v and error %v", result, err)
+	}
+}
 
 func TestWithKnowStore(t *testing.T) {
 	if knowledge.New().KnowStore() != nil {

@@ -8,7 +8,6 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/log"
 	"github.com/aqcool/cool-agent-go/tool"
 )
@@ -59,14 +58,6 @@ type codeSearchOptions struct {
 	extraExcludeMetadataKeys  []string                               `desc:"额外排除的元数据键"`
 	dedupEnabled              bool                                   `desc:"是否启用去重"`
 	maxDedupKeysPerInvocation int                                    `desc:"每次调用最多保存的去重键数"`
-}
-
-type sourceProvider interface {
-	Sources() []source.Source
-}
-
-type repoDescriptorProvider interface {
-	RepositoryDescriptor() (name, description string, ok bool)
 }
 
 // CodeEntityTypes contains all available entity types for filtering.
@@ -223,9 +214,6 @@ func NewCodeSearchTool(kb knowledge.Knowledge, opts ...CodeSearchOption) tool.To
 	for _, opt := range opts {
 		opt(o)
 	}
-	if len(o.repoInfos) == 0 {
-		o.repoInfos = deriveCodeRepoInfos(kb)
-	}
 
 	agenticFilterInfo := codeSearchAgenticFilterInfo(o.repoInfos, o.extraFields)
 
@@ -284,9 +272,6 @@ func NewCodeGraphSearchTool(kb knowledge.GraphKnowledge, opts ...CodeSearchOptio
 	}
 	for _, opt := range opts {
 		opt(o)
-	}
-	if len(o.repoInfos) == 0 {
-		o.repoInfos = deriveCodeRepoInfos(kb)
 	}
 
 	setName := strings.TrimSpace(o.toolName)
@@ -406,38 +391,6 @@ func codeRepoNamesToAnySlice(infos []CodeRepoInfo) []any {
 		result[i] = info.Name
 	}
 	return result
-}
-
-func deriveCodeRepoInfos(kb knowledge.Knowledge) []CodeRepoInfo {
-	provider, ok := kb.(sourceProvider)
-	if !ok {
-		return nil
-	}
-	sources := provider.Sources()
-	if len(sources) == 0 {
-		return nil
-	}
-	infos := make([]CodeRepoInfo, 0, len(sources))
-	seen := make(map[string]struct{}, len(sources))
-	for _, src := range sources {
-		repoSrc, ok := src.(repoDescriptorProvider)
-		if !ok {
-			continue
-		}
-		name, description, ok := repoSrc.RepositoryDescriptor()
-		if !ok || strings.TrimSpace(name) == "" {
-			continue
-		}
-		if _, exists := seen[name]; exists {
-			continue
-		}
-		seen[name] = struct{}{}
-		infos = append(infos, CodeRepoInfo{
-			Name:        name,
-			Description: strings.TrimSpace(description),
-		})
-	}
-	return infos
 }
 
 // codeSearchToolDescription is the single source of truth for the natural

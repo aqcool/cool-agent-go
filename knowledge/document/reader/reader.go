@@ -8,7 +8,6 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/ocr"
 	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
@@ -18,8 +17,7 @@ type Config struct {
 	Chunk                  bool                    `desc:"是否对文档分块"`
 	ChunkSize              int                     `desc:"分块策略使用的块大小"`
 	ChunkOverlap           int                     `desc:"相邻分块的重叠大小"`
-	CustomChunkingStrategy chunking.Strategy       `desc:"覆盖默认策略的自定义分块策略"`
-	OCRExtractor           ocr.Extractor           `desc:"用于识别图像文字的 OCR 提取器"`
+	CustomChunkingStrategy chunking.Splitter       `desc:"覆盖默认策略的自定义分块策略"`
 	Transformers           []transform.Transformer `desc:"分块前后运行的文档转换器"`
 }
 
@@ -58,18 +56,10 @@ func WithChunkOverlap(overlap int) Option {
 // WithCustomChunkingStrategy sets a custom chunking strategy, overriding the reader's default.
 // Use this when you need full control over the chunking behavior.
 // WithCustomChunkingStrategy 设置自定义分块策略，覆盖读取器的默认策略；需要完全控制分块行为时使用。
-func WithCustomChunkingStrategy(strategy chunking.Strategy) Option {
+func WithCustomChunkingStrategy(strategy chunking.Splitter) Option {
 	return func(c *Config) {
 		c.CustomChunkingStrategy = strategy
 		c.Chunk = true
-	}
-}
-
-// WithOCRExtractor sets the OCR extractor (primarily for PDF reader).
-// WithOCRExtractor 设置 OCR 提取器，主要用于 PDF 读取器。
-func WithOCRExtractor(extractor ocr.Extractor) Option {
-	return func(c *Config) {
-		c.OCRExtractor = extractor
 	}
 }
 
@@ -86,7 +76,7 @@ func WithTransformers(transformers ...transform.Transformer) Option {
 // If a custom strategy is set, it returns that.
 // Otherwise, it calls the provided default builder with chunk size/overlap parameters.
 // BuildChunkingStrategy 根据配置构造分块策略。优先返回自定义策略；未设置时，将块大小和重叠量传给默认策略构造函数。
-func BuildChunkingStrategy(config *Config, defaultBuilder func(chunkSize, overlap int) chunking.Strategy) chunking.Strategy {
+func BuildChunkingStrategy(config *Config, defaultBuilder func(chunkSize, overlap int) chunking.Splitter) chunking.Splitter {
 	// If custom strategy is provided, use it
 	// 优先使用已配置的自定义策略。
 	if config.CustomChunkingStrategy != nil {

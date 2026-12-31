@@ -2,13 +2,13 @@
 
 **设计草案 · 待评审**
 
-本文记录目标架构、迁移顺序和验收条件。现有接口以仓库源码为准。第一阶段 Store 和 PostgreSQL 适配器已实现，其余拟新增能力仍为设计建议。
+本文记录目标架构、迁移顺序和验收条件。现有接口以仓库源码为准。第一阶段 Store、PostgreSQL 适配器和第二阶段 Source 注册、分发、Text、File、Directory、URL、Auto、Repo 和飞书处理器已实现。Asynq 和 Hatchet 已接通 [Add 和 HandleTask](ingest.go)，支持按来源添加和按知识 ID 重试。
 
-**阅读指引**　[实例与宿主](#2-实例与宿主的边界) · [存储契约](#31-第一阶段定义存储契约) · [Source 剥离](#32-第二阶段剥离-source) · [持久化](#4-数据模型与-postgresql-持久化) · [S3 布局](#5-s3-原件和结构化解析产物) · [元数据](#6-动态元数据与组合过滤) · [多引擎](#7-多引擎组合与切换) · [Worker](#8-withworker-与入库生命周期) · [Hooks](#9-withhooks-扩展点) · [迁移](#11-迁移顺序与回滚) · [验收](#12-验收与待决事项)
+**阅读指引**　[实例与宿主](#2-实例与宿主的边界) · [存储契约](#31-第一阶段定义存储契约) · [Source 接入](#32-第二阶段-source-接入与分发) · [持久化](#4-数据模型与-postgresql-持久化) · [S3 布局](#5-s3-原件和结构化解析产物) · [元数据](#6-动态元数据与组合过滤) · [多引擎](#7-多引擎组合与切换) · [Worker](#8-withworker-与入库生命周期) · [Hooks](#9-withhooks-扩展点) · [迁移](#11-迁移顺序与回滚) · [验收](#12-验收与待决事项)
 
 ## 1. 设计结论
 
-以 `knowledge.New(opts ...Option)` 创建的实例为组装入口。宿主按知识库注入存储、检索、解析、任务执行和生命周期扩展。一个实例可以从空库开始工作，也可以打开已有库。上传一份文件、批量同步目录和工作流写入文本，最终走同一套知识入库流程。
+以 `knowledge.New(opts ...Option)` 创建的实例为组装入口。宿主按知识库注入存储、检索、解析、任务执行和生命周期扩展。一个实例可以从空库开始工作，也可以打开已有库。上传一份文件、批量导入目录和工作流写入文本，最终走同一套知识入库流程。
 
 | 议题 | 设计决定 |
 |---|---|
@@ -17,8 +17,8 @@
 | 文件与解析产物 | 业务端提供原件 URI。解析生成的 Markdown、完整布局 JSON、图片及媒体产物存 S3。数据库保存地址、产物地址、定位信息和检索分块 |
 | 动态元数据 | 每库独立定义字段，知识保存完整值。首版用 JSONB 和按需索引，不预置行业列 |
 | 检索后端 | 默认由 PostgreSQL 提供元数据、全文、向量和图谱能力。允许同一实例承担多种能力，也允许不同引擎组合 |
-| 数据源 | 从核心实例移出数据源列表、遍历和同步管理，保留已有 Source 作为可选导入入口 |
-| 任务与扩展 | `WithWorker` 注入执行方式，`WithHooks` 注册业务扩展。同步使用无需部署消息队列 |
+| 数据接入 | 按实例注册来源处理器和解析器。添加知识时选择来源，Source 将输入统一为逐份资料并指定解析方式 |
+| 任务与扩展 | `Add` 需要配置 Worker。查询和直接使用 Store 不依赖队列 |
 | 首期部署 | 单馆单套 PostgreSQL + S3。先不按库建表、不分库分区、不强制安装外部搜索引擎 |
 
 ### 适用规模
@@ -29,33 +29,32 @@
 
 ## 2. 实例与宿主的边界
 
-```text
-MindCore / 其他 Go 宿主
-  ├─ 认证授权、库选择、模型与凭据解析、资源连接、任务进程
-  └─ knowledge.New(Options...)
-       ├─ KnowStore ────────────── 知识、分块和状态
-       ├─ ArtifactStore ────────── 布局和解析产物
-       ├─ Worker → Handler ─────── 调用入库、重建、清理流程
-       ├─ Ingestion ────────────── 解析、分块、增量计算、索引写入
-       ├─ Retriever ────────────── 条件校验、多路召回、融合和重排
-       ├─ 元数据 / 全文 / 向量 / 图谱 ─ 按能力注入具体后端
-       └─ Hooks ────────────────── 校验、内容增强、进度、审计和通知
+**`BuiltinKnowledge` 负责协调一次添加。** 下图表示实例使用的能力。实际调用顺序见[任务粒度](#82-任务粒度)。
 
-可选入口：Source → Importer → 同一套知识写入和任务提交接口
+```text
+BuiltinKnowledge
+├── Worker               提交任务
+├── Source 注册表         按来源标识找到处理器
+├── Parser 注册表         按 Material.Parser 找到解析器
+├── Chunking             按策略分块
+├── Store                读写知识、处理状态和分块
+└── Embedder / 索引后端   按配置生成向量和更新索引
 ```
+
+队列适配器通过 [`worker.Handler`](worker/worker.go) 回调 Knowledge。来源处理器通过 [`yield`](source/handler.go) 把资料交回 Knowledge。两者只调用各自收到的函数，无需持有知识库实例。模块可共享 `store.Scope`、`store.NewItem` 等数据类型，读写 Store 的调用由 Knowledge 发起。
 
 ### 2.1 职责归属
 
-| 所有者 | 负责的工作 |
+| 位置 | 职责 |
 |---|---|
-| `cool-agent-go/knowledge` | 领域模型、知识生命周期、动态元数据校验、解析与分块编排、检索、任务处理、索引一致性 |
-| SDK 独立适配模块 | PostgreSQL 表及迁移、GORM 读写、S3、解析器、模型调用、检索后端、队列客户端及消费者适配 |
-| MindCore | HTTP/gRPC、Proto 映射、原件管理、租户和用户身份、权限决策、集成配置、密钥解析、计量、审计、进程启停 |
-| 部署方 | 数据库与对象存储运维、备份恢复、扩展安装、执行数据库升级、资源配额 |
+| `knowledge` | 组装实例，校验作用域，分发来源，逐份调用解析、分块、存储和索引能力 |
+| `source` | 调用注入的读取、原件保存和解析选择函数，逐份交付 `Material` |
+| `worker` 及其适配器 | 定义任务和回调签名，适配 Asynq 或 Hatchet 的投递与消费 |
+| 使用该库的 Go 程序 | 根据已授权的身份提供 `Scope`，配置实例和访问凭据，注册消费回调，管理客户端和进程生命周期 |
 
-通用包不导入 `cool-platform/internal`、Kratos、Wire、平台生成的 ENT 类型或 Hatchet 配置。领域方法接收 `context.Context`，返回领域对象和可识别错误。宿主将错误映射为现有 API 响应。
+调用方从可信身份确定租户和库范围。Knowledge 在读写和消费时沿用该范围，Source 按范围校验原件访问权限。队列消息中的来源参数不得改写范围。
 
-单库执行需要明确的租户和知识库作用域。宿主从可信身份计算授权范围，SDK 将其作为强制约束带到每个读写、索引、队列和对象访问路径。普通请求缺少作用域时拒绝执行。后台维护需要单独、明确的授权入口。
+通用包不依赖具体应用的内部包、生成的数据库模型或进程配置。库保留可识别的错误，调用方决定如何展示或映射。缺少有效库范围时拒绝执行，需要跨库维护时应单独授权。
 
 ### 2.2 实例配置
 
@@ -64,15 +63,17 @@ MindCore / 其他 Go 宿主
 | Option | 职责 | 现状或兼容要求 |
 |---|---|---|
 | `WithKnowStore` | 业务持久化，管理库、知识、分块和解析产物地址 | 已实现。通过 `kb.KnowStore()` 访问，未注入时返回 nil |
-| `WithArtifactStore` | 解析产物的读写和清理 | 拟新增，仅用于解析产物 |
+| `WithArtifactCleaner` | 释放当前条目的解析产物，保留共享引用 | 消费端注册，原件归宿主管理 |
 | `WithMetadataStore` | 知识的条件检索、排序、可选分面统计 | 拟新增。字段定义与原始值归 KnowStore |
 | `WithFullTextStore` | 词法检索、关键词召回 | 拟新增。可复用支持关键词模式的现有后端 |
 | `WithVectorStore` | 向量写入和检索 | [已有](default_options.go)，保留现有接口与模式 |
 | 图谱适配 | 图谱写入、证据管理及遍历 | 已有 [NewGraphKnowledge 与 WithGraphStore](graph_knowledge_default.go)，后者返回 GraphKnowledgeOption。统一实例接入时避免同名冲突 |
-| `WithExtractor`、`WithChunker` | 绑定结构化解析和分块策略 | 拟接入实例，复用现有 extractor、document、chunking 能力 |
+| `WithSourceHandlers` | 按切片批量注册接入处理器 | [已实现](dispatch.go)。每次调用传入具体内容 |
+| `WithParsers`、`WithChunker` | 按标识注册解析器，配置分块策略 | 已支持注册 [extractor.Parser](extractor/extractor.go)，可选用 [chunking.Strategy](chunking/strategy.go) 处理整份布局 |
 | `WithEmbedder`、`WithRetriever`、`WithQueryEnhancer`、`WithReranker` | 向量生成、检索编排、查询增强、重排 | 已有。继续支持自定义 Retriever |
-| `WithWorker` | 注入任务提交端，可使用本地、Asynq、Hatchet 或自定义实现 | 拟新增。消费进程独立注册 Handler |
-| `WithHooks` | 注册实例级生命周期扩展 | 拟新增。兼容已有加载进度回调 |
+| `WithOriginalOpener` | 按作用域和原件 URI 打开解析输入 | [已实现](ingest.go)。消费端负责授权，Knowledge 关闭读流 |
+| `WithWorker` | 借用 Asynq 或 Hatchet 任务提交端 | [已实现](worker/worker.go)。宿主单独注册消费函数 |
+| `WithHooks` | 注册实例级生命周期扩展 | [已实现](hooks.go)。任务状态由队列后端提供 |
 
 **组装示例**
 
@@ -90,7 +91,14 @@ knowledge.New(
     knowledge.WithMetadataStore(meili),
     knowledge.WithFullTextStore(meili),
     knowledge.WithVectorStore(qdrant),
-    knowledge.WithExtractor(extractor),
+    knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+        knowledge.BindSource("upload", uploadHandler),
+    }),
+    knowledge.WithParsers([]knowledge.ParserBinding{
+        {Key: "office-v1", Parser: officeParser},
+        {Key: "ocr-v1", Parser: ocrParser},
+    }),
+    knowledge.WithOriginalOpener(openOriginal),
     knowledge.WithChunker(chunker),
     knowledge.WithEmbedder(embedder),
     knowledge.WithReranker(reranker),
@@ -106,7 +114,7 @@ knowledge.New(
 - `postgres.New` 直接使用宿主传入的 `*gorm.DB`，在创建实例时确定[主键生成器](STORE_DESIGN.md#主键生成)。默认使用进程内共享的 Sonyflake。多进程写同一数据库时，应通过 `postgres.WithIDGenerator` 注入宿主统一管理的生成器。
 - 先应用全部 Option，再校验启用的能力。保留 [New](default.go) 当前构造签名，宿主可在启动时显式校验。调用未配置的能力时返回明确错误。纯元数据或全文查询无需向量模型。
 - 以“后端实例 + 目标索引 + 记录粒度”确定写入目标。同一引擎承担多个角色时，合并相同目标的写入。知识和分块两种粒度的记录不可仅凭实例相同合并。
-- 同步操作返回最终结果，异步操作返回任务标识。注入 Worker 不改变已有同步方法的成功含义。
+- `Add` 只返回队列任务标识，未注入 Worker 时失败。`Search` 仍直接返回检索结果。
 - 共享连接池、队列服务器和外部客户端由创建者关闭。保留现有 `Close` 约定，通过适配器区分借用和自有资源，避免多角色重复关闭。
 - 新能力放在具体实例或小接口中，保留 [Knowledge](knowledge.go) 的最小检索契约，避免强迫第三方实现管理、写入和调度。
 
@@ -119,13 +127,13 @@ knowledge.New(
 | `CreateItem`、`UpdateItem` | 校验知识及元数据，返回已保存的知识 ID 和处理状态。保存成功不等于索引已经可用 |
 | `GetItem`、`ListItems` | 在授权范围内按条读取，和分块检索使用一致的字段定义与过滤语义 |
 | `DeleteItem` | 提交逻辑删除后立即停止对外展示，并保留清理所需的信息 |
-| `IndexItem`、`ReindexItem`、`Reindex` | 处理单件、重建单件或整库。显式异步提交与同步执行分开，处理结果可按任务和知识 ID 查询 |
+| `IndexItem`、`ReindexItem`、`Reindex` | 后续按需扩展重建能力，首版只处理已有知识的单件入库 |
 | `Search` | 保留现有 Agent 检索入口。元数据目录分页与分面通过知识查询提供，避免把知识总数解释为分块数 |
-| `Importer.Import`、`Importer.Sync` | 分别用于单次导入和持续同步，复用知识写入和入库流程 |
+| `kb.Add` | 按本次来源和输入提交一个后台任务，返回任务 ID。未配置 Worker 时直接报错 |
 
-工作流先创建知识，再按知识 ID 提交索引任务。若平台已配置自动投递，直接使用该任务。投递失败时保留已写入的知识，按 ID 重新提交。
+从来源添加资料走 `Add`。已有知识可以按 ID 单独处理，跳过 Source。
 
-## 3. 先定义存储契约，再剥离 Source
+## 3. 存储契约与 Source 接入
 
 ### 3.1 第一阶段定义存储契约
 
@@ -135,7 +143,7 @@ knowledge.New(
 |---|---|---|
 | `Scope`、`Knowledge` | 租户与库 ID、库类型、状态、处理策略、模型绑定。创建或列出库按租户授权，库内操作必须同时限定库 ID | 所有读写与检索 |
 | `MetadataSchema`、`FieldDefinition` | 每库独立的字段键、类型、必填、多值、可过滤性。区分未填写、显式清空与零值 | 编辑、导入、条件过滤 |
-| `Item` | 知识 ID、内容类型、原始资源地址（URI）、完整元数据、内容哈希、启停状态、处理状态和产物地址 | 上传、Wiki、Importer、Worker |
+| `Item` | 知识 ID、内容类型、原始资源地址（URI）、完整元数据、内容哈希、启停状态、处理状态和产物地址 | 上传、Wiki、Source、Worker |
 | `Item.Artifacts`、`Chunk.Locator` | 按产物类型查找文件地址，按分块定位页码、布局块或时间段。完整布局留在 S3 | 解析、重新分块、引用回显 |
 | `Chunk` | 分块 ID、所属知识、分块序号、父分块序号、分块正文、定位、元数据、分块状态 | 分块、索引、检索、图谱证据 |
 
@@ -150,24 +158,21 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 
 `WithKnowStore` 绑定业务读写能力。向量和图谱由相应的检索适配器管理各自的表和索引。第一阶段验证 PostgreSQL 的知识过滤，后续再把过滤接入全文、向量及图谱召回。
 
-### 3.2 第二阶段剥离 Source
+### 3.2 第二阶段 Source 接入与分发
 
-详见[第二阶段接口设计](SOURCE_DESIGN.md)。新入口通过 `importer.New(kb)` 绑定写入目标，`Import` 保留未出现的文档，`Sync` 需要完整扫描能力和宿主提供的同步目标。
+详见 [Source 接入方案](SOURCE_DESIGN.md)。宿主在 `knowledge.New` 时分别注册来源处理器和解析器。[DispatchSource](dispatch.go) 根据本实例的来源标识找到对应处理器，逐份向回调交付资料和选定的解析器。`kb.Add` 只提交任务，后台由 Knowledge 的处理函数调用该分发入口。粘贴文本、上传文件、抓取网页、扫描目录和外部数据源批量导入共用此入口。
 
-当前 [BuiltinKnowledge](default.go) 同时管理来源列表、读取并发、向量写入和孤立文档清理。`WithSources` 适合批量加载。MindCore 还需要单件上传、持续编辑、工作流写入和按知识重建，这些入口均可直接调用实例。
+已提供 [Text](SOURCE_DESIGN.md#25-text-粘贴文本)、[File](SOURCE_DESIGN.md#26-file-上传与已有原件) 和 [Directory](SOURCE_DESIGN.md#directory-目录扫描) 处理器。目录扫描逐个文件复用上传流程。宿主为各处理器注入[解析选择规则](SOURCE_DESIGN.md#24-解析选择)。文本和上传流在保存前选择解析器，已有原件经宿主授权后直接引用。调用示例见[切片注册与分发](SOURCE_DESIGN.md#27-组装示例)。
 
-| 当前职责 | 目标归属 |
-|---|---|
-| `Source.ReadDocuments`、名称、类型、来源元数据 | [source](source/source.go) 负责读取，保留现有文件、目录、URL、仓库来源 |
-| `WithSources`、`AddSource`、`RemoveSource`、`Sources` | 新入口由宿主管理来源配置，Importer 每次接收一个来源。旧列表与按名称管理的行为留在兼容层 |
-| `Load`、`ReloadSource`、增量同步 | Importer 制订同步计划，Worker 执行扫描和分批任务，Ingestion 处理单项 |
-| 来源及文档并发、超时、重试 | Worker 控制资源配额。模型批大小仍由 Ingestion 管理 |
-| 差异比对、孤立记录清理 | 宿主维护同步进度和本轮管理的知识 ID，确认范围后按知识 ID 清理 |
-| 加载进度、完成与错误回调 | 保留 [WithLoadProgressCallback](default_options.go) 并衔接 Hooks |
+[URL 处理器](SOURCE_DESIGN.md#29-url-处理器) 沿用文件上传流程。宿主按库授权抓取单个网页或下载文件，处理器为本次快照选择解析器并交付持久原件引用。整站遍历另行设计。
 
-大规模导入通过可选的分页或流式读取接口逐批提交，保留小来源的 `ReadDocuments`。宿主按知识 ID 定位已有记录，可通过内容哈希判断变化。扫描中断、部分失败或只读取一页时，禁止根据“未出现”推断删除。只有完整扫描成功后才能清理该来源范围内的失效记录。
+[Auto 和 Repo](SOURCE_DESIGN.md#auto-和-repo) 按实例注册。Auto 识别 URL、授权路径和文本。Repo 默认逐文件交付。需要跨文件解析时，配置 `repo.Handler.Snapshot` 和 `code.Parser`。代码检索工具通过 `WithCodeSearchRepoInfos` 接收仓库说明。
 
-兼容期需要验证 [代码检索工具](tool/codesearchtool.go) 对 `Sources()` 的依赖、旧文档 ID、来源元数据、增量去重及重建行为。旧接口的移除时间留待版本评审。
+[飞书处理器](SOURCE_DESIGN.md#210-飞书处理器) 支持单篇新版文档或云盘文件夹分页导入。宿主负责授权、文档块转换和文件下载。处理器先交付正文，再按顺序交付独立附件，每份都复用现有的解析选择与原件保存流程。
+
+`DispatchSource` 是 Knowledge 的底层分发方法。处理器只选定解析器标识。分发器查找实例中的解析器，再把 `Material` 和 `extractor.Parser` 一起传给回调。直接分发保留原来的调用语义。
+
+首版采用逐份追加。读取中断或取消时保留已写入的资料，不能根据“本次未出现”推断删除。图谱索引由消费端通过 `WithGraphIndex` 注入。
 
 ## 4. 数据模型与 PostgreSQL 持久化
 
@@ -183,8 +188,10 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 | 表 | 关键字段与约束 | 设计目的 |
 |---|---|---|
 | `knowledge` | `tenant_id, id, type, status, graph_enabled, processing, models, metadata_schema` | 库级配置、字段定义和启停状态 |
-| `knowledge_item` | `knowledge_id, content_type, uri, content_hash, metadata, artifacts, status, process_status` | 主输入、知识属性、当前产物和状态 |
+| `knowledge_item` | `knowledge_id, content_type, uri, content_hash, parser_key, metadata, artifacts, status, process_status` | 主输入、知识属性、当前产物和状态 |
 | `knowledge_chunk` | `knowledge_id, item_id, index, parent_index, type, content, locator, metadata, status` | 按条全量替换，支持父子分块和引用定位 |
+
+`knowledge_item.parser_key` 与原件引用一起保存。部署前执行 [解析选择迁移](SOURCE_DESIGN.md#31-保存解析选择)。
 
 详细字段和索引见 [Store 的 PostgreSQL 设计](STORE_DESIGN.md#5-postgresql-表与索引)。三张表均限定租户和库范围。按需部署向量点、图谱实体、关系和证据等检索数据。即使首选 PostgreSQL 承担全部能力，各适配器仍独立维护其物理结构。
 
@@ -198,7 +205,26 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 
 ## 5. S3 原件和结构化解析产物
 
-业务端负责将手写文本和 Markdown 转成文件，管理原件的上传和清理。知识库通过业务端传入的 `URI` 定位原件。Store 按原值保存产物引用。宿主及文件存储层负责校验产物类型、地址和访问权限。
+宿主管理原件的上传、授权和清理。直接写入 Store 时由业务端提供原件 URI。Text 处理器将手写文本和 Markdown 转为 UTF-8 流，与 File 上传共用宿主的[原件保存接口](SOURCE_DESIGN.md#23-原件保存)。宿主应能按 URI 恢复文件名和内容类型，供后续解析使用。Store 按原值保存产物引用。宿主及文件存储层负责校验产物类型、地址和访问权限。
+
+布局 JSON 由 `knowledge/extractor` 定义。[Document](extractor/document.go) 保存页面和按阅读顺序排列的[布局块](extractor/block.go)。宿主注册可用解析器，Source 按资料指定解析器。直接调用解析接口时由调用方选择。分块时读取布局块，省去通过 Markdown 反推结构的步骤。
+
+[音视频解析器](extractor/media/README.md) 已接入 cool-media-go，输出带时间戳的语音、声音事件、场景和关键帧。现有分块策略负责按时间聚合和场景融合。
+
+[CoolDoc](extractor/cooldoc/) 使用独立 Go 1.26 模块，依赖 `cool-doc-go v1.8.0`，本地解析 Office、CAD、Markdown 等文件。支持的扩展名从上游读取一次，`SupportedFormats` 返回带点的扩展名列表副本。CoolDoc 不支持 PDF 和 OCR。调用方可选用 DocBolt 或 MinerU 解析 PDF 和识别扫描件，SDK 不自动切换解析器。
+
+`cooldoc.New` 保留 Option 模式，`WithParseOptions` 传入上游原生配置，可限制文件大小、内嵌图片大小、CAD 单页像素数和 XLSX 单元格总数。单个原件默认最多读入 128 MiB。解析结果按字段转换为统一布局，保留页面、表格和块间引用。每份文档内相同的内嵌资源只调用一次 `Input.SaveAsset`，用返回的 URI 替换内嵌数据。省略回调时保留布局块并去掉内嵌数据，外部 URI 原样保留。
+
+[DocBolt](extractor/docbolt/) 和 [MinerU](extractor/mineru/) 各自提供原生 HTTP 客户端。业务可以直接读取 OCR 行、词和像素坐标，或下载 MinerU 产物。入库时用 `extractor.Parser.Parse` 获取布局，已有原生结果时直接调用各包的 `Convert`。
+
+- DocBolt 的 `ParseOptions` 和 `PDFOptions` 共用 `Options` 中的识别参数。`Parse` 自动开启版面检测，按 `Text` 决定是否聚合段落。原生 OCR 请求独立传参，流式事件处理在 `stream.go`。
+- DocBolt 按页和区域合并结果。同一区域有完整表格 HTML 或公式 LaTeX 时只输出一次，普通段落和文字行可以有多条。段落已覆盖的 OCR 行不再输出。补充行按纵坐标插入，保留段落之间、OCR 行之间的原有阅读顺序。坐标不足时保留已有顺序。
+- MinerU 默认使用 Tasks 服务。提交单文件后，文件处于 `waiting-file` 却缺少上传地址时立即报错。独立的 file-parse 服务可以直接返回 ZIP，也可以先返回请求 ID，再轮询状态并下载结果。
+- MinerU 先检查布局页码，再按文档去重并通过 `Input.SaveAsset` 保存图片。`Parse` 通过 `WithLimits` 设置资源上限。单独转换 ZIP 时调用 `mineru.Convert(ctx, archive, saveImage, mineru.Limits{})`，第四个参数传一份限制，零值沿用默认配置。
+
+- `Block.ID` 在当前文档内唯一，供 `Locator.Pages[].BlockIDs` 引用。没有可靠分页的文档可省略 `pages` 和 `regions`，有分页的文档保留空白页。
+- 已合并的跨页内容使用多个 `regions`。分开输出的续段、续表通过 `continued_from` 指向上一块，图注和脚注通过 `target_id` 指向主体。
+- [Table](extractor/table.go) 用 `rows` 保存单元格显示文本。`merges` 只记录明确的合并区域，普通重复值和前导零原样保留。无法用行列表示的表格单独保存为 `html`。
 
 默认按件保存压缩布局。普通文档一次读取，超大文档按页段拆分，清单记录页码范围及对象键。拆分阈值由样本大小和单页打开延迟决定。下面是一种目录示例，实际路径由文件存储层决定。
 
@@ -311,51 +337,85 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 
 ### 8.1 执行方式
 
-`WithWorker` 接收宿主组装的任务提交端。`Worker.Enqueue` 接收任务描述，返回任务 ID 或投递错误。`Handler.Handle` 是 SDK 提供的消费入口，按任务类型调用来源同步、入库、重建和清理，返回执行结果或可判定是否重试的错误。队列负责传输、执行并发、超时和重试。宿主负责启动消费进程、注册 Handler、优雅停机及连接释放。
+[worker.Worker](worker/worker.go) 只提供 `Enqueue(ctx, task)`。宿主使用 `knowledge.WithWorker(w)` 注入提交端，从 `kb.Worker()` 取回。没有注入时返回 nil。宿主注册 `kb.HandleTask` 并管理消费进程。
 
-| 方式 | 适用场景 | 调用方看到的结果 |
+| 适配器 | 提交端 | 消费端 |
 |---|---|---|
-| 未注入 Worker | 单次调用、测试和轻量应用 | 同步方法直接返回最终结果。显式异步入口报告未配置 |
-| Local | 单进程、小批量处理 | 有界队列和并发，明确背压。纯内存任务在进程退出时可能丢失 |
-| Asynq | 需要 Redis 队列、独立消费者和横向扩展 | 提交成功返回任务 ID，消费端支持重试和幂等 |
-| Hatchet | 需要工作流编排的任务 | 通过适配器映射任务与运行 ID |
-| 自定义 Worker | 使用宿主已有任务系统 | 遵循相同的提交、执行、失败和取消契约 |
+| [Asynq](worker/asynq/asynq.go) | `New(client, opts...)` 返回提交端，投递成功返回任务 ID | 将 `NewHandler(handle)` 按 `TaskName` 和 `SourceTaskName` 注册到 Asynq ServeMux |
+| [Hatchet](worker/hatchet/hatchet.go) | `New(client)` 返回提交端，投递成功返回运行 ID | 用 `NewTask` 和 `NewSourceTask` 创建单件和来源任务，交给 Hatchet Worker |
 
-```text
-API 进程   Knowledge → 提交端 → 队列
-                                 │
-消费进程   Knowledge ← Handler ← 消费适配器
-              │
-              └─ 按库恢复 Store、模型、索引绑定和处理类 Hook
-```
+`source.ingest` 包含作用域、来源标识及 JSON 字符串形式的输入。`item.ingest` 仅包含租户 ID、库 ID、知识 ID 和操作类型。三个 ID 在队列中以十进制字符串表示，避免 JSON 中转损失精度。租户 ID 的取值由宿主决定。任务必须明确携带租户，库 ID 和知识 ID 必须为正。适配器在提交和消费时都校验消息。消费函数仍需按授权范围读取知识并核对归属。
 
-进程间只传递可序列化的任务描述，包括任务 ID、操作、租户、库、知识 ID、必要的分块 ID 和追踪标识。禁止把文件、完整布局、连接凭据、Go 闭包或调用方上下文直接塞进任务。消费者按可信配置恢复作用域，并校验任务中的归属关系。
+宿主注册 `kb.HandleTask` 或自己的 `worker.Handler`，负责消费进程启停和客户端关闭。并发、超时和重试使用后端配置。投递成功表示后端已受理，消费失败由处理函数返回错误。无效消息按不可重试处理。来源任务禁用自动重试，单件任务沿用后端重试配置。参见[提交和消费示例](../docs/mkdocs/zh/knowledge/index.md#知识处理任务)。
 
 ### 8.2 任务粒度
 
-| 任务组 | 处理内容 |
-|---|---|
-| `source.sync` | 分批发现变更、生成知识任务、记录游标，完整扫描后处理失效项 |
-| `item.ingest`、`item.reindex` | 以一条知识为默认执行单元，根据变更决定起始阶段 |
-| `chunk.index`、`chunk.delete` | 手工编辑、启停和删除产生的局部更新 |
-| `item.delete`、`knowledge.cleanup` | 按已记录作用域撤销索引、图谱贡献和对象引用 |
-| `knowledge.reindex` | 以稳定游标遍历，限制同时在途的批次和知识条数，支持中断续跑 |
+**通过校验的一次 `Add` 只调用一次 `Enqueue`。** 来源可交付零份、一份或多份 `Material`，Knowledge 在同一任务中逐份处理。例如飞书正文和两份附件对应一个任务、三次单件处理。200 页的 PDF 对应一个任务、一次单件处理。
 
-任务名是内部设计用语。首期不把每个处理阶段拆成独立队列。
+[`BuiltinKnowledge`](ingest.go) 提供以下两个方法。保留 [`Knowledge`](knowledge.go) 的检索接口和现有 `worker.Worker` 契约。
+
+```go
+func (kb *BuiltinKnowledge) Add(ctx context.Context, scope store.Scope, key string, input any) (string, error)
+func (kb *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) error
+```
+
+```text
+提交端   kb.Add → Worker.Enqueue → 任务 ID
+消费端   队列适配器 → kb.HandleTask → kb.DispatchSource → Handler.Read
+每份资料 Handler.Read → yield → Knowledge 回调 → 单件处理 → 返回 Read
+```
+
+**提交。** `kb.Add` 校验 Worker、库范围、来源绑定和输入类型，编码本次参数并调用 `Worker.Enqueue`。提交成功返回后端任务 ID。未配置 Worker、参数无法传输或投递失败时返回错误。提交路径不调用 `source.Handler[T].Read`，不创建知识，也不在本地执行入库。
+
+**消费。** 适配器使用 `kb.HandleTask` 作为现有 `worker.Handler` 回调。Knowledge 解码来源输入后调用 [`DispatchSource`](dispatch.go)。回调先创建知识，再调用内部处理函数。
+
+```go
+return kb.DispatchSource(ctx, scope, key, input,
+    func(m source.Material, parser extractor.Parser) error {
+        m.Item.ParserKey = m.Parser
+        item, err := kb.KnowStore().CreateItem(ctx, scope, m.Item)
+        if err != nil {
+            return err
+        }
+        return kb.ingest(ctx, item, parser)
+    })
+```
+
+回调返回后，来源处理器才继续交付下一份。消费端可以单独构造实例，无需再注入任务提交端。
+
+| 入口 | 消息内容 | 消费端行为 |
+|---|---|---|
+| `Add` 提交 `source.ingest` | `Scope`、来源标识、编码后的输入 | 一次分发，逐份创建和处理知识 |
+| `item.ingest` | `Scope`、`ItemID` | 读取已创建的知识，直接复用单件处理逻辑 |
+
+`item.ingest` 用于调用方明确指定已有知识的场景。正常添加不会再投递它。现有单件消息仍要求正数 ID，来源消息不含 `ItemID`。两个适配器按任务类型处理消息，不解析具体来源的参数。参见[异步输入约束](SOURCE_DESIGN.md#32-执行与恢复)。
 
 ### 8.3 单件入库
 
-1. 保存原始资源地址和内容类型，按知识 ID 投递任务。
-2. Worker 按知识 ID 串行处理，读取当前内容和配置。已删除的知识跳过处理。停用只影响检索，仍可更新分块。
-3. 按 `ContentType` 选择支持该格式的解析器。文档与图像生成布局、Markdown 和资源。音视频生成转写、时间段、关键帧和清单。按 URI 读取文本或 Markdown 文件后直接分块。
-4. 校验解析结果，将产物上传到 S3，生成完整分块并按需计算向量。解析和上传期间不占用数据库事务。
-5. 调用 `ReplaceChunks`，提交成功后用返回的新分块 ID 同步外部索引和图谱证据，清理失效引用。
+1. **创建或读取知识。** 首次添加由 Knowledge 调用 `Store.CreateItem`，保存原件引用和已选解析器标识，复用回调收到的解析器。按 ID 处理时仅调用 `Store.GetItem`，核对作用域并按已保存的标识查找解析器。解析器缺失则返回错误。
+2. **解析。** Knowledge 按 URI 打开原件，组装 [`extractor.Input`](extractor/extractor.go)，调用 `parser.Parse` 并关闭读流。来源的上传流和下载流不传给解析器。
+3. **分块。** Knowledge 将布局交给分块逻辑，保留页码和块定位，默认每个非空布局块生成一个分块。分块器无需知道队列、来源或存储后端。
+4. **提交。** Knowledge 调用 `Store.ReplaceChunks` 提交分块和产物地址，再使用返回的分块 ID 生成向量并更新配置的向量索引。读取来源、解析和模型调用均在数据库事务外完成。
+
+部署前执行[解析器标识迁移](SOURCE_DESIGN.md#31-保存解析选择)。`WithOriginalOpener` 返回 `extractor.Input`，应按作用域核验访问权限。有 `SaveAsset` 时，Knowledge 另存 `layout.json` 并记录 `artifacts["layout"]`。`WithChunker` 指定实例默认策略，`ParserBinding.Chunker` 可单独覆盖。`WithVectorStore` 启用提交后的向量写入，沿用 `WithEmbedder` 或远端向量化。宿主负责隔离各作用域的向量检索和清理已失效的索引。
+
+[Auto](chunking/auto.go) 根据标题层级组织布局，合并同节中无独立元数据的相邻短段，保留原文页码和块 ID。章节路径单独保存，用于构造向量输入。单块文本按内容识别 JSON、Markdown 和编号章节。连续标题缺少正文时保留原文，长文本按递归规则拆分。
+
+[Table](chunking/table.go) 按完整行和合并区域分块，重复表头，续表可通过 `ContinuedFrom` 继承表头。[Audio 和 Video](chunking/media.go) 消费解析器提供的毫秒时间区间。音频按类型和时间窗口聚合，视频按场景融合语音、声音事件及关键帧描述，场景之外的片段按窗口聚合。`Auto` 按布局选择这些规则，`ParentChild` 保留表格块和带时间定位的块。参见[注册和布局示例](../docs/mkdocs/zh/knowledge/source.md#表格音频和视频分块)。
+
+[ParentChild](chunking/parent.go) 在一个任务内生成父子分块。只有拆成多块时，才额外保存父块。向量和全文检索只召回子块与独立块。检索实例配置 `WithSearchScope(scope)` 和 `WithKnowStore(db)` 后，按宿主授权范围过滤，批量回读可见分块，按知识 ID 和父块序号合并同一父块的命中。保留首个命中子块的 ID 和定位，`context_chunk_id` 指向返回正文。父块不可见时使用可见子块，子块不可见时丢弃该命中。未配置范围时直接返回检索器结果。
+
+[`retriever.Scoped`](retriever/scoped.go) 负责限定检索范围和回读原文。启用 `WithHybridSearch` 后，有文本的混合查询按分块 ID 融合向量、全文和可选图谱结果，先合并父块，再统一重排并截取结果。附加筛选时，向量请求保留筛选，三路候选统一用 GetChunks 和 GetItems 回查当前可见内容和元数据，在融合前取交集。全文和图谱各自最多扩大候选窗口三次，每次翻倍，达到上限后允许少于请求条数。其他查询保持检索器原有顺序，返回后再合并父块。索引缺少父块 ID 时，内置存储通过 `GetChunkParents` 批量查询。其他存储可按序号查找父块 ID，再用 `GetChunks` 校验可见性。
+
+[`extractor/relations`](extractor/relations) 负责从原文提取关系。分块提交时一并保存重试所需的关系数组，兼容读取原有 JSON 字符串。[`internal/evidence`](internal/evidence) 按授权范围和有向三元组生成稳定的关系节点。实体与关系分别检索，共用查询向量。来源分块通过 `SUPPORTS` 连接到关系或解析器提供的同 ID 节点。来源节点不单独生成向量。混合检索回查可见分块，保留页码、时间或代码位置。
+
+解析器图谱分片随分块提交，收齐同一知识的所有分片后才写节点、边和种子索引。提交失败不会写图。图索引失败后，单件任务复用已提交的数据和原分块 ID 重试。
 
 知识库、知识和分块共用 `store.StatusEnabled` 和 `store.StatusDisabled`。知识的 `ProcessStatus` 使用 `store.ProcessStatusPending`、`store.ProcessStatusReady` 和 `store.ProcessStatusFailed`。新知识默认启用且待处理。启停和 `UpdateItem` 都保留原处理状态。Knowledge 层决定是否需要重新处理。若更新原件后不能继续检索原分块，应先调用 `SetItemProcessStatus` 设为 `pending`。
 
-处理失败时调用 `SetItemProcessStatus` 设为 `failed`，重试时可设为 `pending`。两种状态下都无法检索该知识。重新解析时若要继续使用原分块，保持原有的 `ready` 状态即可。只有 `ReplaceChunks` 能在同一事务中写入新分块、产物地址并设置 `ready`。
+上下文仍有效且提交前处理失败时调用 `SetItemProcessStatus` 设为 `failed`，重试时可设为 `pending`。两种状态下都无法检索该知识。只有 `ReplaceChunks` 能在同一事务中写入新分块、产物地址并设置 `ready`。
 
-任务进度、错误详情和重试由 Worker 管理。外部索引与 S3 不参与 PG 事务，索引同步失败时从当前分块重试。
+任务进度、错误和重试由队列后端管理。知识的 `ready` 表示分块已提交，外部索引仍可能在更新。外部索引与 S3 不参与 PG 事务，索引同步失败时，`item.ingest` 读取当前分块重试，沿用分块 ID。需要重新解析已就绪的知识时先显式设为 `pending`。
 
 ### 8.4 增量、重试和删除
 
@@ -369,13 +429,13 @@ API 进程   Knowledge → 提交端 → 队列
 | 禁用后重新启用 | 校验目标索引是否存在并补齐，不能仅凭旧指纹跳过 |
 | 切换索引后端 | 从权威数据回填新目标，同步增量变更 |
 
-**可靠投递**
+**投递和重试**
 
-跨进程任务可重复、乱序或在写库后投递失败。选择持久化待处理记录与业务变更同事务提交，或接入已有可靠投递设施。投递失败可恢复，定期对账超时任务、缺失索引和孤立对象。原生队列重试无法覆盖尚未投递的任务。
+整次添加是追加操作，自动重放可能重复创建知识。首版默认关闭来源任务的整批自动重试，保留已有单件任务的重试配置。发生中断时，已提交的知识保留，未读取的资料不会自动续传。详见[失败边界](SOURCE_DESIGN.md#33-批量结果与失败边界)。
 
-**幂等与并发**
+**删除**
 
-Worker 负责按知识安排任务执行顺序并去重。写入前重新核对输入，丢弃已失效的结果。Store 行锁只能保证替换不会交错，无法判断哪个任务先开始。重复替换会生成新的分块 ID。
+`DeleteItem` 和 `DeleteKnowledge` 先提交逻辑删除，再通过现有 Worker 投递 `worker.Cleanup`。单条任务只处理已删除的知识，整库任务只处理已删除的库。消费者通过 `store.Cleaner` 逐条清理。按租户、库和条目删除向量，按分块撤回图谱证据，再由宿主释放解析产物。成功后在一个事务内删除该条记录和分块，全文索引随分块删除。外部清理失败保留当前条目和分块，重试复用已提交的图谱信息。原件不参与清理。
 
 **共享图谱证据**
 
@@ -383,16 +443,20 @@ Worker 负责按知识安排任务执行顺序并去重。写入前重新核对�
 
 ## 9. WithHooks 扩展点
 
-Hook 按实例注册，按注册顺序执行。内容处理类 Hook 接收有明确作用域的输入并返回处理结果。通知类 Hook 只观察已发生的事件。两类失败语义分开。
+通过 [WithHooks](hooks.go) 按实例注册，同一阶段按注册顺序同步执行。内容处理类 Hook 接收有明确作用域的输入并返回处理结果。通知类 Hook 只观察已发生的事件。两类失败语义分开。
 
-| 拟议扩展点 | 用途 | 失败处理 |
+| 扩展点 | 用途 | 失败处理 |
 |---|---|---|
 | `BeforeIngest`、`BeforeParse` | 业务校验、补充解析参数 | 可中止，记录阶段和原因 |
-| `AfterParse`、`BeforeChunk`、`AfterChunk` | 版面修正、脱敏、上下文增强 | 中止时保留原分块。修改后的内容参与指纹计算 |
+| `AfterParse`、`BeforeChunk`、`AfterChunk` | 版面修正、脱敏、上下文增强 | 中止时保留原分块。修改后的内容参与当前的抽取和索引。增量指纹见 [TODO](todo.md) |
 | `BeforeIndex` | 补充可索引业务字段 | 校验字段类型，不得修改租户和资源归属 |
 | `AfterIndex`、`AfterIngest` | 写入索引和替换分块后的状态通知 | 通知失败单独记录和重试，避免重复执行 OCR |
 | `BeforeSearch`、`AfterSearch` | 附加限制、结果格式化和引用展示 | 不得放宽授权范围、移除强制条件或注入未授权内容 |
 | `OnProgress`、`OnError` | 进度、计量、日志和告警 | 不覆盖原始错误，避免递归触发错误通知 |
+
+每份资料创建或读取后执行 `BeforeIngest`。首次处理按解析、分块、索引字段补充、提交、索引写入的顺序执行。仅配置索引时调用 `BeforeIndex` 和 `AfterIndex`。单件重试已就绪的知识时复用持久化的分块和补充字段，跳过解析、分块及字段补充。所有配置的索引成功后通知 `AfterIndex`，单件完成后通知 `AfterIngest`。通知失败会记录并报告给 `OnError`，上下文有效时只对失败的通知重试一次。
+
+`BeforeSearch` 返回的条件与原条件取交集。`AfterSearch` 逐条格式化已选中的正文，保留来源、分数和顺序。进度与错误通知不携带队列输入。
 
 任务重试可能重复触发 Hook。事件携带任务、阶段、知识 ID 和尝试次数，外部副作用按业务键去重。跨任务并发时，宿主自行保证回调线程安全。处理类 Hook 必须在实际执行进程注册。索引一致性、权限和必要清理是框架契约，不能依赖可选 Hook 才生效。
 
@@ -402,14 +466,14 @@ Hook 按实例注册，按注册顺序执行。内容处理类 Hook 接收有明
 
 | 位置 | 职责 |
 |---|---|
-| `knowledge/` | 实例、Options、现有 Search 契约和拟新增的 Hooks |
+| `knowledge/` | 实例、Options、现有 Search 契约和实例级 Hooks |
 | [store](store/) | 领域模型及业务读写契约 |
 | [store/model](store/model/) | 各关系型存储适配器共用的 GORM 模型与 JSON 序列化 |
 | [store/postgres](store/postgres/) | PostgreSQL 读写、索引和迁移脚本 |
 | `artifactstore` | 拟新增知识文件访问契约。评估复用已有 [S3 模块](../artifact/s3)，避免把会话身份强加给知识 |
 | `metadata`、[searchfilter](searchfilter/) | 拟新增字段定义和验证逻辑，复用现有条件树 |
-| [source](source/)、`importer` | 来源读取和拟拆出的同步、导入控制 |
-| `worker`、`ingestion` | 拟新增任务契约、Handler 及入库流水线。Asynq、Hatchet 适配器独立发布 |
+| [source](source/) | 提供来源处理器与统一资料契约。实例注册和分发入口归 `knowledge` |
+| [worker](worker/worker.go) | 任务提交接口与消费函数类型。Asynq、Hatchet 适配器各自独立。单件处理留在 `knowledge` 包内 |
 | [extractor](extractor/)、[document](document/)、[chunking](chunking/)、[embedder](embedder/) | 内容提取、结构化结果、分块、向量生成 |
 | [vectorstore](vectorstore/)、[graphstore](graphstore/) | 复用现有后端，按需增加元数据与全文能力适配 |
 | [retriever](retriever/)、[query](query/)、[reranker](reranker/) | 查询增强、检索计划、结果融合与重排 |
@@ -421,9 +485,9 @@ Hook 按实例注册，按注册顺序执行。内容处理类 Hook 接收有明
 | 阶段 | 主要工作 | 完成标志 |
 |---|---|---|
 | 1. 领域与存储 | 确定共享结构与读写契约，完成 PostgreSQL 三张核心表、GORM 读写和知识元数据过滤 | 从空库验证建库、作用域隔离、字段定义校验、分块全量替换与回滚、软删除和组合查询 |
-| 2. 剥离 Source | 独立导入与增量同步，旧接口委托，补齐兼容测试 | 无 Source 的实例可工作，旧示例、来源同步和代码搜索行为保持兼容 |
+| 2. Source 接入 | 注册来源处理器和解析器，统一资料格式，逐份指定并保存解析方式 | 混合目录与自定义来源可共用接入流程，解析选择可回读，代码检索和图谱共用仓库解析结果 |
 | 3. 解析与产物 | 解析契约、分块、布局归一化、S3 产物管理和引用定位 | 文档可从布局重建分块，引用能定位到原文 |
-| 4. 执行与扩展 | 统一同步路径、Worker、Handler、Hooks，验证本地执行和 Asynq | 重复、乱序、宕机、终态写入和清理失败均可恢复 |
+| 4. 执行与扩展 | 接通来源读取和单件入库，验证 Asynq 和 Hatchet | 重复、乱序、宕机、终态写入和清理失败均可恢复 |
 | 5. PG 检索 | 接入动态过滤、全文、向量、图谱、时间轴及混合召回 | 对照样本核验过滤、排名、完整引用和性能 |
 | 6. 宿主接入 | API、Agent、工作流统一经 SDK 访问知识数据 | 宿主通过接口操作，业务层不依赖存储实现 |
 | 7. 可选引擎 | 按实际需要接入 Meilisearch 等，验证同引擎复用和跨引擎过滤 | 按库灰度切换，验证回滚和索引修复 |
@@ -442,7 +506,7 @@ Hook 按实例注册，按注册顺序执行。内容处理类 Hook 接收有明
 
 | 场景 | 验收结果 |
 |---|---|
-| 用户编辑正文时仍有旧任务在运行 | Worker 核对输入并丢弃过时结果，Store 只接受完整分块集合 |
+| 用户编辑正文时仍有旧任务在运行 | 消费方核对输入并丢弃过时结果，Store 只接受完整分块集合 |
 | 启用 → 禁用 → 再启用 | 禁用期间不可见，重新启用后可实际命中，不能只检查 ready 标记 |
 | 只更新向量输入或过滤字段 | 新文本参与检索，新过滤值立即生效，旧值不再命中 |
 | 两个分块支持同一图谱关系，再删除一个 | 剩余证据和向量仍可检索，来源正确 |
@@ -459,8 +523,8 @@ Hook 按实例注册，按注册顺序执行。内容处理类 Hook 接收有明
 
 ### 12.3 实施前需确认
 
-1. 旧 Source API 的兼容期、图谱 Option 命名、实例级 Hook 与单次调用回调的执行顺序。
-2. 确认 Worker 如何对同一条知识的任务排序、去重，并在外部索引写入失败时补齐数据。
+1. 实例级 Hook 与单次调用回调的执行顺序。
+2. 确认消费方如何对同一条知识的任务排序、去重，并在外部索引写入失败时补齐数据。
 3. 布局默认保留到块、行还是字级，超大文件拆分阈值、原始解析响应保留期限与对象回收窗口。
 4. 跨库字段类型冲突、多值比较、缺失值和部分检索失败的默认策略，以及具体后端的支持矩阵。
 5. 在真实样本上确定是否需要类型化索引表、物理分区或外部搜索引擎。

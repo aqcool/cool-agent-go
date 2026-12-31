@@ -30,3 +30,10 @@ type Data struct {
 	Nodes []*Node `json:"nodes" desc:"图中的节点列表"`
 	Edges []*Edge `json:"edges" desc:"图中的边列表"`
 }
+
+// Relation is a directed assertion extracted from a single source chunk.
+type Relation struct {
+	Subject   string `json:"subject"`
+	Predicate string `json:"predicate"`
+	Object    string `json:"object"`
+}

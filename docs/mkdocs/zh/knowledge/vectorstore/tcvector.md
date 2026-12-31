@@ -164,7 +164,7 @@ vectorStore, err := vectortcvector.New(
 )
 
 // 可选：为高频字段构建额外索引以优化性能（配合 WithFilterAll(true) 使用）
-metadataKeys := source.GetAllMetadataKeys(sources)
+metadataKeys := []string{"topic", "category"}
 vectorStore, err := vectortcvector.New(
     vectortcvector.WithURL("https://your-endpoint"),
     vectortcvector.WithFilterAll(true),

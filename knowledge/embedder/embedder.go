@@ -36,10 +36,8 @@ import (
 //
 // Concurrency:
 // Implementations must be safe for concurrent use by multiple goroutines. A
-// single embedder instance is shared across the texts of a load and is called
-// from several goroutines at once by default, so an implementation that reuses
-// request buffers or other mutable state must guard it.
-// Embedder 是所有嵌入器都要实现的接口。错误分为两层：系统级故障（例如空输入、网络问题或无效参数）阻止操作完成，通过 error 返回；API 级错误或处理失败（例如限流、内容过滤或模型错误）则返回空切片并记录告警。调用方应分别检查错误和空向量，示例见上方。实现必须支持多个 goroutine 并发调用；同一次导入默认会并发复用同一个实例，因此重用请求缓冲区或其他可变状态时必须做同步保护。
+// shared embedder may receive concurrent requests from independent tasks.
+// Embedder 是所有嵌入器都要实现的接口。错误分为两层：系统级故障（例如空输入、网络问题或无效参数）阻止操作完成，通过 error 返回；API 级错误或处理失败（例如限流、内容过滤或模型错误）则返回空切片并记录告警。调用方应分别检查错误和空向量，示例见上方。实现必须支持多个 goroutine 并发调用；重用请求缓冲区或其他可变状态时必须做同步保护。
 type Embedder interface {
 	// GetEmbedding generates an embedding vector for the given text.
 	//

@@ -42,7 +42,7 @@ type Items interface {
 	GetItems(ctx context.Context, scope Scope, ids []int64) ([]Item, error)
 	// ListItems 分页返回知识摘要，无需加载资源地址或分块。
 	ListItems(ctx context.Context, scope Scope, q ItemQuery) (Result[ItemSummary], error)
-	// UpdateItem 替换知识的可编辑内容，保留元数据、启停状态和处理状态。
+	// UpdateItem replaces editable content, preserving metadata, status, processing state and an omitted parser key.
 	UpdateItem(ctx context.Context, scope Scope, id int64, spec ItemSpec) (*Item, error)
 	// PatchMetadata 只校验本次修改的字段，未提交的值原样保留。空补丁直接返回当前知识。
 	PatchMetadata(ctx context.Context, scope Scope, id int64, patch MetadataPatch) (*Item, error)
@@ -66,6 +66,22 @@ type Chunks interface {
 	ListChunks(ctx context.Context, scope Scope, itemID int64, page Page) (Result[Chunk], error)
 	// GetChunks 按 ID 首次出现的顺序回读分块，要求知识库、知识、分块均已启用且知识已就绪。
 	GetChunks(ctx context.Context, scope Scope, ids []int64) ([]Chunk, error)
+}
+
+// Cleaner supports asynchronous reclamation after soft deletion.
+type Cleaner interface {
+	// PurgeDeleted calls release for one deleted item or, for itemID zero, each
+	// item of a deleted knowledge base. Live and missing targets are skipped.
+	// Only purge an item and its chunks after release succeeds. The callback
+	// must tolerate retries and concurrent deliveries.
+	PurgeDeleted(ctx context.Context, scope Scope, itemID int64, release func(context.Context, Item, []Chunk) error) error
+}
+
+// ChunkSearcher searches visible chunks except context-only parents.
+// Blank text and nonpositive limits return ErrInvalid.
+type ChunkSearcher interface {
+	// SearchChunks returns up to limit hits by descending score, then ascending chunk ID.
+	SearchChunks(ctx context.Context, scope Scope, text string, limit int) ([]ChunkHit, error)
 }
 
 // Scope 限定单次操作所属的租户和知识库。租户 ID 的取值和授权由宿主决定。

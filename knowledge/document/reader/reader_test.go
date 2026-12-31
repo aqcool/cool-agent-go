@@ -1,13 +1,10 @@
 package reader
 
 import (
-	"context"
-	"io"
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/ocr"
 	"github.com/aqcool/cool-agent-go/knowledge/transform"
 )
 
@@ -46,22 +43,8 @@ func TestWithTransformers(t *testing.T) {
 	}
 }
 
-func (m *mockChunkingStrategy) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (m *mockChunkingStrategy) Split(doc *document.Document) ([]*document.Document, error) {
 	return []*document.Document{doc}, nil
-}
-
-type mockOCRExtractor struct{}
-
-func (m *mockOCRExtractor) ExtractText(ctx context.Context, imageData []byte, opts ...ocr.Option) (string, error) {
-	return "mock-text", nil
-}
-
-func (m *mockOCRExtractor) ExtractTextFromReader(ctx context.Context, reader io.Reader, opts ...ocr.Option) (string, error) {
-	return "mock-text", nil
-}
-
-func (m *mockOCRExtractor) Close() error {
-	return nil
 }
 
 func TestWithChunk(t *testing.T) {
@@ -218,28 +201,6 @@ func TestWithCustomChunkingStrategy_Nil(t *testing.T) {
 	}
 }
 
-func TestWithOCRExtractor(t *testing.T) {
-	extractor := &mockOCRExtractor{}
-
-	config := &Config{}
-	opt := WithOCRExtractor(extractor)
-	opt(config)
-
-	if config.OCRExtractor == nil {
-		t.Errorf("WithOCRExtractor() did not set the OCR extractor")
-	}
-}
-
-func TestWithOCRExtractor_Nil(t *testing.T) {
-	config := &Config{}
-	opt := WithOCRExtractor(nil)
-	opt(config)
-
-	if config.OCRExtractor != nil {
-		t.Errorf("WithOCRExtractor(nil) should set extractor to nil")
-	}
-}
-
 func TestBuildChunkingStrategy_CustomStrategy(t *testing.T) {
 	customStrategy := &mockChunkingStrategy{name: "custom"}
 	config := &Config{
@@ -248,7 +209,7 @@ func TestBuildChunkingStrategy_CustomStrategy(t *testing.T) {
 		ChunkOverlap:           10,
 	}
 
-	defaultBuilder := func(chunkSize, overlap int) chunking.Strategy {
+	defaultBuilder := func(chunkSize, overlap int) chunking.Splitter {
 		return &mockChunkingStrategy{name: "default"}
 	}
 
@@ -266,7 +227,7 @@ func TestBuildChunkingStrategy_DefaultBuilder(t *testing.T) {
 	}
 
 	var capturedSize, capturedOverlap int
-	defaultBuilder := func(chunkSize, overlap int) chunking.Strategy {
+	defaultBuilder := func(chunkSize, overlap int) chunking.Splitter {
 		capturedSize = chunkSize
 		capturedOverlap = overlap
 		return &mockChunkingStrategy{name: "default"}
@@ -296,7 +257,7 @@ func TestBuildChunkingStrategy_ZeroValues(t *testing.T) {
 	config := &Config{}
 
 	var capturedSize, capturedOverlap int
-	defaultBuilder := func(chunkSize, overlap int) chunking.Strategy {
+	defaultBuilder := func(chunkSize, overlap int) chunking.Splitter {
 		capturedSize = chunkSize
 		capturedOverlap = overlap
 		return &mockChunkingStrategy{name: "default"}
@@ -345,7 +306,6 @@ func TestMultipleOptions(t *testing.T) {
 
 func TestMultipleOptions_WithCustomStrategy(t *testing.T) {
 	strategy := &mockChunkingStrategy{name: "custom"}
-	extractor := &mockOCRExtractor{}
 
 	config := &Config{}
 
@@ -353,7 +313,6 @@ func TestMultipleOptions_WithCustomStrategy(t *testing.T) {
 		WithChunkSize(1000),
 		WithChunkOverlap(100),
 		WithCustomChunkingStrategy(strategy),
-		WithOCRExtractor(extractor),
 	}
 
 	for _, opt := range options {
@@ -370,10 +329,6 @@ func TestMultipleOptions_WithCustomStrategy(t *testing.T) {
 
 	if config.CustomChunkingStrategy == nil {
 		t.Errorf("config.CustomChunkingStrategy not set")
-	}
-
-	if config.OCRExtractor == nil {
-		t.Errorf("config.OCRExtractor not set")
 	}
 
 	if !config.Chunk {
@@ -400,9 +355,6 @@ func TestConfig_DefaultValues(t *testing.T) {
 		t.Errorf("default config.CustomChunkingStrategy should be nil")
 	}
 
-	if config.OCRExtractor != nil {
-		t.Errorf("default config.OCRExtractor should be nil")
-	}
 }
 
 func TestBuildChunkingStrategy_CustomOverridesDefaults(t *testing.T) {
@@ -415,7 +367,7 @@ func TestBuildChunkingStrategy_CustomOverridesDefaults(t *testing.T) {
 	}
 
 	defaultBuilderCalled := false
-	defaultBuilder := func(chunkSize, overlap int) chunking.Strategy {
+	defaultBuilder := func(chunkSize, overlap int) chunking.Splitter {
 		defaultBuilderCalled = true
 		return &mockChunkingStrategy{name: "should-not-be-used"}
 	}
@@ -481,10 +433,6 @@ func TestWithCustomChunkingStrategy_AutoEnablesChunking(t *testing.T) {
 	}
 }
 
-func TestOCRExtractor_Interface(t *testing.T) {
-	var _ ocr.Extractor = (*mockOCRExtractor)(nil)
-}
-
 func TestChunkingStrategy_Interface(t *testing.T) {
-	var _ chunking.Strategy = (*mockChunkingStrategy)(nil)
+	var _ chunking.Splitter = (*mockChunkingStrategy)(nil)
 }

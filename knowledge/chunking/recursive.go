@@ -82,9 +82,9 @@ func NewRecursiveChunking(opts ...RecursiveOption) *RecursiveChunking {
 	return rc
 }
 
-// Chunk splits the document using true recursive logic with separator hierarchy.
+// Split splits the document using true recursive logic with separator hierarchy.
 // 按分隔符层级递归拆分文档。
-func (r *RecursiveChunking) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (r *RecursiveChunking) Split(doc *document.Document) ([]*document.Document, error) {
 	if err := validateChunkConfig(r.chunkSize, r.overlap); err != nil {
 		return nil, err
 	}

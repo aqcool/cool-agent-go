@@ -2,191 +2,155 @@
 
 ![Knowledge Chunking Viewer](../../assets/img/knowledge/chunk-viewer.png)
 
-## 概述
-
-Knowledge 是 Cool Agent Go 框架中的知识管理系统，为 Agent 提供检索增强生成（Retrieval-Augmented Generation, RAG）能力。通过集成向量数据、embedding 模型和文档处理组件，Knowledge 系统能够帮助 Agent 访问和检索相关的知识信息，从而提供更准确、更有依据的响应。
-
-### 使用模式
-
-Knowledge 系统的使用遵循以下模式：
-
-1. **创建 Knowledge**：配置向量存储、Embedder 和知识源
-2. **加载文档**：从各种来源加载和索引文档
-3. **创建搜索工具**：使用 `NewKnowledgeSearchTool` 创建知识搜索工具
-4. **集成到 Agent**：将搜索工具添加到 Agent 的工具列表中
-5. **知识库管理**：通过 `knowledge.WithEnableSourceSync(true)` 启用智能同步机制，确保向量存储中的数据始终与用户配置的 source 保持一致（详见 [知识库管理](management.md)）
-
-这种模式提供了：
-
-- **智能检索**：基于向量相似度的语义搜索
-- **多源支持**：支持文件、目录、URL 等多种知识来源
-- **复杂文档提取**：支持在加载前先将 PDF、HTML 等复杂格式转换为 Markdown 或文本
-- **灵活存储**：支持内存、PostgreSQL、TcVector 等多种存储后端
-- **高性能处理**：并发处理和批量文档加载
-- **知识过滤**：通过元数据，支持知识的静态过滤和 Agent 智能过滤
-- **可扩展架构**：支持自定义 Embedder、Retriever 和 Reranker
-
-### Agent 集成
-
-Knowledge 系统与 Agent 的集成方式：
-
-- **手动创建工具（推荐）**：使用 `NewKnowledgeSearchTool` 创建搜索工具，灵活配置工具名称、描述，支持多知识库
-- **智能过滤工具**：使用 `NewAgenticFilterSearchTool` 创建支持智能过滤的搜索工具
-- **自动集成**：使用 `WithKnowledge()` 选项自动添加 `knowledge_search` 工具（简单场景）
-- **上下文增强**：检索到的知识内容自动添加到 Agent 的上下文中
-- **元数据过滤**：支持基于文档元数据进行精准搜索
-
 ## 快速开始
 
-> **完整示例**: [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)
+实例注册[来源处理器和解析器](source.md)。调用 `kb.Add` 提交类型匹配的输入，在 Asynq 或 Hatchet 消费端注册 `kb.HandleTask`。消费者完成索引后即可检索。未配置 Worker 时提交失败。
 
-### 环境要求
+**破坏性变更。** 已移除同步加载入口、文档源列表、自动同步和加载回调。使用 [Store](management.md) 管理知识。可按[环境说明](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge#environment) 准备 PostgreSQL 和 Redis，运行 [basic 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)。
 
-- 有效的 LLM API 密钥（OpenAI 兼容接口）
-- 向量数据库（可选，用于生产环境）
+## 知识处理任务
 
-### 配置环境变量
+`Add` 校验作用域和来源参数，只提交一次任务，返回后端 ID。没有 Worker 时直接报错。消费端调用 `HandleTask`，在同一任务内按顺序处理来源交付的每份资料。两个进程可各自创建实例，使用相同的来源标识和输入类型。部署新版 Store 前先执行 `knowledge/store/postgres/migrations/004_parser_key.sql`（含 ParadeDB）或 MySQL 目录下的同名迁移。
 
-```bash
-# OpenAI API 配置 
-export OPENAI_API_KEY="your-openai-api-key"
-export OPENAI_BASE_URL="your-openai-base-url"
-```
-
-### 最简示例
+下例由宿主提供 `db`、飞书处理器、解析器和按库授权的原件打开函数。`openOriginal(ctx, scope, uri)` 返回 `(extractor.Input, error)`。库在解析后关闭可关闭的读流。若提供 `Input.SaveAsset`，还会保存 `layout.json`。默认每个非空布局块生成一个分块，可通过 `WithChunker` 继续切分。
 
 ```go
-package main
+// import "github.com/aqcool/cool-agent-go/knowledge/source/feishu"
 
-import (
-    "context"
-    "log"
-
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge"
-    openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-    vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
-    "github.com/aqcool/cool-agent-go/model"
-    "github.com/aqcool/cool-agent-go/model/openai"
-    "github.com/aqcool/cool-agent-go/runner"
-    "github.com/aqcool/cool-agent-go/session/inmemory"
-    "github.com/aqcool/cool-agent-go/tool"
-
-    // 如需支持 PDF 文件，需手动引入 PDF reader（独立 go.mod，避免引入不必要的第三方依赖）
-    // _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
+sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
+    knowledge.BindSource("feishu", feishuHandler),
+})
+processor := knowledge.New(knowledge.WithKnowStore(db), sources,
+    knowledge.WithParsers([]knowledge.ParserBinding{
+        {Key: "markdown", Parser: markdownParser},
+        {Key: "pdf", Parser: pdfParser},
+    }),
+    knowledge.WithOriginalOpener(openOriginal),
 )
+handle := processor.HandleTask
+```
 
-func main() {
-    ctx := context.Background()
+### Asynq
 
-    // 1. 创建 embedder
-    embedder := openaiembedder.New(
-        openaiembedder.WithModel("text-embedding-3-small"),
-    )
+适配模块使用 Go 1.24.0。将处理函数注册到宿主的 `*asynq.ServeMux`，由宿主启动 Asynq Server。提交端和消费端使用相同的 Redis 和队列。
 
-    // 2. 创建向量存储
-    vectorStore := vectorinmemory.New()
+```go
+// import jobasynq "github.com/aqcool/cool-agent-go/knowledge/worker/asynq"
+// import "github.com/hibiken/asynq"
 
-    // 3. 创建知识源，能自动检测文件的格式
-    sources := []source.Source{
-        filesource.New([]string{"./data/llm.md"}),
-        dirsource.New([]string{"./dir"}),
-    }
+submitter := jobasynq.New(client, asynq.MaxRetry(3))
+handler := jobasynq.NewHandler(handle)
+mux.Handle(jobasynq.SourceTaskName, handler)
+mux.Handle(jobasynq.TaskName, handler)
+mux.Handle(jobasynq.CleanupTaskName, handler)
+```
 
-    // 4. 创建 Knowledge
-    kb := knowledge.New(
-        knowledge.WithEmbedder(embedder),
-        knowledge.WithVectorStore(vectorStore),
-        knowledge.WithSources(sources),
-    )
+### Hatchet
 
-    // 5. 加载文档
-    if err := kb.Load(ctx); err != nil {
-        log.Fatalf("Failed to load knowledge base: %v", err)
-    }
+适配模块使用 Go 1.26.10。两端使用相同的 Hatchet 命名空间。宿主调用 `consumer.StartBlocking(ctx)` 启动消费进程。
 
-    // 6. 创建搜索工具
-    searchTool := knowledgetool.NewKnowledgeSearchTool(
-        kb,
-        knowledgetool.WithToolName("knowledge_search"),
-        knowledgetool.WithToolDescription("Search for relevant information in the knowledge base."),
-    )
+```go
+// import jobhatchet "github.com/aqcool/cool-agent-go/knowledge/worker/hatchet"
+// import hatchet "github.com/hatchet-dev/hatchet/sdks/go"
 
-    // 7. 创建 Agent 并添加工具
-    modelInstance := openai.New("gpt-4o")
-    llmAgent := llmagent.New(
-        "knowledge-assistant",
-        llmagent.WithModel(modelInstance),
-        llmagent.WithTools([]tool.Tool{searchTool}),
-    )
-
-    // 8. 创建 Runner 并执行
-    sessionService := inmemory.NewSessionService()
-    appRunner := runner.NewRunner("knowledge-chat", llmAgent, runner.WithSessionService(sessionService))
-
-    message := model.NewUserMessage("请告诉我关于 LLM 的信息")
-    _, err := appRunner.Run(ctx, "user123", "session456", message)
-    if err != nil {
-        log.Fatalf("Failed to run agent: %v", err)
-    }
+submitter := jobhatchet.New(client)
+task, err := jobhatchet.NewTask(client, handle, hatchet.WithRetries(3))
+if err != nil {
+    return err
+}
+sourceTask, err := jobhatchet.NewSourceTask(client, handle)
+if err != nil {
+    return err
+}
+cleanup, err := jobhatchet.NewCleanupTask(client, handle, hatchet.WithRetries(3))
+if err != nil {
+    return err
+}
+consumer, err := client.NewWorker("knowledge", hatchet.WithWorkflows(sourceTask, task, cleanup))
+if err != nil {
+    return err
 }
 ```
 
-## 核心概念
+### 提交来源和重试单件
 
-[knowledge 模块](https://github.com/aqcool/cool-agent-go/tree/main/knowledge) 是 Cool Agent Go 框架的知识管理核心，提供了完整的 RAG 能力。该模块采用模块化设计，支持多种文档源、向量存储后端和 embedding 模型。
+```go
+kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
+id, err := kb.Add(ctx, scope, "feishu", feishu.Input{DocumentID: docID})
+```
 
+只传能以注册类型进行 JSON 往返的参数。不要传凭据、文件流或文件系统。已保存的文件传 `file.Input.URI`。目录和混合来源可在消费端注册 `ResolveRoot`。来源任务关闭自动重试，重复提交或重复投递仍可能新增重复记录。首错停止，保留已完成的知识。可以在消费回调中用 `errors.As` 提取 `*knowledge.ItemError`，再按 `ItemID` 单独提交。
+
+```go
+// import "github.com/aqcool/cool-agent-go/knowledge/worker"
+
+retryID, err := kb.Worker().Enqueue(ctx, worker.Task{
+    Scope: scope, ItemID: itemID, Type: worker.ItemIngest,
+})
 ```
-knowledge/
-├── knowledge.go          # 核心接口定义和主要实现
-├── source/               # 文档源管理
-│   ├── source.go        # Source 接口定义
-│   ├── file/            # 文件源实现
-│   ├── dir/             # 目录源实现
-│   ├── url/             # URL 源实现
-│   └── auto/            # 自动源类型检测
-├── vectorstore/          # 向量存储后端
-│   ├── vectorstore.go   # VectorStore 接口定义
-│   ├── inmemory/        # 内存向量存储（开发/测试用）
-│   ├── pgvector/        # PostgreSQL + pgvector 实现
-│   ├── tcvector/        # 腾讯云向量数据库实现
-│   ├── elasticsearch/   # Elasticsearch 实现
-│   ├── milvus/          # Milvus 向量数据库实现
-│   ├── qdrant/          # Qdrant 向量数据库实现
-│   └── chroma/          # ChromaDB 向量数据库实现
-├── embedder/             # 文本 embedding 模型
-│   ├── embedder.go      # Embedder 接口定义
-│   ├── openai/          # OpenAI embedding 模型
-│   ├── gemini/          # Gemini embedding 模型
-│   ├── ollama/          # Ollama 本地 embedding 模型
-│   └── huggingface/     # HuggingFace embedding 模型
-├── reranker/             # 结果重排
-│   ├── reranker.go      # Reranker 接口定义
-│   ├── topk/            # TopK 简单截断实现
-│   ├── cohere/          # Cohere SaaS Rerank 实现
-│   └── infinity/        # Infinity/TEI 标准 Rerank API 实现
-├── transform/            # 内容转换器
-│   ├── transform.go     # Transformer 接口定义
-│   ├── charfilter.go    # 字符过滤器（移除指定字符）
-│   └── chardedup.go     # 字符去重器（合并连续重复字符）
-├── extractor/            # 内容提取器（将复杂格式先转换为 markdown/text）
-│   ├── extractor.go     # Extractor 接口定义
-│   └── docling/         # Docling 提取器实现
-├── document/             # 文档处理
-│   ├── document.go      # Document 结构定义
-│   └── reader/          # 文档读取器（支持 txt/md/csv/json/docx/pdf 等格式）
-├── query/                # 查询增强器
-│   ├── query.go         # QueryEnhancer 接口定义
-│   ├── passthrough.go   # 默认透传增强器
-│   └── llm.go           # LLM 查询改写增强器
-└── ocr/                  # OCR 文字识别
-    ├── ocr.go           # Extractor 接口定义
-    └── tesseract/       # Tesseract OCR 实现（独立 go.mod）
+
+单件任务沿用后端重试配置，复用已保存的原件和解析器标识。已就绪的知识重写已配置的向量索引，启用图索引时可重放已存的解析器图谱，启用关系抽取时可重放已存关系，需要重解析时先设为 `pending`。宿主负责队列与索引访问隔离、消费进程启停和客户端关闭。
+
+### 删除与清理
+
+通过 `kb.DeleteItem(ctx, scope, itemID)` 或 `kb.DeleteKnowledge(ctx, scope)` 删除。两者都返回任务 ID 和错误。宿主先授权，Store 软删除后，按作用域回读的检索立即隐藏数据。直接调用 Store 的删除方法只做软删除。
+
+消费端使用入库时的向量库和图谱。处理器只清理已删除的目标，逐条撤回向量和图谱证据，保留其他来源仍在使用的关系、实体和种子向量，最后删除该条记录和分块。内置 SQL Store 实现 `store.Cleaner`，AGE 实现 `graphstore.EvidencePruner`。若使用了 `SaveAsset`，请在消费端设置 `knowledge.WithArtifactCleaner`，按条目释放解析产物并保留共享对象。原件由宿主管理。
+
+投递失败后，按原作用域重新提交 `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}`。整库清理将 `ItemID` 置零。清理失败会保留当前记录供重试，外部清理操作须可重复执行。
+
+## 生命周期 Hook
+
+在实际执行 `HandleTask` 或 `Search` 的实例上注册 `knowledge.WithHooks`。同一阶段按注册顺序同步执行，零值不做任何处理。以下示例假设库已定义布尔字段 `published`，并在现有 `opts` 中加入筛选和错误记录。
+
+```go
+hooks := knowledge.Hooks{
+    BeforeSearch: func(ctx context.Context, event knowledge.HookEvent, query string) (*searchfilter.UniversalFilterCondition, error) {
+        return searchfilter.Equal("metadata.published", true), nil
+    },
+    OnError: func(ctx context.Context, event knowledge.HookEvent, err error) {
+        log.Printf("stage=%s task=%s item=%d attempt=%d err=%v", event.Stage, event.TaskID, event.ItemID, event.Attempt, err)
+    },
+}
+opts = append(opts, knowledge.WithHooks(hooks))
 ```
+
+- `BeforeIngest` 逐条校验知识。`BeforeParse` 可调整文件名、类型和大小。`AfterParse` 和 `BeforeChunk` 修改布局，`AfterChunk` 修改分块后会重新校验。处理失败会中止，保留原分块。
+- 已配置索引时，`BeforeIndex` 可给非父块补充库内已定义的字段。字段会校验类型，不能覆盖已有字段或修改归属。已就绪知识重试直接复用分块和字段。
+- `AfterIndex` 在所有已配置索引写完后触发，`AfterIngest` 在每份知识成功后触发。失败的通知单独记录，若上下文仍有效则重试一次。回调须支持并发和重复投递。
+- `BeforeSearch` 只能追加 AND 条件，`AfterSearch` 只返回格式化后的正文。`OnProgress` 和 `OnError` 用于观察阶段和错误。任务尝试次数从 1 开始，直接调用没有后端任务 ID。
+
+## 带出处的混合检索
+
+`WithSearchScope` 会按授权范围回读仍可见的分块。每个命中的 `Document.Metadata` 包含 `item_id`、`chunk_id`。有定位信息时，`source.MetaLocator` 提供页码与块 ID、UTF-8 字节范围或音视频毫秒区间，起点包含、终点不包含。返回父段落时仍定位到命中的子分块。搜索工具默认保留该字段。宿主按知识 ID 鉴权后打开原件，搜索结果不附加原件 URI。
+
+```go
+// Add to the worker options alongside the source and parser bindings.
+workerOptions = append(workerOptions, knowledge.WithGraphIndex(g, knowledge.WithGraphExtraction(llm)))
+
+// Use a separate search instance for each authorized scope.
+kb := knowledge.New(
+    knowledge.WithKnowStore(db), knowledge.WithSearchScope(scope),
+    knowledge.WithVectorStore(vectors), knowledge.WithEmbedder(emb),
+    knowledge.WithHybridSearch(g), knowledge.WithReranker(ranker),
+)
+result, err := kb.Search(ctx, &knowledge.SearchRequest{Query: query, MaxResults: 5})
+if err != nil {
+    return err
+}
+loc, ok := result.Document.Metadata[source.MetaLocator].(store.Locator)
+if ok && loc.StartMS != nil && loc.EndMS != nil {
+    fmt.Println(*loc.StartMS, *loc.EndMS)
+}
+```
+
+- **建图。** `g` 由 `knowledge.NewGraphKnowledge` 创建，图存储和图节点向量索引由宿主按授权范围隔离。开启 `WithGraphExtraction` 后，消费端会把每个可检索分块的文本发给指定模型，包括语音转录和画面描述。解析器自带图谱时跳过模型。每块最多 32 条关系，主客体必须出现在原文中。同库同名实体共用节点。主语、谓语、宾语完全相同的关系共用一个节点，每个来源分块通过独立的 `SUPPORTS` 边关联。关系由模型推断，仍需核对原文。
+- **检索。** `WithHybridSearch(nil)` 合并全文和向量，传入实现 `knowledge.GraphKnowledge` 的 `g` 后再加入图谱证据。业务存储须实现 `store.ChunkSearcher`，PostgreSQL 需执行 `003_fulltext.sql`。有文本的混合查询支持附加筛选。向量请求携带筛选，融合前按可见原文核对三路候选的文档 ID、元数据和条件树。使用 `metadata.<字段名>` 引用业务字段。全文和图谱各自最多扩大候选窗口三次，每次翻倍，仍可能少于请求条数。显式指定其他模式时沿用原检索器。
+- **排序。** 每路默认取 10 条，按分块 ID 去重，使用倒数排名融合（RRF，常量 60），按所有通道均排第一的分数归一化，再应用 `MinScore`。内置检索器只改写一次查询，各路共用改写结果。融合后回读可见原文，将同一知识下命中同一父段落的子块合并，保留排名最靠前的子块定位。父段落不可见时保留可见子块。`WithReranker` 对合并后的正文统一重排一次，最后按 `MaxResults` 截断。自定义检索器返回的顺序作为向量通道的排名。任一路出错都会返回错误。全文或图谱单独命中的结果可能没有向量索引中的标题和扩展元数据。
+
+**已有数据。** 首次启用抽取时，将要补建图谱的旧知识设为 `pending` 后重新处理。分块的内部元数据 `cool_agent_go_relations` 保存结构化关系数组，供索引失败时重试。旧版 JSON 字符串仍可读取，重试无需再调用模型。内置图检索用同一个查询向量分别查实体和关系，再沿 `SUBJECT`、`OBJECT` 和 `SUPPORTS` 回查可见原文。两路都没有结果时回查旧索引。升级时建议对存有关系的知识重放单件任务，以免新旧索引混用时漏掉旧结果。
+
+**解析器自带图谱。** 分块和图谱重试数据（内部元数据 `cool_agent_go_parser_graph`）先一起提交，再写图索引。写图失败后重试单件任务即可。代码解析器用相同的块 ID 和节点 ID 关联来源，混合检索可返回文件路径和行号。自定义分块器应保留块元数据。旧数据缺少解析器图谱快照时，先设为 `pending` 再重新处理。直接调用图谱工具时，宿主仍需隔离访问、清理已删除或替换的旧节点。
 
 ## 与 Agent 集成
 
@@ -194,26 +158,10 @@ Knowledge 系统提供了搜索工具，可以将知识库能力集成到 Agent 
 
 ### 构建 Knowledge 实例
 
-在创建搜索工具之前，首先需要构建并加载 Knowledge 实例：
+消费端完成索引后，将相同的向量存储和嵌入器提供给检索实例。
 
 ```go
-simport (
-    "context"
-    "log"
-    "github.com/aqcool/cool-agent-go/knowledge"
-)
-
-// 创建 Knowledge 实例
-kb := knowledge.New(
-    knowledge.WithEmbedder(embedder),       // 必选，配置 Embedder
-    knowledge.WithVectorStore(vectorStore), // 必选，配置向量存储
-    knowledge.WithSources(sources),         // 必选，配置数据源
-)
-
-// 加载数据（重要：创建 Tool 前需确保数据已加载）
-if err := kb.Load(context.Background()); err != nil {
-    log.Fatalf("Knowledge load failed: %v", err)
-}
+kb := knowledge.New(knowledge.WithEmbedder(embedder), knowledge.WithVectorStore(vectorStore))
 ```
 
 ### 搜索工具
@@ -240,29 +188,13 @@ searchTool := knowledgetool.NewKnowledgeSearchTool(
 
 智能过滤搜索工具，Agent 可以根据用户查询自动构建过滤条件。
 
-支持自动提取、手动指定枚举值、手动指定字段等多种配置方式：
+按知识库的字段定义指定允许的字段。值列表为空时由模型推断。
 
 ```go
-import (
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
-)
-
-// 方式一（推荐）：自动获取所有源的元数据信息（用于智能过滤）
-sourcesMetadata := source.GetAllMetadata(sources)
-
-// 方式二：手动配置允许过滤的字段和值（适合枚举值有限）
-// sourcesMetadata := map[string][]string{
-//     "category": {"doc", "blog"},
-//     "status":   {"published", "draft"},
-// }
-
-// 方式三：手动配置字段，值由 LLM 推断（适合枚举值过多）
-// sourcesMetadata := map[string][]string{
-//     "author_id": nil,
-//     "year":      nil,
-// }
-
+sourcesMetadata := map[string][]any{
+    "metadata.category": {"doc", "blog"},
+    "metadata.author_id": nil,
+}
 filterSearchTool := knowledgetool.NewAgenticFilterSearchTool(
     kb,                    // Knowledge 实例
     sourcesMetadata,       // 元数据信息
@@ -327,97 +259,9 @@ llmAgent := llmagent.New(
 )
 ```
 
-## 加载时性能选项
+## 批量向量化
 
-Knowledge 支持批量文档处理和并发加载，可以显著提升大量文档的处理性能：
-
-```go
-import "github.com/aqcool/cool-agent-go/knowledge"
-
-err := kb.Load(ctx,
-    knowledge.WithShowProgress(true),      // 打印进度日志
-    knowledge.WithProgressStepSize(10),    // 进度步长
-    knowledge.WithShowStats(true),         // 打印统计信息
-    knowledge.WithSourceConcurrency(4),    // 源级并发
-    knowledge.WithDocConcurrency(64),      // 文档级并发
-)
-```
-
-> **关于性能与限流**：
->
-> - 提高并发会增加对 Embedder 服务（OpenAI/Gemini）的调用频率，可能触发限流
-> - 请根据吞吐、成本与限流情况调节 `WithSourceConcurrency()`、`WithDocConcurrency()`
-> - 默认值在多数场景下较为均衡；需要更快速度可适当上调，遇到限流则下调
-
-### 批量 Embedding
-
-默认情况下每个文档单独发起一次 embedding 请求，加载一个包含 `N` 个文档的 source 就会产生 `N` 次请求。`WithEmbeddingBatchSize(B)` 会把多个文档合并为一次多输入请求，把该 source 的请求数降为 `ceil(N/B)`：
-
-```go
-err := kb.Load(ctx,
-    knowledge.WithDocConcurrency(4),       // 最多 4 个批次同时在途
-    knowledge.WithEmbeddingBatchSize(32),  // 每次请求最多 32 个文档
-)
-```
-
-批量默认关闭，且仅在所配置的 embedder 实现了 `embedder.BatchEmbedder` 时生效。内置的 OpenAI 兼容 embedder（`knowledge/embedder/openai`）已实现该接口，会以字符串数组的形式发送输入。当 embedder 不支持批量、未配置 embedder（由向量库远程生成 embedding），或通过 `WithEnableSourceSync(true)` 开启了 source sync 时，加载会继续走原有的逐文档路径，行为不变，并会打印日志说明所配置的批量大小被忽略，便于发现无效配置。
-
-两个选项可以组合使用：`WithDocConcurrency(n)` 限制并发批次数，因此在途文档数最多为 `n * B`。
-
-> **关于正确性与限制**：
->
-> - 批次不会跨 source 合并，因为每个 source 是独立的处理单元。加载 `k` 个 source 时的总请求数是各 source `ceil(Ni/B)` 之和；把相同数量的文档拆成很多个小 source 会削弱收益，`k` 个各含 1 个文档的 source 仍然会发出 `k` 次请求
-> - 一个批次会被整体校验。若 provider 返回的向量数量不符、存在空向量、批内维度不一致或包含非有限值，整个批次失败，其中的文档一个都不会写入
-> - 失败的批次不会自动拆成多次单条请求，因此不会意外放大请求量。embedder 仍可能整批重试，这与它重试一次逐文档请求是同样的行为，因此 `N` 与 `ceil(N/B)` 统计的是加载发出的请求数，而不是最终到达 provider 的尝试次数
-> - 若批次写入向量库时中途失败，此前已成功写入的文档会保留，`Load` 返回错误，与现有的非事务语义一致
-> - 请在 provider 的单请求输入数、总 token 数和 payload 大小限制内选择 `B`，框架不会为满足这些限制而自动切分批次
-> - 每个输入仍然对应且只对应一个向量，并按响应索引还原到原输入。同一段文本单独 embedding 与放在批次中 embedding 是否得到完全相同的向量，取决于具体 provider，框架不做这个保证
-> - 批量的确定收益是减少 embedding 请求数。它不改变输入文本和模型，也不减少向量库的写入次数；端到端吞吐是否提升需要在自己的负载上实测
-
-[批量 Embedding 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/batch-embedding)会对同一个文件分别在不带和带批量大小的情况下各加载一次，并打印两次加载各自发出的 embedding 请求数。
-
-### 加载进度回调
-
-通过 `WithLoadProgressCallback` 可以注册一个结构化的进度回调函数，用于驱动自定义 UI、指标采集或其他可观测性集成，无需解析日志输出：
-
-```go
-import "github.com/aqcool/cool-agent-go/knowledge"
-
-err := kb.Load(ctx,
-    knowledge.WithLoadProgressCallback(func(ctx context.Context, evt knowledge.LoadProgressEvent) {
-        if evt.Done {
-            fmt.Printf("All sources loaded. total: %d docs, elapsed: %s\n",
-                evt.Total, evt.TotalElapsed)
-            return
-        }
-        if evt.Err != nil {
-            fmt.Printf("Source %s failed: %v\n", evt.SourceName, evt.Err)
-            return
-        }
-        fmt.Printf("Source %s: %d/%d docs, ETA: %s\n",
-            evt.SourceName, evt.SourceProcessed, evt.SourceTotal, evt.SourceETA)
-    }),
-)
-```
-
-`LoadProgressEvent` 包含以下字段：
-
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `SourceNames` | `[]string` | 当前 Load 调用涉及的所有 source 名称列表 |
-| `SourceName` | `string` | 当前正在加载的 source 名称 |
-| `SourceProcessed` | `int` | 当前 source 已处理的文档数 |
-| `SourceTotal` | `int` | 当前 source 的文档总数 |
-| `SourceElapsed` | `time.Duration` | 当前 source 已耗时 |
-| `SourceETA` | `time.Duration` | 当前 source 的预估剩余时间 |
-| `Total` | `int` | 所有 source 累计已处理的文档数 |
-| `TotalElapsed` | `time.Duration` | 整个 Load 调用的总耗时 |
-| `Done` | `bool` | 是否所有 source 已加载完成 |
-| `Err` | `error` | source 加载出错时非 nil |
-
-> **注意**：当使用并发加载时（`WithSourceConcurrency > 1` 或 `WithDocConcurrency > 1`），回调可能从多个 goroutine 并发调用，调用方需自行同步回调内部访问的共享状态。
-
-完整示例参见 [examples/knowledge/basic](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/basic)，其中演示了基于进度回调实现的多行进度条 UI。
+在消费端实例上配置 `knowledge.WithEmbeddingBatchSize(32)`。每批只包含一条知识的分块。批大小小于 2 或嵌入器未实现 `embedder.BatchEmbedder` 时逐块请求。任务并发度由 Asynq 或 Hatchet 设置。
 
 ## 评测对比
 
@@ -449,7 +293,7 @@ err := kb.Load(ctx,
 
 ### 面向特定语料的 Contextual Retrieval 试验
 
-[Contextual Retrieval 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval)基于现有公开的 `source.Source` 和 `document.Document.EmbeddingText` 契约，对比原始索引文本与加入上下文后的索引文本，同时仍向 Agent 返回原始 chunk 内容。
+[Contextual Retrieval 示例](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/contextual-retrieval)基于现有公开的 `extractor.Parser` 和 `extractor.Block.EmbeddingText` 契约，对比原始索引文本与加入上下文后的索引文本，同时仍向 Agent 返回原始 chunk 内容。
 
 这是按语料选择启用的评估方案，不是 Knowledge 的默认行为，也不代表对所有任务均有收益。配对试验需保持模型、Embedder、分块方式、向量存储、检索设置、查询集和评测协议一致；在将父文档发送给配置的上下文模型前，请先阅读示例中的数据处理和成本说明。
 
@@ -461,8 +305,7 @@ err := kb.Load(ctx,
 - [Reranker](reranker.md) - 检索结果精排
 - [Query Enhancer](query-enhancer.md) - 多轮对话查询改写与增强
 - [文档源](source.md) - 文件、目录、URL 等知识来源配置
-- [Extractor 内容提取](extractor.md) - 复杂文档和网页转 Markdown / 文本
-- [OCR 图片文字识别](ocr.md) - 配置 Tesseract OCR 提取文本
+- [Extractor 内容提取](extractor.md) - CoolDoc、DocBolt、MinerU 和统一文档布局
 - [过滤器](filter.md) - 基础过滤器和智能过滤器
-- [知识库管理](management.md) - 动态源管理和状态监控
+- [知识库管理](management.md) - 知识元数据和处理状态
 - [常见问题](troubleshooting.md) - 常见问题说明

@@ -25,6 +25,8 @@ type ItemSpec struct {
 	URI string `json:"uri" desc:"原始资源地址"`
 	// ContentHash 由调用方计算，用于检测内容变化。不同知识可以具有相同的哈希值。
 	ContentHash string `json:"content_hash" desc:"原始内容哈希值"`
+	// ParserKey selects the parser for reprocessing. An empty key on update preserves the stored key.
+	ParserKey string `json:"parser_key,omitempty" desc:"解析器标识"`
 }
 
 // NewItem 包含创建知识所需的资源信息和初始元数据。

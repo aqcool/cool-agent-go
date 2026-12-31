@@ -12,11 +12,19 @@
 
 [读写接口](store/store.go)集中在一个文件中。数据结构按[知识库](store/knowledge.go)、[知识](store/knowledge_item.go)、[分块](store/knowledge_chunk.go)和[元数据](store/metadata.go)分开定义。
 
-存储实现见 [GORM 模型](store/model/)、[PostgreSQL 实现](store/postgres/)和[建表 SQL](store/postgres/migrations/001_store.sql)。下面省略了部分 JSON 标签。外部检索和任务调度属于后续阶段。
+[PostgreSQL](store/postgres/)、[ParadeDB](store/paradedb/) 和 [MySQL](store/mysql/) 共用 [GORM 模型](store/model/) 和[读写实现](store/internal/gormstore/)。下面省略了部分 JSON 标签。外部检索和任务调度属于后续阶段。
 
 ### 接入与验证
 
-在空数据库上用迁移工具按编号执行建表 SQL。手动部署可在仓库根目录运行 `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f knowledge/store/postgres/migrations/001_store.sql`。同一数据库只执行一次。构造函数不自动执行 DDL。
+三个适配器均接收宿主的 `*gorm.DB`，支持 `WithIDGenerator`。在空数据库上按下表执行迁移。已有库只执行尚未应用的脚本。
+
+| 适配器 | 迁移顺序 | 连接 |
+|---|---|---|
+| `postgres.New` | [001_store.sql](store/postgres/migrations/001_store.sql)，全文检索追加 [003_fulltext.sql](store/postgres/migrations/003_fulltext.sql) | PostgreSQL 17，UTF-8，无需扩展 |
+| `paradedb.New` | PostgreSQL 的 001，再执行 [002_bm25.sql](store/paradedb/migrations/002_bm25.sql)，可选 [003_join_scan.sql](store/paradedb/migrations/003_join_scan.sql) | PostgreSQL 驱动，实测 `pg_search 0.28.4` |
+| `mysql.New` | [001_store.sql](store/mysql/migrations/001_store.sql)，再执行 [002_ngram.sql](store/mysql/migrations/002_ngram.sql) | MySQL 8.4，DSN 开启 `parseTime=true`，各写入端统一使用 UTC |
+
+上表基础迁移后，部署新版 Store 前还需执行 [PostgreSQL / ParadeDB 004](store/postgres/migrations/004_parser_key.sql) 或 [MySQL 004](store/mysql/migrations/004_parser_key.sql)，为已有知识补上默认为空的 `parser_key` 列。同一数据库只执行一次。构造函数不自动执行 DDL。
 
 ```go
 // db 是宿主提供的 PostgreSQL 连接。
@@ -28,7 +36,42 @@ kb := knowledge.New(knowledge.WithKnowStore(pg))
 knowStore := kb.KnowStore()
 ```
 
-`kb.KnowStore()` 返回当前实例使用的 Store。未注入 Store 时返回 nil。调用方负责连接生命周期。当前知识和分块操作使用该接口，`kb.Search` 仍由独立的 Retriever 执行。
+`kb.KnowStore()` 返回当前实例使用的 Store。未注入 Store 时返回 nil。调用方负责连接生命周期。当前知识和分块操作使用该接口，`kb.Search` 仍由独立的 Retriever 执行。仅配置 `WithKnowStore` 时，`kb.Search` 会返回缺少向量存储的错误。要使用默认检索器，请同时配置 `WithVectorStore`，也可以通过 `WithRetriever` 指定自定义检索器。
+
+三个适配器都实现 `store.ChunkSearcher`，保留各自的 `Hit` 别名。已有的 `store.Store` 读写接口保持不变。检索范围与 `GetChunks` 一致，只返回当前租户和知识库内已启用、已就绪的知识中的可见分块。结果按相关性降序、分块 ID 升序排列，返回分块和后端原始分数。
+
+- 原生 PostgreSQL 使用相邻双字切分连续汉字，如“档案管理”切成“档案”“案管”“管理”。单个汉字不单独建索引，连续英文字母和数字保留为一个词。文档与查询使用相同规则，任一词匹配即可命中。使用 `ts_rank` 评分。
+- MySQL 在分块正文上建立 `FULLTEXT` 索引，使用 [ngram 分词器](https://dev.mysql.com/doc/refman/8.4/en/fulltext-search-ngram.html) 和自然语言模式。默认 `ngram_token_size=2`，可用“档案”检索“档案管理”，单字无法命中。
+- ParadeDB 使用 Jieba 分词，按 BM25 评分。
+
+```go
+func search(ctx context.Context, s store.ChunkSearcher, scope store.Scope) ([]store.ChunkHit, error) {
+    return s.SearchChunks(ctx, scope, "档案管理", 10)
+}
+```
+
+空白查询或非正数上限返回 `store.ErrInvalid`。不同后端的分词和评分算法不同，分数只在同一次查询内比较。
+
+原生 PostgreSQL 的 003 脚本增加 [`tsvector` 生成列和 GIN 索引](https://www.postgresql.org/docs/17/textsearch-tables.html)。已有分块自动生成索引内容，无需重新解析资料。大表执行时会重写表并持锁，建议安排维护窗口，按事务执行 `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f knowledge/store/postgres/migrations/003_fulltext.sql`。ParadeDB 继续使用自己的 002、003 脚本，无需安装原生全文索引。
+
+### ParadeDB 检索加速（可选）
+
+当大量分块命中、只取少量结果时，可追加 [003_join_scan.sql](store/paradedb/migrations/003_join_scan.sql)。脚本为三张表补齐关联和过滤列，使 ParadeDB 能在索引内[关联并取前 N 条](https://www.paradedb.com/docs/reference/joins/overview)。正文沿用 Jieba 分词，启用 [`pnorms`](https://www.paradedb.com/docs/reference/indexing/field-types/text) 加快 BM25 评分。应用代码和调用方式保持不变。
+
+在维护窗口内执行 `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f knowledge/store/paradedb/migrations/003_join_scan.sql`。脚本会重建分块索引，期间可能阻塞读写。新增索引会增加存储和写入开销。用 `EXPLAIN (ANALYZE, BUFFERS)` 检查 `SearchChunks` 查询计划中的 `ParadeDB Join Scan` 和 `TopK`。状态条件进入索引后，原始分数可能变化，如业务设置了分数阈值，需重新核对。
+
+### 知识列表加速（可选）
+
+经常按 `updated_at` 翻页的库可执行 [MySQL 003](store/mysql/migrations/003_item_updated.sql) 或 [PostgreSQL 002](store/postgres/migrations/002_item_updated.sql)。ParadeDB 也使用 PostgreSQL 的脚本，与全文索引独立。索引按租户和知识库限定范围，再按更新时间和 ID 定位下一页。MySQL [拆开时间与 ID 的比较条件](https://dev.mysql.com/doc/refman/8.4/en/row-constructor-optimization.html)，使深分页也能使用索引范围扫描。仅按 ID 翻页可沿用原有索引。`WithTotal` 仍会统计所有匹配项。
+
+MySQL 对同一字段的多个候选值使用一次 [JSON_OVERLAPS](https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html#function_json-overlaps)。若所有知识库中的 `tags` 均为字符串数组，且每个标签最多 32 个字符，可在核对历史数据后为该字段创建[多值索引](https://dev.mysql.com/doc/refman/8.4/en/create-index.html#create-index-multi-valued)。
+
+```sql
+CREATE INDEX knowledge_item_tags ON knowledge_item
+    (tenant_id, knowledge_id, (CAST(metadata->'$.tags' AS CHAR(32) ARRAY)));
+```
+
+该索引影响整张表。不同库的同名字段类型不统一或长度不受控时，不要直接套用，否则建索引或后续写入可能失败。用 `EXPLAIN ANALYZE` 检查实际命中情况，再权衡额外空间和写入成本。
 
 ### 主键生成
 
@@ -40,14 +83,16 @@ knowStore := kb.KnowStore()
 
 ### 测试
 
-在仓库根目录运行 `go test ./knowledge/...`，在 `knowledge/store/model` 下单独运行 `go test ./...`。PG 适配器也是独立 Go 模块，在 `knowledge/store/postgres` 下运行 `KNOWLEDGE_TEST_DSN='host=localhost dbname=knowledge_test user=postgres sslmode=disable' go test -count=1 ./...`。测试使用 PostgreSQL 键值连接串，在测试库中创建独立 schema 并在结束时移除。未设置该变量时跳过数据库测试。
+在仓库根目录运行 `go test ./knowledge/...`，在 `knowledge/store/model` 下单独运行 `go test ./...`。PG 适配器也是独立 Go 模块，在 `knowledge/store/postgres` 下运行 `KNOWLEDGE_TEST_DSN='host=localhost dbname=knowledge_test user=postgres sslmode=disable' go test -count=1 ./...`。测试使用 PostgreSQL 键值连接串，在测试库中创建独立 schema 并在结束时移除。未设置相应环境变量时跳过数据库测试。
+
+在 `knowledge/store/paradedb` 和 `knowledge/store/mysql` 分别运行 `go test -count=1 ./...`。前者使用 `KNOWLEDGE_PARADEDB_TEST_DSN`（与 PostgreSQL 相同格式），后者使用 `KNOWLEDGE_MYSQL_TEST_DSN`（如 `user:password@tcp(localhost:3306)/`）。MySQL 测试会新建并删除独立测试库，需相应权限。
 
 ## 1. Store 放在哪里
 
 ```text
 knowledge.New(knowledge.WithKnowStore(pg), ...)
   ├─ store.Store                     知识库、知识、元数据、分块读写
-  │    └─ store/postgres              GORM、参数化 SQL、表定义和索引
+  │    └─ store/{postgres,paradedb,mysql}  GORM、参数化 SQL、表定义和索引
   ├─ WithMetadataStore(search)        可选的知识过滤与排序加速
   ├─ WithVectorStore(vectors)         可选的向量写入与召回
   └─ 图谱适配器                        可选的实体、关系与证据
@@ -176,6 +221,7 @@ type ItemSpec struct {
     Title       string
     URI         string
     ContentHash string
+    ParserKey   string
 }
 
 type Item struct {
@@ -196,6 +242,7 @@ type Item struct {
 | `ID`、`Title` | 每份资料对应一条知识。标题由业务端校验 |
 | `ContentType` | 原始资源的 MIME 类型，例如 `application/pdf`。调用方决定是否必填，处理层决定支持的格式 |
 | `URI` | 原始资源地址。调用方决定是否必填，负责地址格式、访问授权和读取 |
+| `ParserKey` | 来源选定的解析器标识。创建时允许为空，更新时传空保留已存值 |
 | `ContentHash` | 对主输入计算，用于判断内容变化。重复内容允许出现在不同知识中，不做全局唯一约束 |
 | `Metadata` | 按该库字段方案校验的完整值。禁止用户字段覆盖归属和状态 |
 | `Artifacts` | 键为产物类型，值为产物地址。Store 按原值保存，文件存储层负责校验类型、地址和访问权限 |
@@ -249,7 +296,7 @@ type Chunk struct {
 ```
 
 - `Index` 在同一条知识内从 0 连续编号。`ParentIndex` 填父分块的序号，必须小于当前分块的序号。没有父分块时留空。
-- `Type` 描述分块的用途，如正文、父分块、表格或图片区域。分块类型和定位信息由上层校验，Store 按原值保存。
+- `Type` 描述分块的用途，如正文、父分块、表格或图片区域。分块类型和定位信息由上层校验，Store 按原值保存。`store.ChunkTypeParent`（`parent`）专用于父块上下文。`SearchChunks` 排除该类型，`GetChunks` 仍可按可见性规则回读。
 - `Content` 保存分块正文。生成向量时可按需拼接知识标题、章节名和正文，拼接后的文本不写入分块表。
 - `Metadata` 保存分块独有的属性，例如章节名或表名。整份资料共用的字段保存在 `Item.Metadata`。
 - `Status` 留空时默认为 `enabled`，设为 `disabled` 后仍可预览，但不会出现在检索结果中。其他值返回 `ErrInvalid`。
@@ -418,11 +465,11 @@ type Chunks interface {
 - `UpdateItem` 和 `PatchMetadata` 不改变处理状态。修改标题、原始资源地址、内容类型或内容哈希后，已就绪的知识仍可检索原分块。是否重新处理由上层决定。若原分块应退出检索，调用方需显式设置 `pending`。
 - `SetItemStatus` 只接受 `enabled` 或 `disabled`，其他值返回 `ErrInvalid`。重复设置相同状态时跳过写入，启停不改变 `ProcessStatus`。重新启用时，已就绪的知识可直接检索。知识库和知识软删除后立即退出普通查询。
 - `SetItemProcessStatus` 只接受 `pending` 或 `failed`，其他值返回 `ErrInvalid`。两种状态都会让知识暂时退出检索，原分块仍保留。只有 `ReplaceChunks` 能在替换分块的事务中设置 `ready`。
-- 同一条知识的替换在数据库内串行提交，后提交的整组生效。Worker 负责同一条知识的任务顺序和去重。重复执行会重新分配分块 ID。
+- 同一条知识的替换在数据库内串行提交，后提交的整组生效。消费方负责同一条知识的任务顺序和去重。重复执行会重新分配分块 ID。
 
 ## 5. PostgreSQL 表与索引
 
-[store/model](store/model/) 是独立的 Go 模块，供 PostgreSQL 和后续的 MySQL 适配器共用。它只依赖领域契约和 GORM，不引入具体数据库驱动。`gorm` 标签指定列名和中文注释，`comment`、`desc` 和建表 SQL 中的列注释保持一致。业务调用仍使用 `store.Store`，无需传入 GORM 模型。
+[store/model](store/model/) 是独立的 Go 模块，供三个适配器共用。它只依赖领域契约和 GORM，不引入具体数据库驱动。`gorm` 标签指定列名和中文注释，`comment`、`desc` 和建表 SQL 中的列注释保持一致。业务调用仍使用 `store.Store`，无需传入 GORM 模型。
 
 | 领域结构 | GORM 模型 | 读写边界 |
 |---|---|---|
@@ -434,7 +481,7 @@ type Chunks interface {
 
 启停和处理状态通过 GORM 的 `Update` 配合 `RETURNING` 直接返回更新后的记录。没有更新时，按相同范围查询一次，区分状态相同和记录不存在。重复设置相同状态不会刷新更新时间。
 
-共享模型不指定 JSON 列的物理类型。PostgreSQL 迁移脚本使用 JSONB，后续 MySQL 适配器可以使用 JSON。各适配器分别负责建表、索引、元数据查询和并发写入逻辑。
+共享模型不指定 JSON 列的物理类型。PostgreSQL 和 ParadeDB 使用 JSONB。MySQL 使用 JSON，以 `JSON_OVERLAPS` 匹配候选值，范围和分页比较保留 JSON 类型。MySQL 写入后在同一事务中回读，确保返回值与数据库一致。
 
 分块使用 `CreateInBatches` 每批最多写入 500 条，所有插入与旧分块删除、知识更新共用一个事务。动态过滤与排序等查询使用参数化 SQL 或 GORM 查询表达式。表、复合外键、部分索引和 GIN 索引统一由[版本化 SQL](store/postgres/migrations/001_store.sql)维护。
 
@@ -448,7 +495,7 @@ type Chunks interface {
 | | 配置 | `metadata_schema, processing, models jsonb` |
 | | 时间 | `created_at, updated_at`，`deleted_at` 可空 |
 | `knowledge_item` | 归属、基本信息 | `id, tenant_id, knowledge_id bigint`，`content_type, title text` |
-| | 主输入 | `uri, content_hash text` |
+| | 主输入 | `uri, content_hash, parser_key text` |
 | | 元数据和产物地址 | `metadata jsonb` 和 `artifacts jsonb` 均为对象，默认值为 `{}` |
 | | 启停与处理状态 | `status, process_status text` |
 | | 时间 | `created_at, updated_at`，`deleted_at` 可空 |

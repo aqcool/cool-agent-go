@@ -1160,18 +1160,7 @@ type SearchResult struct {
 #### 与 Agent 集成
 
 ```go
-// 创建知识库
-kb := knowledge.New(
-    knowledge.WithVectorStore(inmemory.New()),
-    knowledge.WithEmbedder(openai.New()),
-    knowledge.WithSources([]source.Source{
-        file.New([]string{"./docs/llm.md"}),
-        url.New([]string{"https://wikipedia.org/wiki/LLM"}),
-    }),
-)
-
-// 加载知识库
-kb.Load(ctx)
+kb := knowledge.New(knowledge.WithVectorStore(indexedStore), knowledge.WithEmbedder(openai.New()))
 
 // 创建带知识库的Agent
 agent := llmagent.New(

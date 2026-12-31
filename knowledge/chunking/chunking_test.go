@@ -474,7 +474,7 @@ func TestChunkingStrategiesNeverEmitWhitespaceOnlyChunks(t *testing.T) {
 		overlap   = 2
 	)
 	type chunker interface {
-		Chunk(*document.Document) ([]*document.Document, error)
+		Split(*document.Document) ([]*document.Document, error)
 	}
 	type strategy struct {
 		name string                                              `desc:"名称"`
@@ -564,7 +564,7 @@ func TestChunkingStrategiesNeverEmitWhitespaceOnlyChunks(t *testing.T) {
 						chunks, err := strategy.new(
 							trimWhitespace,
 							withOverlap,
-						).Chunk(&document.Document{Content: content})
+						).Split(&document.Document{Content: content})
 						require.NoError(t, err)
 						require.NotEmpty(t, chunks)
 						for _, chunk := range chunks {

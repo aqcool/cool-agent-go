@@ -35,7 +35,7 @@ func init() {
 // 读取纯文本文档并应用分块策略。
 type Reader struct {
 	chunk            bool                    `desc:"文档分块"`
-	chunkingStrategy chunking.Strategy       `desc:"分块策略"`
+	chunkingStrategy chunking.Splitter       `desc:"分块策略"`
 	transformers     []transform.Transformer `desc:"文档转换器列表"`
 }
 
@@ -68,7 +68,7 @@ func New(opts ...reader.Option) reader.Reader {
 // buildDefaultChunkingStrategy builds the default chunking strategy for text reader.
 // Text uses FixedSizeChunking with configurable size and overlap.
 // 构造可配置块大小和重叠量的定长分块策略。
-func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Strategy {
+func buildDefaultChunkingStrategy(chunkSize, overlap int) chunking.Splitter {
 	var opts []chunking.Option
 	if chunkSize != 0 {
 		opts = append(opts, chunking.WithChunkSize(chunkSize))
@@ -200,7 +200,7 @@ func (r *Reader) chunkDocuments(docs []*document.Document) ([]*document.Document
 
 	var result []*document.Document
 	for _, doc := range docs {
-		chunks, err := r.chunkingStrategy.Chunk(doc)
+		chunks, err := r.chunkingStrategy.Split(doc)
 		if err != nil {
 			return nil, err
 		}

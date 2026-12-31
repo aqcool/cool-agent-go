@@ -6,44 +6,13 @@ The Knowledge system provides powerful filter functionality, allowing precise se
 
 ## Configuring Metadata Sources
 
-For filter functionality to work properly, metadata needs to be added when creating document sources:
+Declare the fields in the knowledge schema and attach values to each typed source input.
 
 ```go
-import (
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-    filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
-    dirsource "github.com/aqcool/cool-agent-go/knowledge/source/dir"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-)
-
-sources := []source.Source{
-    // File source with metadata
-    filesource.New(
-        []string{"./docs/api.md"},
-        filesource.WithName("API Documentation"),
-        filesource.WithMetadataValue("category", "documentation"),
-        filesource.WithMetadataValue("topic", "api"),
-        filesource.WithMetadataValue("service_type", "gateway"),
-        filesource.WithMetadataValue("protocol", "trpc-go"),
-        filesource.WithMetadataValue("version", "v1.0"),
-    ),
-
-    // Directory source with metadata
-    dirsource.New(
-        []string{"./tutorials"},
-        dirsource.WithName("Tutorials"),
-        dirsource.WithMetadataValue("category", "tutorial"),
-        ...
-    ),
-
-    // URL source with metadata
-    urlsource.New(
-        []string{"https://example.com/wiki/rpc"},
-        urlsource.WithName("RPC Wiki"),
-        urlsource.WithMetadataValue("category", "encyclopedia"),
-        ...
-    ),
-}
+id, err := kb.Add(ctx, scope, "file", file.Input{
+    URI: "db://originals/42", Title: "API",
+    Metadata: store.Metadata{"topic": "api", "category": "documentation"},
+})
 ```
 
 > **Tip**: For more document source configuration details, see [Document Source Configuration](source.md).
@@ -216,45 +185,15 @@ Intelligent filters are an advanced feature of the Knowledge system, allowing LL
 
 When enabling intelligent filters, you need to provide available metadata field information via `WithKnowledgeAgenticFilterInfo`. This information serves as part of the prompt to guide the LLM in generating correct filter conditions.
 
-Three configuration methods are supported:
-
-**Way 1: Automatic Extraction (Recommended)**
-
-Automatically extract metadata information from configured document sources:
-
-1.  **Extract Fields and Values**: Use `source.GetAllMetadata(sources)`, LLM will select from the extracted enum values (suitable for finite enum values).
-2.  **Extract Fields Only**: Use `source.GetAllMetadataWithoutValues(sources)`, LLM will infer values freely based on user queries (suitable for open-domain values).
-
-```go
-import (
-    "github.com/aqcool/cool-agent-go/agent/llmagent"
-    "github.com/aqcool/cool-agent-go/knowledge/source"
-)
-
-// 1. Extract all metadata info (including field names and all occurred values)
-// e.g. {"metadata.category": ["doc", "tutorial"], "metadata.topic": ["api", "rpc"]}
-sourcesMetadata := source.GetAllMetadata(sources)
-
-// 2. Or extract field names only (unlimited values, inferred by LLM)
-// e.g. {"metadata.category": [], "metadata.topic": []}
-// sourcesMetadata := source.GetAllMetadataWithoutValues(sources)
-
-llmAgent := llmagent.New(
-    // ...
-    llmagent.WithEnableKnowledgeAgenticFilter(true),
-    llmagent.WithKnowledgeAgenticFilterInfo(sourcesMetadata),
-)
-```
-
-**Way 2: Manual Configuration (Specify Fields and Values)**
+**Way 1: Manual Configuration (Specify Fields and Values)**
 
 Manually specify allowed filter fields and their enum values, suitable for scenarios with limited enum values (e.g., status, category):
 
 ```go
 // Manually specify fields and optional values
-customMetadata := map[string][]string{
-    "category": {"documentation", "tutorial", "blog"},
-    "language": {"en", "zh"},
+customMetadata := map[string][]any{
+    "metadata.category": {"documentation", "tutorial", "blog"},
+    "metadata.language": {"en", "zh"},
 }
 
 llmAgent := llmagent.New(
@@ -264,16 +203,16 @@ llmAgent := llmagent.New(
 )
 ```
 
-**Way 3: Manual Configuration (Specify Fields, Infer Values by LLM)**
+**Way 2: Manual Configuration (Specify Fields, Infer Values by LLM)**
 
 Only specify allowed filter fields, leave value lists empty (`nil` or empty slice), letting LLM infer values freely (suitable for fields with too many enum values like ID, name):
 
 ```go
 // Only specify fields, no limit on value range
-customMetadata := map[string][]string{
-    "author_id": nil,       // LLM automatically extracts author_id
-    "publish_year": nil,    // LLM automatically extracts year
-    "category": {"news"},   // Mixed use: category limited to "news"
+customMetadata := map[string][]any{
+    "metadata.author_id": nil,       // LLM automatically extracts author_id
+    "metadata.publish_year": nil,    // LLM automatically extracts year
+    "metadata.category": {"news"},   // Mixed use: category limited to "news"
 }
 
 llmAgent := llmagent.New(

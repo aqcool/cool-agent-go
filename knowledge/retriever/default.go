@@ -2,6 +2,7 @@ package retriever
 
 import (
 	"context"
+	"errors"
 
 	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/aqcool/cool-agent-go/knowledge/query"
@@ -68,8 +69,21 @@ func New(opts ...Option) *DefaultRetriever {
 }
 
 // Retrieve implements the Retriever interface by executing the complete RAG pipeline.
+// It returns an error before processing the query if no vector store is configured.
 // 执行完整的检索增强生成流程，实现检索器接口。
 func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, error) {
+	hits, finalQuery, err := dr.candidates(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	return rerank(ctx, dr.reranker, q, finalQuery, hits)
+}
+
+func (dr *DefaultRetriever) candidates(ctx context.Context, q *Query) ([]*RelevantDocument, string, error) {
+	if dr.vectorStore == nil {
+		return nil, "", errors.New("vector store not configured")
+	}
+
 	// Step 1: Enhance query (if enhancer is available).
 	// 第一步：有增强器时增强查询。
 	finalQuery := q.Text
@@ -85,7 +99,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 		}
 		enhanced, err := dr.queryEnhancer.EnhanceQuery(ctx, queryReq)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		finalQuery = enhanced.Enhanced
 		if finalQuery != q.Text {
@@ -100,7 +114,7 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 		var err error
 		embedding, err = dr.embedder.GetEmbedding(ctx, finalQuery)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 	}
 
@@ -115,36 +129,31 @@ func (dr *DefaultRetriever) Retrieve(ctx context.Context, q *Query) (*Result, er
 		SearchMode: q.SearchMode,
 	})
 	if err != nil {
+		return nil, "", err
+	}
+
+	hits := make([]*RelevantDocument, len(searchResults.Results))
+	for i, doc := range searchResults.Results {
+		hits[i] = &RelevantDocument{Document: doc.Document, Score: doc.Score}
+	}
+	return hits, finalQuery, nil
+}
+
+func rerank(ctx context.Context, ranker reranker.Reranker, q *Query, finalQuery string, hits []*RelevantDocument) (*Result, error) {
+	if ranker == nil {
+		return &Result{Documents: hits}, nil
+	}
+	input := make([]*reranker.Result, len(hits))
+	for i, hit := range hits {
+		input[i] = (*reranker.Result)(hit)
+	}
+	rerankerResults, err := ranker.Rerank(ctx, &reranker.Query{
+		Text: q.Text, FinalQuery: finalQuery,
+		History: q.History, UserID: q.UserID, SessionID: q.SessionID,
+	}, input)
+	if err != nil {
 		return nil, err
 	}
-
-	// Step 4: Convert to reranker format.
-	// 第四步：转为重排器所需格式。
-	rerankerResults := make([]*reranker.Result, len(searchResults.Results))
-	for i, doc := range searchResults.Results {
-		rerankerResults[i] = &reranker.Result{
-			Document: doc.Document,
-			Score:    doc.Score,
-		}
-	}
-
-	// Step 5: Rerank results (if reranker is available).
-	// 第五步：有重排器时重排结果。
-	if dr.reranker != nil {
-		rerankerResults, err = dr.reranker.Rerank(ctx, &reranker.Query{
-			Text:       q.Text,
-			FinalQuery: finalQuery,
-			History:    q.History,
-			UserID:     q.UserID,
-			SessionID:  q.SessionID,
-		}, rerankerResults)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	// Step 6: Convert back to retriever format.
-	// 第六步：转回检索器结果格式。
 	finalResults := make([]*RelevantDocument, len(rerankerResults))
 	for i, result := range rerankerResults {
 		finalResults[i] = &RelevantDocument{

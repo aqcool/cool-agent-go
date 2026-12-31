@@ -1,146 +1,113 @@
-# Extractor Content Extraction
+# Document parsing
 
-> **Full example**: [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
+[Runnable example](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor)
 
-Extractors are used before Reader and Chunking to convert complex raw inputs into an intermediate format that is easier to process downstream.
+Use CoolDoc for local files. Call DocBolt or MinerU directly for native OCR, tasks and exports. Use `Parse` for a layout or `Convert` to reuse an existing result without running recognition again.
 
-The typical pipeline looks like this:
-
-```text
-raw file / URL response body -> Extractor -> markdown / text -> Reader -> Chunking -> Document
-```
-
-This is useful for inputs such as PDFs, HTML, Office documents, and images that are not ideal for direct text chunking.
-
-## Difference between Extractor, Reader, and OCR
-
-- **Extractor**: converts complex formats into `markdown` or `text`; conceptually it is document conversion, and some implementations may also include OCR internally
-- **Reader**: reads `markdown`, `text`, `json`, `csv`, and other supported formats, then performs chunking
-- **OCR**: recognizes text from images or scanned pages, usually as an internal enhancement for PDF reading
-
-You can think of them like this:
-
-- `Extractor` solves “first turn complex content into readable text”
-- `Reader` solves “how to organize text into documents and chunks”
-- `OCR` solves “whether text can be recognized from image content”
-
-If your input is already in formats such as `.md`, `.txt`, or `.json`, you usually do not need an extra Extractor and can pass it directly to a Reader.
-
-If the input is a complex static web page, a complicated PDF, an academic paper, a poster, or other content with strong layout structure, it is generally better to use an `Extractor` first, especially an implementation such as `Docling` that preserves structure more effectively.
-
-## Current integration points
-
-The following Sources currently support content extraction via `WithExtractor(...)`:
-
-- `filesource.WithExtractor(...)`
-- `dirsource.WithExtractor(...)`
-- `urlsource.WithExtractor(...)`
-- `autosource.WithExtractor(...)`
-
-For `URL Source`, the common pipeline is:
-
-```text
-URL -> download response body -> Extractor -> markdown -> Markdown Reader -> MarkdownChunking
-```
-
-This means that when a URL returns complex content such as `application/pdf` or `text/html`, you can first pass it through an Extractor and then continue processing it with the appropriate Reader.
-
-For Extractors that support direct remote source fetching, such as Docling, `URL Source` can also call the service-side URL conversion API directly instead of downloading the response locally first.
-
-## Docling Extractor
-
-The built-in content extractor currently provided in this repository is `Docling`:
-
-- package path: `github.com/aqcool/cool-agent-go/knowledge/extractor/docling`
-- default support: `.pdf`, `.html`, `.docx`, `.pptx`, images, `.csv`, and more
-- default output: `markdown`
-
-If you want to try it locally, you can start `Docling Serve` with Docker:
-
-```bash
-docker run -p 5001:5001 ghcr.io/docling-project/docling-serve
-```
-
-`Docling` has a relatively low barrier to entry for local usage and is practical to run directly on a development machine for document conversion experiments.
-
-Docling is a good fit for:
-
-- PDF -> Markdown
-- HTML pages -> Markdown
-- Office documents -> Markdown / text
-
-For scanned PDFs, image-based PDFs, and structurally complex HTML / Office documents, **Docling should generally be the preferred main processing path**.
-
-Also note that `Docling` already includes OCR capability internally, so in this kind of pipeline you usually **do not need to configure a separate OCR capability in addition to it**.
-
-## Example
-
-The example below shows how to inject Docling into URL Source so that linked content is extracted before chunking:
+## Shared layout
 
 ```go
-package main
-
-import (
-    "context"
-
-    "github.com/aqcool/cool-agent-go/knowledge/extractor/docling"
-    urlsource "github.com/aqcool/cool-agent-go/knowledge/source/url"
-
-    // Register the markdown reader for extractor output.
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
-)
-
-func main() {
-    ctx := context.Background()
-
-    ext := docling.New(
-        docling.WithEndpoint("http://localhost:5001"),
-    )
-    defer ext.Close()
-
-    src := urlsource.New(
-        []string{
-            "https://arxiv.org/pdf/1706.03762",
-            "https://www.rfc-editor.org/rfc/rfc9110.html",
-        },
-        urlsource.WithExtractor(ext),
-        urlsource.WithChunkSize(500),
-        urlsource.WithChunkOverlap(50),
-    )
-
-    docs, err := src.ReadDocuments(ctx)
-    if err != nil {
-        panic(err)
-    }
-
-    _ = docs
+var parser extractor.Parser = docbolt.New(docbolt.WithEndpoint(endpoint))
+// Alternatively, use mineru.New(mineru.WithEndpoint(endpoint)).
+doc, err := parser.Parse(ctx, extractor.Input{
+    Filename:    "archive.pdf",
+    ContentType: "application/pdf",
+    Reader:      file,
+})
+if err != nil {
+    return err
 }
+return json.NewEncoder(output).Encode(doc)
 ```
 
-For a more complete example, see [examples/knowledge/features/extractor](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor).
+The caller closes the input and sets a context deadline. `Size` is optional and measured in bytes. DocBolt and MinerU default to `http://localhost:8000`. Configure a trusted service and transport with `WithEndpoint` and `WithHTTPClient`.
 
-## When to use an Extractor
+`extractor.Document` preserves blank pages and lists blocks in reading order with document-wide IDs. Regions use one-based pages and normalized left, top, right and bottom coordinates. Unknown dimensions yield page-only regions. Tables retain HTML and display equations retain LaTeX.
 
-Recommended cases for using an `Extractor`:
+## Local parsing with CoolDoc
 
-- when you want to preserve better structure from PDF / HTML content
-- when the original format is not suitable for direct reading by existing Readers
-- when you want to normalize multiple complex formats into Markdown before entering the same chunking pipeline
+The separate `github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc` module requires Go 1.26. [CoolDoc Go v1.8.0](https://github.com/aqcool/cool-doc-go/releases/tag/v1.8.0) selects a parser by filename extension for DOC, XLS, PPT, modern Office formats, CAD drawings, Markdown and more. Check support with `extractor.Supports(parser, ".doc")`. The `.json` extension accepts only the shared layout.
 
-Cases where you may not need an `Extractor`:
+CoolDoc v1.8.0 removed PDF parsing and OCR. Raster images such as PNG and JPEG yield an image block with its position and no recognized text. Without `SaveAsset`, its URI is empty. Select DocBolt or MinerU for PDFs and OCR.
 
-- the input is already `.md`, `.txt`, `.json`, or another directly readable format
-- you only need plain text extraction from PDF and do not care about Markdown structure
-- you only need OCR on image content rather than full document conversion
+```go
+parser := cooldoc.New(cooldoc.WithParseOptions(cooldoc.ParseOptions{
+    MaxFileBytes:  64 << 20,
+    MaxImageBytes: 4 << 20,
+}))
+doc, err := parser.Parse(ctx, extractor.Input{
+    Filename:  "report.doc",
+    Reader:    file,
+    SaveAsset: saveImage,
+})
+```
 
-Cases where `OCR` may be a better fit than an `Extractor`:
+Supply an `extractor.AssetSaver` as `saveImage` to store each distinct embedded resource once per document. Omitting `SaveAsset` keeps the image blocks and positions but drops inline data. External URIs pass through without downloading. Call `cooldoc.Convert(ctx, result, saveImage)` to reuse a native layout.
 
-- the input is a single image or a pure image stream
-- you only care about recognized plain text, not Markdown structure or layout preservation
-- you want OCR to be used as an internal enhancement for a Reader instead of introducing a full document conversion service
+The parser reads the input into memory with a default cap of 128 MiB. Format-specific limits also apply. The example limits the input to 64 MiB and individual embedded images to 4 MiB. Use `MaxCADPagePixels` and `MaxXLSXCells` to limit pixels per CAD page and cells per workbook. Cancellation can stop subsequent stages but cannot interrupt an active native parse.
 
-## Related documents
+## DocBolt
 
-- [Source](source.md) - Source types and configuration
-- [OCR](ocr.md) - OCR for scanned documents and images
-- [Knowledge overview](index.md) - Overall Knowledge module architecture and capabilities
+```go
+client := docbolt.New(docbolt.WithEndpoint(endpoint))
+page, err := client.Recognize(ctx, imageReader, docbolt.Options{Words: true})
+if err != nil {
+    return err
+}
+// page.Results contains native lines, words, confidence and pixel coordinates.
+doc, err := docbolt.Convert([]docbolt.Page{*page})
+```
+
+- Image OCR supports `Recognize`, `RecognizeBase64`, `RecognizePixels` and `RecognizeBatch`. Check batch errors per image.
+- Use `RecognizePDF` with `PDFOptions` for native pages, images or Markdown. Pass regular JSON pages to `docbolt.Convert(result.Pages)`. GPU deployments also support `Stream`, `Markdown` for images and `InferRegion` for tables or formulas. Check stream errors before converting out-of-order pages.
+- Inspect a deployment with `Health`, `Live`, `Ready`, `Capabilities`, `Metrics` and CPU-only `Profile`.
+
+`Parse` requires the layout model for paragraph aggregation. PDF parsing defaults to automatic per-page text layer or OCR selection. Enable optional table and formula backends with `WithParseOptions`. Plain OCR works independently. When image dimensions are absent the client tries registered Go image decoders, including JPEG, PNG and GIF. For other formats, register a decoder or supply page dimensions before conversion.
+
+Set shared fields such as `Tables`, `Formulas` and `Text` inside `ParseOptions.Options`. The parser sets `Layout` and `Blocks` itself. Backend routing applies only to images.
+
+```go
+on := true
+parser := docbolt.New(
+    docbolt.WithEndpoint(endpoint),
+    docbolt.WithParseOptions(docbolt.ParseOptions{
+        Options: docbolt.Options{Tables: &on},
+        DPI:     150,
+    }),
+)
+```
+
+Each complete table or formula appears once per region. Uncovered OCR lines are inserted by vertical position, preserving the relative order of paragraphs and of OCR lines. Where positions cannot be compared, existing order is retained.
+
+## MinerU 4.1+
+
+`Parse` uses [Tasks](https://opendatalab.github.io/MinerU/usage/tasks/) by default. It creates a manifest, uploads when needed, polls and downloads the archive. If the file is marked `waiting-file` without an upload URL, `Parse` returns an error before polling. The result ZIP and non-seekable input of unknown size use temporary files removed after use. For the standalone [file-parse service](https://opendatalab.github.io/MinerU/usage/file_parse/) use `mineru.WithFileParse()` and its endpoint, typically port 8003.
+
+- Use `CreateTask`, `Upload`, `GetTask`, `WaitTask` and `CancelTask` for batch and URL inputs. Check each file for partial failure using status constants such as `mineru.StatusCompleted`. Canceling a context stops local polling. Use `CancelTask` for server cancellation.
+- Use `FileInfo`, `FileContent` and `Download` for artifacts. Set `OutputFormats` on native requests for DOCX, HTML or LaTeX exports. The standalone service provides `ParseFile`, `FileStatus` and `FileResult`. Close returned streams.
+- Inspect a deployment with `Health`, `Models`, `Model`, `Tiers` and `Usage`.
+
+Pass a base URL without `/v1`. `WithAPIKey` authenticates same-origin requests. Use only trusted service links for uploads and downloads.
+
+```go
+client := mineru.New(
+    mineru.WithEndpoint(endpoint),
+    mineru.WithParseOptions(mineru.ParseOptions{Tier: "standard"}),
+    mineru.WithLimits(mineru.Limits{MaxImageBytes: 64 << 20}),
+)
+doc, err := client.Parse(ctx, extractor.Input{
+    Filename:  "report.pdf",
+    Reader:    file,
+    SaveAsset: saveImage,
+})
+```
+
+`Input.SaveAsset` is scoped to one document, so concurrent calls can use different storage destinations. The callback `saveImage(ctx, name, reader)` consumes the image before returning a persistent URI and error. Scope object names per document. Without it, local asset paths are omitted and image blocks retain their captions and positions.
+
+For an existing ZIP, pass a `*zip.Reader` to `mineru.Convert(ctx, archive, saveImage, mineru.Limits{})`. The fourth argument is required. Use `mineru.Limits{}` for defaults. Conversion reads `structured_content.json` and preserves page numbers, captions, footnotes and explicit continuations. Once page numbers are validated, each image source is saved once per document.
+
+`MaxPages` defaults to a maximum original page number of 1,000,000. `MaxContentBytes` and `MaxImageBytes` default to 128 MiB each for layout JSON and individual images. Nonpositive values keep the defaults.
+
+## Source integration
+
+Choose a parser key for each original in the handler. Match it to an `extractor.Parser` on the consumer. To reuse a stream reader, register `reader.Parser{Reader: markdown.New()}`. Disable reader chunking when using `knowledge.WithChunker`.
