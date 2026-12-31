@@ -36,7 +36,7 @@ require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.46.0
 	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/alicebob/miniredis/v2 v2.35.0
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.13.1
 	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.13.2
 	github.com/aqcool/cool-agent-go/memory/mysql v1.13.1

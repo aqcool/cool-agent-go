@@ -11,7 +11,7 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1
 	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.13.1
 	github.com/aqcool/cool-agent-go/tool/wikipedia v1.13.1

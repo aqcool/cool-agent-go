@@ -8,7 +8,7 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/stretchr/testify v1.11.1
