@@ -292,6 +292,11 @@ func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *
 		return nil, err
 	}
 	maps.Copy(artifacts, assets)
+	if k.cleanReplaced && e.TaskType == worker.ItemIngest {
+		if err := k.releaseReplaced(ctx, item, artifacts); err != nil {
+			return nil, fmt.Errorf("clean previous item index: %w", err)
+		}
+	}
 	return k.knowStore.ReplaceChunks(ctx, item.Scope, item.ID, specs, artifacts)
 }
 

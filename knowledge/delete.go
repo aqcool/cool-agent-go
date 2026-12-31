@@ -21,6 +21,16 @@ func WithArtifactCleaner(release func(context.Context, store.Scope, int64, map[s
 	return func(k *BuiltinKnowledge) { k.cleanArtifacts = release }
 }
 
+// WithReplacementCleanup releases old vectors, graph evidence and superseded
+// assets when ItemIngest explicitly reparses a non-ready item. It is off by
+// default. Ready-item retries only refresh the existing index. Use the same
+// backends as for deletion and serialize writes to the item. Cleanup runs
+// after parsing, before ReplaceChunks discards the old IDs. A failure leaves
+// those IDs available for retry. External operations must be idempotent.
+func WithReplacementCleanup() Option {
+	return func(k *BuiltinKnowledge) { k.cleanReplaced = true }
+}
+
 // DeleteItem soft-deletes an authorized item and enqueues cleanup, returning
 // the task ID. If submission fails after deletion, resubmit worker.Cleanup
 // with the same scope and item ID. The original remains caller-owned.
@@ -76,38 +86,66 @@ func (k *BuiltinKnowledge) cleanup(ctx context.Context, task worker.Task) error 
 		if item.Scope != task.Scope || item.ID <= 0 || (task.ItemID != 0 && item.ID != task.ItemID) {
 			return store.ErrNotFound
 		}
-		for _, c := range chunks {
-			if c.Scope != item.Scope || c.ItemID != item.ID || c.ID <= 0 {
-				return store.ErrNotFound
-			}
-		}
-		if !isNil(k.vectorStore) {
-			filter := map[string]any{
-				"tenant_id":    strconv.FormatInt(item.TenantID, 10),
-				"knowledge_id": strconv.FormatInt(item.KnowledgeID, 10),
-				"item_id":      strconv.FormatInt(item.ID, 10),
-			}
-			if err := k.vectorStore.DeleteByFilter(ctx, vectorstore.WithDeleteFilter(filter)); err != nil {
-				return fmt.Errorf("delete chunk vectors: %w", err)
-			}
-		}
-		if err := k.removeEvidence(ctx, chunks); err != nil {
-			return fmt.Errorf("delete graph evidence: %w", err)
-		}
-		refs := make(map[string]string)
-		for name, uri := range item.Artifacts {
-			if uri != "" && uri != item.URI {
-				refs[name] = uri
-			}
-		}
-		if len(refs) == 0 {
-			return nil
-		}
-		if k.cleanArtifacts == nil {
-			return errors.New("knowledge artifact cleaner not configured")
-		}
-		return k.cleanArtifacts(ctx, item.Scope, item.ID, refs)
+		return k.releaseItem(ctx, item, chunks, nil)
 	})
+}
+
+func (k *BuiltinKnowledge) releaseReplaced(ctx context.Context, item *store.Item, next map[string]string) error {
+	var chunks []store.Chunk
+	var page store.Page
+	for {
+		result, err := k.knowStore.ListChunks(ctx, item.Scope, item.ID, page)
+		if err != nil {
+			return err
+		}
+		chunks = append(chunks, result.Rows...)
+		if result.NextCursor == "" {
+			break
+		}
+		page.Cursor = result.NextCursor
+	}
+	if len(chunks) == 0 && len(item.Artifacts) == 0 {
+		return nil
+	}
+	return k.releaseItem(ctx, *item, chunks, next)
+}
+
+func (k *BuiltinKnowledge) releaseItem(ctx context.Context, item store.Item, chunks []store.Chunk, next map[string]string) error {
+	for _, c := range chunks {
+		if c.Scope != item.Scope || c.ItemID != item.ID || c.ID <= 0 {
+			return store.ErrNotFound
+		}
+	}
+	if !isNil(k.vectorStore) {
+		filter := map[string]any{
+			"tenant_id":    strconv.FormatInt(item.TenantID, 10),
+			"knowledge_id": strconv.FormatInt(item.KnowledgeID, 10),
+			"item_id":      strconv.FormatInt(item.ID, 10),
+		}
+		if err := k.vectorStore.DeleteByFilter(ctx, vectorstore.WithDeleteFilter(filter)); err != nil {
+			return fmt.Errorf("delete chunk vectors: %w", err)
+		}
+	}
+	if err := k.removeEvidence(ctx, chunks); err != nil {
+		return fmt.Errorf("delete graph evidence: %w", err)
+	}
+	retained := make(map[string]bool, len(next))
+	for _, uri := range next {
+		retained[uri] = true
+	}
+	refs := make(map[string]string)
+	for name, uri := range item.Artifacts {
+		if uri != "" && uri != item.URI && !retained[uri] {
+			refs[name] = uri
+		}
+	}
+	if len(refs) == 0 {
+		return nil
+	}
+	if k.cleanArtifacts == nil {
+		return errors.New("knowledge artifact cleaner not configured")
+	}
+	return k.cleanArtifacts(ctx, item.Scope, item.ID, refs)
 }
 
 func (k *BuiltinKnowledge) removeEvidence(ctx context.Context, chunks []store.Chunk) error {

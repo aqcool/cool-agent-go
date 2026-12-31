@@ -64,6 +64,8 @@ BuiltinKnowledge
 |---|---|---|
 | `WithKnowStore` | 业务持久化，管理库、知识、分块和解析产物地址 | 已实现。通过 `kb.KnowStore()` 访问，未注入时返回 nil |
 | `WithArtifactCleaner` | 释放当前条目的解析产物，保留共享引用 | 消费端注册，原件归宿主管理 |
+
+显式重新解析可启用 `WithReplacementCleanup()`，在覆盖旧分块 ID 前清理旧索引和已弃用的产物。同一条目的写入由宿主串行化。已有条目的更新调度仍由宿主负责。
 | `WithMetadataStore` | 知识的条件检索、排序、可选分面统计 | 拟新增。字段定义与原始值归 KnowStore |
 | `WithFullTextStore` | 词法检索、关键词召回 | 拟新增。可复用支持关键词模式的现有后端 |
 | `WithVectorStore` | 向量写入和检索 | [已有](default_options.go)，保留现有接口与模式 |

@@ -97,6 +97,8 @@ After authorizing the caller, use `kb.DeleteItem(ctx, scope, itemID)` or `kb.Del
 
 Configure the consumer with the same vector and graph stores used for indexing. It releases vectors and graph evidence for deleted items, preserving relations, entities and seeds with remaining sources. It then removes each item and its chunks. The built-in SQL stores implement `store.Cleaner`. AGE implements `graphstore.EvidencePruner`. If ingestion uses `SaveAsset`, register `knowledge.WithArtifactCleaner` on the consumer to release derived assets and retain shared objects. The reference map contains `layout` and an `asset:<name>` entry for each named asset saved by the parser. Originals remain host-owned.
 
+For explicit reprocessing, mark the item pending and enqueue `worker.ItemIngest` with `knowledge.WithReplacementCleanup()` configured on the consumer. After parsing, the consumer retires old vectors, graph evidence and unused assets before replacing chunk IDs. Serialize writes per item and make cleanup retryable. This is off by default and does not affect ready-item index retries.
+
 If submission fails after deletion, enqueue `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}` again. Use zero for the item ID when reclaiming a deleted knowledge base. Failed cleanup retains the current item for retry. External cleanup operations must be idempotent.
 
 ## Lifecycle hooks

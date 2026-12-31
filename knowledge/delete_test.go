@@ -161,3 +161,44 @@ func TestCleanupIncludesParserAssets(t *testing.T) {
 	require.NoError(t, kb.HandleTask(ctx, queue.tasks[0]))
 	require.Equal(t, map[string]string{"layout": "s3://derived/layout.json", "asset:frames/1.jpg": "s3://derived/frames/1.jpg"}, released)
 }
+
+func TestReplacementCleanupPreservesReusedAssetsAndOldIDsOnFailure(t *testing.T) {
+	ctx := context.Background()
+	db := &deletionStore{}
+	db.scope = store.Scope{TenantID: 2, KnowledgeID: 9}
+	item, err := db.CreateItem(ctx, db.scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "original", ParserKey: "text"}})
+	require.NoError(t, err)
+	_, err = db.ReplaceChunks(ctx, db.scope, item.ID, []store.ChunkSpec{{
+		Content: "A knows B", Metadata: store.Metadata{evidence.Key: []graph.Relation{{Subject: "A", Predicate: "knows", Object: "B"}}},
+	}}, map[string]string{"layout": "reuse", "asset:lost": "old"})
+	require.NoError(t, err)
+	g := knowledge.NewGraphKnowledge(knowledge.WithGraphStore(&pruneStore{t: t}), knowledge.WithGraphVectorStore(inmemory.New()), knowledge.WithGraphEmbedder(factEmbedding{}))
+	failed := errors.New("cleanup failed")
+	released := 0
+	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithGraphIndex(g), knowledge.WithReplacementCleanup(),
+		knowledge.WithOriginalOpener(func(context.Context, store.Scope, string) (extractor.Input, error) {
+			return extractor.Input{Reader: strings.NewReader("new"), SaveAsset: func(context.Context, string, io.Reader) (string, error) { return "reuse", nil }}, nil
+		}),
+		knowledge.WithParser("text", parseFunc(func(context.Context, extractor.Input) (*extractor.Document, error) {
+			return &extractor.Document{Blocks: []extractor.Block{{Text: "new"}}}, nil
+		})),
+		knowledge.WithArtifactCleaner(func(_ context.Context, _ store.Scope, _ int64, refs map[string]string) error {
+			released++
+			require.Equal(t, map[string]string{"asset:lost": "old"}, refs)
+			if released == 1 {
+				return failed
+			}
+			return nil
+		}))
+	task := worker.Task{Type: worker.ItemIngest, Scope: db.scope, ItemID: item.ID}
+	require.NoError(t, kb.HandleTask(ctx, task))
+	require.Zero(t, released)
+	_, err = db.SetItemProcessStatus(ctx, db.scope, item.ID, store.ProcessStatusPending)
+	require.NoError(t, err)
+	require.ErrorIs(t, kb.HandleTask(ctx, task), failed)
+	require.Len(t, db.chunks[item.ID], 1)
+	require.Equal(t, int64(100), db.chunks[item.ID][0].ID)
+	require.NoError(t, kb.HandleTask(ctx, task))
+	require.Equal(t, 2, released)
+	require.Equal(t, map[string]string{"layout": "reuse"}, item.Artifacts)
+}
