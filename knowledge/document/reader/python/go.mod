@@ -4,7 +4,7 @@ go 1.21
 
 replace github.com/aqcool/cool-agent-go => ../../../..
 
-require github.com/aqcool/cool-agent-go v1.13.1
+require github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 
 require (
 	github.com/yuin/goldmark v1.4.13 // indirect

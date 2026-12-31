@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,10 +12,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/ocr"
 	"github.com/go-pdf/fpdf"
-	pdfPkg "github.com/ledongthuc/pdf"
-	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )
 
 // testingInterface defines the common interface between *testing.T and *testing.B
@@ -170,74 +166,16 @@ func TestReader_WithTransformers(t *testing.T) {
 	}
 }
 
-func TestReader_OCRTransformerErrors(t *testing.T) {
-	data := newTestPDF(t)
-	tmpPath := createTempPDF(t, data)
-	mockOCR := &mockOCRExtractor{}
-
-	tests := []struct {
-		name        string            `desc:"测试用例名称"`
-		transformer *errorTransformer `desc:"文档转换器"`
-		wantErr     string            `desc:"是否预期出错"`
-	}{
-		{
-			name:        "preprocess error",
-			transformer: &errorTransformer{preprocessErr: errors.New("preprocess failed")},
-			wantErr:     "failed to apply preprocess",
-		},
-		{
-			name:        "postprocess error",
-			transformer: &errorTransformer{postprocessErr: errors.New("postprocess failed")},
-			wantErr:     "failed to apply postprocess",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			rdr := New(
-				reader.WithOCRExtractor(mockOCR),
-				reader.WithTransformers(tt.transformer),
-			)
-
-			// Test ReadFromReader path (with OCR)
-			// 测试从输入流读取并执行 OCR。
-			_, err := rdr.ReadFromReader("test", bytes.NewReader(data))
-			if err == nil {
-				t.Error("ReadFromReader expected error, got nil")
-			} else if !strings.Contains(err.Error(), tt.wantErr) {
-				t.Errorf("ReadFromReader expected error containing %q, got %q", tt.wantErr, err.Error())
-			}
-
-			// Test ReadFromFile path (with OCR)
-			// 测试从文件读取并执行 OCR。
-			_, err = rdr.ReadFromFile(tmpPath)
-			if err == nil {
-				t.Error("ReadFromFile expected error, got nil")
-			} else if !strings.Contains(err.Error(), tt.wantErr) {
-				t.Errorf("ReadFromFile expected error containing %q, got %q", tt.wantErr, err.Error())
-			}
-		})
-	}
-}
-
 func TestReader_ReadFromReader(t *testing.T) {
 	data := newTestPDF(t)
 
 	tests := []struct {
-		name    string          `desc:"测试用例名称"`
-		opts    []reader.Option `desc:"配置选项"`
-		cleanup func()          `desc:"清理函数"`
+		name string          `desc:"测试用例名称"`
+		opts []reader.Option `desc:"配置选项"`
 	}{
 		{
-			name: "without OCR",
+			name: "without chunking",
 			opts: []reader.Option{reader.WithChunk(false)},
-		},
-		{
-			name: "with OCR",
-			opts: []reader.Option{
-				reader.WithChunk(false),
-				reader.WithOCRExtractor(&mockOCRExtractor{}),
-			},
 		},
 		{
 			name: "with chunking",
@@ -248,10 +186,6 @@ func TestReader_ReadFromReader(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			rdr := New(tt.opts...)
-			if closer, ok := rdr.(interface{ Close() error }); ok {
-				defer closer.Close()
-			}
-
 			docs, err := rdr.ReadFromReader("sample", bytes.NewReader(data))
 			if err != nil {
 				t.Fatalf("ReadFromReader failed: %v", err)
@@ -267,44 +201,13 @@ func TestReader_ReadFromReader(t *testing.T) {
 }
 
 func TestReader_ReadFromFile(t *testing.T) {
-	data := newTestPDF(t)
-	filePath := createTempPDF(t, data)
-
-	tests := []struct {
-		name string          `desc:"测试用例名称"`
-		opts []reader.Option `desc:"配置选项"`
-	}{
-		{
-			name: "without OCR",
-			opts: []reader.Option{reader.WithChunk(false)},
-		},
-		{
-			name: "with OCR",
-			opts: []reader.Option{
-				reader.WithChunk(false),
-				reader.WithOCRExtractor(&mockOCRExtractor{}),
-			},
-		},
+	filePath := createTempPDF(t, newTestPDF(t))
+	docs, err := New(reader.WithChunk(false)).ReadFromFile(filePath)
+	if err != nil {
+		t.Fatal(err)
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			rdr := New(tt.opts...)
-			if closer, ok := rdr.(interface{ Close() error }); ok {
-				defer closer.Close()
-			}
-
-			docs, err := rdr.ReadFromFile(filePath)
-			if err != nil {
-				t.Fatalf("ReadFromFile failed: %v", err)
-			}
-			if len(docs) == 0 {
-				t.Fatal("expected at least one document")
-			}
-			if !strings.Contains(docs[0].Content, "Hello World") {
-				t.Errorf("content = %q, want contains 'Hello World'", docs[0].Content)
-			}
-		})
+	if len(docs) != 1 || !strings.Contains(docs[0].Content, "Hello World") {
+		t.Fatalf("unexpected PDF content: %v", docs)
 	}
 }
 
@@ -312,7 +215,7 @@ func TestReader_ReadFromFile(t *testing.T) {
 // 将原文作为单个块直接返回。
 type mockChunker struct{}
 
-func (mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (mockChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return []*document.Document{doc}, nil
 }
 
@@ -320,7 +223,7 @@ func (mockChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
 // 始终返回错误，用于覆盖异常路径。
 type errChunker struct{}
 
-func (errChunker) Chunk(doc *document.Document) ([]*document.Document, error) {
+func (errChunker) Split(doc *document.Document) ([]*document.Document, error) {
 	return nil, errors.New("chunk err")
 }
 
@@ -370,49 +273,13 @@ func TestReader_Name(t *testing.T) {
 	}
 }
 
-// mockOCRExtractor is a mock OCR extractor for testing
-// 测试用的模拟 OCR 提取器。
-type mockOCRExtractor struct {
-	extractTextCalled int `desc:"是否调用过文字提取方法"`
-}
-
-func (m *mockOCRExtractor) ExtractText(ctx context.Context, imageData []byte, opts ...ocr.Option) (string, error) {
-	m.extractTextCalled++
-	return "OCR extracted text", nil
-}
-
-func (m *mockOCRExtractor) ExtractTextFromReader(ctx context.Context, reader io.Reader, opts ...ocr.Option) (string, error) {
-	data, err := io.ReadAll(reader)
-	if err != nil {
-		return "", err
-	}
-	return m.ExtractText(ctx, data, opts...)
-}
-
-func (m *mockOCRExtractor) Close() error {
-	return nil
-}
-
 // BenchmarkReader_ReadFromReader benchmarks PDF processing from io.Reader
 // 对输入流中的 PDF 处理进行基准测试。
 func BenchmarkReader_ReadFromReader(b *testing.B) {
 	data := newTestPDF(b)
 
-	b.Run("WithoutOCR", func(b *testing.B) {
+	b.Run("WithoutChunking", func(b *testing.B) {
 		rdr := New(reader.WithChunk(false))
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			_, err := rdr.ReadFromReader("sample", bytes.NewReader(data))
-			if err != nil {
-				b.Fatalf("ReadFromReader failed: %v", err)
-			}
-		}
-	})
-
-	b.Run("WithOCR", func(b *testing.B) {
-		mockOCR := &mockOCRExtractor{}
-		rdr := New(reader.WithChunk(false), reader.WithOCRExtractor(mockOCR)).(*Reader)
-		defer rdr.Close()
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			_, err := rdr.ReadFromReader("sample", bytes.NewReader(data))
@@ -448,29 +315,14 @@ func BenchmarkReader_File(b *testing.B) {
 	}
 	filePath := tmp.Name()
 
-	b.Run("WithoutOCR", func(b *testing.B) {
-		rdr := New(reader.WithChunk(false))
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			_, err := rdr.ReadFromFile(filePath)
-			if err != nil {
-				b.Fatalf("ReadFromFile failed: %v", err)
-			}
+	rdr := New(reader.WithChunk(false))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, err := rdr.ReadFromFile(filePath)
+		if err != nil {
+			b.Fatalf("ReadFromFile failed: %v", err)
 		}
-	})
-
-	b.Run("WithOCR", func(b *testing.B) {
-		mockOCR := &mockOCRExtractor{}
-		rdr := New(reader.WithChunk(false), reader.WithOCRExtractor(mockOCR)).(*Reader)
-		defer rdr.Close()
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			_, err := rdr.ReadFromFile(filePath)
-			if err != nil {
-				b.Fatalf("ReadFromFile failed: %v", err)
-			}
-		}
-	})
+	}
 }
 
 // TestReader_ErrorHandling tests error handling in various scenarios
@@ -526,28 +378,6 @@ func TestReader_ErrorHandling(t *testing.T) {
 				t.Errorf("error = %v, want contains %q", err, tt.wantErr)
 			}
 		})
-	}
-}
-
-// TestReader_ResourceCleanup tests that resources are properly cleaned up
-// 验证资源能正确释放。
-func TestReader_ResourceCleanup(t *testing.T) {
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-
-	// Test that Close() is called on OCR extractor
-	// 检查是否关闭了 OCR 提取器。
-	err := rdr.Close()
-	if err != nil {
-		t.Fatalf("Close() failed: %v", err)
-	}
-
-	// Test Close() on reader without OCR
-	// 测试关闭未配置 OCR 的读取器。
-	rdr2 := New().(*Reader)
-	err = rdr2.Close()
-	if err != nil {
-		t.Fatalf("Close() failed for reader without OCR: %v", err)
 	}
 }
 
@@ -613,39 +443,15 @@ func TestReader_ReadFromFileWithContext(t *testing.T) {
 	data := newTestPDF(t)
 	filePath := createTempPDF(t, data)
 
-	tests := []struct {
-		name string          `desc:"测试用例名称"`
-		opts []reader.Option `desc:"配置选项"`
-	}{
-		{
-			name: "without OCR",
-			opts: []reader.Option{reader.WithChunk(false)},
-		},
-		{
-			name: "with OCR",
-			opts: []reader.Option{
-				reader.WithChunk(false),
-				reader.WithOCRExtractor(&mockOCRExtractor{}),
-			},
-		},
+	rdr := New(reader.WithChunk(false)).(*Reader)
+	docs, err := rdr.ReadFromFileWithContext(context.Background(), filePath)
+	if err != nil || len(docs) != 1 {
+		t.Fatalf("got %d documents, err = %v", len(docs), err)
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			rdr := New(tt.opts...).(*Reader)
-			defer rdr.Close()
-
-			docs, err := rdr.ReadFromFileWithContext(context.Background(), filePath)
-			if err != nil {
-				t.Fatalf("ReadFromFileWithContext failed: %v", err)
-			}
-			if len(docs) == 0 {
-				t.Fatal("expected at least one document")
-			}
-			if !strings.Contains(docs[0].Content, "Hello World") {
-				t.Errorf("content = %q, want contains 'Hello World'", docs[0].Content)
-			}
-		})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := rdr.ReadFromFileWithContext(ctx, filePath); !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %v", err)
 	}
 }
 
@@ -727,34 +533,6 @@ func TestReader_ChunkingStrategies(t *testing.T) {
 	}
 }
 
-// TestReader_ContextCancellation tests that context cancellation works correctly
-// 验证取消上下文是否生效。
-func TestReader_ContextCancellation(t *testing.T) {
-	// Create a mock OCR that respects context
-	// 创建响应上下文取消的模拟 OCR 提取器。
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-	defer rdr.Close()
-
-	// Create context that will be cancelled
-	// 创建可取消的上下文。
-	ctx, cancel := context.WithCancel(context.Background())
-
-	// Cancel context immediately
-	// 立即取消上下文。
-	cancel()
-
-	// Try to read with cancelled context
-	// Should return context.Canceled error or file not found
-	// 使用已取消的上下文读取，预期上下文已取消或文件不存在。
-	_, err := rdr.ReadFromFileWithContext(ctx, "/tmp/nonexistent.pdf")
-	// We expect an error (either context cancelled or file not found)
-	// 预期出错，原因可能是上下文已取消或文件不存在。
-	if err == nil {
-		t.Fatal("expected error with cancelled context")
-	}
-}
-
 // TestReader_ChunkDocumentNilStrategy tests chunkDocument with nil strategy
 // 测试未提供分块策略时的文档分块。
 func TestReader_ChunkDocumentNilStrategy(t *testing.T) {
@@ -805,57 +583,9 @@ func (e *errorReader) Read(p []byte) (n int, err error) {
 	return 0, e.err
 }
 
-// TestReader_ExtractTextFromReaderAlreadyReadSeeker tests extractTextFromReader with io.ReadSeeker
-// 测试对支持定位的输入流提取文本。
-func TestReader_ExtractTextFromReaderAlreadyReadSeeker(t *testing.T) {
-	data := newTestPDF(t)
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	// Pass a ReadSeeker directly
-	// 直接传入可定位的读取器。
-	docs, err := rdr.extractTextFromReader(bytes.NewReader(data), "test")
-	if err != nil {
-		t.Fatalf("extractTextFromReader failed: %v", err)
-	}
-	if len(docs) == 0 || !strings.Contains(docs[0].Content, "Hello World") {
-		t.Fatalf("unexpected result")
-	}
-}
-
-// TestReader_ExtractTextFromReaderNonReadSeeker tests extractTextFromReader with regular io.Reader
-// 测试对普通输入流提取文本。
-func TestReader_ExtractTextFromReaderNonReadSeeker(t *testing.T) {
-	data := newTestPDF(t)
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	// Create a buffer (which is NOT a ReadSeeker by default in this context)
-	// We'll wrap it to ensure it's treated as io.Reader only
-	// 包装缓冲区以确保只暴露 io.Reader 接口。
-	buf := &limitedReader{r: bytes.NewReader(data), n: int64(len(data))}
-
-	docs, err := rdr.extractTextFromReader(buf, "test")
-	if err != nil {
-		t.Fatalf("extractTextFromReader with non-ReadSeeker failed: %v", err)
-	}
-	if len(docs) == 0 {
-		t.Fatalf("expected at least one document")
-	}
-}
-
-// limitedReader wraps io.Reader to ensure it's not treated as ReadSeeker
-// 包装输入流，避免被识别为可定位的读取器。
-type limitedReader struct {
-	r io.Reader `desc:"读取器"`
-	n int64     `desc:"数量参数"`
-}
-
-func (l *limitedReader) Read(p []byte) (n int, err error) {
-	return l.r.Read(p)
-}
-
-// TestReader_ExtractTextFromPDFReaderEmptyPages tests PDF with pages that have no text
+// TestReader_EmptyPages tests PDF with pages that have no text
 // 测试包含无文字页面的 PDF。
-func TestReader_ExtractTextFromPDFReaderEmptyPages(t *testing.T) {
+func TestReader_EmptyPages(t *testing.T) {
 	// Create a PDF with an empty page
 	// 创建含空白页的 PDF。
 	pdf := fpdf.New("P", "mm", "A4", "")
@@ -912,68 +642,23 @@ func TestReader_BuildDefaultChunkingStrategy(t *testing.T) {
 	}
 }
 
-// TestReader_ReadFromFileTextOnlyError tests error handling in text-only path
+// TestReader_ReadFromFileError tests error handling in text-only path
 // 测试纯文本读取路径的错误处理。
-func TestReader_ReadFromFileTextOnlyError(t *testing.T) {
+func TestReader_ReadFromFileError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	// Test with invalid file path
 	// 测试无效文件路径。
-	_, err := rdr.readFromFileTextOnly("/nonexistent/file.pdf", "test")
+	_, err := rdr.ReadFromFile("/nonexistent/file.pdf")
 	if err == nil {
 		t.Fatal("expected error for nonexistent file")
 	}
 
 	// Test with directory instead of file
 	// 用目录代替文件进行测试。
-	_, err = rdr.readFromFileTextOnly(t.TempDir(), "test")
+	_, err = rdr.ReadFromFile(t.TempDir())
 	if err == nil {
 		t.Fatal("expected error for directory")
-	}
-}
-
-// TestReader_ExtractTextFromReadSeekerError tests error handling in extractTextFromReadSeeker
-// 测试从可定位读取器提取文本时的错误处理。
-func TestReader_ExtractTextFromReadSeekerError(t *testing.T) {
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	// Create a ReadSeeker that fails on Seek
-	// 创建定位操作失败的读取器。
-	badSeeker := &badReadSeeker{}
-	_, err := rdr.extractTextFromReadSeeker(badSeeker)
-	if err == nil {
-		t.Fatal("expected error from badReadSeeker")
-	}
-}
-
-// badReadSeeker implements io.ReadSeeker but always fails
-// 实现可定位读取接口但操作总是失败。
-type badReadSeeker struct{}
-
-func (b *badReadSeeker) Read(p []byte) (n int, err error) {
-	return 0, errors.New("read error")
-}
-
-func (b *badReadSeeker) Seek(offset int64, whence int) (int64, error) {
-	return 0, errors.New("seek error")
-}
-
-// TestReader_WithOCRContextCancellation tests OCR processing with context cancellation
-// 测试 OCR 处理期间取消上下文。
-func TestReader_WithOCRContextCancellation(t *testing.T) {
-	data := newTestPDF(t)
-	filePath := createTempPDF(t, data)
-
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-	defer rdr.Close()
-
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-
-	_, err := rdr.ReadFromFileWithContext(ctx, filePath)
-	if err == nil {
-		t.Fatal("expected error with cancelled context")
 	}
 }
 
@@ -991,15 +676,8 @@ func TestReader_WithRealPDF(t *testing.T) {
 		opts []reader.Option `desc:"配置选项"`
 	}{
 		{
-			name: "without OCR",
+			name: "without chunking",
 			opts: []reader.Option{reader.WithChunk(false)},
-		},
-		{
-			name: "with OCR",
-			opts: []reader.Option{
-				reader.WithChunk(false),
-				reader.WithOCRExtractor(&mockOCRExtractor{}),
-			},
 		},
 		{
 			name: "with chunking",
@@ -1013,10 +691,6 @@ func TestReader_WithRealPDF(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			rdr := New(tt.opts...)
-			if closer, ok := rdr.(interface{ Close() error }); ok {
-				defer closer.Close()
-			}
-
 			docs, err := rdr.ReadFromFile(realPDFPath)
 			if err != nil {
 				t.Fatalf("ReadFromFile failed: %v", err)
@@ -1028,141 +702,16 @@ func TestReader_WithRealPDF(t *testing.T) {
 	}
 }
 
-// TestReader_OCRImageExtraction tests OCR with actual image extraction
-// 测试实际提取图片并识别文字。
-func TestReader_OCRImageExtraction(t *testing.T) {
-	realPDFPath := "test_data/trpc-go.pdf"
-
-	if _, err := os.Stat(realPDFPath); os.IsNotExist(err) {
-		t.Skipf("Skipping test: %s does not exist", realPDFPath)
-	}
-
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-	defer rdr.Close()
-
-	docs, err := rdr.ReadFromFile(realPDFPath)
-	if err != nil {
-		t.Fatalf("ReadFromFile with OCR failed: %v", err)
-	}
-
-	if len(docs) == 0 {
-		t.Fatal("expected at least one document")
-	}
-
-	if mockOCR.extractTextCalled == 0 {
-		t.Log("Warning: OCR was not called, PDF might not have images")
-	}
-}
-
-// TestReader_OCRFromReader tests OCR processing from io.Reader
-// 测试对输入流执行 OCR。
-func TestReader_OCRFromReader(t *testing.T) {
-	realPDFPath := "test_data/trpc-go.pdf"
-
-	if _, err := os.Stat(realPDFPath); os.IsNotExist(err) {
-		t.Skipf("Skipping test: %s does not exist", realPDFPath)
-	}
-
-	data, err := os.ReadFile(realPDFPath)
-	if err != nil {
-		t.Fatalf("failed to read test PDF: %v", err)
-	}
-
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-	defer rdr.Close()
-
-	docs, err := rdr.ReadFromReader("test-pdf", bytes.NewReader(data))
-	if err != nil {
-		t.Fatalf("ReadFromReader with OCR failed: %v", err)
-	}
-
-	if len(docs) == 0 {
-		t.Fatal("expected at least one document")
-	}
-}
-
-// TestReader_ExtractTextFromPageNullPage tests extractTextFromPage with null page
-// 测试对空页面提取文本。
-func TestReader_ExtractTextFromPageNullPage(t *testing.T) {
-	pdf := fpdf.New("P", "mm", "A4", "")
-	pdf.SetFont("Helvetica", "", 12)
-	pdf.AddPage()
-	pdf.Cell(40, 10, "Page 1")
-	pdf.AddPage()
-	pdf.Cell(40, 10, "Page 2")
-
-	var buf bytes.Buffer
-	if err := pdf.Output(&buf); err != nil {
-		t.Fatalf("failed to generate PDF: %v", err)
-	}
-
-	rdr := New(reader.WithChunk(false)).(*Reader)
-	pdfReader, err := pdfPkg.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
-	if err != nil {
-		t.Fatalf("failed to create PDF reader: %v", err)
-	}
-
-	text := rdr.extractTextFromPage(pdfReader, 1)
-	if !strings.Contains(text, "Page 1") {
-		t.Logf("Page 1 text: %s", text)
-	}
-}
-
-// TestReader_GetImageDataFromPDFCPUImageNoReader tests getImageDataFromPDFCPUImage error path
-// 测试从 pdfcpu 图像对象读取数据时缺少读取器的错误路径。
-func TestReader_GetImageDataFromPDFCPUImageNoReader(t *testing.T) {
-	rdr := New().(*Reader)
-
-	img := model.Image{
-		Reader: nil,
-	}
-
-	data, err := rdr.getImageDataFromPDFCPUImage(img)
-	if err == nil {
-		t.Fatal("expected error when image has no reader")
-	}
-	if len(data) != 0 {
-		t.Fatalf("expected empty data, got %d bytes", len(data))
-	}
-}
-
-// TestReader_GetImageDataFromPDFCPUImageWithReader tests getImageDataFromPDFCPUImage success path
-// 测试通过图像对象的读取器成功读取数据。
-func TestReader_GetImageDataFromPDFCPUImageWithReader(t *testing.T) {
-	rdr := New().(*Reader)
-
-	testData := []byte("fake image data")
-	img := model.Image{
-		Reader: bytes.NewReader(testData),
-	}
-
-	data, err := rdr.getImageDataFromPDFCPUImage(img)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !bytes.Equal(data, testData) {
-		t.Fatalf("expected %v, got %v", testData, data)
-	}
-}
-
 // TestReader_CombinedOptions tests multiple options together
 // 测试多个选项组合使用。
 func TestReader_CombinedOptions(t *testing.T) {
-	mockOCR := &mockOCRExtractor{}
 	customChunker := &mockChunker{}
 
 	rdr := New(
-		reader.WithOCRExtractor(mockOCR),
 		reader.WithCustomChunkingStrategy(customChunker),
 		reader.WithChunk(true),
 	).(*Reader)
-	defer rdr.Close()
 
-	if rdr.ocrExtractor == nil {
-		t.Fatal("OCR extractor should be set")
-	}
 	if rdr.chunkingStrategy == nil {
 		t.Fatal("chunking strategy should be set")
 	}
@@ -1177,46 +726,6 @@ func TestReader_CombinedOptions(t *testing.T) {
 	}
 	if len(docs) == 0 {
 		t.Fatal("expected at least one document")
-	}
-}
-
-// TestReader_ExtractContentByPageError tests extractContentByPage error handling
-// 测试逐页提取内容时的错误处理。
-func TestReader_ExtractContentByPageError(t *testing.T) {
-	rdr := New(reader.WithOCRExtractor(&mockOCRExtractor{})).(*Reader)
-	defer rdr.Close()
-
-	badSeeker := &badReadSeeker{}
-	_, err := rdr.extractContentByPage(context.Background(), badSeeker)
-	if err == nil {
-		t.Fatal("expected error from bad read seeker")
-	}
-}
-
-// TestReader_ExtractContentByPageContextCancellation tests context cancellation in extractContentByPage
-// 测试逐页提取期间取消上下文。
-func TestReader_ExtractContentByPageContextCancellation(t *testing.T) {
-	realPDFPath := "test_data/trpc-go.pdf"
-
-	if _, err := os.Stat(realPDFPath); os.IsNotExist(err) {
-		t.Skipf("Skipping test: %s does not exist", realPDFPath)
-	}
-
-	data, err := os.ReadFile(realPDFPath)
-	if err != nil {
-		t.Skipf("failed to read test PDF: %v", err)
-	}
-
-	mockOCR := &mockOCRExtractor{}
-	rdr := New(reader.WithOCRExtractor(mockOCR)).(*Reader)
-	defer rdr.Close()
-
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-
-	_, err = rdr.extractContentByPage(ctx, bytes.NewReader(data))
-	if err == nil {
-		t.Log("Warning: expected context cancellation error")
 	}
 }
 
@@ -1245,9 +754,9 @@ func TestReader_ExtractFileNameFromURLEdgeCases(t *testing.T) {
 	}
 }
 
-// TestReader_ReadFromFileTextOnlyPDFError tests PDF parsing error in readFromFileTextOnly
+// TestReader_ReadFromFilePDFError tests PDF parsing error in ReadFromFile
 // 测试纯文本读取路径中的 PDF 解析错误。
-func TestReader_ReadFromFileTextOnlyPDFError(t *testing.T) {
+func TestReader_ReadFromFilePDFError(t *testing.T) {
 	rdr := New(reader.WithChunk(false)).(*Reader)
 
 	tmp, err := os.CreateTemp(t.TempDir(), "invalid-*.pdf")
@@ -1260,21 +769,9 @@ func TestReader_ReadFromFileTextOnlyPDFError(t *testing.T) {
 		t.Fatalf("write temp file: %v", err)
 	}
 
-	_, err = rdr.readFromFileTextOnly(tmp.Name(), "test")
+	_, err = rdr.ReadFromFile(tmp.Name())
 	if err == nil {
 		t.Fatal("expected error for invalid PDF")
-	}
-}
-
-// TestReader_ExtractTextFromReadSeekerPDFError tests PDF parsing error in extractTextFromReadSeeker
-// 测试可定位读取器路径中的 PDF 解析错误。
-func TestReader_ExtractTextFromReadSeekerPDFError(t *testing.T) {
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	invalidData := bytes.NewReader([]byte("not a valid pdf"))
-	_, err := rdr.extractTextFromReadSeeker(invalidData)
-	if err == nil {
-		t.Fatal("expected error for invalid PDF data")
 	}
 }
 
@@ -1289,27 +786,23 @@ func TestReader_ReadFromURLWithContextHTTPError(t *testing.T) {
 	}
 }
 
-// TestReader_ExtractTextFromReaderBothPaths tests both paths in extractTextFromReader
-// 测试从输入流提取文本的两条路径。
-func TestReader_ExtractTextFromReaderBothPaths(t *testing.T) {
-	data := newTestPDF(t)
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	docs1, err := rdr.extractTextFromReader(bytes.NewReader(data), "test1")
+func TestReader_MultiplePages(t *testing.T) {
+	pdf := fpdf.New("P", "mm", "A4", "")
+	pdf.SetFont("Arial", "", 12)
+	for _, text := range []string{"First page", "Second page"} {
+		pdf.AddPage()
+		pdf.Text(20, 20, text)
+	}
+	var buf bytes.Buffer
+	if err := pdf.Output(&buf); err != nil {
+		t.Fatal(err)
+	}
+	docs, err := New(reader.WithChunk(false)).ReadFromReader("pages", &buf)
 	if err != nil {
-		t.Fatalf("extractTextFromReader failed with ReadSeeker: %v", err)
+		t.Fatal(err)
 	}
-	if len(docs1) == 0 {
-		t.Fatal("expected at least one document")
-	}
-
-	nonSeeker := &limitedReader{r: bytes.NewReader(data), n: int64(len(data))}
-	docs2, err := rdr.extractTextFromReader(nonSeeker, "test2")
-	if err != nil {
-		t.Fatalf("extractTextFromReader failed with non-ReadSeeker: %v", err)
-	}
-	if len(docs2) == 0 {
-		t.Fatal("expected at least one document")
+	if len(docs) != 1 || strings.Join(strings.Fields(docs[0].Content), " ") != "First page Second page" {
+		t.Fatalf("unexpected PDF content: %v", docs)
 	}
 }
 
@@ -1329,37 +822,5 @@ func TestReader_ReadFromURLContextError(t *testing.T) {
 	_, err := rdr.ReadFromURLWithContext(ctx, server.URL+"/test.pdf")
 	if err == nil {
 		t.Fatal("expected error with cancelled context")
-	}
-}
-
-// TestReader_ReadFromFileTextOnlyStatError tests stat error in readFromFileTextOnly
-// 测试只读文本时获取文件状态失败。
-func TestReader_ReadFromFileTextOnlyStatError(t *testing.T) {
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	tmp := t.TempDir() + "/nonexistent.pdf"
-	_, err := rdr.readFromFileTextOnly(tmp, "test")
-	if err == nil {
-		t.Fatal("expected error for nonexistent file")
-	}
-}
-
-// TestReader_ExtractTextFromPDFReaderPageError tests extractTextFromPDFReader with page error
-// 测试 PDF 页面出错时的文本提取。
-func TestReader_ExtractTextFromPDFReaderPageError(t *testing.T) {
-	data := newTestPDF(t)
-	rdr := New(reader.WithChunk(false)).(*Reader)
-
-	pdfReader, err := pdfPkg.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatalf("failed to create PDF reader: %v", err)
-	}
-
-	text, err := rdr.extractTextFromPDFReader(pdfReader)
-	if err != nil {
-		t.Fatalf("extractTextFromPDFReader failed: %v", err)
-	}
-	if !strings.Contains(text, "Hello World") {
-		t.Errorf("expected 'Hello World' in text, got: %s", text)
 	}
 }

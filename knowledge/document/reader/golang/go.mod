@@ -5,7 +5,7 @@ go 1.21
 replace github.com/aqcool/cool-agent-go => ../../../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 	golang.org/x/tools v0.21.1-0.20240508182429-e35e4ccd0d2d
 )
 
