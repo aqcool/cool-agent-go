@@ -397,7 +397,7 @@ return kb.DispatchSource(ctx, scope, key, input,
 3. **分块。** Knowledge 将布局交给分块逻辑，保留页码和块定位，默认每个非空布局块生成一个分块。分块器无需知道队列、来源或存储后端。
 4. **提交。** Knowledge 调用 `Store.ReplaceChunks` 提交分块和产物地址，再使用返回的分块 ID 生成向量并更新配置的向量索引。读取来源、解析和模型调用均在数据库事务外完成。
 
-部署前执行[解析器标识迁移](SOURCE_DESIGN.md#31-保存解析选择)。`WithOriginalOpener` 返回 `extractor.Input`，应按作用域核验访问权限。有 `SaveAsset` 时，Knowledge 另存 `layout.json` 并记录 `artifacts["layout"]`。`WithChunker` 指定实例默认策略，`ParserBinding.Chunker` 可单独覆盖。`WithVectorStore` 启用提交后的向量写入，沿用 `WithEmbedder` 或远端向量化。宿主负责隔离各作用域的向量检索和清理已失效的索引。
+部署前执行[解析器标识迁移](SOURCE_DESIGN.md#31-保存解析选择)。`WithOriginalOpener` 返回 `extractor.Input`，应按作用域核验访问权限。有 `SaveAsset` 时，Knowledge 另存 `layout.json` 并记录 `artifacts["layout"]`，解析器保存的资源按 `artifacts["asset:"+name]` 记录。`WithChunker` 指定实例默认策略，`ParserBinding.Chunker` 可单独覆盖。`WithVectorStore` 启用提交后的向量写入，沿用 `WithEmbedder` 或远端向量化。宿主负责隔离各作用域的向量检索和清理已失效的索引。
 
 [Auto](chunking/auto.go) 根据标题层级组织布局，合并同节中无独立元数据的相邻短段，保留原文页码和块 ID。章节路径单独保存，用于构造向量输入。单块文本按内容识别 JSON、Markdown 和编号章节。连续标题缺少正文时保留原文，长文本按递归规则拆分。
 

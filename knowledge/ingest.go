@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
@@ -25,7 +27,8 @@ import (
 
 // WithOriginalOpener supplies a concurrent, scope-authorizing URI opener for HandleTask.
 // On success Knowledge closes the reader if it implements io.Closer. An optional
-// SaveAsset also receives layout.json. A nil opener disables parsing.
+// SaveAsset also receives layout.json. The store records the layout under "layout"
+// and each named parser asset under "asset:<name>". A nil opener disables parsing.
 func WithOriginalOpener(open func(context.Context, store.Scope, string) (extractor.Input, error)) Option {
 	return func(k *BuiltinKnowledge) { k.openOriginal = open }
 }
@@ -246,6 +249,21 @@ func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *
 	if in.ContentType == "" {
 		in.ContentType = item.ContentType
 	}
+	save := in.SaveAsset
+	var assets map[string]string
+	if save != nil {
+		assets = make(map[string]string)
+		var mu sync.Mutex
+		in.SaveAsset = func(ctx context.Context, name string, r io.Reader) (string, error) {
+			uri, err := save(ctx, name, r)
+			if err == nil && uri != "" {
+				mu.Lock()
+				assets["asset:"+name] = uri
+				mu.Unlock()
+			}
+			return uri, err
+		}
+	}
 	layout, err := k.parseOriginal(ctx, e, parser, in)
 	if err != nil {
 		return nil, fmt.Errorf("parse original: %w", err)
@@ -269,10 +287,11 @@ func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *
 		return nil, err
 	}
 	k.hooks.progress(ctx, e, "commit")
-	artifacts, err := saveLayout(ctx, layout, in.SaveAsset)
+	artifacts, err := saveLayout(ctx, layout, save)
 	if err != nil {
 		return nil, err
 	}
+	maps.Copy(artifacts, assets)
 	return k.knowStore.ReplaceChunks(ctx, item.Scope, item.ID, specs, artifacts)
 }
 

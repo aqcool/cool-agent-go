@@ -95,7 +95,7 @@ retryID, err := kb.Worker().Enqueue(ctx, worker.Task{
 
 通过 `kb.DeleteItem(ctx, scope, itemID)` 或 `kb.DeleteKnowledge(ctx, scope)` 删除。两者都返回任务 ID 和错误。宿主先授权，Store 软删除后，按作用域回读的检索立即隐藏数据。直接调用 Store 的删除方法只做软删除。
 
-消费端使用入库时的向量库和图谱。处理器只清理已删除的目标，逐条撤回向量和图谱证据，保留其他来源仍在使用的关系、实体和种子向量，最后删除该条记录和分块。内置 SQL Store 实现 `store.Cleaner`，AGE 实现 `graphstore.EvidencePruner`。若使用了 `SaveAsset`，请在消费端设置 `knowledge.WithArtifactCleaner`，按条目释放解析产物并保留共享对象。原件由宿主管理。
+消费端使用入库时的向量库和图谱。处理器只清理已删除的目标，逐条撤回向量和图谱证据，保留其他来源仍在使用的关系、实体和种子向量，最后删除该条记录和分块。内置 SQL Store 实现 `store.Cleaner`，AGE 实现 `graphstore.EvidencePruner`。若使用了 `SaveAsset`，请在消费端设置 `knowledge.WithArtifactCleaner`，按条目释放解析产物并保留共享对象。产物映射的 `layout` 保存布局地址，`asset:<name>` 保存解析器写入的图片、关键帧等资源地址。原件由宿主管理。
 
 投递失败后，按原作用域重新提交 `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}`。整库清理将 `ItemID` 置零。清理失败会保留当前记录供重试，外部清理操作须可重复执行。
 

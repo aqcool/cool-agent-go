@@ -95,7 +95,7 @@ Item tasks retain backend retry settings and reuse the saved original and parser
 
 After authorizing the caller, use `kb.DeleteItem(ctx, scope, itemID)` or `kb.DeleteKnowledge(ctx, scope)`. Both return a task ID and an error. Scoped searches hide the target as soon as the soft delete commits. Direct Store deletes only perform the soft delete.
 
-Configure the consumer with the same vector and graph stores used for indexing. It releases vectors and graph evidence for deleted items, preserving relations, entities and seeds with remaining sources. It then removes each item and its chunks. The built-in SQL stores implement `store.Cleaner`. AGE implements `graphstore.EvidencePruner`. If ingestion uses `SaveAsset`, register `knowledge.WithArtifactCleaner` on the consumer to release derived assets and retain shared objects. Originals remain host-owned.
+Configure the consumer with the same vector and graph stores used for indexing. It releases vectors and graph evidence for deleted items, preserving relations, entities and seeds with remaining sources. It then removes each item and its chunks. The built-in SQL stores implement `store.Cleaner`. AGE implements `graphstore.EvidencePruner`. If ingestion uses `SaveAsset`, register `knowledge.WithArtifactCleaner` on the consumer to release derived assets and retain shared objects. The reference map contains `layout` and an `asset:<name>` entry for each named asset saved by the parser. Originals remain host-owned.
 
 If submission fails after deletion, enqueue `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}` again. Use zero for the item ID when reclaiming a deleted knowledge base. Failed cleanup retains the current item for retry. External cleanup operations must be idempotent.
 

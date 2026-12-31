@@ -3,9 +3,12 @@ package knowledge_test
 import (
 	"context"
 	"errors"
+	"io"
+	"strings"
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/evidence"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
@@ -128,4 +131,33 @@ func TestDeleteOnlyQueuesAfterSoftDeletion(t *testing.T) {
 	require.ErrorIs(t, err, queue.err)
 	require.True(t, db.deleted)
 	require.Equal(t, []worker.Task{{Type: worker.Cleanup, Scope: db.scope}}, queue.tasks)
+}
+
+func TestCleanupIncludesParserAssets(t *testing.T) {
+	ctx := context.Background()
+	db := &deletionStore{}
+	db.scope = store.Scope{TenantID: 2, KnowledgeID: 3}
+	item, err := db.CreateItem(ctx, db.scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "original", ParserKey: "video"}})
+	require.NoError(t, err)
+	queue := &taskQueue{}
+	var released map[string]string
+	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithWorker(queue),
+		knowledge.WithOriginalOpener(func(context.Context, store.Scope, string) (extractor.Input, error) {
+			return extractor.Input{Reader: strings.NewReader("video"), SaveAsset: func(_ context.Context, name string, _ io.Reader) (string, error) {
+				return "s3://derived/" + name, nil
+			}}, nil
+		}),
+		knowledge.WithParser("video", parseFunc(func(ctx context.Context, in extractor.Input) (*extractor.Document, error) {
+			uri, err := in.SaveAsset(ctx, "frames/1.jpg", strings.NewReader("frame"))
+			return &extractor.Document{Blocks: []extractor.Block{{Text: "meeting", URI: uri}}}, err
+		})),
+		knowledge.WithArtifactCleaner(func(_ context.Context, _ store.Scope, _ int64, refs map[string]string) error {
+			released = refs
+			return nil
+		}))
+	require.NoError(t, kb.HandleTask(ctx, worker.Task{Type: worker.ItemIngest, Scope: db.scope, ItemID: item.ID}))
+	_, err = kb.DeleteItem(ctx, db.scope, item.ID)
+	require.NoError(t, err)
+	require.NoError(t, kb.HandleTask(ctx, queue.tasks[0]))
+	require.Equal(t, map[string]string{"layout": "s3://derived/layout.json", "asset:frames/1.jpg": "s3://derived/frames/1.jpg"}, released)
 }
