@@ -2009,60 +2009,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      Basic Usage
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#repository-struct" class="md-nav__link">
-    <span class="md-ellipsis">
-      Repository Struct
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-selection-priority" class="md-nav__link">
-    <span class="md-ellipsis">
-      Version Selection Priority
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scan-scope-control" class="md-nav__link">
-    <span class="md-ellipsis">
-      Scan Scope Control
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      Metadata
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#relation-to-ast-readers" class="md-nav__link">
-    <span class="md-ellipsis">
-      Relation to AST Readers
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#parsed-output-example" class="md-nav__link">
     <span class="md-ellipsis">
       Parsed Output Example
@@ -2097,7 +2043,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage_1" class="md-nav__link">
+  <a href="#basic-usage" class="md-nav__link">
     <span class="md-ellipsis">
       Basic Usage
     </span>
@@ -2259,29 +2205,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../ocr/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    OCR
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -2294,10 +2217,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_17_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_17_10" >
         
           
-          <label class="md-nav__link" for="__nav_2_17_11" id="__nav_2_17_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_17_10" id="__nav_2_17_10_label" tabindex="0">
             
   
   
@@ -2310,8 +2233,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_17_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_17_11">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_17_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_17_10">
             <span class="md-nav__icon md-icon"></span>
             VectorStore
           </label>
@@ -3777,60 +3700,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      Basic Usage
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#repository-struct" class="md-nav__link">
-    <span class="md-ellipsis">
-      Repository Struct
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#version-selection-priority" class="md-nav__link">
-    <span class="md-ellipsis">
-      Version Selection Priority
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scan-scope-control" class="md-nav__link">
-    <span class="md-ellipsis">
-      Scan Scope Control
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      Metadata
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#relation-to-ast-readers" class="md-nav__link">
-    <span class="md-ellipsis">
-      Relation to AST Readers
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#parsed-output-example" class="md-nav__link">
     <span class="md-ellipsis">
       Parsed Output Example
@@ -3865,7 +3734,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage_1" class="md-nav__link">
+  <a href="#basic-usage" class="md-nav__link">
     <span class="md-ellipsis">
       Basic Usage
     </span>
@@ -4000,11 +3869,7 @@
 </span></code></pre></div></td></tr></table></div>
 <p>The sections below cover usage: "Repo Source" is the ingest side (how to configure the repo, control scanning, and what metadata is produced); "Code Retrieval" is the retrieval side (how an agent queries code with <code>code_search</code> / <code>code_graph_*</code>).</p>
 <h2 id="repo-source">Repo Source</h2>
-<p>The repo source is the data entry point of a code knowledge base: it owns the front "ingest + parse" stage — load a remote <strong>Git URL</strong> or a locally checked-out <strong>repository directory</strong>, walk the files, and dispatch them to the matching reader by type, processing Go / Python / Proto / Markdown and other content uniformly for a single repo. This section covers how to configure the repo, control scan scope, and what metadata is produced.</p>
-<blockquote>
-<p><strong>Current open-source status</strong>: AST-aware code parsing is currently open-sourced for <strong>Go</strong>, <strong>Python</strong>, and <strong>Proto / PB</strong>. Support for <code>C++</code>, <code>JavaScript</code>, and other languages is being progressively open-sourced. For languages not yet open-sourced, the repo source can still process text files via plain document readers, but without AST-level semantic entities.</p>
-</blockquote>
-<h3 id="basic-usage">Basic Usage</h3>
+<p>Set <code>Snapshot: true</code> for cross-file analysis. Authorize each checkout and set a unique, stable <code>RepoName</code>. Only use trusted repositories. The handler saves a single tar original. The consumer imports the Go or Python reader, registers <code>code.Parser</code> from <code>knowledge/extractor/code</code> and runs <a href="../">HandleTask</a>.</p>
 <div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-1-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-1-3"> 3</a></span>
@@ -4019,101 +3884,32 @@
 <span class="normal"><a href="#__codelineno-1-12">12</a></span>
 <span class="normal"><a href="#__codelineno-1-13">13</a></span>
 <span class="normal"><a href="#__codelineno-1-14">14</a></span>
-<span class="normal"><a href="#__codelineno-1-15">15</a></span>
-<span class="normal"><a href="#__codelineno-1-16">16</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/python"</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="w">    </span><span class="nx">reposource</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/source/repo"</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="p">)</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7"></a><span class="nx">repoSrc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithRepository</span><span class="p">(</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="w">        </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">Repository</span><span class="p">{</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="w">            </span><span class="nx">URL</span><span class="p">:</span><span class="w">    </span><span class="s">"https://github.com/trpc-group/trpc-go"</span><span class="p">,</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="w">            </span><span class="nx">Branch</span><span class="p">:</span><span class="w"> </span><span class="s">"main"</span><span class="p">,</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="w">        </span><span class="p">},</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13"></a><span class="w">    </span><span class="p">),</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithName</span><span class="p">(</span><span class="s">"Code Repository"</span><span class="p">),</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithFileExtensions</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".go"</span><span class="p">,</span><span class="w"> </span><span class="s">".py"</span><span class="p">,</span><span class="w"> </span><span class="s">".md"</span><span class="p">}),</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16"></a><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-1-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="nx">sources</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithSourceHandlers</span><span class="p">([]</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">SourceBinding</span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">BindSource</span><span class="p">(</span><span class="s">"repo"</span><span class="p">,</span><span class="w"> </span><span class="nx">repo</span><span class="p">.</span><span class="nx">Handler</span><span class="p">{</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="w">        </span><span class="nx">Snapshot</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">Authorize</span><span class="p">:</span><span class="w"> </span><span class="nx">authorizeRepo</span><span class="p">,</span><span class="w"> </span><span class="nx">Save</span><span class="p">:</span><span class="w"> </span><span class="nx">originals</span><span class="p">.</span><span class="nx">Save</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="w">        </span><span class="nx">Select</span><span class="p">:</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Scope</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="p">.</span><span class="nx">FileInfo</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">"code"</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6"></a><span class="w">        </span><span class="p">},</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="p">})</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="nx">parsers</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithParsers</span><span class="p">([]</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">ParserBinding</span><span class="p">{{</span><span class="nx">Key</span><span class="p">:</span><span class="w"> </span><span class="s">"code"</span><span class="p">,</span><span class="w"> </span><span class="nx">Parser</span><span class="p">:</span><span class="w"> </span><span class="nx">code</span><span class="p">.</span><span class="nx">Parser</span><span class="p">{}}})</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="nx">kb</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithKnowStore</span><span class="p">(</span><span class="nx">db</span><span class="p">),</span><span class="w"> </span><span class="nx">sources</span><span class="p">,</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithWorker</span><span class="p">(</span><span class="nx">submitter</span><span class="p">))</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">kb</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">scope</span><span class="p">,</span><span class="w"> </span><span class="s">"repo"</span><span class="p">,</span><span class="w"> </span><span class="nx">repo</span><span class="p">.</span><span class="nx">Input</span><span class="p">{</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="w">    </span><span class="nx">Repository</span><span class="p">:</span><span class="w"> </span><span class="nx">repo</span><span class="p">.</span><span class="nx">Repository</span><span class="p">{</span><span class="nx">Dir</span><span class="p">:</span><span class="w"> </span><span class="nx">checkoutDir</span><span class="p">,</span><span class="w"> </span><span class="nx">RepoName</span><span class="p">:</span><span class="w"> </span><span class="s">"demo"</span><span class="p">},</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13"></a><span class="w">    </span><span class="nx">FileExtensions</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">".go"</span><span class="p">,</span><span class="w"> </span><span class="s">".mod"</span><span class="p">,</span><span class="w"> </span><span class="s">".md"</span><span class="p">},</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14"></a><span class="w">    </span><span class="nx">SkipDirs</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"vendor"</span><span class="p">},</span><span class="w"> </span><span class="nx">SkipSuffixes</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"_test.go"</span><span class="p">},</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15"></a><span class="p">})</span>
 </span></code></pre></div></td></tr></table></div>
-<p>The Go AST reader and Python AST reader are optional modules that require blank imports for registration:</p>
+<p>Use exactly one of <code>Dir</code> or <code>URL</code>. Remote revision priority is <code>Commit</code>, <code>Tag</code>, then <code>Branch</code>. With <code>Snapshot</code> disabled the handler delivers files individually.</p>
+<h3 id="parsed-output-example">Parsed Output Example</h3>
+<p>For AST-aware files (<code>.go</code> / <code>.py</code> / <code>.proto</code>), the repo source chunks code by semantic entity. Each chunk contains three layers:</p>
 <ul>
-<li>Scanning <code>.go</code> files → <code>knowledge/document/reader/golang</code></li>
-<li>Scanning <code>.py</code> files → <code>knowledge/document/reader/python</code></li>
+<li><strong>content</strong>: A semantically complete code fragment (e.g., a full struct/class/function definition), not character-truncated text</li>
+<li><strong>embedding text</strong>: A structured summary (name / signature / comment, etc.) optimized for vector retrieval</li>
+<li><strong>metadata</strong>: <code>trpc_ast_*</code> fields (type / full_name / language / file_path, etc.) for precise filtering and locating</li>
 </ul>
-<p>The Proto reader is registered by default and needs no extra import.</p>
-<blockquote>
-<p><strong>Note</strong>: The Python reader uses an embedded Python script for AST parsing. It requires Python 3.9+ installed on the system (only uses the standard library <code>ast</code> module, no third-party dependencies).</p>
-</blockquote>
-<h3 id="repository-struct">Repository Struct</h3>
-<p><code>Repository</code> describes a single repository input with independent version and scope configuration:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>URL</code></td>
-<td>Remote Git repository URL</td>
-</tr>
-<tr>
-<td><code>Dir</code></td>
-<td>Local repository directory</td>
-</tr>
-<tr>
-<td><code>Branch</code></td>
-<td>Target branch</td>
-</tr>
-<tr>
-<td><code>Tag</code></td>
-<td>Target tag</td>
-</tr>
-<tr>
-<td><code>Commit</code></td>
-<td>Target commit</td>
-</tr>
-<tr>
-<td><code>Subdir</code></td>
-<td>Scan only a subdirectory within the repository</td>
-</tr>
-<tr>
-<td><code>RepoName</code></td>
-<td>Custom repository name</td>
-</tr>
-<tr>
-<td><code>Description</code></td>
-<td>Repository description; read by the <code>code_search</code> tool and embedded into the tool description so the LLM knows what the repo is about</td>
-</tr>
-<tr>
-<td><code>RepoURL</code></td>
-<td>Custom repository URL (overrides auto-detection)</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><code>URL</code> and <code>Dir</code> are mutually exclusive. A single <code>repo.Source</code> processes only one repository input.</p>
-</blockquote>
-<h3 id="version-selection-priority">Version Selection Priority</h3>
-<p>When multiple version fields are set, the priority is:</p>
-<ol>
-<li><code>Commit</code></li>
-<li><code>Tag</code></li>
-<li><code>Branch</code></li>
-</ol>
-<p>That is, if both <code>Commit</code> and <code>Branch</code> are provided, <code>Commit</code> is checked out.</p>
-<h3 id="scan-scope-control">Scan Scope Control</h3>
-<ul>
-<li><a href="https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go"><code>WithFileExtensions</code></a> — controls which file extensions are scanned</li>
-<li><a href="https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go"><code>WithSkipDirs</code></a> — controls which directory names are skipped</li>
-<li><a href="https://github.com/aqcool/cool-agent-go/blob/main/knowledge/source/repo/options.go"><code>WithSkipSuffixes</code></a> — controls which file suffixes are skipped</li>
-<li><code>Repository.Subdir</code> — restricts scanning to a subdirectory within the repository</li>
-</ul>
-<p>Example: scan only Go and Markdown files under <code>server/</code>:</p>
-<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1"> 1</a></span>
+<p>Below is an example chunk for a Go struct:</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-2-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-2-3"> 3</a></span>
 <span class="normal"><a href="#__codelineno-2-4"> 4</a></span>
@@ -4123,117 +3919,37 @@
 <span class="normal"><a href="#__codelineno-2-8"> 8</a></span>
 <span class="normal"><a href="#__codelineno-2-9"> 9</a></span>
 <span class="normal"><a href="#__codelineno-2-10">10</a></span>
-<span class="normal"><a href="#__codelineno-2-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="nx">repoSrc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithRepository</span><span class="p">(</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="w">        </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">Repository</span><span class="p">{</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="w">            </span><span class="nx">URL</span><span class="p">:</span><span class="w">    </span><span class="s">"https://github.com/trpc-group/trpc-go"</span><span class="p">,</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="w">            </span><span class="nx">Branch</span><span class="p">:</span><span class="w"> </span><span class="s">"main"</span><span class="p">,</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="w">            </span><span class="nx">Subdir</span><span class="p">:</span><span class="w"> </span><span class="s">"server"</span><span class="p">,</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7"></a><span class="w">        </span><span class="p">},</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8"></a><span class="w">    </span><span class="p">),</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithFileExtensions</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".go"</span><span class="p">,</span><span class="w"> </span><span class="s">".md"</span><span class="p">}),</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10"></a><span class="w">    </span><span class="nx">reposource</span><span class="p">.</span><span class="nx">WithSkipSuffixes</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".pb.go"</span><span class="p">,</span><span class="w"> </span><span class="s">".trpc.go"</span><span class="p">,</span><span class="w"> </span><span class="s">"_mock.go"</span><span class="p">}),</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11"></a><span class="p">)</span>
-</span></code></pre></div></td></tr></table></div>
-<h3 id="metadata">Metadata</h3>
-<p>The repo source enriches documents produced by readers with repository-level metadata:</p>
-<table>
-<thead>
-<tr>
-<th>Metadata Key</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cool_agent_go_source=repo</code></td>
-<td>Document originates from a repo source</td>
-</tr>
-<tr>
-<td><code>cool_agent_go_repo_path</code></td>
-<td>Local root directory of the cloned repository</td>
-</tr>
-<tr>
-<td><code>trpc_ast_repo_name</code></td>
-<td>Repository name</td>
-</tr>
-<tr>
-<td><code>trpc_ast_repo_url</code></td>
-<td>Repository URL</td>
-</tr>
-<tr>
-<td><code>trpc_ast_branch</code></td>
-<td>Version identifier being parsed (branch/tag/commit)</td>
-</tr>
-<tr>
-<td><code>trpc_ast_file_path</code></td>
-<td>Repo-relative file path</td>
-</tr>
-</tbody>
-</table>
-<p>Notes:</p>
-<ul>
-<li><code>trpc_ast_file_path</code> represents the <strong>logical path within the repository</strong>, not a remote Git URL.</li>
-<li>For Git URL inputs, the repo source first clones to a temporary directory, then writes the repo-relative path into <code>trpc_ast_file_path</code>.</li>
-</ul>
-<h3 id="relation-to-ast-readers">Relation to AST Readers</h3>
-<p>The repo source does not parse code itself; it dispatches to the appropriate reader based on file type:</p>
-<ul>
-<li><code>.go</code> → Go AST reader</li>
-<li><code>.py</code> → Python AST reader</li>
-<li><code>.proto</code> → Proto AST reader</li>
-<li><code>.md</code> → Markdown reader</li>
-<li>Other registered extensions → corresponding reader</li>
-</ul>
-<h3 id="parsed-output-example">Parsed Output Example</h3>
-<p>For AST-aware files (<code>.go</code> / <code>.py</code> / <code>.proto</code>), the repo source chunks code by semantic entity. Each chunk contains three layers:</p>
-<ul>
-<li><strong>content</strong>: A semantically complete code fragment (e.g., a full struct/class/function definition), not character-truncated text</li>
-<li><strong>embedding text</strong>: A structured summary (name / signature / comment, etc.) optimized for vector retrieval</li>
-<li><strong>metadata</strong>: <code>trpc_ast_*</code> fields (type / full_name / language / file_path, etc.) for precise filtering and locating</li>
-</ul>
-<p>Below is an example chunk for a Go struct:</p>
-<div class="language-text highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-3-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-3-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-3-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-3-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-3-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-3-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-3-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-3-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-3-10">10</a></span>
-<span class="normal"><a href="#__codelineno-3-11">11</a></span>
-<span class="normal"><a href="#__codelineno-3-12">12</a></span>
-<span class="normal"><a href="#__codelineno-3-13">13</a></span>
-<span class="normal"><a href="#__codelineno-3-14">14</a></span>
-<span class="normal"><a href="#__codelineno-3-15">15</a></span>
-<span class="normal"><a href="#__codelineno-3-16">16</a></span>
-<span class="normal"><a href="#__codelineno-3-17">17</a></span>
-<span class="normal"><a href="#__codelineno-3-18">18</a></span>
-<span class="normal"><a href="#__codelineno-3-19">19</a></span>
-<span class="normal"><a href="#__codelineno-3-20">20</a></span>
-<span class="normal"><a href="#__codelineno-3-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a>content:
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2"></a>// Server is a tRPC server.
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3"></a>// One process, one server. A server may offer one or more services.
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4"></a>type Server struct {
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5"></a>    MaxCloseWaitTime time.Duration
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6"></a>    services         map[string]Service
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7"></a>    ...
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8"></a>}
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9"></a>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10"></a>embedding text:
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11"></a>{"name": "Server", "signature": "type Server struct", "type": "Struct",
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12"></a> "full_name": "trpc.group/trpc-go/trpc-go/server.Server",
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13"></a> "comment": "Server is a tRPC server. ..."}
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14"></a>
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15"></a>metadata:
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16"></a>trpc_ast_type: Struct
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17"></a>trpc_ast_full_name: trpc.group/trpc-go/trpc-go/server.Server
-</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18"></a>trpc_ast_signature: type Server struct
-</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19"></a>trpc_ast_language: go
-</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20"></a>trpc_ast_file_path: server/server.go
-</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21"></a>trpc_ast_repo_name: trpc-go
+<span class="normal"><a href="#__codelineno-2-11">11</a></span>
+<span class="normal"><a href="#__codelineno-2-12">12</a></span>
+<span class="normal"><a href="#__codelineno-2-13">13</a></span>
+<span class="normal"><a href="#__codelineno-2-14">14</a></span>
+<span class="normal"><a href="#__codelineno-2-15">15</a></span>
+<span class="normal"><a href="#__codelineno-2-16">16</a></span>
+<span class="normal"><a href="#__codelineno-2-17">17</a></span>
+<span class="normal"><a href="#__codelineno-2-18">18</a></span>
+<span class="normal"><a href="#__codelineno-2-19">19</a></span>
+<span class="normal"><a href="#__codelineno-2-20">20</a></span>
+<span class="normal"><a href="#__codelineno-2-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a>content:
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a>// Server is a tRPC server.
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a>// One process, one server. A server may offer one or more services.
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a>type Server struct {
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5"></a>    MaxCloseWaitTime time.Duration
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a>    services         map[string]Service
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7"></a>    ...
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8"></a>}
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9"></a>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10"></a>embedding text:
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11"></a>{"name": "Server", "signature": "type Server struct", "type": "Struct",
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12"></a> "full_name": "trpc.group/trpc-go/trpc-go/server.Server",
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13"></a> "comment": "Server is a tRPC server. ..."}
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14"></a>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15"></a>metadata:
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16"></a>trpc_ast_type: Struct
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17"></a>trpc_ast_full_name: trpc.group/trpc-go/trpc-go/server.Server
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18"></a>trpc_ast_signature: type Server struct
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19"></a>trpc_ast_language: go
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20"></a>trpc_ast_file_path: server/server.go
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21"></a>trpc_ast_repo_name: trpc-go
 </span></code></pre></div></td></tr></table></div>
 <p>For Python files, chunking follows the same approach at Class / Function / Method granularity; for <code>.proto</code> files, it chunks by service / rpc / message / enum.</p>
 <h2 id="code-retrieval">Code Retrieval</h2>
@@ -4270,90 +3986,36 @@
 <li><strong>Supports literal search</strong>: embedding text is built only from structured semantic fields (name / signature / comment, etc.) and does NOT contain the concrete code body. For exact error strings, SQL, HTTP paths, or specific API calls, match against <code>content</code> with <code>like</code> instead of relying on the semantic query alone.</li>
 <li><strong>Per-turn dedup + multi-angle queries</strong>: the tool remembers the AST chunks already returned within the current turn and will not return them again, nudging the agent to change angle (definition → callers → interface implementation → adjacent package) rather than rephrasing the same query.</li>
 </ul>
-<h4 id="basic-usage_1">Basic Usage</h4>
-<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-4-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-4-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-4-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-4-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-4-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-4-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-4-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-4-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-4-10">10</a></span>
-<span class="normal"><a href="#__codelineno-4-11">11</a></span>
-<span class="normal"><a href="#__codelineno-4-12">12</a></span>
-<span class="normal"><a href="#__codelineno-4-13">13</a></span>
-<span class="normal"><a href="#__codelineno-4-14">14</a></span>
-<span class="normal"><a href="#__codelineno-4-15">15</a></span>
-<span class="normal"><a href="#__codelineno-4-16">16</a></span>
-<span class="normal"><a href="#__codelineno-4-17">17</a></span>
-<span class="normal"><a href="#__codelineno-4-18">18</a></span>
-<span class="normal"><a href="#__codelineno-4-19">19</a></span>
-<span class="normal"><a href="#__codelineno-4-20">20</a></span>
-<span class="normal"><a href="#__codelineno-4-21">21</a></span>
-<span class="normal"><a href="#__codelineno-4-22">22</a></span>
-<span class="normal"><a href="#__codelineno-4-23">23</a></span>
-<span class="normal"><a href="#__codelineno-4-24">24</a></span>
-<span class="normal"><a href="#__codelineno-4-25">25</a></span>
-<span class="normal"><a href="#__codelineno-4-26">26</a></span>
-<span class="normal"><a href="#__codelineno-4-27">27</a></span>
-<span class="normal"><a href="#__codelineno-4-28">28</a></span>
-<span class="normal"><a href="#__codelineno-4-29">29</a></span>
-<span class="normal"><a href="#__codelineno-4-30">30</a></span>
-<span class="normal"><a href="#__codelineno-4-31">31</a></span>
-<span class="normal"><a href="#__codelineno-4-32">32</a></span>
-<span class="normal"><a href="#__codelineno-4-33">33</a></span>
-<span class="normal"><a href="#__codelineno-4-34">34</a></span>
-<span class="normal"><a href="#__codelineno-4-35">35</a></span>
-<span class="normal"><a href="#__codelineno-4-36">36</a></span>
-<span class="normal"><a href="#__codelineno-4-37">37</a></span>
-<span class="normal"><a href="#__codelineno-4-38">38</a></span>
-<span class="normal"><a href="#__codelineno-4-39">39</a></span>
-<span class="normal"><a href="#__codelineno-4-40">40</a></span>
-<span class="normal"><a href="#__codelineno-4-41">41</a></span>
-<span class="normal"><a href="#__codelineno-4-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/agent/llmagent"</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge"</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/source"</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/source/repo"</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="w">    </span><span class="nx">knowledgetool</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/tool"</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/tool"</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9"></a><span class="p">)</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10"></a>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11"></a><span class="c1">// 1. Repo source (set Description — code_search puts it into the tool description)</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12"></a><span class="nx">repoSrc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">repo</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13"></a><span class="w">    </span><span class="nx">repo</span><span class="p">.</span><span class="nx">WithRepository</span><span class="p">(</span><span class="nx">repo</span><span class="p">.</span><span class="nx">Repository</span><span class="p">{</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14"></a><span class="w">        </span><span class="nx">URL</span><span class="p">:</span><span class="w">         </span><span class="s">"https://github.com/aqcool/cool-agent-go"</span><span class="p">,</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15"></a><span class="w">        </span><span class="nx">Branch</span><span class="p">:</span><span class="w">      </span><span class="s">"main"</span><span class="p">,</span>
-</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16"></a><span class="w">        </span><span class="nx">RepoName</span><span class="p">:</span><span class="w">    </span><span class="s">"cool-agent-go"</span><span class="p">,</span>
-</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17"></a><span class="w">        </span><span class="nx">Description</span><span class="p">:</span><span class="w"> </span><span class="s">"tRPC agent framework for Go."</span><span class="p">,</span>
-</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18"></a><span class="w">    </span><span class="p">}),</span>
-</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19"></a><span class="w">    </span><span class="nx">repo</span><span class="p">.</span><span class="nx">WithFileExtensions</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".go"</span><span class="p">,</span><span class="w"> </span><span class="s">".md"</span><span class="p">}),</span>
-</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20"></a><span class="w">    </span><span class="nx">repo</span><span class="p">.</span><span class="nx">WithSkipSuffixes</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".pb.go"</span><span class="p">,</span><span class="w"> </span><span class="s">".trpc.go"</span><span class="p">,</span><span class="w"> </span><span class="s">"_mock.go"</span><span class="p">,</span><span class="w"> </span><span class="s">"_test.go"</span><span class="p">}),</span>
-</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21"></a><span class="p">)</span>
-</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22"></a>
-</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23"></a><span class="c1">// 2. A plain Knowledge (vector store + embedder) is enough; no graph database</span>
-</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24"></a><span class="nx">kb</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithVectorStore</span><span class="p">(</span><span class="nx">vectorStore</span><span class="p">),</span>
-</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithEmbedder</span><span class="p">(</span><span class="nx">embedder</span><span class="p">),</span>
-</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithSources</span><span class="p">([]</span><span class="nx">source</span><span class="p">.</span><span class="nx">Source</span><span class="p">{</span><span class="nx">repoSrc</span><span class="p">}),</span>
-</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28"></a><span class="p">)</span>
-</span><span id="__span-4-29"><a id="__codelineno-4-29" name="__codelineno-4-29"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">kb</span><span class="p">.</span><span class="nx">Load</span><span class="p">(</span><span class="nx">ctx</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-4-30"><a id="__codelineno-4-30" name="__codelineno-4-30"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
-</span><span id="__span-4-31"><a id="__codelineno-4-31" name="__codelineno-4-31"></a><span class="p">}</span>
-</span><span id="__span-4-32"><a id="__codelineno-4-32" name="__codelineno-4-32"></a>
-</span><span id="__span-4-33"><a id="__codelineno-4-33" name="__codelineno-4-33"></a><span class="c1">// 3. Create the code_search tool and inject it into the agent</span>
-</span><span id="__span-4-34"><a id="__codelineno-4-34" name="__codelineno-4-34"></a><span class="nx">searchTool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">NewCodeSearchTool</span><span class="p">(</span>
-</span><span id="__span-4-35"><a id="__codelineno-4-35" name="__codelineno-4-35"></a><span class="w">    </span><span class="nx">kb</span><span class="p">,</span>
-</span><span id="__span-4-36"><a id="__codelineno-4-36" name="__codelineno-4-36"></a><span class="w">    </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">WithCodeSearchMaxResults</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
-</span><span id="__span-4-37"><a id="__codelineno-4-37" name="__codelineno-4-37"></a><span class="p">)</span>
-</span><span id="__span-4-38"><a id="__codelineno-4-38" name="__codelineno-4-38"></a><span class="nx">ag</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-4-39"><a id="__codelineno-4-39" name="__codelineno-4-39"></a><span class="w">    </span><span class="s">"code-assistant"</span><span class="p">,</span>
-</span><span id="__span-4-40"><a id="__codelineno-4-40" name="__codelineno-4-40"></a><span class="w">    </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">WithModel</span><span class="p">(</span><span class="nx">modelInstance</span><span class="p">),</span>
-</span><span id="__span-4-41"><a id="__codelineno-4-41" name="__codelineno-4-41"></a><span class="w">    </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">WithTools</span><span class="p">([]</span><span class="nx">tool</span><span class="p">.</span><span class="nx">Tool</span><span class="p">{</span><span class="nx">searchTool</span><span class="p">}),</span>
-</span><span id="__span-4-42"><a id="__codelineno-4-42" name="__codelineno-4-42"></a><span class="p">)</span>
+<h4 id="basic-usage">Basic Usage</h4>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-3-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-3-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-3-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-3-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-3-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-3-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-3-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-3-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-3-10">10</a></span>
+<span class="normal"><a href="#__codelineno-3-11">11</a></span>
+<span class="normal"><a href="#__codelineno-3-12">12</a></span>
+<span class="normal"><a href="#__codelineno-3-13">13</a></span>
+<span class="normal"><a href="#__codelineno-3-14">14</a></span>
+<span class="normal"><a href="#__codelineno-3-15">15</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="nx">processor</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithKnowStore</span><span class="p">(</span><span class="nx">db</span><span class="p">),</span><span class="w"> </span><span class="nx">sources</span><span class="p">,</span><span class="w"> </span><span class="nx">parsers</span><span class="p">,</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithOriginalOpener</span><span class="p">(</span><span class="nx">openOriginal</span><span class="p">),</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithVectorStore</span><span class="p">(</span><span class="nx">vectorStore</span><span class="p">),</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithEmbedder</span><span class="p">(</span><span class="nx">embedder</span><span class="p">),</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5"></a><span class="nx">searchTool</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">NewCodeSearchTool</span><span class="p">(</span><span class="nx">processor</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="w">    </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">WithCodeSearchRepoInfos</span><span class="p">([]</span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">CodeRepoInfo</span><span class="p">{</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="w">        </span><span class="p">{</span><span class="nx">Name</span><span class="p">:</span><span class="w"> </span><span class="s">"demo"</span><span class="p">,</span><span class="w"> </span><span class="nx">Description</span><span class="p">:</span><span class="w"> </span><span class="s">"Go example"</span><span class="p">},</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9"></a><span class="w">    </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">WithCodeSearchMaxResults</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="p">)</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11"></a><span class="nx">ag</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12"></a><span class="w">    </span><span class="s">"code-assistant"</span><span class="p">,</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13"></a><span class="w">    </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">WithModel</span><span class="p">(</span><span class="nx">modelInstance</span><span class="p">),</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14"></a><span class="w">    </span><span class="nx">llmagent</span><span class="p">.</span><span class="nx">WithTools</span><span class="p">([]</span><span class="nx">tool</span><span class="p">.</span><span class="nx">Tool</span><span class="p">{</span><span class="nx">searchTool</span><span class="p">}),</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15"></a><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
 <h4 id="common-options">Common Options</h4>
 <table>
@@ -4386,7 +4048,7 @@
 </tr>
 <tr>
 <td><code>WithCodeSearchRepoInfos([]CodeRepoInfo)</code></td>
-<td>Declare repo name / description manually, overriding auto-detection from sources</td>
+<td>Supply repository descriptions explicitly</td>
 </tr>
 <tr>
 <td><code>WithCodeSearchDedup(enabled)</code></td>
@@ -4394,9 +4056,6 @@
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>When repo info is not provided explicitly, <code>code_search</code> auto-detects the repository name and <code>Description</code> from the Knowledge repo source and embeds them into the tool description, helping the LLM pick the right <code>trpc_ast_repo_name</code> filter in multi-repo setups.</p>
-</blockquote>
 <h4 id="reuse-via-mcp">Reuse via MCP</h4>
 <p><code>code_search</code> is a standard <code>CallableTool</code>, so it can be wrapped into an MCP server to let Cursor, Augment, or another cool-agent-go runner share the exact same AST code search pipeline. See the full example (local agent direct call + MCP server + Augment comparison) at <a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/code_context_engine">examples/knowledge/features/code_context_engine</a>.</p>
 <h3 id="code_graph_-code-graph-retrieval-graphrag-advanced">code_graph_*: Code Graph Retrieval (GraphRAG, Advanced)</h3>
@@ -4458,94 +4117,57 @@
 </tbody>
 </table>
 <h4 id="usage">Usage</h4>
-<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-5-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-5-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-5-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-5-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-5-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-5-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-5-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-5-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-5-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-5-10">10</a></span>
-<span class="normal"><a href="#__codelineno-5-11">11</a></span>
-<span class="normal"><a href="#__codelineno-5-12">12</a></span>
-<span class="normal"><a href="#__codelineno-5-13">13</a></span>
-<span class="normal"><a href="#__codelineno-5-14">14</a></span>
-<span class="normal"><a href="#__codelineno-5-15">15</a></span>
-<span class="normal"><a href="#__codelineno-5-16">16</a></span>
-<span class="normal"><a href="#__codelineno-5-17">17</a></span>
-<span class="normal"><a href="#__codelineno-5-18">18</a></span>
-<span class="normal"><a href="#__codelineno-5-19">19</a></span>
-<span class="normal"><a href="#__codelineno-5-20">20</a></span>
-<span class="normal"><a href="#__codelineno-5-21">21</a></span>
-<span class="normal"><a href="#__codelineno-5-22">22</a></span>
-<span class="normal"><a href="#__codelineno-5-23">23</a></span>
-<span class="normal"><a href="#__codelineno-5-24">24</a></span>
-<span class="normal"><a href="#__codelineno-5-25">25</a></span>
-<span class="normal"><a href="#__codelineno-5-26">26</a></span>
-<span class="normal"><a href="#__codelineno-5-27">27</a></span>
-<span class="normal"><a href="#__codelineno-5-28">28</a></span>
-<span class="normal"><a href="#__codelineno-5-29">29</a></span>
-<span class="normal"><a href="#__codelineno-5-30">30</a></span>
-<span class="normal"><a href="#__codelineno-5-31">31</a></span>
-<span class="normal"><a href="#__codelineno-5-32">32</a></span>
-<span class="normal"><a href="#__codelineno-5-33">33</a></span>
-<span class="normal"><a href="#__codelineno-5-34">34</a></span>
-<span class="normal"><a href="#__codelineno-5-35">35</a></span>
-<span class="normal"><a href="#__codelineno-5-36">36</a></span>
-<span class="normal"><a href="#__codelineno-5-37">37</a></span>
-<span class="normal"><a href="#__codelineno-5-38">38</a></span>
-<span class="normal"><a href="#__codelineno-5-39">39</a></span>
-<span class="normal"><a href="#__codelineno-5-40">40</a></span>
-<span class="normal"><a href="#__codelineno-5-41">41</a></span>
-<span class="normal"><a href="#__codelineno-5-42">42</a></span>
-<span class="normal"><a href="#__codelineno-5-43">43</a></span>
-<span class="normal"><a href="#__codelineno-5-44">44</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/python"</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge"</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="w">    </span><span class="nx">agegraphstore</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/graphstore/age"</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/source/repo"</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="w">    </span><span class="nx">knowledgetool</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/tool"</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="p">)</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10"></a>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11"></a><span class="c1">// 1. Configure repo source</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12"></a><span class="nx">repoSrc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">repo</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13"></a><span class="w">    </span><span class="nx">repo</span><span class="p">.</span><span class="nx">WithRepository</span><span class="p">(</span><span class="nx">repo</span><span class="p">.</span><span class="nx">Repository</span><span class="p">{</span><span class="nx">URL</span><span class="p">:</span><span class="w"> </span><span class="s">"https://github.com/example/repo"</span><span class="p">}),</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14"></a><span class="w">    </span><span class="nx">repo</span><span class="p">.</span><span class="nx">WithFileExtensions</span><span class="p">([]</span><span class="kt">string</span><span class="p">{</span><span class="s">".go"</span><span class="p">,</span><span class="w"> </span><span class="s">".py"</span><span class="p">}),</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15"></a><span class="p">)</span>
-</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16"></a>
-</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17"></a><span class="c1">// 2. Create GraphKnowledge (graph + vector hybrid retrieval)</span>
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18"></a><span class="nx">ageStore</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19"></a><span class="w">    </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">WithClientDSN</span><span class="p">(</span><span class="nx">ageDSN</span><span class="p">),</span>
-</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20"></a><span class="w">    </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">WithGraphName</span><span class="p">(</span><span class="s">"my_graph"</span><span class="p">),</span>
-</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21"></a><span class="p">)</span>
-</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
-</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24"></a><span class="p">}</span>
-</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25"></a><span class="nx">vectorStore</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithPGVectorClientDSN</span><span class="p">(</span><span class="nx">pgvectorDSN</span><span class="p">),</span>
-</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithTable</span><span class="p">(</span><span class="s">"graph_vectors"</span><span class="p">),</span>
-</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithIndexDimension</span><span class="p">(</span><span class="mi">1536</span><span class="p">),</span>
-</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29"></a><span class="p">)</span>
-</span><span id="__span-5-30"><a id="__codelineno-5-30" name="__codelineno-5-30"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-31"><a id="__codelineno-5-31" name="__codelineno-5-31"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
-</span><span id="__span-5-32"><a id="__codelineno-5-32" name="__codelineno-5-32"></a><span class="p">}</span>
-</span><span id="__span-5-33"><a id="__codelineno-5-33" name="__codelineno-5-33"></a><span class="nx">gk</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">NewGraphKnowledge</span><span class="p">(</span>
-</span><span id="__span-5-34"><a id="__codelineno-5-34" name="__codelineno-5-34"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphStore</span><span class="p">(</span><span class="nx">ageStore</span><span class="p">),</span>
-</span><span id="__span-5-35"><a id="__codelineno-5-35" name="__codelineno-5-35"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphVectorStore</span><span class="p">(</span><span class="nx">vectorStore</span><span class="p">),</span>
-</span><span id="__span-5-36"><a id="__codelineno-5-36" name="__codelineno-5-36"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphEmbedder</span><span class="p">(</span><span class="nx">embedder</span><span class="p">),</span>
-</span><span id="__span-5-37"><a id="__codelineno-5-37" name="__codelineno-5-37"></a><span class="p">)</span>
-</span><span id="__span-5-38"><a id="__codelineno-5-38" name="__codelineno-5-38"></a>
-</span><span id="__span-5-39"><a id="__codelineno-5-39" name="__codelineno-5-39"></a><span class="c1">// 3. Load graph data</span>
-</span><span id="__span-5-40"><a id="__codelineno-5-40" name="__codelineno-5-40"></a><span class="nx">gk</span><span class="p">.</span><span class="nx">LoadGraphSource</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">repoSrc</span><span class="p">)</span>
-</span><span id="__span-5-41"><a id="__codelineno-5-41" name="__codelineno-5-41"></a>
-</span><span id="__span-5-42"><a id="__codelineno-5-42" name="__codelineno-5-42"></a><span class="c1">// 4. Inject graph tools into the Agent</span>
-</span><span id="__span-5-43"><a id="__codelineno-5-43" name="__codelineno-5-43"></a><span class="nx">toolSet</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">NewCodeGraphSearchTool</span><span class="p">(</span><span class="nx">gk</span><span class="p">)</span>
-</span><span id="__span-5-44"><a id="__codelineno-5-44" name="__codelineno-5-44"></a><span class="c1">// Exposes code_graph_search / code_graph_traverse / code_graph_find_paths</span>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-4-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-4-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-4-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-4-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-4-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-4-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-4-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-4-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-4-10">10</a></span>
+<span class="normal"><a href="#__codelineno-4-11">11</a></span>
+<span class="normal"><a href="#__codelineno-4-12">12</a></span>
+<span class="normal"><a href="#__codelineno-4-13">13</a></span>
+<span class="normal"><a href="#__codelineno-4-14">14</a></span>
+<span class="normal"><a href="#__codelineno-4-15">15</a></span>
+<span class="normal"><a href="#__codelineno-4-16">16</a></span>
+<span class="normal"><a href="#__codelineno-4-17">17</a></span>
+<span class="normal"><a href="#__codelineno-4-18">18</a></span>
+<span class="normal"><a href="#__codelineno-4-19">19</a></span>
+<span class="normal"><a href="#__codelineno-4-20">20</a></span>
+<span class="normal"><a href="#__codelineno-4-21">21</a></span>
+<span class="normal"><a href="#__codelineno-4-22">22</a></span>
+<span class="normal"><a href="#__codelineno-4-23">23</a></span>
+<span class="normal"><a href="#__codelineno-4-24">24</a></span>
+<span class="normal"><a href="#__codelineno-4-25">25</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="nx">ageStore</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="w">    </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">WithClientDSN</span><span class="p">(</span><span class="nx">ageDSN</span><span class="p">),</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="w">    </span><span class="nx">agegraphstore</span><span class="p">.</span><span class="nx">WithGraphName</span><span class="p">(</span><span class="s">"my_graph"</span><span class="p">),</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="p">)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="p">}</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8"></a><span class="nx">vectorStore</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithPGVectorClientDSN</span><span class="p">(</span><span class="nx">pgvectorDSN</span><span class="p">),</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithTable</span><span class="p">(</span><span class="s">"graph_vectors"</span><span class="p">),</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11"></a><span class="w">    </span><span class="nx">pgvector</span><span class="p">.</span><span class="nx">WithIndexDimension</span><span class="p">(</span><span class="mi">1536</span><span class="p">),</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12"></a><span class="p">)</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15"></a><span class="p">}</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16"></a><span class="nx">gk</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">NewGraphKnowledge</span><span class="p">(</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphStore</span><span class="p">(</span><span class="nx">ageStore</span><span class="p">),</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphVectorStore</span><span class="p">(</span><span class="nx">vectorStore</span><span class="p">),</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphEmbedder</span><span class="p">(</span><span class="nx">embedder</span><span class="p">),</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20"></a><span class="p">)</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21"></a>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22"></a><span class="nx">processor</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithKnowStore</span><span class="p">(</span><span class="nx">db</span><span class="p">),</span><span class="w"> </span><span class="nx">sources</span><span class="p">,</span><span class="w"> </span><span class="nx">parsers</span><span class="p">,</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithOriginalOpener</span><span class="p">(</span><span class="nx">openOriginal</span><span class="p">),</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithGraphIndex</span><span class="p">(</span><span class="nx">gk</span><span class="p">),</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24"></a><span class="p">)</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25"></a><span class="nx">toolSet</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledgetool</span><span class="p">.</span><span class="nx">NewCodeGraphSearchTool</span><span class="p">(</span><span class="nx">gk</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
+<p>Isolate the graph and seed vector stores by scope. Graph writes precede the chunk commit and cannot be rolled back by the SQL transaction.</p>
 <h4 id="agent-graph-tools">Agent Graph Tools</h4>
 <table>
 <thead>
@@ -4592,7 +4214,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 21, 2026 10:32:13 UTC">2026-12-21 10:32:13</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 19:18:47 UTC">2026-12-31 19:18:47</span>
   </span>
 
     

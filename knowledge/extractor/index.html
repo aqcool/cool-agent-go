@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#extractor-content-extraction" class="md-skip">
+        <a href="#document-parsing" class="md-skip">
           Skip to content
         </a>
       
@@ -2036,54 +2036,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#difference-between-extractor-reader-and-ocr" class="md-nav__link">
+  <a href="#shared-layout" class="md-nav__link">
     <span class="md-ellipsis">
-      Difference between Extractor, Reader, and OCR
+      Shared layout
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#current-integration-points" class="md-nav__link">
+  <a href="#local-parsing-with-cooldoc" class="md-nav__link">
     <span class="md-ellipsis">
-      Current integration points
+      Local parsing with CoolDoc
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#docling-extractor" class="md-nav__link">
+  <a href="#docbolt" class="md-nav__link">
     <span class="md-ellipsis">
-      Docling Extractor
+      DocBolt
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#example" class="md-nav__link">
+  <a href="#mineru-41" class="md-nav__link">
     <span class="md-ellipsis">
-      Example
+      MinerU 4.1+
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-to-use-an-extractor" class="md-nav__link">
+  <a href="#source-integration" class="md-nav__link">
     <span class="md-ellipsis">
-      When to use an Extractor
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-documents" class="md-nav__link">
-    <span class="md-ellipsis">
-      Related documents
+      Source integration
     </span>
   </a>
   
@@ -2127,29 +2118,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../ocr/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    OCR
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -2162,10 +2130,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_17_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_17_10" >
         
           
-          <label class="md-nav__link" for="__nav_2_17_11" id="__nav_2_17_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_17_10" id="__nav_2_17_10_label" tabindex="0">
             
   
   
@@ -2178,8 +2146,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_17_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_17_11">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_17_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_17_10">
             <span class="md-nav__icon md-icon"></span>
             VectorStore
           </label>
@@ -3626,54 +3594,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#difference-between-extractor-reader-and-ocr" class="md-nav__link">
+  <a href="#shared-layout" class="md-nav__link">
     <span class="md-ellipsis">
-      Difference between Extractor, Reader, and OCR
+      Shared layout
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#current-integration-points" class="md-nav__link">
+  <a href="#local-parsing-with-cooldoc" class="md-nav__link">
     <span class="md-ellipsis">
-      Current integration points
+      Local parsing with CoolDoc
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#docling-extractor" class="md-nav__link">
+  <a href="#docbolt" class="md-nav__link">
     <span class="md-ellipsis">
-      Docling Extractor
+      DocBolt
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#example" class="md-nav__link">
+  <a href="#mineru-41" class="md-nav__link">
     <span class="md-ellipsis">
-      Example
+      MinerU 4.1+
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-to-use-an-extractor" class="md-nav__link">
+  <a href="#source-integration" class="md-nav__link">
     <span class="md-ellipsis">
-      When to use an Extractor
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-documents" class="md-nav__link">
-    <span class="md-ellipsis">
-      Related documents
+      Source integration
     </span>
   </a>
   
@@ -3711,163 +3670,129 @@
   
 
 
-<h1 id="extractor-content-extraction">Extractor Content Extraction</h1>
-<blockquote>
-<p><strong>Full example</strong>: <a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor">examples/knowledge/features/extractor</a></p>
-</blockquote>
-<p>Extractors are used before Reader and Chunking to convert complex raw inputs into an intermediate format that is easier to process downstream.</p>
-<p>The typical pipeline looks like this:</p>
-<div class="language-text highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a>raw file / URL response body -&gt; Extractor -&gt; markdown / text -&gt; Reader -&gt; Chunking -&gt; Document
+<h1 id="document-parsing">Document parsing</h1>
+<p><a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor">Runnable example</a></p>
+<p>Use CoolDoc for local files. Call DocBolt or MinerU directly for native OCR, tasks and exports. Use <code>Parse</code> for a layout or <code>Convert</code> to reuse an existing result without running recognition again.</p>
+<h2 id="shared-layout">Shared layout</h2>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-0-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-0-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-0-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-0-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-0-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-0-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-0-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-0-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-0-10">10</a></span>
+<span class="normal"><a href="#__codelineno-0-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="kd">var</span><span class="w"> </span><span class="nx">parser</span><span class="w"> </span><span class="nx">extractor</span><span class="p">.</span><span class="nx">Parser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">WithEndpoint</span><span class="p">(</span><span class="nx">endpoint</span><span class="p">))</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="c1">// Alternatively, use mineru.New(mineru.WithEndpoint(endpoint)).</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="nx">doc</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parser</span><span class="p">.</span><span class="nx">Parse</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">extractor</span><span class="p">.</span><span class="nx">Input</span><span class="p">{</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="w">    </span><span class="nx">Filename</span><span class="p">:</span><span class="w">    </span><span class="s">"archive.pdf"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="w">    </span><span class="nx">ContentType</span><span class="p">:</span><span class="w"> </span><span class="s">"application/pdf"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">    </span><span class="nx">Reader</span><span class="p">:</span><span class="w">      </span><span class="nx">file</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="p">})</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a><span class="p">}</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11"></a><span class="k">return</span><span class="w"> </span><span class="nx">json</span><span class="p">.</span><span class="nx">NewEncoder</span><span class="p">(</span><span class="nx">output</span><span class="p">).</span><span class="nx">Encode</span><span class="p">(</span><span class="nx">doc</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
-<p>This is useful for inputs such as PDFs, HTML, Office documents, and images that are not ideal for direct text chunking.</p>
-<h2 id="difference-between-extractor-reader-and-ocr">Difference between Extractor, Reader, and OCR</h2>
-<ul>
-<li><strong>Extractor</strong>: converts complex formats into <code>markdown</code> or <code>text</code>; conceptually it is document conversion, and some implementations may also include OCR internally</li>
-<li><strong>Reader</strong>: reads <code>markdown</code>, <code>text</code>, <code>json</code>, <code>csv</code>, and other supported formats, then performs chunking</li>
-<li><strong>OCR</strong>: recognizes text from images or scanned pages, usually as an internal enhancement for PDF reading</li>
-</ul>
-<p>You can think of them like this:</p>
-<ul>
-<li><code>Extractor</code> solves “first turn complex content into readable text”</li>
-<li><code>Reader</code> solves “how to organize text into documents and chunks”</li>
-<li><code>OCR</code> solves “whether text can be recognized from image content”</li>
-</ul>
-<p>If your input is already in formats such as <code>.md</code>, <code>.txt</code>, or <code>.json</code>, you usually do not need an extra Extractor and can pass it directly to a Reader.</p>
-<p>If the input is a complex static web page, a complicated PDF, an academic paper, a poster, or other content with strong layout structure, it is generally better to use an <code>Extractor</code> first, especially an implementation such as <code>Docling</code> that preserves structure more effectively.</p>
-<h2 id="current-integration-points">Current integration points</h2>
-<p>The following Sources currently support content extraction via <code>WithExtractor(...)</code>:</p>
-<ul>
-<li><code>filesource.WithExtractor(...)</code></li>
-<li><code>dirsource.WithExtractor(...)</code></li>
-<li><code>urlsource.WithExtractor(...)</code></li>
-<li><code>autosource.WithExtractor(...)</code></li>
-</ul>
-<p>For <code>URL Source</code>, the common pipeline is:</p>
-<div class="language-text highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a>URL -&gt; download response body -&gt; Extractor -&gt; markdown -&gt; Markdown Reader -&gt; MarkdownChunking
+<p>The caller closes the input and sets a context deadline. <code>Size</code> is optional and measured in bytes. DocBolt and MinerU default to <code>http://localhost:8000</code>. Configure a trusted service and transport with <code>WithEndpoint</code> and <code>WithHTTPClient</code>.</p>
+<p><code>extractor.Document</code> preserves blank pages and lists blocks in reading order with document-wide IDs. Regions use one-based pages and normalized left, top, right and bottom coordinates. Unknown dimensions yield page-only regions. Tables retain HTML and display equations retain LaTeX.</p>
+<h2 id="local-parsing-with-cooldoc">Local parsing with CoolDoc</h2>
+<p>The separate <code>github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc</code> module requires Go 1.26. <a href="https://github.com/aqcool/cool-doc-go/releases/tag/v1.8.0">CoolDoc Go v1.8.0</a> selects a parser by filename extension for DOC, XLS, PPT, modern Office formats, CAD drawings, Markdown and more. Check support with <code>extractor.Supports(parser, ".doc")</code>. The <code>.json</code> extension accepts only the shared layout.</p>
+<p>CoolDoc v1.8.0 removed PDF parsing and OCR. Raster images such as PNG and JPEG yield an image block with its position and no recognized text. Without <code>SaveAsset</code>, its URI is empty. Select DocBolt or MinerU for PDFs and OCR.</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1">1</a></span>
+<span class="normal"><a href="#__codelineno-1-2">2</a></span>
+<span class="normal"><a href="#__codelineno-1-3">3</a></span>
+<span class="normal"><a href="#__codelineno-1-4">4</a></span>
+<span class="normal"><a href="#__codelineno-1-5">5</a></span>
+<span class="normal"><a href="#__codelineno-1-6">6</a></span>
+<span class="normal"><a href="#__codelineno-1-7">7</a></span>
+<span class="normal"><a href="#__codelineno-1-8">8</a></span>
+<span class="normal"><a href="#__codelineno-1-9">9</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="nx">parser</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cooldoc</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">cooldoc</span><span class="p">.</span><span class="nx">WithParseOptions</span><span class="p">(</span><span class="nx">cooldoc</span><span class="p">.</span><span class="nx">ParseOptions</span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="w">    </span><span class="nx">MaxFileBytes</span><span class="p">:</span><span class="w">  </span><span class="mi">64</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="w">    </span><span class="nx">MaxImageBytes</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="p">}))</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="nx">doc</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">parser</span><span class="p">.</span><span class="nx">Parse</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">extractor</span><span class="p">.</span><span class="nx">Input</span><span class="p">{</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6"></a><span class="w">    </span><span class="nx">Filename</span><span class="p">:</span><span class="w">  </span><span class="s">"report.doc"</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7"></a><span class="w">    </span><span class="nx">Reader</span><span class="p">:</span><span class="w">    </span><span class="nx">file</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="w">    </span><span class="nx">SaveAsset</span><span class="p">:</span><span class="w"> </span><span class="nx">saveImage</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="p">})</span>
 </span></code></pre></div></td></tr></table></div>
-<p>This means that when a URL returns complex content such as <code>application/pdf</code> or <code>text/html</code>, you can first pass it through an Extractor and then continue processing it with the appropriate Reader.</p>
-<p>For Extractors that support direct remote source fetching, such as Docling, <code>URL Source</code> can also call the service-side URL conversion API directly instead of downloading the response locally first.</p>
-<h2 id="docling-extractor">Docling Extractor</h2>
-<p>The built-in content extractor currently provided in this repository is <code>Docling</code>:</p>
-<ul>
-<li>package path: <code>github.com/aqcool/cool-agent-go/knowledge/extractor/docling</code></li>
-<li>default support: <code>.pdf</code>, <code>.html</code>, <code>.docx</code>, <code>.pptx</code>, images, <code>.csv</code>, and more</li>
-<li>default output: <code>markdown</code></li>
-</ul>
-<p>If you want to try it locally, you can start <code>Docling Serve</code> with Docker:</p>
-<div class="language-bash highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">5001</span>:5001<span class="w"> </span>ghcr.io/docling-project/docling-serve
+<p>Supply an <code>extractor.AssetSaver</code> as <code>saveImage</code> to store each distinct embedded resource once per document. Omitting <code>SaveAsset</code> keeps the image blocks and positions but drops inline data. External URIs pass through without downloading. Call <code>cooldoc.Convert(ctx, result, saveImage)</code> to reuse a native layout.</p>
+<p>The parser reads the input into memory with a default cap of 128 MiB. Format-specific limits also apply. The example limits the input to 64 MiB and individual embedded images to 4 MiB. Use <code>MaxCADPagePixels</code> and <code>MaxXLSXCells</code> to limit pixels per CAD page and cells per workbook. Cancellation can stop subsequent stages but cannot interrupt an active native parse.</p>
+<h2 id="docbolt">DocBolt</h2>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span>
+<span class="normal"><a href="#__codelineno-2-2">2</a></span>
+<span class="normal"><a href="#__codelineno-2-3">3</a></span>
+<span class="normal"><a href="#__codelineno-2-4">4</a></span>
+<span class="normal"><a href="#__codelineno-2-5">5</a></span>
+<span class="normal"><a href="#__codelineno-2-6">6</a></span>
+<span class="normal"><a href="#__codelineno-2-7">7</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="nx">client</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">WithEndpoint</span><span class="p">(</span><span class="nx">endpoint</span><span class="p">))</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="nx">page</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">Recognize</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">imageReader</span><span class="p">,</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Words</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">})</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="p">}</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="c1">// page.Results contains native lines, words, confidence and pixel coordinates.</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7"></a><span class="nx">doc</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">Convert</span><span class="p">([]</span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">Page</span><span class="p">{</span><span class="o">*</span><span class="nx">page</span><span class="p">})</span>
 </span></code></pre></div></td></tr></table></div>
-<p><code>Docling</code> has a relatively low barrier to entry for local usage and is practical to run directly on a development machine for document conversion experiments.</p>
-<p>Docling is a good fit for:</p>
 <ul>
-<li>PDF -&gt; Markdown</li>
-<li>HTML pages -&gt; Markdown</li>
-<li>Office documents -&gt; Markdown / text</li>
+<li>Image OCR supports <code>Recognize</code>, <code>RecognizeBase64</code>, <code>RecognizePixels</code> and <code>RecognizeBatch</code>. Check batch errors per image.</li>
+<li>Use <code>RecognizePDF</code> with <code>PDFOptions</code> for native pages, images or Markdown. Pass regular JSON pages to <code>docbolt.Convert(result.Pages)</code>. GPU deployments also support <code>Stream</code>, <code>Markdown</code> for images and <code>InferRegion</code> for tables or formulas. Check stream errors before converting out-of-order pages.</li>
+<li>Inspect a deployment with <code>Health</code>, <code>Live</code>, <code>Ready</code>, <code>Capabilities</code>, <code>Metrics</code> and CPU-only <code>Profile</code>.</li>
 </ul>
-<p>For scanned PDFs, image-based PDFs, and structurally complex HTML / Office documents, <strong>Docling should generally be the preferred main processing path</strong>.</p>
-<p>Also note that <code>Docling</code> already includes OCR capability internally, so in this kind of pipeline you usually <strong>do not need to configure a separate OCR capability in addition to it</strong>.</p>
-<h2 id="example">Example</h2>
-<p>The example below shows how to inject Docling into URL Source so that linked content is extracted before chunking:</p>
-<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-3-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-3-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-3-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-3-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-3-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-3-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-3-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-3-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-3-10">10</a></span>
-<span class="normal"><a href="#__codelineno-3-11">11</a></span>
-<span class="normal"><a href="#__codelineno-3-12">12</a></span>
-<span class="normal"><a href="#__codelineno-3-13">13</a></span>
-<span class="normal"><a href="#__codelineno-3-14">14</a></span>
-<span class="normal"><a href="#__codelineno-3-15">15</a></span>
-<span class="normal"><a href="#__codelineno-3-16">16</a></span>
-<span class="normal"><a href="#__codelineno-3-17">17</a></span>
-<span class="normal"><a href="#__codelineno-3-18">18</a></span>
-<span class="normal"><a href="#__codelineno-3-19">19</a></span>
-<span class="normal"><a href="#__codelineno-3-20">20</a></span>
-<span class="normal"><a href="#__codelineno-3-21">21</a></span>
-<span class="normal"><a href="#__codelineno-3-22">22</a></span>
-<span class="normal"><a href="#__codelineno-3-23">23</a></span>
-<span class="normal"><a href="#__codelineno-3-24">24</a></span>
-<span class="normal"><a href="#__codelineno-3-25">25</a></span>
-<span class="normal"><a href="#__codelineno-3-26">26</a></span>
-<span class="normal"><a href="#__codelineno-3-27">27</a></span>
-<span class="normal"><a href="#__codelineno-3-28">28</a></span>
-<span class="normal"><a href="#__codelineno-3-29">29</a></span>
-<span class="normal"><a href="#__codelineno-3-30">30</a></span>
-<span class="normal"><a href="#__codelineno-3-31">31</a></span>
-<span class="normal"><a href="#__codelineno-3-32">32</a></span>
-<span class="normal"><a href="#__codelineno-3-33">33</a></span>
-<span class="normal"><a href="#__codelineno-3-34">34</a></span>
-<span class="normal"><a href="#__codelineno-3-35">35</a></span>
-<span class="normal"><a href="#__codelineno-3-36">36</a></span>
-<span class="normal"><a href="#__codelineno-3-37">37</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="kn">import</span><span class="w"> </span><span class="p">(</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="w">    </span><span class="s">"context"</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5"></a>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="w">    </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/extractor/docling"</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="w">    </span><span class="nx">urlsource</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/source/url"</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8"></a>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9"></a><span class="w">    </span><span class="c1">// Register the markdown reader for extractor output.</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="s">"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11"></a><span class="p">)</span>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12"></a>
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13"></a><span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14"></a><span class="w">    </span><span class="nx">ctx</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Background</span><span class="p">()</span>
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15"></a>
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16"></a><span class="w">    </span><span class="nx">ext</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">docling</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17"></a><span class="w">        </span><span class="nx">docling</span><span class="p">.</span><span class="nx">WithEndpoint</span><span class="p">(</span><span class="s">"http://localhost:5001"</span><span class="p">),</span>
-</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18"></a><span class="w">    </span><span class="p">)</span>
-</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19"></a><span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">ext</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
-</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20"></a>
-</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21"></a><span class="w">    </span><span class="nx">src</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">urlsource</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
-</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22"></a><span class="w">        </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span>
-</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23"></a><span class="w">            </span><span class="s">"https://arxiv.org/pdf/1706.03762"</span><span class="p">,</span>
-</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24"></a><span class="w">            </span><span class="s">"https://www.rfc-editor.org/rfc/rfc9110.html"</span><span class="p">,</span>
-</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25"></a><span class="w">        </span><span class="p">},</span>
-</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26"></a><span class="w">        </span><span class="nx">urlsource</span><span class="p">.</span><span class="nx">WithExtractor</span><span class="p">(</span><span class="nx">ext</span><span class="p">),</span>
-</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27"></a><span class="w">        </span><span class="nx">urlsource</span><span class="p">.</span><span class="nx">WithChunkSize</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span>
-</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28"></a><span class="w">        </span><span class="nx">urlsource</span><span class="p">.</span><span class="nx">WithChunkOverlap</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span>
-</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29"></a><span class="w">    </span><span class="p">)</span>
-</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30"></a>
-</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31"></a><span class="w">    </span><span class="nx">docs</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">src</span><span class="p">.</span><span class="nx">ReadDocuments</span><span class="p">(</span><span class="nx">ctx</span><span class="p">)</span>
-</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33"></a><span class="w">        </span><span class="nb">panic</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
-</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35"></a>
-</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36"></a><span class="w">    </span><span class="nx">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">docs</span>
-</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37"></a><span class="p">}</span>
+<p><code>Parse</code> requires the layout model for paragraph aggregation. PDF parsing defaults to automatic per-page text layer or OCR selection. Enable optional table and formula backends with <code>WithParseOptions</code>. Plain OCR works independently. When image dimensions are absent the client tries registered Go image decoders, including JPEG, PNG and GIF. For other formats, register a decoder or supply page dimensions before conversion.</p>
+<p>Set shared fields such as <code>Tables</code>, <code>Formulas</code> and <code>Text</code> inside <code>ParseOptions.Options</code>. The parser sets <code>Layout</code> and <code>Blocks</code> itself. Backend routing applies only to images.</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1">1</a></span>
+<span class="normal"><a href="#__codelineno-3-2">2</a></span>
+<span class="normal"><a href="#__codelineno-3-3">3</a></span>
+<span class="normal"><a href="#__codelineno-3-4">4</a></span>
+<span class="normal"><a href="#__codelineno-3-5">5</a></span>
+<span class="normal"><a href="#__codelineno-3-6">6</a></span>
+<span class="normal"><a href="#__codelineno-3-7">7</a></span>
+<span class="normal"><a href="#__codelineno-3-8">8</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="nx">on</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="nx">parser</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="w">    </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">WithEndpoint</span><span class="p">(</span><span class="nx">endpoint</span><span class="p">),</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="w">    </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">WithParseOptions</span><span class="p">(</span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">ParseOptions</span><span class="p">{</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5"></a><span class="w">        </span><span class="nx">Options</span><span class="p">:</span><span class="w"> </span><span class="nx">docbolt</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span><span class="nx">Tables</span><span class="p">:</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">on</span><span class="p">},</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="w">        </span><span class="nx">DPI</span><span class="p">:</span><span class="w">     </span><span class="mi">150</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8"></a><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
-<p>For a more complete example, see <a href="https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/extractor">examples/knowledge/features/extractor</a>.</p>
-<h2 id="when-to-use-an-extractor">When to use an Extractor</h2>
-<p>Recommended cases for using an <code>Extractor</code>:</p>
+<p>Each complete table or formula appears once per region. Uncovered OCR lines are inserted by vertical position, preserving the relative order of paragraphs and of OCR lines. Where positions cannot be compared, existing order is retained.</p>
+<h2 id="mineru-41">MinerU 4.1+</h2>
+<p><code>Parse</code> uses <a href="https://opendatalab.github.io/MinerU/usage/tasks/">Tasks</a> by default. It creates a manifest, uploads when needed, polls and downloads the archive. If the file is marked <code>waiting-file</code> without an upload URL, <code>Parse</code> returns an error before polling. The result ZIP and non-seekable input of unknown size use temporary files removed after use. For the standalone <a href="https://opendatalab.github.io/MinerU/usage/file_parse/">file-parse service</a> use <code>mineru.WithFileParse()</code> and its endpoint, typically port 8003.</p>
 <ul>
-<li>when you want to preserve better structure from PDF / HTML content</li>
-<li>when the original format is not suitable for direct reading by existing Readers</li>
-<li>when you want to normalize multiple complex formats into Markdown before entering the same chunking pipeline</li>
+<li>Use <code>CreateTask</code>, <code>Upload</code>, <code>GetTask</code>, <code>WaitTask</code> and <code>CancelTask</code> for batch and URL inputs. Check each file for partial failure using status constants such as <code>mineru.StatusCompleted</code>. Canceling a context stops local polling. Use <code>CancelTask</code> for server cancellation.</li>
+<li>Use <code>FileInfo</code>, <code>FileContent</code> and <code>Download</code> for artifacts. Set <code>OutputFormats</code> on native requests for DOCX, HTML or LaTeX exports. The standalone service provides <code>ParseFile</code>, <code>FileStatus</code> and <code>FileResult</code>. Close returned streams.</li>
+<li>Inspect a deployment with <code>Health</code>, <code>Models</code>, <code>Model</code>, <code>Tiers</code> and <code>Usage</code>.</li>
 </ul>
-<p>Cases where you may not need an <code>Extractor</code>:</p>
-<ul>
-<li>the input is already <code>.md</code>, <code>.txt</code>, <code>.json</code>, or another directly readable format</li>
-<li>you only need plain text extraction from PDF and do not care about Markdown structure</li>
-<li>you only need OCR on image content rather than full document conversion</li>
-</ul>
-<p>Cases where <code>OCR</code> may be a better fit than an <code>Extractor</code>:</p>
-<ul>
-<li>the input is a single image or a pure image stream</li>
-<li>you only care about recognized plain text, not Markdown structure or layout preservation</li>
-<li>you want OCR to be used as an internal enhancement for a Reader instead of introducing a full document conversion service</li>
-</ul>
-<h2 id="related-documents">Related documents</h2>
-<ul>
-<li><a href="../source/">Source</a> - Source types and configuration</li>
-<li><a href="../ocr/">OCR</a> - OCR for scanned documents and images</li>
-<li><a href="../">Knowledge overview</a> - Overall Knowledge module architecture and capabilities</li>
-</ul>
+<p>Pass a base URL without <code>/v1</code>. <code>WithAPIKey</code> authenticates same-origin requests. Use only trusted service links for uploads and downloads.</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-4-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-4-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-4-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-4-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-4-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-4-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-4-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-4-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-4-10">10</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="nx">client</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">mineru</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="w">    </span><span class="nx">mineru</span><span class="p">.</span><span class="nx">WithEndpoint</span><span class="p">(</span><span class="nx">endpoint</span><span class="p">),</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="w">    </span><span class="nx">mineru</span><span class="p">.</span><span class="nx">WithParseOptions</span><span class="p">(</span><span class="nx">mineru</span><span class="p">.</span><span class="nx">ParseOptions</span><span class="p">{</span><span class="nx">Tier</span><span class="p">:</span><span class="w"> </span><span class="s">"standard"</span><span class="p">}),</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="w">    </span><span class="nx">mineru</span><span class="p">.</span><span class="nx">WithLimits</span><span class="p">(</span><span class="nx">mineru</span><span class="p">.</span><span class="nx">Limits</span><span class="p">{</span><span class="nx">MaxImageBytes</span><span class="p">:</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">}),</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="p">)</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="nx">doc</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">Parse</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">extractor</span><span class="p">.</span><span class="nx">Input</span><span class="p">{</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="w">    </span><span class="nx">Filename</span><span class="p">:</span><span class="w">  </span><span class="s">"report.pdf"</span><span class="p">,</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8"></a><span class="w">    </span><span class="nx">Reader</span><span class="p">:</span><span class="w">    </span><span class="nx">file</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9"></a><span class="w">    </span><span class="nx">SaveAsset</span><span class="p">:</span><span class="w"> </span><span class="nx">saveImage</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10"></a><span class="p">})</span>
+</span></code></pre></div></td></tr></table></div>
+<p><code>Input.SaveAsset</code> is scoped to one document, so concurrent calls can use different storage destinations. The callback <code>saveImage(ctx, name, reader)</code> consumes the image before returning a persistent URI and error. Scope object names per document. Without it, local asset paths are omitted and image blocks retain their captions and positions.</p>
+<p>For an existing ZIP, pass a <code>*zip.Reader</code> to <code>mineru.Convert(ctx, archive, saveImage, mineru.Limits{})</code>. The fourth argument is required. Use <code>mineru.Limits{}</code> for defaults. Conversion reads <code>structured_content.json</code> and preserves page numbers, captions, footnotes and explicit continuations. Once page numbers are validated, each image source is saved once per document.</p>
+<p><code>MaxPages</code> defaults to a maximum original page number of 1,000,000. <code>MaxContentBytes</code> and <code>MaxImageBytes</code> default to 128 MiB each for layout JSON and individual images. Nonpositive values keep the defaults.</p>
+<h2 id="source-integration">Source integration</h2>
+<p>Choose a parser key for each original in the handler. Match it to an <code>extractor.Parser</code> on the consumer. To reuse a stream reader, register <code>reader.Parser{Reader: markdown.New()}</code>. Disable reader chunking when using <code>knowledge.WithChunker</code>.</p>
 
 
 
@@ -3890,7 +3815,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 20, 2026 19:13:01 UTC">2026-12-20 19:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 19:18:47 UTC">2026-12-31 19:18:47</span>
   </span>
 
     
