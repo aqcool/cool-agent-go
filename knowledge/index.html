@@ -4150,6 +4150,7 @@
 <h3 id="deletion-and-cleanup">Deletion and cleanup</h3>
 <p>After authorizing the caller, use <code>kb.DeleteItem(ctx, scope, itemID)</code> or <code>kb.DeleteKnowledge(ctx, scope)</code>. Both return a task ID and an error. Scoped searches hide the target as soon as the soft delete commits. Direct Store deletes only perform the soft delete.</p>
 <p>Configure the consumer with the same vector and graph stores used for indexing. It releases vectors and graph evidence for deleted items, preserving relations, entities and seeds with remaining sources. It then removes each item and its chunks. The built-in SQL stores implement <code>store.Cleaner</code>. AGE implements <code>graphstore.EvidencePruner</code>. If ingestion uses <code>SaveAsset</code>, register <code>knowledge.WithArtifactCleaner</code> on the consumer to release derived assets and retain shared objects. The reference map contains <code>layout</code> and an <code>asset:&lt;name&gt;</code> entry for each named asset saved by the parser. Originals remain host-owned.</p>
+<p>For explicit reprocessing, mark the item pending and enqueue <code>worker.ItemIngest</code> with <code>knowledge.WithReplacementCleanup()</code> configured on the consumer. After parsing, the consumer retires old vectors, graph evidence and unused assets before replacing chunk IDs. Serialize writes per item and make cleanup retryable. This is off by default and does not affect ready-item index retries.</p>
 <p>If submission fails after deletion, enqueue <code>worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}</code> again. Use zero for the item ID when reclaiming a deleted knowledge base. Failed cleanup retains the current item for retry. External cleanup operations must be idempotent.</p>
 <h2 id="lifecycle-hooks">Lifecycle hooks</h2>
 <p>Register <code>knowledge.WithHooks</code> on the instance that runs <code>HandleTask</code> or <code>Search</code>. Callbacks run synchronously in registration order for each stage. The zero value does nothing. This example adds a restriction and error reporting to existing options for a knowledge base with a boolean <code>published</code> field.</p>
@@ -4457,7 +4458,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 19:42:43 UTC">2026-12-31 19:42:43</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 31, 2026 19:57:59 UTC">2026-12-31 19:57:59</span>
   </span>
 
     
