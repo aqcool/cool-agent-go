@@ -16,8 +16,14 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 )
 
+// SearchModeGraph selects only graph evidence in a scoped search. It requires
+// nonblank text and a Graph callback. It skips chunk vector and full-text
+// retrieval, and ranks visible evidence using the same rules as hybrid search.
+const SearchModeGraph = -1
+
 // Scoped restricts a borrowed retriever to visible chunks in one authorized scope.
-// Vector and Store are required. Hybrid additionally requires store.ChunkSearcher.
+// Store is required. All modes except SearchModeGraph also require Vector.
+// Hybrid additionally requires store.ChunkSearcher.
 // Filtered hybrid queries also use Store.GetItems to recheck current item fields.
 type Scoped struct {
 	// Vector handles ordinary queries and supplies vector candidates for fusion.
@@ -42,7 +48,7 @@ func (s *Scoped) Close() error { return nil }
 // nonblank hybrid searches retain up to Limit matches per channel (default 10), apply MinScore
 // to fused ranks, then rerank and truncate. Any channel failure aborts retrieval.
 func (s *Scoped) Retrieve(ctx context.Context, q *Query) (*Result, error) {
-	if q == nil || s.Vector == nil || s.Store == nil || s.Scope.KnowledgeID <= 0 {
+	if q == nil || (s.Vector == nil && q.SearchMode != SearchModeGraph) || s.Store == nil || s.Scope.KnowledgeID <= 0 {
 		return nil, errors.New("invalid scoped retrieval request")
 	}
 	var queryFilter QueryFilter
@@ -57,7 +63,11 @@ func (s *Scoped) Retrieve(ctx context.Context, q *Query) (*Result, error) {
 	queryFilter.Metadata = metadata
 	request := *q
 	request.Filter = &queryFilter
-	if s.Hybrid && request.SearchMode == vectorstore.SearchModeHybrid && strings.TrimSpace(request.Text) != "" {
+	graphOnly := request.SearchMode == SearchModeGraph
+	if graphOnly && (s.Graph == nil || strings.TrimSpace(request.Text) == "") {
+		return nil, errors.New("graph evidence search requires a graph and query text")
+	}
+	if graphOnly || (s.Hybrid && request.SearchMode == vectorstore.SearchModeHybrid && strings.TrimSpace(request.Text) != "") {
 		var match filter.Predicate
 		if filtered {
 			var err error
@@ -89,10 +99,6 @@ func (s *Scoped) Retrieve(ctx context.Context, q *Query) (*Result, error) {
 }
 
 func (s *Scoped) hybrid(ctx context.Context, q *Query, match filter.Predicate) (*Result, error) {
-	searcher, ok := s.Store.(store.ChunkSearcher)
-	if !ok {
-		return nil, errors.New("hybrid search requires a chunk searcher")
-	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -100,10 +106,21 @@ func (s *Scoped) hybrid(ctx context.Context, q *Query, match filter.Predicate) (
 	if vq.Limit <= 0 {
 		vq.Limit = 10
 	}
-	vq.SearchMode, vq.MinScore = vectorstore.SearchModeVector, 0
-	vectors, text, ranker, err := s.vectorCandidates(ctx, &vq)
-	if err != nil {
-		return nil, fmt.Errorf("retrieve vectors: %w", err)
+	var searcher store.ChunkSearcher
+	var vectors []*RelevantDocument
+	text, ranker := q.Text, s.Reranker
+	if q.SearchMode != SearchModeGraph {
+		var ok bool
+		searcher, ok = s.Store.(store.ChunkSearcher)
+		if !ok {
+			return nil, errors.New("hybrid search requires a chunk searcher")
+		}
+		vq.SearchMode, vq.MinScore = vectorstore.SearchModeVector, 0
+		var err error
+		vectors, text, ranker, err = s.vectorCandidates(ctx, &vq)
+		if err != nil {
+			return nil, fmt.Errorf("retrieve vectors: %w", err)
+		}
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err

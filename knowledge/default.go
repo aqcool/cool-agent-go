@@ -5,6 +5,7 @@ package knowledge
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"reflect"
@@ -48,6 +49,10 @@ type BuiltinKnowledge struct {
 	hybrid         bool
 	searchGraph    GraphKnowledge
 }
+
+// ErrNoResults is returned by BuiltinKnowledge.Search when no documents match.
+// Callers can distinguish an empty search from a failed retrieval with errors.Is.
+var ErrNoResults = errors.New("no relevant documents found")
 
 // New creates a new BuiltinKnowledge instance with the given options.
 // 根据给定选项创建内置知识库。
@@ -244,7 +249,10 @@ func (dk *BuiltinKnowledge) search(ctx context.Context, req *SearchRequest) (*Se
 	}
 
 	searchMode := req.SearchMode
-	if req.Query == "" && hasSearchFilter(req.SearchFilter) {
+	if searchMode == retriever.SearchModeGraph && dk.searchScope == nil {
+		return nil, errors.New("graph evidence search requires a search scope")
+	}
+	if searchMode != retriever.SearchModeGraph && req.Query == "" && hasSearchFilter(req.SearchFilter) {
 		log.DebugfContext(ctx, "knowledge search: empty query with filter, switching search mode to filter")
 		searchMode = vectorstore.SearchModeFilter
 	}
@@ -287,7 +295,7 @@ func (dk *BuiltinKnowledge) search(ctx context.Context, req *SearchRequest) (*Se
 	}
 	hits := result.Documents
 	if len(hits) == 0 {
-		return nil, fmt.Errorf("no relevant documents found")
+		return nil, ErrNoResults
 	}
 
 	// Return the best result.

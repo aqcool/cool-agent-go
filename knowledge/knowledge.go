@@ -54,7 +54,7 @@ type SearchRequest struct {
 	// 可选的检索过滤条件。
 	SearchFilter *SearchFilter `desc:"可选的检索过滤条件"`
 
-	// SearchMode specifies the search mode.
+	// SearchMode selects a vectorstore mode or retriever.SearchModeGraph for scoped graph evidence.
 	// 检索模式。
 	SearchMode int `desc:"检索模式"`
 }

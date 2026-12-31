@@ -16,13 +16,17 @@ import (
 // Graph seeds may be shared across items. Evaluate filters on the actual
 // supporting chunks, before computing ranks or substituting parent text.
 func (s *Scoped) hybridHits(ctx context.Context, searcher store.ChunkSearcher, vectors []*RelevantDocument, text string, limit int, minScore float64, match filter.Predicate) ([]*RelevantDocument, error) {
-	lists := [][]*RelevantDocument{vectors, nil}
+	var lists [][]*RelevantDocument
+	if searcher != nil {
+		lists = [][]*RelevantDocument{vectors, nil}
+	}
+	graphIndex := len(lists)
 	if s.Graph != nil {
 		lists = append(lists, nil)
 	}
 	// Full-text and graph stores have no common filter API. Widen a channel
 	// only if it filled its window but too few of its candidates matched.
-	lexical, graph := true, s.Graph != nil
+	lexical, graph := searcher != nil, s.Graph != nil
 	for n, retry := limit, 0; ; retry++ {
 		var err error
 		if lexical {
@@ -35,7 +39,7 @@ func (s *Scoped) hybridHits(ctx context.Context, searcher store.ChunkSearcher, v
 			return nil, err
 		}
 		if graph {
-			lists[2], err = s.Graph(ctx, s.Scope, text, n)
+			lists[graphIndex], err = s.Graph(ctx, s.Scope, text, n)
 			if err != nil {
 				return nil, fmt.Errorf("search graph evidence: %w", err)
 			}
@@ -55,7 +59,7 @@ func (s *Scoped) hybridHits(ctx context.Context, searcher store.ChunkSearcher, v
 			accepted[i] = matchingHits(s.Scope, list, docs, limit)
 		}
 		lexical = lexical && len(lists[1]) >= n && len(accepted[1]) < limit
-		graph = graph && len(lists[2]) >= n && len(accepted[2]) < limit
+		graph = graph && len(lists[graphIndex]) >= n && len(accepted[graphIndex]) < limit
 		if (!lexical && !graph) || retry == 3 || n > math.MaxInt/2 {
 			return resolveVisible(ctx, s.Store, s.Scope, visible, fuseHits(s.Scope, accepted, minScore))
 		}

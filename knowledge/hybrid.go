@@ -21,8 +21,9 @@ import (
 // follows their supporting chunks. Custom graphs supply seeds through Search.
 // Filtered queries check document IDs, metadata and conditions on the current
 // visible source chunks and items before fusion. Full-text and graph windows
-// may double up to three times to replace excluded candidates. Other modes
-// keep the original retrieval path.
+// may double up to three times to replace excluded candidates. Use
+// retriever.SearchModeGraph to search only graph evidence without requiring
+// a chunk searcher or vector index. Other modes use the original retrieval path.
 // Each channel requests MaxResults (default 10). Scores are reciprocal rank sums
 // normalized by the best possible sum. MinScore applies after fusion. Any channel
 // error fails the search. Visible parents are merged before one final rerank and

@@ -405,7 +405,7 @@ return kb.DispatchSource(ctx, scope, key, input,
 
 [ParentChild](chunking/parent.go) 在一个任务内生成父子分块。只有拆成多块时，才额外保存父块。向量和全文检索只召回子块与独立块。检索实例配置 `WithSearchScope(scope)` 和 `WithKnowStore(db)` 后，按宿主授权范围过滤，批量回读可见分块，按知识 ID 和父块序号合并同一父块的命中。保留首个命中子块的 ID 和定位，`context_chunk_id` 指向返回正文。父块不可见时使用可见子块，子块不可见时丢弃该命中。未配置范围时直接返回检索器结果。
 
-[`retriever.Scoped`](retriever/scoped.go) 负责限定检索范围和回读原文。启用 `WithHybridSearch` 后，有文本的混合查询按分块 ID 融合向量、全文和可选图谱结果，先合并父块，再统一重排并截取结果。附加筛选时，向量请求保留筛选，三路候选统一用 GetChunks 和 GetItems 回查当前可见内容和元数据，在融合前取交集。全文和图谱各自最多扩大候选窗口三次，每次翻倍，达到上限后允许少于请求条数。其他查询保持检索器原有顺序，返回后再合并父块。索引缺少父块 ID 时，内置存储通过 `GetChunkParents` 批量查询。其他存储可按序号查找父块 ID，再用 `GetChunks` 校验可见性。
+[`retriever.Scoped`](retriever/scoped.go) 负责限定检索范围和回读原文。启用 `WithHybridSearch` 后，有文本的混合查询按分块 ID 融合向量、全文和可选图谱结果，先合并父块，再统一重排并截取结果。附加筛选时，向量请求保留筛选，三路候选统一用 GetChunks 和 GetItems 回查当前可见内容和元数据，在融合前取交集。全文和图谱各自最多扩大候选窗口三次，每次翻倍，达到上限后允许少于请求条数。`retriever.SearchModeGraph` 单独召回图谱证据，复用筛选、父块合并和重排。其他查询保持检索器原有顺序，返回后再合并父块。索引缺少父块 ID 时，内置存储通过 `GetChunkParents` 批量查询。其他存储可按序号查找父块 ID，再用 `GetChunks` 校验可见性。
 
 [`extractor/relations`](extractor/relations) 负责从原文提取关系。分块提交时一并保存重试所需的关系数组，兼容读取原有 JSON 字符串。[`internal/evidence`](internal/evidence) 按授权范围和有向三元组生成稳定的关系节点。实体与关系分别检索，共用查询向量。来源分块通过 `SUPPORTS` 连接到关系或解析器提供的同 ID 节点。来源节点不单独生成向量。混合检索回查可见分块，保留页码、时间或代码位置。
 

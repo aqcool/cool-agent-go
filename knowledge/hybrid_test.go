@@ -426,10 +426,42 @@ func TestFilteredHybridTool(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, r.Documents, 1)
 	require.Equal(t, "graph", r.Text)
+	q.SearchMode = retriever.SearchModeGraph
+	db.err = errors.New("full-text search unavailable")
+	v.filter = nil
+	r, err = kb.Search(ctx, q)
+	require.NoError(t, err)
+	require.Equal(t, "graph", r.Text)
+	require.Nil(t, v.filter)
 	q.SearchFilter.Metadata["tenant_id"] = "8"
 	_, err = kb.Search(ctx, q)
 	require.ErrorContains(t, err, "no relevant documents")
 	q.SearchFilter = &knowledge.SearchFilter{FilterCondition: &searchfilter.UniversalFilterCondition{Operator: "invalid"}}
 	_, err = kb.Search(ctx, q)
 	require.ErrorContains(t, err, "unsupported operation")
+}
+
+func TestScopedGraphEvidence(t *testing.T) {
+	ctx := context.Background()
+	db := &parentStore{}
+	db.scope = store.Scope{TenantID: 7, KnowledgeID: 9}
+	_, err := db.CreateItem(ctx, db.scope, store.NewItem{})
+	require.NoError(t, err)
+	rows, err := db.ReplaceChunks(ctx, db.scope, 1, []store.ChunkSpec{{Content: "visible evidence"}}, nil)
+	require.NoError(t, err)
+	graph := &graphHits{doc: &document.Document{Metadata: map[string]any{"tenant_id": "7", "knowledge_id": "9", "item_id": "1", "chunk_id": "100"}}}
+	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithSearchScope(db.scope), knowledge.WithHybridSearch(graph))
+	q := &knowledge.SearchRequest{Query: "fact", SearchMode: retriever.SearchModeGraph, MinScore: 1}
+	result, err := kb.Search(ctx, q)
+	require.NoError(t, err)
+	require.Equal(t, "visible evidence", result.Text)
+	require.Equal(t, 1.0, result.Score)
+	rows[0].Status = store.StatusDisabled
+	_, err = kb.Search(ctx, q)
+	require.ErrorIs(t, err, knowledge.ErrNoResults)
+	_, err = knowledge.New(knowledge.WithKnowStore(db), knowledge.WithSearchScope(db.scope)).Search(ctx, q)
+	require.ErrorContains(t, err, "requires a graph")
+	q.Query = ""
+	_, err = kb.Search(ctx, q)
+	require.ErrorContains(t, err, "query text")
 }
