@@ -4233,7 +4233,7 @@
 </span></code></pre></div></td></tr></table></div>
 <ul>
 <li><strong>建图。</strong> <code>g</code> 由 <code>knowledge.NewGraphKnowledge</code> 创建，图存储和图节点向量索引由宿主按授权范围隔离。开启 <code>WithGraphExtraction</code> 后，消费端会把每个可检索分块的文本发给指定模型，包括语音转录和画面描述。解析器自带图谱时跳过模型。每块最多 32 条关系，主客体必须出现在原文中。同库同名实体共用节点。主语、谓语、宾语完全相同的关系共用一个节点，每个来源分块通过独立的 <code>SUPPORTS</code> 边关联。关系由模型推断，仍需核对原文。</li>
-<li><strong>检索。</strong> <code>WithHybridSearch(nil)</code> 合并全文和向量，传入实现 <code>knowledge.GraphKnowledge</code> 的 <code>g</code> 后再加入图谱证据。业务存储须实现 <code>store.ChunkSearcher</code>，PostgreSQL 需执行 <code>003_fulltext.sql</code>。有文本的混合查询支持附加筛选。向量请求携带筛选，融合前按可见原文核对三路候选的文档 ID、元数据和条件树。使用 <code>metadata.&lt;字段名&gt;</code> 引用业务字段。全文和图谱各自最多扩大候选窗口三次，每次翻倍，仍可能少于请求条数。显式指定其他模式时沿用原检索器。</li>
+<li><strong>检索。</strong> <code>WithHybridSearch(nil)</code> 合并全文和向量，传入实现 <code>knowledge.GraphKnowledge</code> 的 <code>g</code> 后再加入图谱证据。业务存储须实现 <code>store.ChunkSearcher</code>，PostgreSQL 需执行 <code>003_fulltext.sql</code>。有文本的混合查询支持附加筛选。向量请求携带筛选，融合前按可见原文核对三路候选的文档 ID、元数据和条件树。使用 <code>metadata.&lt;字段名&gt;</code> 引用业务字段。全文和图谱各自最多扩大候选窗口三次，每次翻倍，仍可能少于请求条数。传入图谱后，<code>retriever.SearchModeGraph</code> 只返回图谱关联的可见原文，跳过分块向量和全文检索。查无结果时可用 <code>errors.Is(err, knowledge.ErrNoResults)</code> 判断。</li>
 <li><strong>排序。</strong> 每路默认取 10 条，按分块 ID 去重，使用倒数排名融合（RRF，常量 60），按所有通道均排第一的分数归一化，再应用 <code>MinScore</code>。内置检索器只改写一次查询，各路共用改写结果。融合后回读可见原文，将同一知识下命中同一父段落的子块合并，保留排名最靠前的子块定位。父段落不可见时保留可见子块。<code>WithReranker</code> 对合并后的正文统一重排一次，最后按 <code>MaxResults</code> 截断。自定义检索器返回的顺序作为向量通道的排名。任一路出错都会返回错误。全文或图谱单独命中的结果可能没有向量索引中的标题和扩展元数据。</li>
 </ul>
 <p><strong>已有数据。</strong> 首次启用抽取时，将要补建图谱的旧知识设为 <code>pending</code> 后重新处理。分块的内部元数据 <code>cool_agent_go_relations</code> 保存结构化关系数组，供索引失败时重试。旧版 JSON 字符串仍可读取，重试无需再调用模型。内置图检索用同一个查询向量分别查实体和关系，再沿 <code>SUBJECT</code>、<code>OBJECT</code> 和 <code>SUPPORTS</code> 回查可见原文。两路都没有结果时回查旧索引。升级时建议对存有关系的知识重放单件任务，以免新旧索引混用时漏掉旧结果。</p>
@@ -4479,7 +4479,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月31日 19:37:49 UTC">2026-12-31 19:37:49</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月31日 19:42:43 UTC">2026-12-31 19:42:43</span>
   </span>
 
     
