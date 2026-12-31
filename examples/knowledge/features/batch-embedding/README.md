@@ -88,18 +88,14 @@ a benchmark, and it should not be read as a guaranteed speedup: the gain depends
 on how the provider handles multi-input requests.
 
 With `-show-fallback`, the third run keeps one request per document even though
-it was given the same batch size, and loading logs that the configured batch
-size was ignored.
+it was given the same batch size.
 
 ## Limits
 
-- Batches never cross source boundaries. With several sources the total is
+- Batches never cross item boundaries. With several items the total is
   `sum(ceil(Ni/B))`, not `ceil(sum(Ni)/B)`.
-- Source synchronization loads document by document, so a batch size configured
-  there has no effect.
 - A batch size of `1` or less keeps the per-document path. The example rejects
   such a value so that its two variants stay distinguishable.
 - Providers limit inputs, tokens, and payload size per request. The framework
   does not split a batch to satisfy those limits, so choose `B` for the model
-  and document sizes in use. A rejected batch stores none of its documents and
-  fails the load.
+  and document sizes in use. A rejected batch leaves stored chunks intact. Retry indexing by item ID.

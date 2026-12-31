@@ -17,9 +17,12 @@ import (
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	knowledgeutil "github.com/aqcool/cool-agent-go/examples/knowledge"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/contextual-retrieval/internal/contextual"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	embedderopenai "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
@@ -94,13 +97,8 @@ func run(ctx context.Context, cfg config) error {
 	if cfg.query == "" {
 		return errors.New("-query must not be empty")
 	}
-	baseSource := filesource.New(
-		[]string{cfg.inputPath},
-		filesource.WithName("Contextual Retrieval Document"),
-		filesource.WithChunkSize(defaultChunkSize),
-		filesource.WithChunkOverlap(defaultChunkOverlap),
-	)
-	var indexSource source.Source = baseSource
+	base := markdown.New(reader.WithChunkSize(defaultChunkSize), reader.WithChunkOverlap(defaultChunkOverlap))
+	var parser extractor.Parser = reader.Parser{Reader: base}
 	if cfg.variant == variantContextual {
 		parentText, err := readParentDocument(cfg.inputPath)
 		if err != nil {
@@ -110,7 +108,7 @@ func run(ctx context.Context, cfg config) error {
 			"CONTEXT_MODEL_NAME",
 			knowledgeutil.GetEnvOrDefault("MODEL_NAME", defaultAnswerModel),
 		)
-		indexSource, err = contextual.NewSource(baseSource, contextual.SourceConfig{
+		parser, err = contextual.NewParser(base, contextual.ParserConfig{
 			ParentText:     parentText,
 			Model:          openaimodel.New(contextModelName),
 			ModelName:      contextModelName,
@@ -119,11 +117,16 @@ func run(ctx context.Context, cfg config) error {
 			MaxPromptBytes: cfg.contextMaxPromptBytes,
 		})
 		if err != nil {
-			return fmt.Errorf("configure contextual source: %w", err)
+			return fmt.Errorf("configure contextual parser: %w", err)
 		}
 	}
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Parser: parser,
+		Inputs: []ingest.Input{
+			{Key: "file", Value: filesource.Input{URI: cfg.inputPath}},
+		},
+	},
 		knowledge.WithVectorStore(inmemory.New()),
 		knowledge.WithEmbedder(embedderopenai.New(
 			embedderopenai.WithModel(knowledgeutil.GetEnvOrDefault(
@@ -131,9 +134,8 @@ func run(ctx context.Context, cfg config) error {
 				defaultEmbeddingModel,
 			)),
 		)),
-		knowledge.WithSources([]source.Source{indexSource}),
 	)
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+	if err != nil {
 		return fmt.Errorf("load knowledge: %w", err)
 	}
 

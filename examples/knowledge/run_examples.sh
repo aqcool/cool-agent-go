@@ -61,7 +61,7 @@ generate_random_name() {
     echo "${prefix}_${random_suffix}"
 }
 
-# Available examples (excluding OCR which requires special build tag)
+# Available examples
 BASIC_EXAMPLES=(
     "basic"
 )

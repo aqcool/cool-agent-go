@@ -1,5 +1,7 @@
 # Knowledge Recall (LLM) Evaluation Example
 
+For Go knowledge ingestion, configure PostgreSQL and Redis using the [example setup](../../../knowledge/README.md#environment).
+
 This example measures how well the agent recalls provided knowledge. The agent uses a retrieval tool backed by a local knowledge base, and the judge model scores the relevance of the recalled knowledge with the `llm_rubric_knowledge_recall` metric.
 
 ## Environment Variables

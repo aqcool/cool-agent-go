@@ -28,9 +28,9 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus"
@@ -75,21 +75,15 @@ func main() {
 	}
 	defer vs.Close()
 
-	// Create file source
-	src := file.New(
-		[]string{util.ExampleDataPath("file/llm.md")},
-		file.WithName("LLM Docs"),
-	)
-
-	// Create knowledge base
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{URI: util.ExampleDataPath("file/llm.md"), Title: "LLM Docs"}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources([]source.Source{src}),
 	)
-
-	fmt.Println("\n📥 Loading knowledge into Milvus...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

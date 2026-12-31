@@ -9,9 +9,9 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	vectorinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
@@ -45,30 +45,21 @@ func newQAAgent(modelName string, stream bool) agent.Agent {
 
 func newSearchTool() tool.Tool {
 	ctx := context.Background()
-	// 1. Create embedder.
 	embedder := openaiembedder.New(
 		openaiembedder.WithModel(os.Getenv("OPENAI_EMBEDDING_MODEL")),
 		openaiembedder.WithAPIKey(os.Getenv("OPENAI_EMBEDDING_API_KEY")),
 		openaiembedder.WithBaseURL(os.Getenv("OPENAI_EMBEDDING_BASE_URL")),
 	)
-	// 2. Create vector store.
 	vectorStore := vectorinmemory.New()
-	// 3. Create knowledge sources.
-	sources := []source.Source{
-		filesource.New([]string{"./knowledge/llm.md"}),
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: filesource.Input{URI: "./knowledge/llm.md"}},
+		},
+	},
+		knowledge.WithEmbedder(embedder), knowledge.WithVectorStore(vectorStore))
+	if err != nil {
+		log.Fatalf("ingest knowledge: %v", err)
 	}
-	// 4. Create Knowledge.
-	kb := knowledge.New(
-		knowledge.WithEmbedder(embedder),
-		knowledge.WithVectorStore(vectorStore),
-		knowledge.WithSources(sources),
-		knowledge.WithEnableSourceSync(true),
-	)
-	// 5. Load documents.
-	if err := kb.Load(ctx); err != nil {
-		log.Fatalf("Failed to load knowledge base: %v", err)
-	}
-	// 6. Create search tool.
 	searchTool := knowledgetool.NewKnowledgeSearchTool(
 		kb,
 		knowledgetool.WithToolName("knowledge_search"),

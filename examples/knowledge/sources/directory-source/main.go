@@ -21,10 +21,12 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -45,15 +47,6 @@ func main() {
 	fmt.Println("📁 Directory Source Demo")
 	fmt.Println("========================")
 
-	// Create directory source - recursively loads all supported files
-	src := dir.New(
-		[]string{util.ExampleDataPath("dir")},
-		dir.WithName("Documentation Directory"),
-		dir.WithMetadataValue("source_type", "directory"),
-		dir.WithMetadataValue("category", "docs"),
-	)
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -61,14 +54,16 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Root: util.ExampleDataPath("dir"),
+		Inputs: []ingest.Input{
+			{Key: "dir", Value: dir.Input{Recursive: true, Metadata: store.Metadata{"category": "docs", "source_type": "directory"}}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources([]source.Source{src}),
 	)
-
-	fmt.Println("\n📥 Loading directory contents...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

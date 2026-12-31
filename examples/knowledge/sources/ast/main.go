@@ -13,22 +13,22 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
 	"github.com/aqcool/cool-agent-go/knowledge/source/repo"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
 
 var (
 	vectorStore  = flag.String("vectorstore", "inmemory", "Vector store type: inmemory|pgvector|sqlitevec|tcvector|elasticsearch|milvus")
-	dumpDir      = flag.String("dumpdir", "chunked", "Output directory for parsed documents; defaults to ./chunked and preserves source file structure under go-reader/proto-reader/repo-source")
+	dumpDir      = flag.String("dumpdir", "chunked", "Output directory for parsed documents under repo-source/")
 	goRepoURL    = flag.String("gorepo", "https://github.com/trpc-group/trpc-go", "Remote Go repository URL used for Go reader and repo source demo")
 	embedderMode = flag.String("embedder", "mock", "Embedder mode: auto|mock|openai. mock is useful for chunk preview and local validation without real embeddings")
 )
@@ -51,37 +51,6 @@ func main() {
 }
 
 func demonstrateRepoSource(ctx context.Context, goRepoURL string, protoRepo string) {
-	src := repo.New(
-		repo.WithRepository(repo.Repository{URL: goRepoURL, Branch: "main"}),
-		repo.WithName("AST Repository"),
-		repo.WithFileExtensions([]string{".go", ".md"}),
-	)
-	protoSrc := dir.New(
-		[]string{protoRepo},
-		dir.WithName("AST Proto Source"),
-		dir.WithRecursive(true),
-		dir.WithFileExtensions([]string{".proto"}),
-	)
-
-	parseStart := time.Now()
-	docs, err := src.ReadDocuments(ctx)
-	parseDuration := time.Since(parseStart)
-	if err != nil {
-		log.Printf("Repo source failed: %v", err)
-		return
-	}
-
-	fmt.Printf("✓ Repo source parsed %d documents from repository\n", len(docs))
-	fmt.Printf("✓ Repo source parse time: %s\n", parseDuration.Round(time.Millisecond))
-	fmt.Println("✓ This source path covers Go AST extraction and markdown/document ingestion")
-	fmt.Println("✓ Proto AST is loaded via an additional directory source")
-	printDocumentPreview(docs, 8)
-	if err := dumpDocuments("repo-source", "", docs); err != nil {
-		log.Printf("dump repo source documents failed: %v", err)
-	} else if *dumpDir != "" {
-		fmt.Printf("✓ Repo source results dumped to %s\n", filepath.Join(*dumpDir, "repo-source"))
-	}
-
 	apiKey := util.GetEnvOrDefault("OPENAI_API_KEY", "")
 	emb, embMode, err := chooseEmbedder(*embedderMode, apiKey)
 	if err != nil {
@@ -96,26 +65,50 @@ func demonstrateRepoSource(ctx context.Context, goRepoURL string, protoRepo stri
 		return
 	}
 
-	kb := knowledge.New(
-		knowledge.WithVectorStore(vs),
-		knowledge.WithEmbedder(emb),
-		knowledge.WithSources([]source.Source{src, protoSrc}),
-	)
-
-	if embMode == "mock" {
-		fmt.Println("⚠️  Using MOCK embedder. Similarity search quality is not reliable, but AST parsing, metadata extraction, repo loading, and chunk preview output are unaffected.")
-	} else {
-		fmt.Println("✓ Using OpenAI embedder")
+	cfg := ingest.Config{Root: protoRepo, Inputs: []ingest.Input{
+		{Key: "repo", Value: repo.Input{Repository: repo.Repository{URL: goRepoURL, Branch: "main", RepoName: "demo"}, FileExtensions: []string{".go", ".md", ".mod"}}},
+		{Key: "dir", Value: dir.Input{Recursive: true, FileExtensions: []string{".proto"}}},
+	}, Inspect: func(ctx context.Context, db store.Store, scope store.Scope) error {
+		var docs []*document.Document
+		var query store.ItemQuery
+		for {
+			items, err := db.ListItems(ctx, scope, query)
+			if err != nil {
+				return err
+			}
+			for _, item := range items.Rows {
+				var page store.Page
+				for {
+					chunks, err := db.ListChunks(ctx, scope, item.ID, page)
+					if err != nil {
+						return err
+					}
+					for _, chunk := range chunks.Rows {
+						embedding, _ := chunk.Metadata["cool_agent_go_embedding_text"].(string)
+						delete(chunk.Metadata, "cool_agent_go_embedding_text")
+						docs = append(docs, &document.Document{
+							ID: fmt.Sprint(chunk.ID), Name: item.Title, Content: chunk.Content,
+							Metadata: chunk.Metadata, EmbeddingText: embedding,
+						})
+					}
+					if chunks.NextCursor == "" {
+						break
+					}
+					page.Cursor = chunks.NextCursor
+				}
+			}
+			if items.NextCursor == "" {
+				break
+			}
+			query.Page.Cursor = items.NextCursor
+		}
+		printDocumentPreview(docs, 8)
+		return dumpDocuments(docs)
+	}}
+	fmt.Println("Embedder:", embMode)
+	if _, err := ingest.Run(ctx, cfg, knowledge.WithVectorStore(vs), knowledge.WithEmbedder(emb)); err != nil {
+		log.Fatal(err)
 	}
-	fmt.Printf("✓ Loading mixed-language repository into knowledge base with vector store=%s\n", storeType)
-	loadStart := time.Now()
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
-		log.Printf("knowledge.Load failed: %v", err)
-		return
-	}
-	loadDuration := time.Since(loadStart)
-	fmt.Println("✓ knowledge.Load completed")
-	fmt.Printf("✓ knowledge.Load time: %s\n", loadDuration.Round(time.Millisecond))
 }
 
 func printDocumentPreview(docs []*document.Document, limit int) {
@@ -188,15 +181,15 @@ func shorten(text string, limit int) string {
 	return text[:limit] + "..."
 }
 
-func dumpDocuments(section, root string, docs []*document.Document) error {
+func dumpDocuments(docs []*document.Document) error {
 	if *dumpDir == "" || len(docs) == 0 {
 		return nil
 	}
 
-	baseDir := filepath.Join(*dumpDir, section)
+	baseDir := filepath.Join(*dumpDir, "repo-source")
 	grouped := make(map[string][]*document.Document)
 	for _, doc := range docs {
-		relPath := relativeSourcePath(root, doc)
+		relPath := relativeSourcePath(doc)
 		grouped[relPath] = append(grouped[relPath], doc)
 	}
 
@@ -261,19 +254,19 @@ func renderDocumentGroupDump(relPath string, docs []*document.Document) string {
 	return builder.String()
 }
 
-func relativeSourcePath(root string, doc *document.Document) string {
+func relativeSourcePath(doc *document.Document) string {
+	if filepath.Ext(doc.Name) == ".proto" && filepath.IsLocal(doc.Name) {
+		return filepath.Clean(doc.Name)
+	}
 	path := toString(doc.Metadata["trpc_ast_file_path"])
 	if path == "" {
 		path = toString(doc.Metadata["cool_agent_go_file_path"])
 	}
 	if path == "" {
-		return "unknown"
+		path = doc.Name
 	}
-
-	if filepath.IsAbs(path) && root != "" {
-		if rel, err := filepath.Rel(root, path); err == nil && !strings.HasPrefix(rel, "..") {
-			path = rel
-		}
+	if !filepath.IsLocal(path) {
+		return "unknown"
 	}
 	return filepath.Clean(path)
 }

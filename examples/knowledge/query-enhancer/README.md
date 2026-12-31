@@ -41,7 +41,6 @@ enhancer := query.NewLLMEnhancer(llm)
 kb := knowledge.New(
     knowledge.WithVectorStore(vs),
     knowledge.WithEmbedder(openai.New()),
-    knowledge.WithSources(sources),
     knowledge.WithQueryEnhancer(enhancer),  // <-- this line
 )
 ```

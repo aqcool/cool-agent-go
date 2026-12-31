@@ -6,6 +6,11 @@ override the Reader and compare `FixedSizeChunking`, `RecursiveChunking`,
 `MarkdownChunking`, and `JSONChunking`. No model, embedding service, vector
 store, or API credentials are required.
 
+This demo calls `chunking.Splitter.Split(doc)` on individual Reader documents.
+For whole-document ingestion, disable Reader splitting with `reader.WithChunk(false)`
+and pass `knowledge.WithChunker(chunking.Auto{})`. See the
+[parser-specific parent/child example](../../../docs/mkdocs/en/knowledge/source.md#whole-document-chunking).
+
 ```text
 chunking/
 ├── demo.go
@@ -44,18 +49,13 @@ From `examples/knowledge`:
 go run ./chunking/cmd
 ```
 
-The example keeps the API calls in `main.go` so they can be copied directly. It
-uses `file.Source`, which is the normal application entry point:
-
-1. **Source default (recommended):** set `file.WithChunkSize` and
-   `file.WithChunkOverlap`. `FileSource` selects a Reader from the file
-   extension, and the Reader selects its format-aware strategy.
-2. **Custom strategy:** construct `RecursiveChunking` and pass it through
-   `file.WithCustomChunkingStrategy`.
+This offline preview uses `markdown.New` directly. The default reader takes
+`reader.WithChunkSize` and `reader.WithChunkOverlap`. For the second preview,
+`reader.WithCustomChunkingStrategy` selects recursive chunking.
 
 Both paths use a 240-rune chunk budget and a 24-rune overlap. Change the
 constants at the top of `cmd/main.go` to try other budgets. The output shows
-the Source configuration path, chunk content, and the chunk metadata used by
+the reader configuration, chunk content, and the chunk metadata used by
 the knowledge pipeline. Pass another sample or local document with:
 
 ```bash
@@ -112,7 +112,7 @@ concurrent chunking requests.
 
 ## What the Reader selects
 
-Most applications configure a `Source` or `Reader`, not a chunking strategy
+Most applications configure a `Reader`, not a chunking strategy
 directly. The framework chooses by document type:
 
 | Document type | Reader behavior |

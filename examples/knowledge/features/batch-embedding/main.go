@@ -30,10 +30,10 @@ import (
 	"time"
 
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
 )
@@ -78,9 +78,7 @@ func run(ctx context.Context) error {
 
 	// Every load reads the same source, so the variants differ only in how
 	// their documents are grouped into embedding requests.
-	src := file.New([]string{*input}, file.WithName("Batch Embedding Example"))
-	sources := []source.Source{src}
-
+	sources := ingest.Config{Inputs: []ingest.Input{{Key: "file", Value: file.Input{URI: *input}}}}
 	fmt.Println("Loading with one request per document...")
 	perDocument := newCountingEmbedder(openai.New(openai.WithModel(modelName)))
 	elapsed, err := load(ctx, perDocument, sources)
@@ -124,30 +122,11 @@ func run(ctx context.Context) error {
 	return nil
 }
 
-// load indexes the sources into a fresh in-memory store and returns how long
-// the load took. Progress and statistics output is turned off to keep the
-// comparison readable; the log about an ignored batch size is separate from it
-// and still appears.
-func load(
-	ctx context.Context,
-	emb embedder.Embedder,
-	sources []source.Source,
-	opts ...knowledge.LoadOption,
-) (time.Duration, error) {
-	kb := knowledge.New(
-		knowledge.WithVectorStore(inmemory.New()),
-		knowledge.WithEmbedder(emb),
-		knowledge.WithSources(sources),
-	)
-	opts = append(opts,
-		knowledge.WithShowProgress(false),
-		knowledge.WithShowStats(false),
-	)
+func load(ctx context.Context, emb embedder.Embedder, sources ingest.Config, opts ...knowledge.Option) (time.Duration, error) {
+	opts = append(opts, knowledge.WithVectorStore(inmemory.New()), knowledge.WithEmbedder(emb))
 	start := time.Now()
-	if err := kb.Load(ctx, opts...); err != nil {
-		return 0, err
-	}
-	return time.Since(start), nil
+	_, err := ingest.Run(ctx, sources, opts...)
+	return time.Since(start), err
 }
 
 // report prints one row per load and then compares perDocument and batched,

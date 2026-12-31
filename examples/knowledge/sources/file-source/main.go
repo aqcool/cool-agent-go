@@ -21,18 +21,18 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
 	"github.com/aqcool/cool-agent-go/runner"
 	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 	"github.com/aqcool/cool-agent-go/tool"
-
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 )
 
 var (
@@ -47,23 +47,6 @@ func main() {
 	fmt.Println("📄 File Source Demo")
 	fmt.Println("===================")
 
-	// Create multiple file sources with metadata
-	sources := []source.Source{
-		file.New(
-			[]string{util.ExampleDataPath("file/llm.md")},
-			file.WithName("LLM Docs"),
-			file.WithMetadataValue("category", "machine_learning"),
-			file.WithMetadataValue("format", "markdown"),
-		),
-		file.New(
-			[]string{util.ExampleDataPath("file/golang.md")},
-			file.WithName("Golang Docs"),
-			file.WithMetadataValue("category", "programming"),
-			file.WithMetadataValue("format", "markdown"),
-		),
-	}
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -71,13 +54,22 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/llm.md"), Title: "LLM Docs",
+				Metadata: store.Metadata{"category": "machine_learning", "format": "markdown"},
+			}},
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/golang.md"), Title: "Golang Docs",
+				Metadata: store.Metadata{"category": "programming", "format": "markdown"},
+			}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources(sources),
 	)
-
-	if err := kb.Load(ctx); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

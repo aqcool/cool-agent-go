@@ -49,13 +49,12 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
 	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/repo"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector"
@@ -154,7 +153,7 @@ func setupServices(ctx context.Context) (runner.Runner, *jsonlTrace, func(), err
 		knowledge.WithGraphEmbedder(embedder),
 	)
 	if *recreate {
-		if err := loadGraphSource(ctx, kb); err != nil {
+		if err := indexRepository(ctx, kb); err != nil {
 			cleanup()
 			return nil, nil, nil, fmt.Errorf("load graph from repo source: %w", err)
 		}
@@ -322,53 +321,13 @@ func runTurn(ctx context.Context, r runner.Runner, userID, sessionID, userMessag
 	return nil
 }
 
-// timedGraphSource wraps a GraphSource and logs parse timing.
-type timedGraphSource struct {
-	name string
-	src  source.GraphSource
-}
-
-func (s timedGraphSource) ReadGraph(ctx context.Context, opts ...source.ReadGraphOption) (*graph.Data, error) {
-	start := time.Now()
-	data, err := s.src.ReadGraph(ctx, opts...)
-	elapsed := time.Since(start).Truncate(time.Millisecond)
-	if err != nil {
-		fmt.Printf("Graph source parse failed: %s | elapsed=%s\n", s.name, elapsed)
-		return nil, err
-	}
-	fmt.Printf("Graph source parsed: %s | nodes=%d edges=%d elapsed=%s\n", s.name, len(data.Nodes), len(data.Edges), elapsed)
-	return data, nil
-}
-
-// loadGraphSource loads the trpc-go repo into the graph knowledge base.
-func loadGraphSource(ctx context.Context, kb *knowledge.BuiltinGraphKnowledge) error {
-	repoSrc := repo.New(
-		repo.WithRepository(repo.Repository{
-			URL:         defaultRepoURL,
-			RepoName:    defaultRepoName,
-			RepoURL:     defaultRepoURL,
-			Description: defaultRepoDesc,
-		}),
-		repo.WithName(defaultRepoName+" Repository"),
-		repo.WithFileExtensions([]string{".go", ".py"}),
-	)
-	err := kb.LoadGraphSource(
-		ctx,
-		timedGraphSource{name: defaultRepoName + " Repository", src: repoSrc},
-		knowledge.WithGraphLoadProgress(true),
-		knowledge.WithGraphLoadProgressStepSize(*progressStep),
-		knowledge.WithGraphLoadConcurrency(knowledge.GraphLoadConcurrency{
-			AddNodeRoutines:   200,
-			AddEdgeRoutines:   200,
-			EmbeddingRoutines: 10,
-		}),
-		knowledge.WithGraphLoadReadGraphOpts(source.WithReadGraphParseConcurrency(300)),
-	)
-	if err != nil {
-		return err
-	}
-	fmt.Printf("Loaded graph from repo source: %s\n", defaultRepoURL)
-	return nil
+func indexRepository(ctx context.Context, kb *knowledge.BuiltinGraphKnowledge) error {
+	_, err := ingest.Run(ctx, ingest.Config{Inputs: []ingest.Input{{Key: "repo", Value: repo.Input{
+		Repository:     repo.Repository{URL: defaultRepoURL, RepoName: defaultRepoName},
+		FileExtensions: []string{".go", ".py", ".mod"},
+	}}}}, knowledge.WithGraphIndex(kb, knowledge.WithGraphIndexProgress(true), knowledge.WithGraphIndexProgressStepSize(*progressStep),
+		knowledge.WithGraphIndexConcurrency(knowledge.GraphIndexConcurrency{AddNodeRoutines: 200, AddEdgeRoutines: 200, EmbeddingRoutines: 10})))
+	return err
 }
 
 // jsonlTrace appends JSON lines to a file for debugging tool activity.

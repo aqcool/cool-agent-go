@@ -18,8 +18,9 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
+	util "github.com/aqcool/cool-agent-go/examples/memory"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	knowledgefile "github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	knowledgeinmemory "github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
@@ -31,8 +32,6 @@ import (
 	"github.com/aqcool/cool-agent-go/session"
 	sessioninmemory "github.com/aqcool/cool-agent-go/session/inmemory"
 	"github.com/aqcool/cool-agent-go/tool"
-
-	util "github.com/aqcool/cool-agent-go/examples/memory"
 )
 
 var (
@@ -192,20 +191,13 @@ func buildLocalKnowledgeTools(ctx context.Context) ([]tool.Tool, error) {
 	if err != nil {
 		return nil, err
 	}
-	fileSrc := knowledgefile.New(
-		[]string{dataPath},
-		knowledgefile.WithName("local docs"),
-	)
-	kb := knowledge.New(
-		knowledge.WithVectorStore(knowledgeinmemory.New()),
-		knowledge.WithEmbedder(deterministicEmbedder{}),
-		knowledge.WithSources([]source.Source{fileSrc}),
-	)
-	if err := kb.Load(
-		ctx,
-		knowledge.WithShowProgress(false),
-		knowledge.WithShowStats(false),
-	); err != nil {
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: knowledgefile.Input{URI: dataPath}},
+		},
+	},
+		knowledge.WithVectorStore(knowledgeinmemory.New()), knowledge.WithEmbedder(deterministicEmbedder{}))
+	if err != nil {
 		return nil, err
 	}
 	return []tool.Tool{

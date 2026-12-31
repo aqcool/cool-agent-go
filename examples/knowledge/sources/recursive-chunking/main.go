@@ -23,12 +23,15 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -77,7 +80,7 @@ func main() {
 		Content: string(content),
 	}
 
-	chunks, err := recursiveChunking.Chunk(doc)
+	chunks, err := recursiveChunking.Split(doc)
 	if err != nil {
 		log.Fatalf("Failed to chunk document: %v", err)
 	}
@@ -95,23 +98,6 @@ func main() {
 	}
 	fmt.Println("--- End of Chunking Preview ---")
 
-	// Create file source with recursive chunking strategy
-	sources := []source.Source{
-		file.New(
-			[]string{filePath},
-			file.WithName("LLM Docs"),
-			file.WithMetadataValue("chunking", "recursive"),
-			file.WithCustomChunkingStrategy(recursiveChunking), // Use recursive chunking
-		),
-		file.New(
-			[]string{util.ExampleDataPath("file/golang.md")},
-			file.WithName("Golang Docs"),
-			file.WithMetadataValue("chunking", "recursive"),
-			file.WithCustomChunkingStrategy(recursiveChunking),
-		),
-	}
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -121,14 +107,21 @@ func main() {
 	fmt.Printf("Chunk Size: 1000, Overlap: 0\n")
 	fmt.Printf("Separators: [paragraph, line, sentence, space, char]\n")
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Parser: reader.Parser{Reader: markdown.New(reader.WithChunk(false))},
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{URI: filePath, Title: "LLM Docs",
+				Metadata: store.Metadata{"chunking": "recursive"}}},
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/golang.md"), Title: "Golang Docs",
+				Metadata: store.Metadata{"chunking": "recursive"},
+			}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources(sources),
-	)
-
-	fmt.Println("\nLoading documents with recursive chunking...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+		knowledge.WithChunker(recursiveChunking))
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

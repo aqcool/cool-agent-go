@@ -17,15 +17,16 @@ import (
 	"log"
 
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 	"github.com/aqcool/cool-agent-go/knowledge/transform"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
-
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 )
 
 func main() {
@@ -60,43 +61,35 @@ func main() {
 }
 
 func runDemo(ctx context.Context, demoName string, transformers ...transform.Transformer) {
-	// Create source with transformers
-	opts := []file.Option{file.WithName(demoName)}
-	if len(transformers) > 0 {
-		opts = append(opts, file.WithTransformers(transformers...))
-	}
-
-	src := file.New(
-		[]string{util.ExampleDataPath("file/content_transform.md")},
-		opts...,
-	)
-
-	// Create knowledge base
-	kb := knowledge.New(
-		knowledge.WithVectorStore(inmemory.New()),
+	vs := inmemory.New()
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Parser: reader.Parser{Reader: markdown.New(reader.WithTransformers(transformers...))},
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{Title: demoName, URI: util.ExampleDataPath("file/content_transform.md")}},
+		},
+	},
+		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources([]source.Source{src}),
 	)
-
-	if err := kb.Load(ctx); err != nil {
+	if err != nil {
 		log.Printf("Failed to load %s: %v", demoName, err)
 		return
 	}
 
 	// Show document info
-	docInfos, err := kb.ShowDocumentInfo(ctx)
+	count, err := vs.Count(ctx)
 	if err != nil {
 		log.Printf("Failed to get document info: %v", err)
 		return
 	}
 
 	fmt.Printf("   Source: %s\n", demoName)
-	fmt.Printf("   Total chunks: %d\n", len(docInfos))
+	fmt.Printf("   Total chunks: %d\n", int(count))
 
 	// Search to get all chunks content
 	result, err := kb.Search(ctx, &knowledge.SearchRequest{
 		Query:      "",
-		MaxResults: len(docInfos),
+		MaxResults: int(count),
 		SearchMode: vectorstore.SearchModeFilter,
 	})
 	if err != nil {

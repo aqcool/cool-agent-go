@@ -24,9 +24,10 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
+	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
@@ -38,12 +39,10 @@ import (
 )
 
 var (
-	defaultQuery   = "What are Large Language Models and how do they work?"
-	modelName      = getEnvOrDefault("MODEL_NAME", "deepseek-v4-flash")
-	vectorStore    = flag.String("vectorstore", "inmemory", "Vector store type: inmemory|sqlitevec|pgvector|tcvector|elasticsearch")
-	query          = flag.String("query", defaultQuery, "Query to ask the knowledge base")
-	showProgress   = flag.Bool("show-progress", false, "Show load progress (log-based)")
-	prettyProgress = flag.Bool("pretty-progress", true, "Show pretty multi-line progress bars (overrides -show-progress)")
+	defaultQuery = "What are Large Language Models and how do they work?"
+	modelName    = getEnvOrDefault("MODEL_NAME", "deepseek-v4-flash")
+	vectorStore  = flag.String("vectorstore", "inmemory", "Vector store type: inmemory|sqlitevec|pgvector|tcvector|elasticsearch")
+	query        = flag.String("query", defaultQuery, "Query to ask the knowledge base")
 )
 
 func main() {
@@ -54,16 +53,6 @@ func main() {
 	fmt.Printf("Model: %s\n", modelName)
 	fmt.Println(strings.Repeat("=", 50))
 
-	// 1. Create file source
-	fileSrc := file.New(
-		[]string{util.ExampleDataPath("file/llm.md")},
-	)
-
-	dirSrc := dir.New(
-		[]string{util.ExampleDataPath("dir/")},
-	)
-
-	// 2. Create vector store (in-memory)
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -71,48 +60,33 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	// 3. Create embedder (OpenAI)
 	emb := openai.New()
 
-	// 4. Create knowledge base
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Root: util.ExampleDataPath("dir"),
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{URI: util.ExampleDataPath("file/llm.md")}},
+			{Key: "dir", Value: dir.Input{Recursive: true}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(emb),
-		knowledge.WithSources([]source.Source{fileSrc, dirSrc}),
 	)
-
-	// 5. Load knowledge base
-	loadOpts := []knowledge.LoadOption{}
-	if *prettyProgress {
-		pp := newProgressPrinter()
-		loadOpts = append(loadOpts,
-			knowledge.WithShowProgress(false),
-			knowledge.WithShowStats(false),
-			knowledge.WithLoadProgressCallback(pp.onProgress),
-		)
-	} else {
-		loadOpts = append(loadOpts,
-			knowledge.WithShowProgress(*showProgress),
-		)
-	}
-	if err := kb.Load(ctx, loadOpts...); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load knowledge: %v", err)
 	}
 
 	// Wait for data refresh if needed
 	util.WaitForIndexRefresh(storeType)
 
-	// 6. Create knowledge search tool
 	searchTool := knowledgetool.NewKnowledgeSearchTool(kb, knowledgetool.WithMaxResults(3))
 
-	// 7. Create agent with tools
 	agent := llmagent.New(
 		"basic-assistant",
 		llmagent.WithModel(openaimodel.New(modelName)),
 		llmagent.WithTools([]tool.Tool{searchTool}),
 	)
 
-	// 8. Create runner
 	r := runner.NewRunner(
 		"basic-chat",
 		agent,

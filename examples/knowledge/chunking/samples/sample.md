@@ -55,7 +55,7 @@ import (
 func compare(doc *document.Document, size int, overlap int) error {
     strategies := []struct {
         name     string
-        strategy chunking.Strategy
+        strategy chunking.Splitter
     }{
         {
             name: "fixed",
@@ -81,7 +81,7 @@ func compare(doc *document.Document, size int, overlap int) error {
     }
 
     for _, candidate := range strategies {
-        chunks, err := candidate.strategy.Chunk(doc)
+        chunks, err := candidate.strategy.Split(doc)
         if err != nil {
             return fmt.Errorf("%s: %w", candidate.name, err)
         }

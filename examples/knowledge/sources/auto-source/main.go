@@ -21,10 +21,11 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/auto"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -46,20 +47,6 @@ func main() {
 	fmt.Println("===================")
 
 	// Auto source automatically detects content type: text, file, or URL
-	src := auto.New(
-		[]string{
-			// Plain text
-			"Quantum computing uses quantum bits (qubits) to perform computations exponentially faster than classical computers for certain problems.",
-			// File path
-			util.ExampleDataPath("file/llm.md"),
-			// URL
-			"https://en.wikipedia.org/wiki/N-gram",
-		},
-		auto.WithName("Mixed Content"),
-		auto.WithMetadataValue("source_type", "auto"),
-	)
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -67,14 +54,18 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Root: util.ExampleDataPath("file"),
+		Inputs: []ingest.Input{
+			{Key: "auto", Value: auto.Input{
+				Values: []string{"Quantum computing uses quantum bits (qubits) to perform computations exponentially faster than classical computers for certain problems.", "llm.md", "https://en.wikipedia.org/wiki/N-gram"}, Metadata: store.Metadata{"source_type": "auto"},
+			}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources([]source.Source{src}),
 	)
-
-	fmt.Println("\n📥 Loading mixed content (text, file, URL)...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

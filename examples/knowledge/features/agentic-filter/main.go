@@ -21,10 +21,11 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -47,25 +48,6 @@ func main() {
 	fmt.Println("======================")
 	fmt.Printf("Model: %s\n", modelName)
 
-	// Create sources with rich metadata
-	sources := []source.Source{
-		file.New(
-			[]string{util.ExampleDataPath("file/llm.md")},
-			file.WithName("LLM Docs"),
-			file.WithMetadataValue("category", "documentation"),
-			file.WithMetadataValue("topic", "machine_learning"),
-			file.WithMetadataValue("content_type", "llm"),
-		),
-		file.New(
-			[]string{util.ExampleDataPath("file/golang.md")},
-			file.WithName("Golang Docs"),
-			file.WithMetadataValue("category", "documentation"),
-			file.WithMetadataValue("topic", "programming"),
-			file.WithMetadataValue("content_type", "golang"),
-		),
-	}
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -73,22 +55,30 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/llm.md"), Title: "LLM Docs",
+				Metadata: store.Metadata{"category": "documentation", "topic": "machine_learning", "content_type": "llm"},
+			}},
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/golang.md"), Title: "Golang Docs",
+				Metadata: store.Metadata{"category": "documentation", "topic": "programming", "content_type": "golang"},
+			}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources(sources),
 	)
-
-	if err := kb.Load(ctx); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 
 	// Wait for data index refresh if needed
 	util.WaitForIndexRefresh(storeType)
 
-	// Create agentic filter search tool and set metadata info from sources
 	knowledgeSearchTool := knowledgetool.NewAgenticFilterSearchTool(
-		kb, source.GetAllMetadata(sources),
+		kb, map[string][]any{"metadata.category": {"documentation"}, "metadata.topic": {"machine_learning", "programming"}, "metadata.content_type": {"llm", "golang"}},
 		knowledgetool.WithMaxResults(3),
 	)
 

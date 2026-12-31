@@ -23,12 +23,15 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -71,7 +74,7 @@ func main() {
 		Content: string(content),
 	}
 
-	chunks, err := fixedChunking.Chunk(doc)
+	chunks, err := fixedChunking.Split(doc)
 	if err != nil {
 		log.Fatalf("Failed to chunk document: %v", err)
 	}
@@ -88,17 +91,6 @@ func main() {
 	}
 	fmt.Println("--- End of Chunking Preview ---")
 
-	// Create file source with custom chunking strategy
-	sources := []source.Source{
-		file.New(
-			[]string{filePath},
-			file.WithName("LLM Docs"),
-			file.WithMetadataValue("chunking", "fixed"),
-			file.WithCustomChunkingStrategy(fixedChunking), // Use fixed-size chunking
-		),
-	}
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -107,14 +99,17 @@ func main() {
 	fmt.Printf("Vector Store: %s\n", storeType)
 	fmt.Printf("Chunk Size: 100, Overlap: 10\n")
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Parser: reader.Parser{Reader: markdown.New(reader.WithChunk(false))},
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{URI: filePath, Title: "LLM Docs",
+				Metadata: store.Metadata{"chunking": "fixed"}}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources(sources),
-	)
-
-	fmt.Println("\nLoading document with fixed-size chunking...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+		knowledge.WithChunker(fixedChunking))
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

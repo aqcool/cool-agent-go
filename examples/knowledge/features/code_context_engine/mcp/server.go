@@ -18,13 +18,14 @@ import (
 	"time"
 
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
 	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/repo"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
+	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	agenttool "github.com/aqcool/cool-agent-go/tool"
 	"github.com/getkin/kin-openapi/openapi3"
 	mcp "trpc.group/trpc-go/trpc-mcp-go"
@@ -91,36 +92,16 @@ func run() error {
 	log.Printf("vector store: %s, embedding model: %s", storeType, embeddingModelName)
 	log.Printf("skip-load: %t, truncate-old: %t", skipLoad, truncateOld)
 
-	kb, err := buildKnowledge(storeType, embeddingModelName)
+	kb, err := buildKnowledge(ctx, storeType, embeddingModelName, skipLoad, truncateOld)
 	if err != nil {
 		return fmt.Errorf("build knowledge: %w", err)
 	}
-
 	if !skipLoad {
-		loadCtx, loadCancel := context.WithTimeout(ctx, 30*time.Minute)
-		defer loadCancel()
-		loadOpts := []knowledge.LoadOption{
-			knowledge.WithShowProgress(true),
-			knowledge.WithDocConcurrency(15),
-			knowledge.WithSourceConcurrency(10),
-		}
-		if truncateOld {
-			log.Printf("truncate-old enabled: recreating vector store (all existing documents will be deleted)")
-			loadOpts = append(loadOpts, knowledge.WithRecreate(true))
-		}
-		log.Printf("loading repository code into knowledge base ...")
-		loadStart := time.Now()
-		if err := kb.Load(loadCtx, loadOpts...); err != nil {
-			return fmt.Errorf("knowledge.Load failed: %w", err)
-		}
 		util.WaitForIndexRefresh(storeType)
-		log.Printf("knowledge.Load completed in %s", time.Since(loadStart).Round(time.Millisecond))
-	} else {
-		log.Printf("reuse existing vector-store data, skip knowledge.Load")
 	}
-
 	searchTool := knowledgetool.NewCodeSearchTool(
 		kb,
+		knowledgetool.WithCodeSearchRepoInfos([]knowledgetool.CodeRepoInfo{{Name: repoName, Description: "tRPC agent framework for Go"}}),
 		knowledgetool.WithCodeSearchMaxResults(maxResults),
 	)
 	callable, ok := searchTool.(agenttool.CallableTool)
@@ -176,9 +157,9 @@ func run() error {
 	}
 }
 
-func buildKnowledge(
+func buildKnowledge(ctx context.Context,
 	storeType util.VectorStoreType,
-	embeddingModelName string,
+	embeddingModelName string, skip, truncate bool,
 ) (*knowledge.BuiltinKnowledge, error) {
 	emb := openaiembedder.New(openaiembedder.WithModel(embeddingModelName))
 
@@ -187,24 +168,21 @@ func buildKnowledge(
 		return nil, fmt.Errorf("create vector store: %w", err)
 	}
 
-	repoSource := repo.New(
-		repo.WithRepository(repo.Repository{
-			URL:         repoURL,
-			Branch:      repoBranch,
-			RepoName:    repoName,
-			Description: "tRPC agent framework for Go (this repository).",
-			RepoURL:     repoURL,
-		}),
-		repo.WithFileExtensions([]string{".go", ".md"}),
-		repo.WithSkipSuffixes([]string{".pb.go", ".pb.grpc.go", ".trpc.go", "_mock.go", "_test.go"}),
-	)
-
-	kb := knowledge.New(
-		knowledge.WithVectorStore(vs),
-		knowledge.WithEmbedder(emb),
-		knowledge.WithSources([]source.Source{repoSource}),
-	)
-	return kb, nil
+	opts := []knowledge.Option{knowledge.WithVectorStore(vs), knowledge.WithEmbedder(emb)}
+	if skip {
+		return knowledge.New(opts...), nil
+	}
+	if truncate {
+		if err := vs.DeleteByFilter(ctx, vectorstore.WithDeleteAll(true)); err != nil {
+			return nil, err
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+	return ingest.Run(ctx, ingest.Config{Inputs: []ingest.Input{{Key: "repo", Value: repo.Input{
+		Repository:     repo.Repository{URL: repoURL, Branch: repoBranch, RepoName: repoName},
+		FileExtensions: []string{".go", ".md", ".mod"}, SkipSuffixes: []string{".pb.go", ".pb.grpc.go", ".trpc.go", "_mock.go", "_test.go"},
+	}}}}, opts...)
 }
 
 func newCodeSearchMCPTool(decl *agenttool.Declaration) *mcp.Tool {

@@ -1,35 +1,46 @@
-# Docling Extractor Example
+# DocBolt and MinerU
 
-This example demonstrates how to use [`Docling`](../../../knowledge/extractor/docling/docling.go) to process PDFs and HTML content, and how to view the chunked output generated through [`URL Source`](../../../knowledge/source/url/url_source.go).
+Run these commands from this directory with a local file and the appropriate HTTP server. Each invocation sends the file to the selected endpoint. Use a trusted deployment for private documents.
 
-## Start Docling locally
+```sh
+# DocBolt native OCR, including word coordinates and confidence
+go run . -engine ocr -endpoint http://localhost:8000 scan.png
 
-You can start `Docling Serve` locally with Docker:
+# DocBolt layout (requires the layout model)
+go run . -engine docbolt -endpoint http://localhost:8000 scan.pdf > layout.json
 
-```bash
-docker run -p 5001:5001 ghcr.io/docling-project/docling-serve
+# MinerU 4.1+ API server (optional MINERU_API_KEY)
+go run . -engine mineru -endpoint http://localhost:8000 report.pdf > layout.json
+
+# Standalone MinerU file-parse server
+go run . -engine mineru-file -endpoint http://localhost:8003 report.pdf > layout.json
 ```
 
-`Docling` is relatively lightweight to get started with for local development. In most cases, you can run it directly on your local machine for document conversion experiments without setting up a heavy external service stack.
+The layout modes emit `extractor.Document`. The example leaves MinerU archive images unsaved. Pass a per-document `extractor.Input.SaveAsset` callback to write those files to your storage and return their URIs. The OCR mode returns the original DocBolt page and requires a single image.
 
-## Run the example
+To save extracted images in a document-specific location, reuse the client and pass a callback for each input. Here `saveImage` writes to your storage and returns a URI.
 
-From [`examples/knowledge`](../README.md), run:
-
-```bash
-go run ./features/extractor -endpoint http://127.0.0.1:5001 -output ./output
+```go
+client := mineru.New(
+    mineru.WithEndpoint(endpoint),
+    mineru.WithParseOptions(mineru.ParseOptions{OCRMode: "auto"}),
+    mineru.WithLimits(mineru.Limits{MaxImageBytes: 64 << 20}),
+)
+doc, err := client.Parse(ctx, extractor.Input{
+    Filename:  "report.pdf",
+    Reader:    file,
+    SaveAsset: saveImage,
+})
 ```
 
-This example demonstrates:
+To enable table recognition for layout parsing, use the shared DocBolt options.
 
-- baseline PDF reading without extractor
-- direct Docling extraction for PDF / HTML
-- chunked output generation through [`urlsource.WithExtractor(...)`](../../../knowledge/source/url/options.go:114)
+```go
+on := true
+parser := docbolt.New(docbolt.WithParseOptions(docbolt.ParseOptions{
+    Options: docbolt.Options{Tables: &on},
+    DPI:     150,
+}))
+```
 
-## Output
-
-The example writes results into [`examples/knowledge/output`](../../output):
-
-- direct extracted markdown output
-- baseline reader output
-- grouped chunk files for each source document
+With a MinerU result ZIP already open as a `*zip.Reader`, call `mineru.Convert(ctx, archive, saveImage, mineru.Limits{})` to use the default limits and skip the HTTP request.

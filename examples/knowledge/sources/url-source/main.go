@@ -21,10 +21,11 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/url"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -45,18 +46,6 @@ func main() {
 	fmt.Println("🌐 URL Source Demo")
 	fmt.Println("==================")
 
-	// Create URL source
-	src := url.New(
-		[]string{
-			"https://en.wikipedia.org/wiki/Byte-pair_encoding",
-			"https://en.wikipedia.org/wiki/N-gram",
-		},
-		url.WithName("NLP Wikipedia Articles"),
-		url.WithMetadataValue("source_type", "web"),
-		url.WithMetadataValue("category", "encyclopedia"),
-	)
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -64,14 +53,16 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "url", Value: url.Input{URL: "https://en.wikipedia.org/wiki/Byte-pair_encoding", Metadata: store.Metadata{"source_type": "web", "category": "encyclopedia"}}},
+			{Key: "url", Value: url.Input{URL: "https://en.wikipedia.org/wiki/N-gram", Metadata: store.Metadata{"source_type": "web", "category": "encyclopedia"}}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources([]source.Source{src}),
 	)
-
-	fmt.Println("\n📥 Fetching web content...")
-	if err := kb.Load(ctx, knowledge.WithShowProgress(true)); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

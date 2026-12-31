@@ -21,11 +21,12 @@ import (
 
 	"github.com/aqcool/cool-agent-go/agent/llmagent"
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
+	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
-	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	openaimodel "github.com/aqcool/cool-agent-go/model/openai"
@@ -48,23 +49,6 @@ func main() {
 	fmt.Println("=======================")
 	fmt.Printf("Model: %s\n", modelName)
 
-	// Create sources with metadata
-	sources := []source.Source{
-		file.New(
-			[]string{util.ExampleDataPath("file/llm.md")},
-			file.WithName("LLM Docs"),
-			file.WithMetadataValue("topic", "machine_learning"),
-			file.WithMetadataValue("difficulty", "advanced"),
-		),
-		file.New(
-			[]string{util.ExampleDataPath("file/golang.md")},
-			file.WithName("Golang Docs"),
-			file.WithMetadataValue("topic", "programming"),
-			file.WithMetadataValue("difficulty", "beginner"),
-		),
-	}
-
-	// Create knowledge base
 	storeType := util.VectorStoreType(*vectorStore)
 	vs, err := util.NewVectorStoreByType(storeType)
 	if err != nil {
@@ -72,13 +56,22 @@ func main() {
 	}
 	fmt.Printf("Vector Store: %s\n", storeType)
 
-	kb := knowledge.New(
+	kb, err := ingest.Run(ctx, ingest.Config{
+		Inputs: []ingest.Input{
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/llm.md"), Title: "LLM Docs",
+				Metadata: store.Metadata{"topic": "machine_learning", "difficulty": "advanced"},
+			}},
+			{Key: "file", Value: file.Input{
+				URI: util.ExampleDataPath("file/golang.md"), Title: "Golang Docs",
+				Metadata: store.Metadata{"topic": "programming", "difficulty": "beginner"},
+			}},
+		},
+	},
 		knowledge.WithVectorStore(vs),
 		knowledge.WithEmbedder(openai.New()),
-		knowledge.WithSources(sources),
 	)
-
-	if err := kb.Load(ctx); err != nil {
+	if err != nil {
 		log.Fatalf("Failed to load: %v", err)
 	}
 

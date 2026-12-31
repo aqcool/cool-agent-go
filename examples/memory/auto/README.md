@@ -1,5 +1,7 @@
 # 🧠 Auto Memory Chat
 
+For Go knowledge ingestion, configure PostgreSQL and Redis using the [example setup](../../knowledge/README.md#environment).
+
 This example demonstrates automatic memory extraction using the `Runner` orchestration component. Unlike the manual memory tools approach, auto memory extracts user information from conversations automatically in the background, while still allowing selected tools to be exposed when needed.
 
 ## What is Auto Memory?

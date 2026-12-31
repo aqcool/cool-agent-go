@@ -1,8 +1,7 @@
-// Package main demonstrates how to configure chunking through a file source.
+// Package main demonstrates how to preview chunking with document readers.
 package main
 
 import (
-	"context"
 	"flag"
 	"fmt"
 	"log"
@@ -11,8 +10,9 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
-	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 )
 
 const (
@@ -28,44 +28,19 @@ func main() {
 		"path to the document to chunk",
 	)
 	flag.Parse()
-	ctx := context.Background()
-	fmt.Printf("Input: %s\n", *inputPath)
-
-	// Recommended: configure chunking on the source. FileSource selects a Reader
-	// from the file extension and the Reader selects its format-aware strategy.
-	src := file.New(
-		[]string{*inputPath},
-		file.WithChunkSize(chunkSize),
-		file.WithChunkOverlap(chunkOverlap),
-	)
-	chunks, err := src.ReadDocuments(ctx)
+	r := markdown.New(reader.WithChunkSize(chunkSize), reader.WithChunkOverlap(chunkOverlap))
+	chunks, err := r.ReadFromFile(*inputPath)
 	if err != nil {
 		log.Fatal(err)
 	}
-	printChunks(
-		"Source default",
-		"FileSource -> format-aware Reader/strategy",
-		chunks,
-	)
-
-	// Advanced: override the Reader's strategy through the same source API.
-	strategy := chunking.NewRecursiveChunking(
-		chunking.WithRecursiveChunkSize(chunkSize),
-		chunking.WithRecursiveOverlap(chunkOverlap),
-	)
-	src = file.New(
-		[]string{*inputPath},
-		file.WithCustomChunkingStrategy(strategy),
-	)
-	chunks, err = src.ReadDocuments(ctx)
+	printChunks("Markdown", "Format-aware reader", chunks)
+	strategy := chunking.NewRecursiveChunking(chunking.WithRecursiveChunkSize(chunkSize), chunking.WithRecursiveOverlap(chunkOverlap))
+	r = markdown.New(reader.WithCustomChunkingStrategy(strategy))
+	chunks, err = r.ReadFromFile(*inputPath)
 	if err != nil {
 		log.Fatal(err)
 	}
-	printChunks(
-		"Custom strategy",
-		"FileSource -> RecursiveChunking override",
-		chunks,
-	)
+	printChunks("Custom strategy", "Recursive chunking", chunks)
 }
 
 func printChunks(title string, selection string, chunks []*document.Document) {

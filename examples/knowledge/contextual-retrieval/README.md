@@ -10,8 +10,7 @@ their parent document, then evaluate both variants with representative queries.
 
 ## What Changes
 
-The example uses the standard file source to split one local UTF-8 text file;
-the file extension selects the registered reader. The two index variants are:
+Follow the [demo setup](../README.md#environment). The consumer reads a local UTF-8 file using a registered parser. The two index variants are:
 
 - `baseline`: embed the normal chunk text.
 - `contextual`: ask a model for a short context, then embed:
@@ -31,7 +30,7 @@ base text after the generated context. `Document.Content`, IDs, metadata, and
 chunk order stay unchanged, so the Agent receives the original chunk.
 
 ```text
-local file -> file.Source -> optional contextual source -> Knowledge.Load
+file URI -> Add -> Asynq -> HandleTask -> file.Handler -> optional contextual parser
                                       |                         |
                                       +-> model + local cache   +-> vector search -> Agent
 ```
@@ -170,7 +169,7 @@ those boundaries as needed.
 
 ## Tests
 
-The tests use fake sources and models; they require no API key or network:
+The tests use fake readers and models; they require no API key or network:
 
 ```bash
 go test ./...

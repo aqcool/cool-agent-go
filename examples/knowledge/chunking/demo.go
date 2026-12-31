@@ -173,7 +173,7 @@ func Run(
 	}
 	strategies := []struct {
 		name     string
-		strategy frameworkchunking.Strategy
+		strategy frameworkchunking.Splitter
 	}{
 		{
 			name:     "fixed",
@@ -230,7 +230,7 @@ func Run(
 	}
 	results := make([]Result, 0, len(strategies))
 	for _, candidate := range strategies {
-		chunks, err := candidate.strategy.Chunk(doc)
+		chunks, err := candidate.strategy.Split(doc)
 		if err != nil {
 			return nil, fmt.Errorf("%s chunking: %w", candidate.name, err)
 		}

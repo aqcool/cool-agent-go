@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/model"
 )
@@ -20,8 +22,8 @@ import (
 // budget for unique cache misses.
 const DefaultMaxPromptBytes int64 = 4 << 20
 
-// SourceConfig configures index-time contextualization for a source.
-type SourceConfig struct {
+// ParserConfig configures index-time contextualization for a parser.
+type ParserConfig struct {
 	// ParentText is the complete parent document shared by the delegated chunks.
 	ParentText string
 	// Model generates the short context prepended to each embedding text.
@@ -42,8 +44,8 @@ type contextGenerator interface {
 	Generate(ctx context.Context, parentText, chunkText string) (string, error)
 }
 
-type contextualSource struct {
-	delegate           source.Source
+type contextualParser struct {
+	delegate           reader.Reader
 	parentText         string
 	generator          contextGenerator
 	generationIdentity string
@@ -51,10 +53,10 @@ type contextualSource struct {
 	maxPromptBytes     int64
 }
 
-// NewSource wraps delegate and prepends generated context only to each
+// NewParser wraps delegate and prepends generated context only to each
 // document's EmbeddingText. The original document content and metadata are
 // preserved.
-func NewSource(delegate source.Source, cfg SourceConfig) (source.Source, error) {
+func NewParser(delegate reader.Reader, cfg ParserConfig) (extractor.Parser, error) {
 	if cfg.Model == nil {
 		return nil, errors.New("context model is required")
 	}
@@ -66,7 +68,7 @@ func NewSource(delegate source.Source, cfg SourceConfig) (source.Source, error) 
 	if err != nil {
 		return nil, err
 	}
-	return newContextualSource(
+	return newContextualParser(
 		delegate,
 		cfg.ParentText,
 		newModelContextGenerator(cfg.Model),
@@ -76,16 +78,16 @@ func NewSource(delegate source.Source, cfg SourceConfig) (source.Source, error) 
 	)
 }
 
-func newContextualSource(
-	delegate source.Source,
+func newContextualParser(
+	delegate reader.Reader,
 	parentText string,
 	generator contextGenerator,
 	generationIdentity string,
 	cache *contextCache,
 	maxPromptBytes int64,
-) (*contextualSource, error) {
+) (*contextualParser, error) {
 	if delegate == nil {
-		return nil, errors.New("delegate source is required")
+		return nil, errors.New("delegate reader is required")
 	}
 	if strings.TrimSpace(parentText) == "" {
 		return nil, errors.New("parent document is empty")
@@ -106,7 +108,7 @@ func newContextualSource(
 	if maxPromptBytes == 0 {
 		maxPromptBytes = DefaultMaxPromptBytes
 	}
-	return &contextualSource{
+	return &contextualParser{
 		delegate:           delegate,
 		parentText:         parentText,
 		generator:          generator,
@@ -122,8 +124,8 @@ type preparedDocument struct {
 	cacheKey string
 }
 
-func (s *contextualSource) ReadDocuments(ctx context.Context) ([]*document.Document, error) {
-	docs, err := s.delegate.ReadDocuments(ctx)
+func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*document.Document, error) {
+	docs, err := s.delegate.ReadFromReader(in.Filename, in.Reader)
 	if err != nil {
 		return nil, fmt.Errorf("read delegate documents: %w", err)
 	}
@@ -197,20 +199,20 @@ func (s *contextualSource) ReadDocuments(ctx context.Context) ([]*document.Docum
 	return contextualized, nil
 }
 
-func (s *contextualSource) Name() string {
-	return s.delegate.Name()
+func (s *contextualParser) SupportedFormats() []string { return s.delegate.SupportedExtensions() }
+
+func (s *contextualParser) Parse(ctx context.Context, in extractor.Input) (*extractor.Document, error) {
+	docs, err := s.prepare(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	out := &extractor.Document{}
+	for i, d := range docs {
+		out.Blocks = append(out.Blocks, extractor.Block{ID: strconv.Itoa(i + 1), Type: extractor.BlockText, Text: d.Content, EmbeddingText: d.EmbeddingText, Metadata: d.Metadata})
+	}
+	return out, nil
 }
 
-func (s *contextualSource) Type() string {
-	return s.delegate.Type()
-}
-
-func (s *contextualSource) GetMetadata() map[string]any {
-	return s.delegate.GetMetadata()
-}
-
-// embeddingText mirrors knowledge.Load's baseline embedding-text construction.
-// Keep the behavioral test against a real Knowledge.Load when this changes.
 func embeddingText(doc *document.Document) string {
 	if doc.EmbeddingText != "" {
 		return doc.EmbeddingText
@@ -244,9 +246,7 @@ func embeddingText(doc *document.Document) string {
 	return prefix.String() + "\n" + doc.Content
 }
 
-// embeddingChunkIndex mirrors the conversion accepted by knowledge.Load when
-// it builds baseline embedding text. The behavioral test using Knowledge.Load
-// protects this example from silently drifting from that framework contract.
+// embeddingChunkIndex follows the conversion used by the default embedding input.
 func embeddingChunkIndex(value any) (int, bool) {
 	if value == nil {
 		return 0, false
