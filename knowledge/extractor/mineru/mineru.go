@@ -20,7 +20,8 @@ type Client struct {
 	limits      Limits
 	base        *url.URL
 	endpointErr error
-	fileParse   bool
+	protocol    string
+	model       string
 }
 
 // New 默认使用本机 Tasks 服务。用调用方的 context 控制整个解析过程的截止时间。

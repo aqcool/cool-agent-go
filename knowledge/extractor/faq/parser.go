@@ -42,6 +42,16 @@ func (p Parser) SupportedFormats() []string {
 // Parse preserves answer order and rejects conflicting questions within an entry.
 // It leaves the original reader open and returns no partial layout on failure.
 func (p Parser) Parse(ctx context.Context, in extractor.Input) (*extractor.Document, error) {
+	return p.parse(ctx, in, false)
+}
+
+// ParseStrict reads the same inputs as Parse but rejects unrecognized CSV
+// and XLSX columns. JSON input and headerless continuations are unchanged.
+func (p Parser) ParseStrict(ctx context.Context, in extractor.Input) (*extractor.Document, error) {
+	return p.parse(ctx, in, true)
+}
+
+func (p Parser) parse(ctx context.Context, in extractor.Input, strict bool) (*extractor.Document, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -65,9 +75,9 @@ func (p Parser) Parse(ctx context.Context, in extractor.Input) (*extractor.Docum
 			in.Filename += ".xlsx"
 		}
 		in.Reader = bytes.NewReader(data)
-		entries, err = p.spreadsheetEntries(ctx, in)
+		entries, err = p.spreadsheetEntries(ctx, in, strict)
 	case csvFile:
-		entries, err = csvEntries(ctx, csv.NewReader(bytes.NewReader(data)))
+		entries, err = csvEntries(ctx, csv.NewReader(bytes.NewReader(data)), strict)
 	case bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")):
 		entries = make([]extractor.FAQ, 1)
 		err = json.Unmarshal(data, &entries[0])
@@ -154,7 +164,7 @@ func Normalize(e *extractor.FAQ) error {
 
 type columns map[string]int
 
-func readHeader(row []string) (columns, error) {
+func readHeader(row []string, strict bool) (columns, error) {
 	cols := columns{}
 	for i, cell := range row {
 		name := strings.TrimSpace(cell)
@@ -169,6 +179,9 @@ func readHeader(row []string) (columns, error) {
 			name = "negative_questions"
 		case "standard_question", "answers", "similar_questions", "negative_questions":
 		default:
+			if strict {
+				return nil, fmt.Errorf("unknown header %q in column %d", name, i+1)
+			}
 			continue
 		}
 		if prev, ok := cols[name]; ok {
@@ -209,7 +222,7 @@ func blank(row []string) bool {
 	return !slices.ContainsFunc(row, func(s string) bool { return strings.TrimSpace(s) != "" })
 }
 
-func csvEntries(ctx context.Context, r *csv.Reader) ([]extractor.FAQ, error) {
+func csvEntries(ctx context.Context, r *csv.Reader, strict bool) ([]extractor.FAQ, error) {
 	var entries []extractor.FAQ
 	var cols columns
 	r.ReuseRecord = true
@@ -230,7 +243,7 @@ func csvEntries(ctx context.Context, r *csv.Reader) ([]extractor.FAQ, error) {
 		}
 		if cols == nil {
 			r.FieldsPerRecord = len(row)
-			cols, err = readHeader(row)
+			cols, err = readHeader(row, strict)
 		} else {
 			var e extractor.FAQ
 			e, err = cols.entry(row)
@@ -243,7 +256,7 @@ func csvEntries(ctx context.Context, r *csv.Reader) ([]extractor.FAQ, error) {
 	}
 }
 
-func (p Parser) spreadsheetEntries(ctx context.Context, in extractor.Input) ([]extractor.FAQ, error) {
+func (p Parser) spreadsheetEntries(ctx context.Context, in extractor.Input, strict bool) ([]extractor.FAQ, error) {
 	if p.Spreadsheet == nil {
 		return nil, errors.New("missing spreadsheet parser")
 	}
@@ -276,7 +289,7 @@ func (p Parser) spreadsheetEntries(ctx context.Context, in extractor.Input) ([]e
 				continue
 			}
 			if cols == nil {
-				cols, err = readHeader(row)
+				cols, err = readHeader(row, strict)
 				if err != nil {
 					return nil, fmt.Errorf("%s row %d: %w", location, j+1, err)
 				}

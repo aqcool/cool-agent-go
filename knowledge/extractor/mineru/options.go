@@ -30,7 +30,7 @@ func WithPollInterval(d time.Duration) Option {
 }
 
 // WithFileParse 让 Parse 连接单独部署的 file-parse 服务。
-func WithFileParse() Option { return func(c *Client) { c.fileParse = true } }
+func WithFileParse() Option { return func(c *Client) { c.protocol = "file" } }
 
 // ParseOptions 配置布局解析。原生文件导出格式由任务或单文件请求指定。
 type ParseOptions struct {

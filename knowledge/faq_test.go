@@ -113,6 +113,8 @@ func TestFAQCSVHeadersAndRows(t *testing.T) {
 		require.ErrorContains(t, err, tc.want, tc.raw)
 		require.Nil(t, doc)
 	}
+	_, err := (faq.Parser{}).ParseStrict(context.Background(), extractor.Input{Filename: "q.csv", Reader: strings.NewReader("备注,标准问,答案\n1,Q,A")})
+	require.ErrorContains(t, err, "unknown header")
 	doc, err := parse("\ufeff备注, 答案 ,标准问题,相似问,反例问题\r\n1,\"A\r\nB\",Q,Alias,No\r\n, , ,\r\n2,C,Q,,")
 	require.NoError(t, err)
 	require.Len(t, doc.Blocks, 2)
@@ -149,6 +151,16 @@ func TestFAQSpreadsheetRegions(t *testing.T) {
 	require.Equal(t, "Q2", doc.Blocks[1].FAQ.StandardQuestion)
 	require.Equal(t, []string{"答案"}, doc.Blocks[1].FAQ.Answers)
 	require.Equal(t, "Q3", doc.Blocks[2].FAQ.StandardQuestion)
+	strict := func() (*extractor.Document, error) {
+		return p.ParseStrict(ctx, extractor.Input{Filename: "q.xlsx", Reader: strings.NewReader("xlsx")})
+	}
+	actual, err := strict()
+	require.NoError(t, err)
+	require.Equal(t, doc, actual)
+	layout.Blocks[2].Table.Rows[0] = []string{"answers", "standard_question", "备注"}
+	_, err = strict()
+	require.ErrorContains(t, err, "unknown header")
+	layout.Blocks[2].Table.Rows[0] = []string{"answers", "standard_question"}
 	layout.Blocks[2].ContinuedFrom = layout.Blocks[1].ID
 	layout.Blocks[2].Table.HeaderRows = 1
 	doc, err = parse()

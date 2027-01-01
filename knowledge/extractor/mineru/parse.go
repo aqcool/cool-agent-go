@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 )
@@ -25,9 +26,18 @@ func (c *Client) Parse(ctx context.Context, in extractor.Input) (*extractor.Docu
 	in.Filename = filepath.Base(in.Filename)
 	var body io.ReadCloser
 	var err error
-	if c.fileParse {
+	contentList := c.protocol == "legacy" || c.protocol == "batch"
+	if c.protocol == "batch" {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
+		defer cancel()
+	}
+	switch {
+	case contentList:
+		body, err = c.requestContentList(ctx, in)
+	case c.protocol == "file":
 		body, err = c.parseFile(ctx, in)
-	} else {
+	default:
 		body, err = c.parseTask(ctx, in)
 	}
 	if err != nil {
@@ -41,13 +51,20 @@ func (c *Client) Parse(ctx context.Context, in extractor.Input) (*extractor.Docu
 	}
 	defer os.Remove(f.Name())
 	defer f.Close()
-	size, err := io.Copy(f, body)
+	var source io.Reader = body
+	if contentList {
+		source = http.MaxBytesReader(nil, body, 100<<20)
+	}
+	size, err := io.Copy(f, source)
 	if err != nil {
 		return nil, err
 	}
 	archive, err := zip.NewReader(f, size)
 	if err != nil {
 		return nil, fmt.Errorf("mineru: open result: %w", err)
+	}
+	if contentList {
+		return c.contentList(ctx, archive)
 	}
 	return Convert(ctx, archive, in.SaveAsset, c.limits)
 }
@@ -62,7 +79,7 @@ func (c *Client) parseFile(ctx context.Context, in extractor.Input) (io.ReadClos
 	}
 	var status FileStatus
 	err = json.NewDecoder(resp.Body).Decode(&status)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if err != nil {
 		return nil, err
 	}

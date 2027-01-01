@@ -59,7 +59,7 @@ kb := knowledge.New(
 
 检索实例需配置 `WithKnowStore(db)` 和 `WithSearchScope(scope)`。标准问、相似问分别参与召回，同一条目只返回一次，多个答案按顺序用空行分隔。结果元数据包含 `standard_question` 和 `matched_question`。原始问题去除首尾空白、忽略大小写后与反例完全相同时，排除这一条。未限定范围的检索直接返回索引中的问句。
 
-也支持 UTF-8 CSV。导入 XLSX 时使用 `faq.Parser{Spreadsheet: cooldoc.New()}`，CoolDoc 在独立模块中。表头必填 `standard_question`、`answers`，可选 `similar_questions`、`negative_questions`，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。
+也支持 UTF-8 CSV。对于 CSV 和 XLSX，`Parse` 默认忽略无关列，`ParseStrict` 遇到不支持的列时返回错误。导入 XLSX 时使用 `faq.Parser{Spreadsheet: cooldoc.New()}`，CoolDoc 在独立模块中。表头必填 `standard_question`、`answers`，可选 `similar_questions`、`negative_questions`，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。
 
 每个 FAQ 字段只能出现一次，例如“答案”和 `answers` 同时出现会导致整份导入失败。解析器忽略额外列和整行空白，保留重复问句。每个独立的 XLSX 表格都需要表头。CoolDoc 可能将空行两侧的数据拆成独立表格，此时请重复表头。只有解析器用 `ContinuedFrom` 指向先前的表格且 `HeaderRows` 为 0 时，续表才会沿用原表头。
 

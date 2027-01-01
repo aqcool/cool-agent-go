@@ -357,3 +357,79 @@ func TestConvertChecksPagesBeforeSavingImages(t *testing.T) {
 	}, mineru.Limits{})
 	require.ErrorContains(t, err, "invalid page index")
 }
+
+func TestContentListInputSize(t *testing.T) {
+	c := mineru.New(mineru.WithLegacyFileParse("pipeline"))
+	for _, size := range []int64{0, 250<<20 + 1} {
+		r := io.NewSectionReader(strings.NewReader(""), 0, size)
+		_, err := c.Parse(context.Background(), extractor.Input{Reader: r})
+		require.ErrorContains(t, err, "invalid input size")
+	}
+}
+
+func TestContentListProtocols(t *testing.T) {
+	for _, hosted := range []bool{false, true} {
+		var buf bytes.Buffer
+		zw := zip.NewWriter(&buf)
+		name, content := "doc_content_list.json", `[{"page_idx":1,"type":"text","text":"answer","bbox":[100,200,900,800]}]`
+		if hosted {
+			name, content = "doc_content_list_v2.json", `[[],[{"type":"text","content":{"text":"answer"},"bbox":[100,200,900,800]}]]`
+		}
+		f, err := zw.Create(name)
+		require.NoError(t, err)
+		_, err = io.WriteString(f, content)
+		require.NoError(t, err)
+		require.NoError(t, zw.Close())
+		signed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Empty(t, r.Header.Get("Authorization"))
+			if r.Method == "PUT" {
+				b, _ := io.ReadAll(r.Body)
+				assert.Equal(t, "test", string(b))
+				return
+			}
+			w.Write(buf.Bytes())
+		}))
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "Bearer secret", r.Header.Get("Authorization"))
+			switch r.URL.Path {
+			case "/file_parse":
+				assert.Equal(t, "pipeline", r.FormValue("backend"))
+				file, header, err := r.FormFile("files")
+				if !assert.NoError(t, err) {
+					return
+				}
+				defer file.Close()
+				assert.Equal(t, "test.pdf", header.Filename)
+				b, err := io.ReadAll(file)
+				assert.NoError(t, err)
+				assert.Equal(t, "test", string(b))
+				assert.Equal(t, "true", r.FormValue("return_content_list"))
+				w.Write(buf.Bytes())
+			case "/api/v4/file-urls/batch":
+				fmt.Fprintf(w, `{"data":{"batch_id":"job","file_urls":["%s/upload"]}}`, signed.URL)
+			case "/api/v4/extract-results/batch/job":
+				fmt.Fprintf(w, `{"data":{"batch_id":"job","extract_result":[{"state":"done","full_zip_url":"%s/document"}]}}`, signed.URL)
+			default:
+				http.NotFound(w, r)
+			}
+		}))
+		protocol := mineru.WithLegacyFileParse("pipeline")
+		if hosted {
+			protocol = mineru.WithBatchUpload("pipeline")
+		}
+		c := mineru.New(mineru.WithEndpoint(srv.URL), mineru.WithAPIKey("secret"), protocol)
+		var input io.Reader = strings.NewReader("test")
+		if hosted {
+			input = io.LimitReader(input, 4)
+		}
+		doc, err := c.Parse(context.Background(), extractor.Input{Filename: "test.pdf", Reader: input})
+		srv.Close()
+		signed.Close()
+		require.NoError(t, err)
+		require.Len(t, doc.Blocks, 1)
+		b := doc.Blocks[0]
+		assert.Equal(t, "answer", b.Text)
+		assert.Equal(t, 2, b.Regions[0].Page)
+		assert.Contains(t, b.Metadata["layout"], "coordinate")
+	}
+}

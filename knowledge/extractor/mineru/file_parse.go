@@ -30,9 +30,6 @@ type FileStatus struct {
 
 // ParseFile 直传单文件，返回原生附件或 HTTP 202 的状态 JSON。调用方负责关闭 Body。
 func (c *Client) ParseFile(ctx context.Context, filename string, r io.Reader, o FileOptions) (*http.Response, error) {
-	// 将附件夹在表单头尾之间，上传大文件时无需把原件复制进内存。
-	var buf bytes.Buffer
-	w := multipart.NewWriter(&buf)
 	fields := url.Values{}
 	if o.RequestID != "" {
 		fields.Set("request_id", o.RequestID)
@@ -52,6 +49,12 @@ func (c *Client) ParseFile(ctx context.Context, filename string, r io.Reader, o 
 	for _, format := range o.OutputFormats {
 		fields.Add("output_formats", format)
 	}
+	return c.postFile(ctx, "/v1/file_parse", "file", filename, r, fields)
+}
+
+func (c *Client) postFile(ctx context.Context, path, field, filename string, r io.Reader, fields url.Values) (*http.Response, error) {
+	var buf bytes.Buffer
+	w := multipart.NewWriter(&buf)
 	for key, values := range fields {
 		for _, v := range values {
 			if err := w.WriteField(key, v); err != nil {
@@ -59,7 +62,7 @@ func (c *Client) ParseFile(ctx context.Context, filename string, r io.Reader, o 
 			}
 		}
 	}
-	if _, err := w.CreateFormFile("file", filename); err != nil {
+	if _, err := w.CreateFormFile(field, filename); err != nil {
 		return nil, err
 	}
 	split := buf.Len()
@@ -67,7 +70,7 @@ func (c *Client) ParseFile(ctx context.Context, filename string, r io.Reader, o 
 		return nil, err
 	}
 	body := io.MultiReader(bytes.NewReader(buf.Bytes()[:split]), r, bytes.NewReader(buf.Bytes()[split:]))
-	return c.request(ctx, http.MethodPost, c.endpoint+"/v1/file_parse", body, map[string]string{"Content-Type": w.FormDataContentType()})
+	return c.request(ctx, http.MethodPost, c.endpoint+path, body, map[string]string{"Content-Type": w.FormDataContentType()})
 }
 
 // FileStatus 查询单文件请求，支持使用提交前指定的请求 ID 恢复。
