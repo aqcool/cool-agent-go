@@ -2076,6 +2076,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#faq-wiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      FAQ 和 Wiki
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FAQ 和 Wiki">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      FAQ
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      Wiki
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      自动生成和跨文档维护
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3584,6 +3626,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#faq-wiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      FAQ 和 Wiki
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="FAQ 和 Wiki">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      FAQ
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wiki" class="md-nav__link">
+    <span class="md-ellipsis">
+      Wiki
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      自动生成和跨文档维护
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3642,6 +3726,131 @@
 <p>元数据字段需在知识库中预先声明。用 <code>NextCursor</code> 读取后续页。修改元数据会保留分块，需要另行刷新外部索引。</p>
 <h2 id="_3">失败恢复</h2>
 <p>任务状态由队列后端管理。知识状态 <code>ready</code> 表示数据库已提交分块，外部向量索引仍可能失败。使用知识 ID 投递 <code>worker.ItemIngest</code> 可以重写这些分块的索引。解析失败时，同一任务会按已存的解析器标识重新打开原件。之前成功的知识会保留。宿主管理原件与外部索引的保留周期。</p>
+<h2 id="faq-wiki">FAQ 和 Wiki</h2>
+<p>两种类型都复用现有表。创建知识库时选 <code>store.KnowledgeTypeFAQ</code> 或 <code>store.KnowledgeTypeWiki</code>。类型不会自动注册处理器，也不会重写旧分块。</p>
+<p>在<a href="../source/">来源配置</a>中引入 <code>knowledge/extractor/faq</code> 和 <code>knowledge/wiki</code>。下面的 <code>selectFAQ</code> 仅为已授权的 FAQ 原件返回 <code>"faq"</code>，<code>selectMarkdown</code> 为 Markdown 返回 <code>"md"</code>。沿用宿主的原件服务、Worker 和索引配置。</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-1-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-1-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-1-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-1-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-1-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-1-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-1-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-1-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-1-10">10</a></span>
+<span class="normal"><a href="#__codelineno-1-11">11</a></span>
+<span class="normal"><a href="#__codelineno-1-12">12</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="nx">kb</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithKnowStore</span><span class="p">(</span><span class="nx">db</span><span class="p">),</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithWorker</span><span class="p">(</span><span class="nx">submitter</span><span class="p">),</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithOriginalOpener</span><span class="p">(</span><span class="nx">openOriginal</span><span class="p">),</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithSourceHandlers</span><span class="p">([]</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">SourceBinding</span><span class="p">{</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="w">        </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">BindSource</span><span class="p">(</span><span class="s">"faq-file"</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">.</span><span class="nx">Handler</span><span class="p">{</span><span class="nx">Resolve</span><span class="p">:</span><span class="w"> </span><span class="nx">originals</span><span class="p">.</span><span class="nx">Resolve</span><span class="p">,</span><span class="w"> </span><span class="nx">Select</span><span class="p">:</span><span class="w"> </span><span class="nx">selectFAQ</span><span class="p">}),</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6"></a><span class="w">        </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">BindSource</span><span class="p">(</span><span class="s">"text"</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="p">.</span><span class="nx">Handler</span><span class="p">{</span><span class="nx">Save</span><span class="p">:</span><span class="w"> </span><span class="nx">originals</span><span class="p">.</span><span class="nx">Save</span><span class="p">,</span><span class="w"> </span><span class="nx">Select</span><span class="p">:</span><span class="w"> </span><span class="nx">selectMarkdown</span><span class="p">}),</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithParsers</span><span class="p">([]</span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">ParserBinding</span><span class="p">{</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="w">        </span><span class="p">{</span><span class="nx">Key</span><span class="p">:</span><span class="w"> </span><span class="s">"faq"</span><span class="p">,</span><span class="w"> </span><span class="nx">Parser</span><span class="p">:</span><span class="w"> </span><span class="nx">faq</span><span class="p">.</span><span class="nx">Parser</span><span class="p">{},</span><span class="w"> </span><span class="nx">Chunker</span><span class="p">:</span><span class="w"> </span><span class="nx">chunking</span><span class="p">.</span><span class="nx">Auto</span><span class="p">{}},</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="w">        </span><span class="p">{</span><span class="nx">Key</span><span class="p">:</span><span class="w"> </span><span class="s">"md"</span><span class="p">,</span><span class="w"> </span><span class="nx">Parser</span><span class="p">:</span><span class="w"> </span><span class="nx">reader</span><span class="p">.</span><span class="nx">Parser</span><span class="p">{</span><span class="nx">Reader</span><span class="p">:</span><span class="w"> </span><span class="nx">markdown</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">reader</span><span class="p">.</span><span class="nx">WithChunk</span><span class="p">(</span><span class="kc">false</span><span class="p">))},</span><span class="w"> </span><span class="nx">Chunker</span><span class="p">:</span><span class="w"> </span><span class="nx">chunking</span><span class="p">.</span><span class="nx">Auto</span><span class="p">{}},</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+<h3 id="faq">FAQ</h3>
+<p>将 UTF-8 JSON 保存为原件，调用 <code>kb.Add(ctx, scope, "faq-file", file.Input{URI: uri})</code>。每份原件可含一个对象或一个数组，最大 32 MiB。需要逐条更新时，每条单独保存。</p>
+<div class="language-json highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span>
+<span class="normal"><a href="#__codelineno-2-2">2</a></span>
+<span class="normal"><a href="#__codelineno-2-3">3</a></span>
+<span class="normal"><a href="#__codelineno-2-4">4</a></span>
+<span class="normal"><a href="#__codelineno-2-5">5</a></span>
+<span class="normal"><a href="#__codelineno-2-6">6</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="w">  </span><span class="nt">"standard_question"</span><span class="p">:</span><span class="w"> </span><span class="s2">"如何退款？"</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="w">  </span><span class="nt">"similar_questions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"怎么退费？"</span><span class="p">],</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="w">  </span><span class="nt">"negative_questions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"如何取消退款？"</span><span class="p">],</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="w">  </span><span class="nt">"answers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"打开订单，选择申请退款。"</span><span class="p">]</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="p">}</span>
+</span></code></pre></div></td></tr></table></div>
+<p>检索实例需配置 <code>WithKnowStore(db)</code> 和 <code>WithSearchScope(scope)</code>。标准问、相似问分别参与召回，同一条目只返回一次，多个答案按顺序用空行分隔。结果元数据包含 <code>standard_question</code> 和 <code>matched_question</code>。原始问题去除首尾空白、忽略大小写后与反例完全相同时，排除这一条。未限定范围的检索直接返回索引中的问句。</p>
+<p>也支持 UTF-8 CSV。导入 XLSX 时使用 <code>faq.Parser{Spreadsheet: cooldoc.New()}</code>，CoolDoc 在独立模块中。表头必填 <code>standard_question</code>、<code>answers</code>，可选 <code>similar_questions</code>、<code>negative_questions</code>，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。</p>
+<h3 id="wiki">Wiki</h3>
+<p>Wiki 是知识库的组织方式。新库设置 <code>Type: store.KnowledgeTypeWiki</code> 和 <code>MetadataSchema: wiki.Schema()</code>。已有库先检查同名字段，将缺少的定义合并到原配置后用 <code>UpdateKnowledge</code> 保存。未声明 <code>wiki_slug</code> 的旧库继续按普通文档处理。</p>
+<p>文本、上传文件和飞书等来源沿用各自的处理器和解析器。每份资料对应一个页面。路径区分大小写，省略时使用条目 ID。自定义路径由宿主保证库内唯一。使用批量来源时避免给多份资料指定同一路径。</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1">1</a></span>
+<span class="normal"><a href="#__codelineno-3-2">2</a></span>
+<span class="normal"><a href="#__codelineno-3-3">3</a></span>
+<span class="normal"><a href="#__codelineno-3-4">4</a></span>
+<span class="normal"><a href="#__codelineno-3-5">5</a></span>
+<span class="normal"><a href="#__codelineno-3-6">6</a></span>
+<span class="normal"><a href="#__codelineno-3-7">7</a></span>
+<span class="normal"><a href="#__codelineno-3-8">8</a></span>
+<span class="normal"><a href="#__codelineno-3-9">9</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">kb</span><span class="p">.</span><span class="nx">Add</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">scope</span><span class="p">,</span><span class="w"> </span><span class="s">"text"</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="p">.</span><span class="nx">Input</span><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="w">    </span><span class="nx">Title</span><span class="p">:</span><span class="w"> </span><span class="s">"支付"</span><span class="p">,</span><span class="w"> </span><span class="nx">ContentType</span><span class="p">:</span><span class="w"> </span><span class="s">"text/markdown"</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="w">    </span><span class="nx">Content</span><span class="p">:</span><span class="w"> </span><span class="s">"# 支付\n\n参见 [[help/refund|退款流程]]"</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="w">    </span><span class="nx">Metadata</span><span class="p">:</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">Metadata</span><span class="p">{</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5"></a><span class="w">        </span><span class="s">"wiki_slug"</span><span class="p">:</span><span class="w"> </span><span class="s">"help/pay"</span><span class="p">,</span><span class="w"> </span><span class="s">"wiki_aliases"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"付款"</span><span class="p">},</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="w">        </span><span class="s">"wiki_sources"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="p">{</span><span class="s">"db://policy/12"</span><span class="p">},</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8"></a><span class="p">})</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre></div></td></tr></table></div>
+<p>Worker 处理完成后，在授权范围内查找引用 <code>help/refund</code> 的页面。</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1">1</a></span>
+<span class="normal"><a href="#__codelineno-4-2">2</a></span>
+<span class="normal"><a href="#__codelineno-4-3">3</a></span>
+<span class="normal"><a href="#__codelineno-4-4">4</a></span>
+<span class="normal"><a href="#__codelineno-4-5">5</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="nx">refs</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">ListItems</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">scope</span><span class="p">,</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">ItemQuery</span><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="w">    </span><span class="nx">Status</span><span class="p">:</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">StatusEnabled</span><span class="p">,</span><span class="w"> </span><span class="nx">ProcessStatus</span><span class="p">:</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">ProcessStatusReady</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="w">    </span><span class="nx">Filter</span><span class="p">:</span><span class="w"> </span><span class="nx">searchfilter</span><span class="p">.</span><span class="nx">In</span><span class="p">(</span><span class="s">"metadata.wiki_links"</span><span class="p">,</span><span class="w"> </span><span class="s">"help/refund"</span><span class="p">),</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="w">    </span><span class="nx">SortBy</span><span class="p">:</span><span class="w"> </span><span class="s">"metadata.wiki_slug"</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="p">})</span>
+</span></code></pre></div></td></tr></table></div>
+<p>同样可以过滤 <code>wiki_slug</code>（页面）、<code>wiki_parent</code>（直属目录，根为 <code>/</code>）、<code>wiki_ancestors</code>（整个子树）、<code>wiki_type</code>、<code>wiki_aliases</code>、<code>wiki_sources</code>。目录无需单独建页。正文检索可将同一条件传入 <code>SearchFilter.FilterCondition</code>。行内代码和代码块中的双括号不计入链接。</p>
+<p>Knowledge 在消费任务时从解析后的完整布局提取链接，提交分块前写入页面元数据。可通过已有的 <code>Hooks.AfterParse</code> 调用模型整理正文。默认自动维护页面路径和引用关系，来源字段由宿主提供，仅使用可公开的持久标识。</p>
+<p>编辑或补处理旧页面时，保留原条目 ID。原件变化时用 <code>UpdateItem</code> 保存新地址，路径变化时用 <code>PatchMetadata</code> 修改 <code>wiki_slug</code>。将处理状态设为 <code>pending</code> 后投递 <code>worker.ItemIngest</code>。重新解析会刷新目录并移除失效的出链。其他页指向旧路径的链接需由宿主更新。对同一条目串行写入，按需启用 <code>WithReplacementCleanup()</code>。已就绪条目的索引重试沿用现有页面信息。再次调用 <code>Add</code> 会追加条目。</p>
+<h3 id="_4">自动生成和跨文档维护</h3>
+<p>通用、FAQ 和 Wiki 库均可单独或同时开启两种生成能力。以下是新库的配置片段。已有库只补齐 <code>GenerationSchema()</code> 缺失的字段（已含 <code>wiki.Schema()</code>），合并处理开关并调用 <code>UpdateKnowledge</code>，保留原配置。将 <code>knowledge/faq</code> 导入为 <code>faqgen</code>，沿用上文的解析器、Source、Worker 和原件读写配置。将这些选项加入已有的 <code>[]knowledge.Option</code>，再调用 <code>knowledge.New(opts...)</code>。</p>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-5-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-5-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-5-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-5-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-5-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-5-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-5-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-5-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-5-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-5-10">10</a></span>
+<span class="normal"><a href="#__codelineno-5-11">11</a></span>
+<span class="normal"><a href="#__codelineno-5-12">12</a></span>
+<span class="normal"><a href="#__codelineno-5-13">13</a></span>
+<span class="normal"><a href="#__codelineno-5-14">14</a></span>
+<span class="normal"><a href="#__codelineno-5-15">15</a></span>
+<span class="normal"><a href="#__codelineno-5-16">16</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="nx">spec</span><span class="p">.</span><span class="nx">MetadataSchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">GenerationSchema</span><span class="p">()</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="nx">spec</span><span class="p">.</span><span class="nx">Processing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span><span class="s">"faq"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="s">"wiki"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="s">"history"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="nx">opts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">append</span><span class="p">(</span><span class="nx">opts</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithFAQGeneration</span><span class="p">(</span><span class="nx">faqgen</span><span class="p">.</span><span class="nx">Config</span><span class="p">{</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="w">        </span><span class="nx">Parser</span><span class="p">:</span><span class="w"> </span><span class="s">"faq"</span><span class="p">,</span><span class="w"> </span><span class="nx">Save</span><span class="p">:</span><span class="w"> </span><span class="nx">originals</span><span class="p">.</span><span class="nx">Save</span><span class="p">,</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="w">        </span><span class="nx">Hooks</span><span class="p">:</span><span class="w"> </span><span class="nx">faqgen</span><span class="p">.</span><span class="nx">Hooks</span><span class="p">{</span><span class="nx">Generate</span><span class="p">:</span><span class="w"> </span><span class="nx">generateFAQ</span><span class="p">,</span><span class="w"> </span><span class="nx">Resolve</span><span class="p">:</span><span class="w"> </span><span class="nx">resolveQuestion</span><span class="p">},</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="w">        </span><span class="nx">AnswerStrategy</span><span class="p">:</span><span class="w"> </span><span class="s">"first"</span><span class="p">,</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithWikiGeneration</span><span class="p">(</span><span class="nx">wiki</span><span class="p">.</span><span class="nx">Config</span><span class="p">{</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11"></a><span class="w">        </span><span class="nx">Parser</span><span class="p">:</span><span class="w"> </span><span class="s">"md"</span><span class="p">,</span><span class="w"> </span><span class="nx">Save</span><span class="p">:</span><span class="w"> </span><span class="nx">originals</span><span class="p">.</span><span class="nx">Save</span><span class="p">,</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12"></a><span class="w">        </span><span class="nx">Hooks</span><span class="p">:</span><span class="w"> </span><span class="nx">wiki</span><span class="p">.</span><span class="nx">Hooks</span><span class="p">{</span><span class="nx">Extract</span><span class="p">:</span><span class="w"> </span><span class="nx">extractTopics</span><span class="p">,</span><span class="w"> </span><span class="nx">Merge</span><span class="p">:</span><span class="w"> </span><span class="nx">mergeTopic</span><span class="p">},</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13"></a><span class="w">    </span><span class="p">}),</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithMaintenanceLock</span><span class="p">(</span><span class="nx">withScopeLock</span><span class="p">),</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15"></a><span class="w">    </span><span class="nx">knowledge</span><span class="p">.</span><span class="nx">WithAuditReporter</span><span class="p">(</span><span class="nx">reportIssues</span><span class="p">),</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16"></a><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+<ul>
+<li>宿主回调接收 <code>context.Context</code>、<code>store.Scope</code> 和一段正文。其余参数和返回值见 <code>faqgen.Hooks</code>、<code>wiki.Hooks</code>。模型和凭据由宿主管理。原件保存函数必须为不同内容返回不同的持久 URI，同名文件不能互相覆盖。</li>
+<li><code>Generate</code> 返回 <code>[]extractor.FAQ</code>，<code>Extract</code> 返回 <code>wiki.Extraction</code>，两个回调的第二个返回值均为 <code>error</code>。主题类型为 <code>entity</code> 或 <code>concept</code>，需要标题和事实。标准问、标题和别名用于分组。<code>Resolve</code> 可选择候选名称，返回空字符串表示新建。未提供 <code>Merge</code> 时保留不同答案并标记冲突，Wiki 按条列出事实。<code>BuildIndex</code> 可为自动目录添加导语。</li>
+<li><code>summary</code> 配合 <code>WithSummary</code> 生成摘要，启用 Wiki 时也能使用提取结果的摘要。<code>questions</code> 配合 <code>WithQuestions</code> 补充向量检索问法，返回原文。FAQ 默认仅索引问句，<code>IndexAnswers</code> 可同时索引答案。检索端使用 <code>WithKnowStore</code> 和 <code>WithSearchScope</code>，按需配置 <code>AnswerStrategy</code> 为 <code>all</code>（默认）、<code>first</code> 或 <code>random</code>，<code>Reject</code> 可补充反例判断。仅限定范围的检索会复查来源。</li>
+<li>一次来源任务结束后统一维护。开启 <code>batch</code> 后由宿主在批次完成时投递下方任务。批量和多实例部署使用 <code>WithMaintenanceLock</code>，宿主对同一租户和库加共享排他锁，在锁内调用传入函数一次并返回其错误。默认仅在单实例内串行。维护会扫描该库有效分块，仅重写发生变化或需要修复的结果。旧资料需先设为 <code>pending</code> 并投递 <code>ItemIngest</code> 来补提取。</li>
+</ul>
+<div class="language-go highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-6-1">1</a></span>
+<span class="normal"><a href="#__codelineno-6-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">kb</span><span class="p">.</span><span class="nx">Worker</span><span class="p">().</span><span class="nx">Enqueue</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">worker</span><span class="p">.</span><span class="nx">Task</span><span class="p">{</span><span class="nx">Type</span><span class="p">:</span><span class="w"> </span><span class="nx">worker</span><span class="p">.</span><span class="nx">Maintain</span><span class="p">,</span><span class="w"> </span><span class="nx">Scope</span><span class="p">:</span><span class="w"> </span><span class="nx">scope</span><span class="p">})</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre></div></td></tr></table></div>
+<p>直接启停或修改资料后投递 <code>Maintain</code>。全部来源失效时自动停用生成条目，人工页面和锁定内容保留。设置 <code>generation_locked=true</code> 可保护编辑结果。来源输入不得设置 <code>generation_*</code>、<code>faq_generated</code> 或 <code>wiki_generated</code>。管理端应限制对原始分块、历史记录及内部字段的访问。</p>
+<p><code>worker.Audit</code> 只读巡检，配置 <code>WithAuditReporter</code> 接收冲突、断链、孤页、失效来源等问题。开启 <code>audit</code> 后维护结束也会巡检。<code>history</code> 仅保留自动生成内容的历史，恢复使用 <code>worker.Task{Type: worker.Restore, Scope: scope, ItemID: id, Input: key}</code>，其中 <code>key</code> 是该条目 <code>Artifacts</code> 中的 <code>history:</code> 键。来源仍有效才能恢复，恢复成功后锁定，清除锁定字段即可恢复自动更新。宿主负责历史原件的保留和清理。</p>
+<p>Asynq 将 <code>MaintainTaskName</code>、<code>AuditTaskName</code>、<code>RestoreTaskName</code> 注册到同一个处理函数。Hatchet 使用 <code>NewMaintainTask</code>、<code>NewAuditTask</code>、<code>NewRestoreTask</code>。只注册需要消费的任务。</p>
 
 
 
@@ -3664,7 +3873,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2026年12月31日 19:18:47 UTC">2026-12-31 19:18:47</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2027年1月1日 06:19:14 UTC">2027-01-01 06:19:14</span>
   </span>
 
     
