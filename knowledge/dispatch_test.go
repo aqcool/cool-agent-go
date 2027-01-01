@@ -25,7 +25,33 @@ func (s dispatchStore) GetKnowledge(_ context.Context, scope store.Scope) (*stor
 	return &store.Knowledge{Scope: scope}, nil
 }
 
-type dispatchParser struct{ extractor.Parser }
+type dispatchParser struct {
+	extractor.Parser
+	formats []string
+}
+
+func (p *dispatchParser) SupportedFormats() []string { return p.formats }
+
+func TestListParsers(t *testing.T) {
+	p := &dispatchParser{formats: []string{".pdf"}}
+	kb := knowledge.New(knowledge.WithParser("pdf", p),
+		knowledge.WithParsers([]knowledge.ParserBinding{{Key: "auto", Parser: &dispatchParser{}}}))
+	got, err := kb.ListParsers()
+	require.NoError(t, err)
+	require.Equal(t, []knowledge.ParserInfo{{Key: "auto"}, {Key: "pdf", Formats: []string{".pdf"}}}, got)
+	got[0].Key, got[1].Formats[0] = "changed", ".other"
+	again, err := kb.ListParsers()
+	require.NoError(t, err)
+	require.Equal(t, "auto", again[0].Key)
+	require.Equal(t, []string{".pdf"}, again[1].Formats)
+
+	empty, err := knowledge.New().ListParsers()
+	require.NoError(t, err)
+	require.Empty(t, empty)
+	invalid, err := knowledge.New(knowledge.WithParser("pdf", p), knowledge.WithParser("pdf", p)).ListParsers()
+	require.ErrorContains(t, err, "duplicate parser")
+	require.Nil(t, invalid)
+}
 
 type readFunc[T any] func(context.Context, store.Scope, T, func(source.Material) error) error
 

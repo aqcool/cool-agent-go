@@ -150,6 +150,28 @@ type ParserBinding struct {
 	Chunker chunking.Strategy
 }
 
+// ParserInfo describes a registered parser without exposing the parser or its credentials.
+type ParserInfo struct {
+	// Key is the exact key supplied at registration.
+	Key string
+	// Formats lists extensions declared by the parser. An empty list means unspecified.
+	Formats []string
+}
+
+// ListParsers returns an independent snapshot sorted by key. An invalid registry
+// returns its registration error instead of a partial list.
+func (k *BuiltinKnowledge) ListParsers() ([]ParserInfo, error) {
+	if k.registry.err != nil {
+		return nil, k.registry.err
+	}
+	parsers := make([]ParserInfo, 0, len(k.registry.parsers))
+	for key, binding := range k.registry.parsers {
+		parsers = append(parsers, ParserInfo{Key: key, Formats: slices.Clone(binding.Parser.SupportedFormats())})
+	}
+	slices.SortFunc(parsers, func(a, b ParserInfo) int { return strings.Compare(a.Key, b.Key) })
+	return parsers, nil
+}
+
 // WithParsers snapshots the bindings and registers them in order during New.
 // Empty slices do nothing. Blank keys, duplicate keys across registrations and nil
 // parsers cause DispatchSource to fail before reading.
