@@ -24,6 +24,8 @@ const (
 )
 
 const (
+	// BlockFAQ holds an indivisible FAQ entry with one or more searchable questions.
+	BlockFAQ BlockType = "faq"
 	// BlockTranscript marks a timed speech or subtitle segment.
 	BlockTranscript BlockType = "transcript"
 	// BlockAudioEvent marks a timed sound description.
@@ -34,8 +36,19 @@ const (
 	BlockKeyframe BlockType = "keyframe"
 )
 
+// FAQ groups positive questions and ordered answers. Negative questions are
+// exact exclusions for this entry, never text to embed or return.
+type FAQ struct {
+	StandardQuestion  string   `json:"standard_question"`
+	SimilarQuestions  []string `json:"similar_questions,omitempty"`
+	NegativeQuestions []string `json:"negative_questions,omitempty"`
+	Answers           []string `json:"answers"`
+}
+
 // Block 是文档中的一个布局块，同一文档内的 ID 唯一。
 type Block struct {
+	// FAQ contains the structured payload of a BlockFAQ.
+	FAQ *FAQ `json:"faq,omitempty"`
 	// Metadata carries searchable attributes such as language and symbol name.
 	Metadata map[string]any `json:"metadata,omitempty"`
 	// EmbeddingText optionally supplies context for an unsplit block.

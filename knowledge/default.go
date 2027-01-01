@@ -31,6 +31,7 @@ import (
 // 通过内置检索器实现知识库接口。
 type BuiltinKnowledge struct {
 	hooks          hookList
+	gen            generationOptions
 	knowStore      store.Store             `desc:"知识库业务存储"`
 	vectorStore    vectorstore.VectorStore `desc:"向量存储"`
 	embedder       embedder.Embedder       `desc:"文本嵌入器"`
@@ -59,6 +60,7 @@ var ErrNoResults = errors.New("no relevant documents found")
 // 根据给定选项创建内置知识库。
 func New(opts ...Option) *BuiltinKnowledge {
 	dk := &BuiltinKnowledge{}
+	dk.gen.gate = make(chan struct{}, 1)
 
 	// Apply options.
 	// 应用配置选项。
@@ -281,6 +283,7 @@ func (dk *BuiltinKnowledge) search(ctx context.Context, req *SearchRequest) (*Se
 		}
 		scoped := &retriever.Scoped{
 			Vector: r, Store: dk.knowStore, Scope: *scope,
+			AnswerStrategy: dk.gen.faq.AnswerStrategy, RejectFAQ: dk.gen.faq.Hooks.Reject,
 			Hybrid: dk.hybrid, Reranker: dk.reranker,
 		}
 		if !isNil(dk.searchGraph) {

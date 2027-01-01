@@ -13,7 +13,8 @@ import (
 // resolveChunks rechecks ranked hits against the authorized store. Visible parents
 // replace their children once, preserving the best child's score and source location.
 // The caller owns the returned documents. The inputs are left unchanged.
-func resolveChunks(ctx context.Context, db store.Chunks, scope store.Scope, hits []*RelevantDocument) ([]*RelevantDocument, error) {
+func (s *Scoped) resolveChunks(ctx context.Context, query string, hits []*RelevantDocument) ([]*RelevantDocument, error) {
+	db, scope := s.Store, s.Scope
 	candidates, ids := scopedHits(scope, hits)
 	if len(ids) == 0 {
 		return nil, nil
@@ -22,7 +23,7 @@ func resolveChunks(ctx context.Context, db store.Chunks, scope store.Scope, hits
 	if err != nil {
 		return nil, err
 	}
-	return resolveVisible(ctx, db, scope, visible, candidates)
+	return s.resolveVisible(ctx, query, visible, candidates)
 }
 
 func visibleChunks(ctx context.Context, db store.Chunks, scope store.Scope, ids []int64) (map[int64]store.Chunk, error) {
@@ -36,11 +37,11 @@ func visibleChunks(ctx context.Context, db store.Chunks, scope store.Scope, ids 
 			visible[row.ID] = row
 		}
 	}
-	return visible, nil
+	return visible, checkSources(ctx, db, scope, visible)
 }
 
-func resolveVisible(ctx context.Context, db store.Chunks, scope store.Scope, visible map[int64]store.Chunk, candidates []*RelevantDocument) ([]*RelevantDocument, error) {
-	parents, err := resolveParents(ctx, db, scope, visible, candidates)
+func (s *Scoped) resolveVisible(ctx context.Context, query string, visible map[int64]store.Chunk, candidates []*RelevantDocument) ([]*RelevantDocument, error) {
+	parents, err := resolveParents(ctx, s.Store, s.Scope, visible, candidates)
 	if err != nil {
 		return nil, err
 	}
@@ -66,6 +67,25 @@ func resolveVisible(ctx context.Context, db store.Chunks, scope store.Scope, vis
 		doc := hit.Document.Clone()
 		doc.Content = contextChunk.Content
 		doc.EmbeddingText = ""
+		if child.Type == chunk.FAQQuestion {
+			answer, err := s.answer(ctx, query, child, contextChunk)
+			if err != nil {
+				return nil, err
+			}
+			if answer == "" {
+				continue
+			}
+			doc.Content = answer
+			doc.Metadata["standard_question"] = child.Metadata["standard_question"]
+			question, _ := child.Metadata[chunk.QuestionText].(string)
+			if question == "" {
+				question = child.Content
+			}
+			doc.Metadata["matched_question"] = question
+		}
+		if refs, ok := child.Metadata[chunk.SourceRefs]; ok {
+			doc.Metadata["generation_refs"] = refs
+		}
 		doc.Metadata[source.MetaChunkIndex] = child.Index
 		doc.Metadata["context_chunk_id"] = strconv.FormatInt(contextChunk.ID, 10)
 		if contextChunk.ID != child.ID {

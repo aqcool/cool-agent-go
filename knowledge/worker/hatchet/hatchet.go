@@ -16,6 +16,12 @@ import (
 
 func name(kind worker.TaskType) string {
 	switch kind {
+	case worker.Restore:
+		return "knowledge-restore"
+	case worker.Audit:
+		return "knowledge-audit"
+	case worker.Maintain:
+		return "knowledge-maintain"
 	case worker.Cleanup:
 		return "knowledge-cleanup"
 	case worker.SourceIngest:
@@ -106,4 +112,19 @@ func newTask(client *sdk.Client, handle worker.Handler, kind worker.TaskType, op
 		return struct{}{}, handle(ctx, task)
 	}
 	return client.NewStandaloneTask(name(kind), run, opts...), nil
+}
+
+// NewMaintainTask creates a maintenance workflow under the same rules as NewTask.
+func NewMaintainTask(client *sdk.Client, handle worker.Handler, opts ...sdk.StandaloneTaskOption) (*sdk.StandaloneTask, error) {
+	return newTask(client, handle, worker.Maintain, opts...)
+}
+
+// NewAuditTask creates an audit workflow under the same rules as NewTask.
+func NewAuditTask(client *sdk.Client, handle worker.Handler, opts ...sdk.StandaloneTaskOption) (*sdk.StandaloneTask, error) {
+	return newTask(client, handle, worker.Audit, opts...)
+}
+
+// NewRestoreTask creates a restore workflow under the same rules as NewTask.
+func NewRestoreTask(client *sdk.Client, handle worker.Handler, opts ...sdk.StandaloneTaskOption) (*sdk.StandaloneTask, error) {
+	return newTask(client, handle, worker.Restore, opts...)
 }

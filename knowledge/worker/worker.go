@@ -29,6 +29,15 @@ const SourceIngest TaskType = "source.ingest"
 // Cleanup reclaims one deleted item, or all items of a deleted knowledge base when ItemID is zero.
 const Cleanup TaskType = "cleanup"
 
+// Maintain reconciles derived items for one scope using persisted contributions.
+const Maintain TaskType = "knowledge.maintain"
+
+// Audit inspects one scope and reports findings without modifying content.
+const Audit TaskType = "knowledge.audit"
+
+// Restore reapplies a retained generated original after checking its sources.
+const Restore TaskType = "knowledge.restore"
+
 // Task identifies an operation in an authorized scope.
 // Tenant IDs follow the host's store.Scope convention.
 type Task struct {
@@ -40,7 +49,7 @@ type Task struct {
 	Type TaskType
 	// SourceKey selects a registered handler for SourceIngest only.
 	SourceKey string
-	// Input holds the JSON-encoded source arguments as an opaque string.
+	// Input holds JSON source arguments or a retained artifact key for Restore.
 	// Do not include credentials or process-local resources.
 	Input string
 }
@@ -51,6 +60,14 @@ func (t Task) Validate() error {
 		return errors.New("invalid knowledge task scope")
 	}
 	switch t.Type {
+	case Maintain, Audit:
+		if t.ItemID != 0 || t.SourceKey != "" || t.Input != "" {
+			return errors.New("invalid knowledge maintenance task")
+		}
+	case Restore:
+		if t.ItemID <= 0 || t.SourceKey != "" || !strings.HasPrefix(t.Input, "history:") || len(t.Input) <= 8 {
+			return errors.New("invalid knowledge restore task")
+		}
 	case ItemIngest:
 		if t.ItemID <= 0 || t.SourceKey != "" || t.Input != "" {
 			return errors.New("invalid knowledge item task")

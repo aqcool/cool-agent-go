@@ -135,6 +135,31 @@ func TestHatchetRoundTrip(t *testing.T) {
 	if _, err := functions[0].Fn(delivery); err != want || spec.Tasks[0].Retries != 3 {
 		t.Fatalf("cleanup delivery: %v, retries %d", err, spec.Tasks[0].Retries)
 	}
+	for kind, newWorkflow := range map[worker.TaskType]func(*sdk.Client, worker.Handler, ...sdk.StandaloneTaskOption) (*sdk.StandaloneTask, error){
+		worker.Audit: NewAuditTask, worker.Maintain: NewMaintainTask, worker.Restore: NewRestoreTask,
+	} {
+		task = worker.Task{Type: kind, Scope: task.Scope}
+		if kind == worker.Restore {
+			task.ItemID = 8
+			task.Input = "history:one"
+		}
+		definition, err = newWorkflow(client, func(_ context.Context, received worker.Task) error {
+			if received != task {
+				t.Fatalf("got %+v", received)
+			}
+			return want
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = w.Enqueue(ctx, task); err != nil {
+			t.Fatal(err)
+		}
+		_, functions, _, _ = definition.Dump()
+		if _, err = functions[0].Fn(delivery); err != want {
+			t.Fatal(err)
+		}
+	}
 }
 
 func TestHatchetSubmissionFailure(t *testing.T) {

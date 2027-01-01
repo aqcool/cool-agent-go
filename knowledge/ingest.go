@@ -34,7 +34,8 @@ func WithOriginalOpener(open func(context.Context, store.Scope, string) (extract
 }
 
 // WithChunker sets the default whole-document strategy for ingestion. The strategy must support
-// concurrent tasks. By default or with nil, each nonempty block becomes one chunk.
+// concurrent tasks. By default or with nil, each nonempty block becomes one chunk,
+// except FAQ entries which expand into answer parents and question children.
 func WithChunker(strategy chunking.Strategy) Option {
 	return func(k *BuiltinKnowledge) { k.chunker = strategy }
 }
@@ -61,7 +62,7 @@ func (k *BuiltinKnowledge) Add(ctx context.Context, scope store.Scope, key strin
 	if err != nil {
 		return "", err
 	}
-	if err := k.checkSourceScope(ctx, scope); err != nil {
+	if _, err := k.sourceKnowledge(ctx, scope); err != nil {
 		return "", err
 	}
 	return k.worker.Enqueue(ctx, worker.Task{Scope: scope, Type: worker.SourceIngest, SourceKey: key, Input: data})
@@ -84,7 +85,9 @@ func (e *ItemError) Unwrap() error { return e.Err }
 // HandleTask consumes an authorized delivery without enqueueing further work.
 // Source materials commit in order until cancellation or the first error.
 // Item tasks reuse the stored parser, or refresh only the index for ready items.
-// Cleanup tasks can be retried and only process soft-deleted targets.
+// Cleanup reclaims soft-deleted targets and can refresh dependent results.
+// Maintain reconciles persisted contributions, Audit only reports findings,
+// and Restore locks a retained generated revision after verifying its sources.
 // An ItemError identifies a failed item after creation. Prior commits are retained.
 func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (err error) {
 	e := HookEvent{Scope: task.Scope, TaskType: task.Type, SourceKey: task.SourceKey, ItemID: task.ItemID, Stage: "dispatch"}
@@ -100,14 +103,34 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 	}
 	if task.Type == worker.Cleanup {
 		e.Stage = "cleanup"
+		if task.ItemID > 0 && (k.gen.faq.Hooks.Generate != nil || k.gen.wiki.Hooks.Extract != nil) {
+			base, err := k.sourceKnowledge(ctx, task.Scope)
+			if err != nil && !errors.Is(err, store.ErrNotFound) {
+				return err
+			}
+			if err == nil {
+				if err = k.reconcile(ctx, base, task); err != nil {
+					return err
+				}
+			}
+		}
 		return k.cleanup(ctx, task)
 	}
 	if k.registry.err != nil {
 		return k.registry.err
 	}
 	scope := task.Scope
+	if task.Type == worker.Maintain || task.Type == worker.Audit || task.Type == worker.Restore {
+		base, err := k.sourceKnowledge(ctx, scope)
+		if err != nil {
+			return err
+		}
+		e.Stage = string(task.Type)
+		return k.reconcile(ctx, base, task)
+	}
 	if task.Type == worker.ItemIngest {
-		if err := k.checkSourceScope(ctx, scope); err != nil {
+		base, err := k.sourceKnowledge(ctx, scope)
+		if err != nil {
 			return err
 		}
 		item, err := k.knowStore.GetItem(ctx, scope, task.ItemID)
@@ -117,7 +140,13 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 		if item == nil || item.Scope != scope || item.ID != task.ItemID {
 			return store.ErrNotFound
 		}
-		return k.ingest(ctx, &e, item, k.registry.parsers[item.ParserKey].Parser)
+		if err := k.ingest(ctx, &e, base, item, k.registry.parsers[item.ParserKey].Parser); err != nil {
+			return err
+		}
+		if managed(item.Metadata) {
+			return nil
+		}
+		return k.reconcile(ctx, base, task)
 	}
 
 	b := k.registry.handlers[task.SourceKey]
@@ -131,7 +160,12 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 	if k.openOriginal == nil {
 		return errors.New("original opener not configured")
 	}
-	return k.DispatchSource(ctx, scope, task.SourceKey, input, func(m source.Material, parser extractor.Parser) error {
+	var target *store.Knowledge
+	err = k.dispatchSource(ctx, scope, task.SourceKey, input, func(base *store.Knowledge, m source.Material, parser extractor.Parser) error {
+		target = base
+		if err := validateSourceMetadata(m.Item.Metadata); err != nil {
+			return err
+		}
 		m.Item.ParserKey = m.Parser
 		item, err := k.knowStore.CreateItem(ctx, scope, m.Item)
 		if err != nil {
@@ -140,15 +174,19 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 		if item == nil || item.ID <= 0 || item.Scope != scope {
 			return store.ErrNotFound
 		}
-		if err := k.ingest(ctx, &e, item, parser); err != nil {
+		if err := k.ingest(ctx, &e, base, item, parser); err != nil {
 			return err
 		}
 		e.ItemID, e.Stage = 0, "dispatch"
 		return nil
 	})
+	if err != nil || target == nil {
+		return err
+	}
+	return k.reconcile(ctx, target, task)
 }
 
-func (k *BuiltinKnowledge) ingest(ctx context.Context, e *HookEvent, item *store.Item, parser extractor.Parser) (err error) {
+func (k *BuiltinKnowledge) ingest(ctx context.Context, e *HookEvent, base *store.Knowledge, item *store.Item, parser extractor.Parser) (err error) {
 	defer func() {
 		if err != nil {
 			err = &ItemError{ItemID: item.ID, Err: err}
@@ -156,6 +194,11 @@ func (k *BuiltinKnowledge) ingest(ctx context.Context, e *HookEvent, item *store
 	}()
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if managed(item.Metadata) {
+		if err := k.checkEvidence(ctx, item.Scope, item.Metadata["generation_refs"]); err != nil {
+			return err
+		}
 	}
 	e.ItemID = item.ID
 	err = k.hooks.run(ctx, e, "before_ingest", func(h Hooks) error {
@@ -167,7 +210,7 @@ func (k *BuiltinKnowledge) ingest(ctx context.Context, e *HookEvent, item *store
 	replay := item.ProcessStatus == store.ProcessStatusReady
 	var chunks []store.Chunk
 	if err == nil && !replay {
-		chunks, err = k.processItem(ctx, e, item, parser)
+		chunks, err = k.processItem(ctx, e, base, item, parser)
 	}
 	if err != nil {
 		if !replay && ctx.Err() == nil {
@@ -225,7 +268,7 @@ func (k *BuiltinKnowledge) chunkerFor(parser string) chunking.Strategy {
 	return k.chunker
 }
 
-func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *store.Item, parser extractor.Parser) ([]store.Chunk, error) {
+func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, base *store.Knowledge, item *store.Item, parser extractor.Parser) ([]store.Chunk, error) {
 	if parser == nil {
 		return nil, fmt.Errorf("unknown parser %q", item.ParserKey)
 	}
@@ -250,20 +293,7 @@ func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *
 		in.ContentType = item.ContentType
 	}
 	save := in.SaveAsset
-	var assets map[string]string
-	if save != nil {
-		assets = make(map[string]string)
-		var mu sync.Mutex
-		in.SaveAsset = func(ctx context.Context, name string, r io.Reader) (string, error) {
-			uri, err := save(ctx, name, r)
-			if err == nil && uri != "" {
-				mu.Lock()
-				assets["asset:"+name] = uri
-				mu.Unlock()
-			}
-			return uri, err
-		}
-	}
+	assets := trackAssets(&in)
 	layout, err := k.parseOriginal(ctx, e, parser, in)
 	if err != nil {
 		return nil, fmt.Errorf("parse original: %w", err)
@@ -286,18 +316,60 @@ func (k *BuiltinKnowledge) processItem(ctx context.Context, e *HookEvent, item *
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	return k.commitItem(ctx, e, base, item, layout, specs, save, assets)
+}
+
+func (k *BuiltinKnowledge) commitItem(ctx context.Context, e *HookEvent, base *store.Knowledge, item *store.Item, layout *extractor.Document, specs []store.ChunkSpec, save extractor.AssetSaver, assets map[string]string) ([]store.Chunk, error) {
+	if err := k.enrich(ctx, base, item, specs); err != nil {
+		return nil, err
+	}
 	k.hooks.progress(ctx, e, "commit")
 	artifacts, err := saveLayout(ctx, layout, save)
 	if err != nil {
 		return nil, err
 	}
 	maps.Copy(artifacts, assets)
+	if managed(item.Metadata) {
+		history, err := revisions(item)
+		if err != nil {
+			return nil, err
+		}
+		if len(history) > 0 && artifacts == nil {
+			artifacts = map[string]string{}
+		}
+		for _, r := range history {
+			artifacts[r.Key] = r.Spec.URI
+		}
+	}
+	if err := k.updateWikiPage(ctx, base, item, layout); err != nil {
+		return nil, fmt.Errorf("update wiki page: %w", err)
+	}
 	if k.cleanReplaced && e.TaskType == worker.ItemIngest {
 		if err := k.releaseReplaced(ctx, item, artifacts); err != nil {
 			return nil, fmt.Errorf("clean previous item index: %w", err)
 		}
 	}
 	return k.knowStore.ReplaceChunks(ctx, item.Scope, item.ID, specs, artifacts)
+}
+
+// Parsers may save several assets concurrently before returning the layout.
+func trackAssets(in *extractor.Input) map[string]string {
+	save := in.SaveAsset
+	if save == nil {
+		return nil
+	}
+	assets := make(map[string]string)
+	var mu sync.Mutex
+	in.SaveAsset = func(ctx context.Context, name string, r io.Reader) (string, error) {
+		uri, err := save(ctx, name, r)
+		if err == nil && uri != "" {
+			mu.Lock()
+			assets["asset:"+name] = uri
+			mu.Unlock()
+		}
+		return uri, err
+	}
+	return assets
 }
 
 func (k *BuiltinKnowledge) prepareChunks(ctx context.Context, e *HookEvent, layout *extractor.Document, item *store.Item) ([]store.ChunkSpec, error) {

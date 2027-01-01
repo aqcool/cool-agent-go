@@ -16,7 +16,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
 
-type sourceHandler func(context.Context, *BuiltinKnowledge, store.Scope, any, func(source.Material) error) error
+type sourceRead func(context.Context, store.Scope, func(source.Material) error) error
 
 type sourceRegistry struct {
 	handlers map[string]SourceBinding
@@ -43,7 +43,7 @@ func (r *sourceRegistry) accept(kind, key string, impl any, duplicate bool) bool
 // The zero value is invalid.
 type SourceBinding struct {
 	key    string
-	read   sourceHandler
+	bind   func(any) (sourceRead, error)
 	encode func(any) (string, error)
 	decode func(string) (any, error)
 }
@@ -56,15 +56,14 @@ func BindSource[T any](key string, handler source.Handler[T]) SourceBinding {
 	if isNil(handler) {
 		return SourceBinding{key: key}
 	}
-	read := func(ctx context.Context, k *BuiltinKnowledge, scope store.Scope, input any, yield func(source.Material) error) error {
+	bind := func(input any) (sourceRead, error) {
 		typed, ok := input.(T)
 		if !ok || isNil(input) {
-			return fmt.Errorf("invalid input type %T for source %q", input, key)
+			return nil, fmt.Errorf("invalid input type %T for source %q", input, key)
 		}
-		if err := k.checkSourceScope(ctx, scope); err != nil {
-			return err
-		}
-		return handler.Read(ctx, scope, typed, yield)
+		return func(ctx context.Context, scope store.Scope, yield func(source.Material) error) error {
+			return handler.Read(ctx, scope, typed, yield)
+		}, nil
 	}
 	decode := func(data string) (any, error) {
 		var value T
@@ -97,7 +96,7 @@ func BindSource[T any](key string, handler source.Handler[T]) SourceBinding {
 		}
 		return encoded, nil
 	}
-	return SourceBinding{key: key, read: read, encode: encode, decode: decode}
+	return SourceBinding{key: key, bind: bind, encode: encode, decode: decode}
 }
 
 // WithSourceHandlers snapshots the bindings and registers them in order during New.
@@ -108,7 +107,7 @@ func WithSourceHandlers(bindings []SourceBinding) Option {
 	return func(k *BuiltinKnowledge) {
 		r := &k.registry
 		for _, b := range bindings {
-			if !r.accept("source handler", b.key, b.read, r.handlers[b.key].read != nil) {
+			if !r.accept("source handler", b.key, b.bind, r.handlers[b.key].bind != nil) {
 				return
 			}
 			if r.handlers == nil {
@@ -124,21 +123,21 @@ func WithSourceHandler[T any](key string, handler source.Handler[T]) Option {
 	return WithSourceHandlers([]SourceBinding{BindSource(key, handler)})
 }
 
-func (k *BuiltinKnowledge) checkSourceScope(ctx context.Context, scope store.Scope) error {
+func (k *BuiltinKnowledge) sourceKnowledge(ctx context.Context, scope store.Scope) (*store.Knowledge, error) {
 	if isNil(k.knowStore) {
-		return errors.New("knowledge store not configured")
+		return nil, errors.New("knowledge store not configured")
 	}
 	if scope.KnowledgeID <= 0 {
-		return store.ErrInvalid
+		return nil, store.ErrInvalid
 	}
 	base, err := k.knowStore.GetKnowledge(ctx, scope)
 	if err != nil {
-		return fmt.Errorf("get knowledge base: %w", err)
+		return nil, fmt.Errorf("get knowledge base: %w", err)
 	}
 	if base == nil || base.Scope != scope {
-		return store.ErrNotFound
+		return nil, store.ErrNotFound
 	}
-	return ctx.Err()
+	return base, ctx.Err()
 }
 
 // ParserBinding pairs a parser key with a caller-owned parser.
@@ -183,14 +182,25 @@ func WithParser(key string, parser extractor.Parser) Option {
 // Cancellation, unknown keys and handler or callback errors stop dispatch.
 func (k *BuiltinKnowledge) DispatchSource(ctx context.Context, scope store.Scope, key string, input any,
 	yield func(source.Material, extractor.Parser) error) error {
+	var consume func(*store.Knowledge, source.Material, extractor.Parser) error
+	if yield != nil {
+		consume = func(_ *store.Knowledge, m source.Material, parser extractor.Parser) error {
+			return yield(m, parser)
+		}
+	}
+	return k.dispatchSource(ctx, scope, key, input, consume)
+}
+
+func (k *BuiltinKnowledge) dispatchSource(ctx context.Context, scope store.Scope, key string, input any,
+	yield func(*store.Knowledge, source.Material, extractor.Parser) error) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	if k.registry.err != nil {
 		return k.registry.err
 	}
-	read := k.registry.handlers[key].read
-	if read == nil {
+	bind := k.registry.handlers[key].bind
+	if bind == nil {
 		return fmt.Errorf("unknown source handler %q", key)
 	}
 	if len(k.registry.parsers) == 0 {
@@ -200,9 +210,17 @@ func (k *BuiltinKnowledge) DispatchSource(ctx context.Context, scope store.Scope
 		return errors.New("nil source callback")
 	}
 
+	read, err := bind(input)
+	if err != nil {
+		return err
+	}
+	base, err := k.sourceKnowledge(ctx, scope)
+	if err != nil {
+		return err
+	}
 	var stopped error
 	var index int
-	err := read(ctx, k, scope, input, func(m source.Material) error {
+	err = read(ctx, scope, func(m source.Material) error {
 		if stopped != nil {
 			return stopped
 		}
@@ -214,7 +232,7 @@ func (k *BuiltinKnowledge) DispatchSource(ctx context.Context, scope store.Scope
 		if parser == nil {
 			stopped = fmt.Errorf("unknown parser %q for source %q material %d", m.Parser, key, index)
 		} else {
-			stopped = yield(m, parser)
+			stopped = yield(base, m, parser)
 		}
 		return stopped
 	})

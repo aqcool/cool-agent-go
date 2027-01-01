@@ -22,8 +22,23 @@ const SourceTaskName = "knowledge:source:ingest"
 // CleanupTaskName is the Asynq deletion task type to bind to NewHandler.
 const CleanupTaskName = "knowledge:cleanup"
 
+// MaintainTaskName binds maintain deliveries to NewHandler.
+const MaintainTaskName = "knowledge:maintain"
+
+// AuditTaskName binds audit deliveries to NewHandler.
+const AuditTaskName = "knowledge:audit"
+
+// RestoreTaskName binds restore deliveries to NewHandler.
+const RestoreTaskName = "knowledge:restore"
+
 func name(kind worker.TaskType) string {
 	switch kind {
+	case worker.Restore:
+		return RestoreTaskName
+	case worker.Audit:
+		return AuditTaskName
+	case worker.Maintain:
+		return MaintainTaskName
 	case worker.Cleanup:
 		return CleanupTaskName
 	case worker.SourceIngest:

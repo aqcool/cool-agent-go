@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/evidence"
@@ -135,6 +136,9 @@ func (k *BuiltinKnowledge) releaseItem(ctx context.Context, item store.Item, chu
 	}
 	refs := make(map[string]string)
 	for name, uri := range item.Artifacts {
+		if managed(item.Metadata) && strings.HasPrefix(name, "history:") {
+			continue
+		}
 		if uri != "" && uri != item.URI && !retained[uri] {
 			refs[name] = uri
 		}

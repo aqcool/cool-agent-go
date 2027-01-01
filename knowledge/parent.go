@@ -5,6 +5,9 @@ import "github.com/aqcool/cool-agent-go/knowledge/store"
 // WithSearchScope limits Search to an authorized knowledge base. It requires
 // WithKnowStore and the metadata written by HandleTask. Search returns each
 // visible parent once, retaining the highest-ranked child's ID and location.
+// FAQ hits return the ordered answers, standard_question and matched_question.
+// A missing answer or an exact negative match (trimmed, case-insensitive)
+// suppresses that entry.
 // Hybrid fusion resolves parents before reranking. Other modes resolve them
 // after the configured retriever has ranked its results.
 // When available, source.MetaLocator identifies the matched child in the original.

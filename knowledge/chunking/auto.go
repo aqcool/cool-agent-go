@@ -15,8 +15,8 @@ import (
 )
 
 // Auto groups layout paragraphs by section and detects JSON, Markdown and
-// numbered sections in plain text. It splits tables by row and groups
-// consecutive timed blocks by scene or time window.
+// numbered sections in plain text. It splits tables by row, groups timed blocks
+// by scene or time window and links whole FAQ questions to their answer.
 type Auto struct {
 	// Size is the target in runes (bytes for JSON). Zero uses 1024.
 	Size int
@@ -45,7 +45,7 @@ func (a Auto) Chunk(ctx context.Context, doc *extractor.Document) ([]store.Chunk
 		return nil, err
 	}
 	recursive := NewRecursiveChunking(WithRecursiveChunkSize(a.Size), WithRecursiveOverlap(a.Overlap))
-	if len(doc.Blocks) == 1 && doc.Blocks[0].Table == nil && !timed(doc.Blocks[0]) {
+	if len(doc.Blocks) == 1 && doc.Blocks[0].Type != extractor.BlockFAQ && doc.Blocks[0].Table == nil && !timed(doc.Blocks[0]) {
 		s, err := blockSpec(doc.Blocks[0])
 		if err != nil {
 			return nil, err
@@ -142,6 +142,15 @@ func (a Auto) layout(ctx context.Context, doc *extractor.Document, recursive Spl
 		var parts []store.ChunkSpec
 		var err error
 		switch {
+		case b.Type == extractor.BlockFAQ:
+			out, err = appendFAQ(out, b)
+			if err != nil {
+				return nil, err
+			}
+			blocks = blocks[1:]
+			previousText = false
+			headings.pending = nil
+			continue
 		case timed(b) && recursive != nil:
 			n, video := mediaRun(blocks)
 			parts, err = mediaChunks(ctx, blocks[:n], Audio{Size: a.Size}, video)

@@ -23,7 +23,7 @@ type Strategy interface {
 }
 
 // Chunk runs a strategy and checks its output before persistence. A nil strategy
-// preserves each nonblank layout block as a single chunk.
+// preserves each nonblank block, expanding FAQ entries into answer parents and question children.
 func Chunk(ctx context.Context, doc *extractor.Document, strategy Strategy) ([]store.ChunkSpec, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -103,6 +103,14 @@ func splitBlocks(ctx context.Context, doc *extractor.Document, splitter Splitter
 	for _, b := range doc.Blocks {
 		if err := ctx.Err(); err != nil {
 			return nil, err
+		}
+		if b.Type == extractor.BlockFAQ {
+			var err error
+			out, err = appendFAQ(out, b)
+			if err != nil {
+				return nil, err
+			}
+			continue
 		}
 		spec, err := blockSpec(b)
 		if err != nil {

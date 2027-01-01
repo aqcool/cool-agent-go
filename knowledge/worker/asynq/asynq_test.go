@@ -98,6 +98,30 @@ func TestAsynqRoundTrip(t *testing.T) {
 	if err := mux.ProcessTask(ctx, asynq.NewTask(queued.Type, queued.Payload)); err != want {
 		t.Fatal(err)
 	}
+	for kind, name := range map[worker.TaskType]string{worker.Maintain: adapter.MaintainTaskName, worker.Audit: adapter.AuditTaskName, worker.Restore: adapter.RestoreTaskName} {
+		op := worker.Task{Scope: task.Scope, Type: kind}
+		if kind == worker.Restore {
+			op.Input = "history:key"
+			op.ItemID = task.ItemID
+		}
+		nextID, err := w.Enqueue(ctx, op)
+		if err != nil {
+			t.Fatal(err)
+		}
+		msg, err := inspector.GetTaskInfo("documents", nextID)
+		if err != nil || msg.Type != name {
+			t.Fatalf("task %+v: %v", msg, err)
+		}
+		handler := adapter.NewHandler(func(_ context.Context, received worker.Task) error {
+			if received != op {
+				t.Fatalf("got %+v", received)
+			}
+			return want
+		})
+		if err = handler(ctx, asynq.NewTask(msg.Type, msg.Payload)); err != want {
+			t.Fatal(err)
+		}
+	}
 	duplicate := adapter.New(client, asynq.Queue("documents"), asynq.TaskID(id))
 	if _, err := duplicate.Enqueue(ctx, task); !errors.Is(err, asynq.ErrTaskIDConflict) {
 		t.Fatalf("lost backend error: %v", err)

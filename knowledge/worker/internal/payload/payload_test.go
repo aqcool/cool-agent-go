@@ -42,6 +42,10 @@ func TestInvalidTask(t *testing.T) {
 		{Type: worker.Cleanup, Scope: s, SourceKey: "key"},
 		{Type: worker.Cleanup, Scope: s, Input: "{}"},
 		{Type: "unknown", Scope: s, ItemID: 1},
+		{Type: worker.Maintain, Scope: s, ItemID: 1},
+		{Type: worker.Audit, Scope: s, SourceKey: "faq"},
+		{Type: worker.Restore, Scope: s, Input: "history:id"},
+		{Type: worker.Restore, Scope: s, ItemID: 1, Input: "db://forged"},
 	} {
 		if _, err := payload.Encode(input); err == nil {
 			t.Fatalf("accepted invalid task %+v", input)

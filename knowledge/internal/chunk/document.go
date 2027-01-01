@@ -39,6 +39,16 @@ func MatchesScope(m map[string]any, scope store.Scope) bool {
 	return m["tenant_id"] == strconv.FormatInt(scope.TenantID, 10) && m["knowledge_id"] == strconv.FormatInt(scope.KnowledgeID, 10)
 }
 
+// FAQQuestion and FAQNegative identify searchable questions and private parent exclusions.
+const (
+	FAQQuestion  = "faq_question"
+	FAQAnswers   = source.MetaPrefix + "faq_answers"
+	QuestionText = source.MetaPrefix + "question_text"
+	Contribution = source.MetaPrefix + "contribution"
+	SourceRefs   = source.MetaPrefix + "source_refs"
+	FAQNegative  = source.MetaPrefix + "faq_negative"
+)
+
 // RelationsKey and ParserGraphKey identify private graph replay data.
 const (
 	RelationsKey   = source.MetaPrefix + "relations"
@@ -53,6 +63,15 @@ func Indexed(c store.Chunk, item *store.Item) *document.Document {
 	maps.Copy(metadata, item.Metadata)
 	delete(metadata, source.MetaEmbeddingText)
 	delete(metadata, source.MetaLocator)
+	delete(metadata, Contribution)
+	delete(metadata, SourceRefs)
+	delete(metadata, QuestionText)
+	delete(metadata, "generation_history")
+	delete(metadata, "generation_dirty")
+	delete(metadata, "generation_retired")
+	delete(metadata, "generation_refs")
+	delete(metadata, "wiki_summary")
+	delete(metadata, "generation_input")
 	delete(metadata, RelationsKey)
 	delete(metadata, ParserGraphKey)
 	delete(metadata, "parent_chunk_id")

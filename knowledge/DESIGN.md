@@ -36,6 +36,7 @@ BuiltinKnowledge
 ├── Worker               提交任务
 ├── Source 注册表         按来源标识找到处理器
 ├── Parser 注册表         按 Material.Parser 找到解析器
+├── Wiki                 从解析布局计算页面目录和引用关系
 ├── Chunking             按策略分块
 ├── Store                读写知识、处理状态和分块
 └── Embedder / 索引后端   按配置生成向量和更新索引
@@ -49,6 +50,8 @@ BuiltinKnowledge
 |---|---|
 | `knowledge` | 组装实例，校验作用域，分发来源，逐份调用解析、分块、存储和索引能力 |
 | `source` | 调用注入的读取、原件保存和解析选择函数，逐份交付 `Material` |
+| `faq` | 合并问法、答案和反例，定义问答生成与检索策略。结构化文件由 `extractor/faq` 解析 |
+| `wiki` | 定义页面字段和主题提取回调，合并事实、生成目录并计算出链。由 Knowledge 调用并保存结果 |
 | `worker` 及其适配器 | 定义任务和回调签名，适配 Asynq 或 Hatchet 的投递与消费 |
 | 使用该库的 Go 程序 | 根据已授权的身份提供 `Scope`，配置实例和访问凭据，注册消费回调，管理客户端和进程生命周期 |
 
@@ -183,7 +186,9 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 - **知识库**决定组织方式。类型为通用、问答和 Wiki，分别使用 `store.KnowledgeTypeGeneral`、`store.KnowledgeTypeFAQ`、`store.KnowledgeTypeWiki`。图谱是可叠加能力，创建界面可以提供图谱预设。
 - **知识**代表一份可管理的内容。业务端提供 `URI` 和 `ContentType`，例如 PDF 对应 `application/pdf`。业务端负责校验名称、标题、原件地址和内容类型，允许自定义 MIME 类型。知识之间平级，父子关系只用于同一条知识内的分块。
 - **页面与布局块**描述解析结果。PDF、扫描件可以有页码和坐标，音视频采用时间轴，纯文本可没有物理页。
-- **分块**服务于检索。一个页面可产生多个分块，一个分块也可以引用多页。支持父子分块、表格、图像区域、媒体片段、FAQ 标准问和相似问。FAQ 反例需由专用策略处理，不能作为正向证据直接返回。
+- **分块**服务于检索。一个页面可产生多个分块，一个分块也可以引用多页。支持父子分块、表格、图像区域和媒体片段。
+- **FAQ** 用子块索引标准问和相似问，父块保存答案和反例。限定范围的检索按父块去重，原始问题精确命中反例时排除该答案。
+- **Wiki** 沿用各来源的接入处理器。每份资料对应一个页面，Knowledge 将解析结果交给 [wiki](wiki/page.go) 计算目录和出链，通过 Store 更新页面元数据。反向引用按目标路径查询出链。见 [FAQ 和 Wiki 接入示例](../docs/mkdocs/zh/knowledge/management.md)。
 
 ### 4.2 核心表与按需部署的索引
 
@@ -343,12 +348,19 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 
 | 适配器 | 提交端 | 消费端 |
 |---|---|---|
-| [Asynq](worker/asynq/asynq.go) | `New(client, opts...)` 返回提交端，投递成功返回任务 ID | 将 `NewHandler(handle)` 按 `TaskName` 和 `SourceTaskName` 注册到 Asynq ServeMux |
-| [Hatchet](worker/hatchet/hatchet.go) | `New(client)` 返回提交端，投递成功返回运行 ID | 用 `NewTask` 和 `NewSourceTask` 创建单件和来源任务，交给 Hatchet Worker |
+| [Asynq](worker/asynq/asynq.go) | `New(client, opts...)` 返回提交端，投递成功返回任务 ID | 将 `NewHandler(handle)` 按所需的 `TaskName`、`SourceTaskName`、`CleanupTaskName`、`MaintainTaskName`、`AuditTaskName` 和 `RestoreTaskName` 注册到 Asynq ServeMux |
+| [Hatchet](worker/hatchet/hatchet.go) | `New(client)` 返回提交端，投递成功返回运行 ID | 按需调用 `NewTask`、`NewSourceTask`、`NewCleanupTask`、`NewMaintainTask`、`NewAuditTask` 和 `NewRestoreTask`，交给 Hatchet Worker |
 
 `source.ingest` 包含作用域、来源标识及 JSON 字符串形式的输入。`item.ingest` 仅包含租户 ID、库 ID、知识 ID 和操作类型。三个 ID 在队列中以十进制字符串表示，避免 JSON 中转损失精度。租户 ID 的取值由宿主决定。任务必须明确携带租户，库 ID 和知识 ID 必须为正。适配器在提交和消费时都校验消息。消费函数仍需按授权范围读取知识并核对归属。
 
 宿主注册 `kb.HandleTask` 或自己的 `worker.Handler`，负责消费进程启停和客户端关闭。并发、超时和重试使用后端配置。投递成功表示后端已受理，消费失败由处理函数返回错误。无效消息按不可重试处理。来源任务禁用自动重试，单件任务沿用后端重试配置。参见[提交和消费示例](../docs/mkdocs/zh/knowledge/index.md#知识处理任务)。
+
+**FAQ 和 Wiki 自动维护。** 由库级 `Processing` 开关和实例选项共同启用，复用现有表、解析器、原件接口和 Worker。详见[接入配置](../docs/mkdocs/zh/knowledge/management.md#自动生成和跨文档维护)。
+
+1. Source 交付原件。Knowledge 在保存原始分块前调用模型回调，按块保存问答、主题和事实。生成结果以普通条目走已有解析和索引流程，跳过再次提取。
+2. 一次来源或单件任务完成后，Knowledge 按库读取当前有效的提取结果。按问法、主题和别名合并，必要时由宿主从同类候选中消歧。输入未变且结果正常时跳过重写。显式批量模式由宿主投递 `worker.Maintain`，没有子任务队列。
+3. 单件删除在清理前重新合并。限定范围检索按原始块 ID 复查证据，避免后台更新前召回失效答案。停用或重写资料后也可手动投递维护。生成内容保留来源，人工和锁定结果受保护。
+4. `worker.Audit` 仅读取和报告。开启历史记录时，`worker.Restore` 接受条目 ID 和已保留的原件键，验证证据后恢复并锁定。宿主负责原件保留、模型、跨实例互斥和任务调度。
 
 ### 8.2 任务粒度
 
@@ -363,25 +375,15 @@ func (kb *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) er
 
 ```text
 提交端   kb.Add → Worker.Enqueue → 任务 ID
-消费端   队列适配器 → kb.HandleTask → kb.DispatchSource → Handler.Read
+消费端   队列适配器 → kb.HandleTask → kb.dispatchSource → Handler.Read
 每份资料 Handler.Read → yield → Knowledge 回调 → 单件处理 → 返回 Read
 ```
 
 **提交。** `kb.Add` 校验 Worker、库范围、来源绑定和输入类型，编码本次参数并调用 `Worker.Enqueue`。提交成功返回后端任务 ID。未配置 Worker、参数无法传输或投递失败时返回错误。提交路径不调用 `source.Handler[T].Read`，不创建知识，也不在本地执行入库。
 
-**消费。** 适配器使用 `kb.HandleTask` 作为现有 `worker.Handler` 回调。Knowledge 解码来源输入后调用 [`DispatchSource`](dispatch.go)。回调先创建知识，再调用内部处理函数。
+**消费。** 适配器使用 `kb.HandleTask` 作为现有 `worker.Handler` 回调。Knowledge 解码输入，复用 [DispatchSource 的分发逻辑](dispatch.go)。校验作用域时读取的知识库配置只在 Knowledge 内部使用。每份资料交付后，Knowledge 依次创建条目、打开原件、解析、分块、保存和索引。
 
-```go
-return kb.DispatchSource(ctx, scope, key, input,
-    func(m source.Material, parser extractor.Parser) error {
-        m.Item.ParserKey = m.Parser
-        item, err := kb.KnowStore().CreateItem(ctx, scope, m.Item)
-        if err != nil {
-            return err
-        }
-        return kb.ingest(ctx, item, parser)
-    })
-```
+对于配置了 `wiki.Schema()` 的 Wiki 库，Knowledge 使用完整布局计算目录和出链，提交分块前通过 `PatchMetadata` 写入。元数据和分块分别提交，宿主展示页面列表时应筛选已启用且就绪的条目。重新解析会按原条目 ID 重算出链，已就绪条目重建索引时直接使用持久化的元数据。
 
 回调返回后，来源处理器才继续交付下一份。消费端可以单独构造实例，无需再注入任务提交端。
 

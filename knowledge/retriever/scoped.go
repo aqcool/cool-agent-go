@@ -26,6 +26,10 @@ const SearchModeGraph = -1
 // Hybrid additionally requires store.ChunkSearcher.
 // Filtered hybrid queries also use Store.GetItems to recheck current item fields.
 type Scoped struct {
+	// AnswerStrategy selects all (default), first or random for FAQ answers.
+	AnswerStrategy string
+	// RejectFAQ can suppress an entry after exact negative matching.
+	RejectFAQ func(context.Context, store.Scope, string, []string) (bool, error)
 	// Vector handles ordinary queries and supplies vector candidates for fusion.
 	Vector Retriever
 	// Store provides authoritative chunk contents and visibility.
@@ -91,7 +95,7 @@ func (s *Scoped) Retrieve(ctx context.Context, q *Query) (*Result, error) {
 	if result == nil {
 		return nil, errors.New("missing retrieval result")
 	}
-	hits, err := resolveChunks(ctx, s.Store, s.Scope, result.Documents)
+	hits, err := s.resolveChunks(ctx, q.Text, result.Documents)
 	if err != nil {
 		return nil, fmt.Errorf("resolve knowledge chunks: %w", err)
 	}
@@ -125,7 +129,7 @@ func (s *Scoped) hybrid(ctx context.Context, q *Query, match filter.Predicate) (
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	hits, err := s.hybridHits(ctx, searcher, vectors, text, vq.Limit, q.MinScore, match)
+	hits, err := s.hybridHits(ctx, searcher, vectors, text, vq.Limit, q, match)
 	if err != nil {
 		return nil, fmt.Errorf("resolve knowledge chunks: %w", err)
 	}
