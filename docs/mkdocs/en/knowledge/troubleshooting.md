@@ -48,16 +48,11 @@ if _, err := embedder.GetEmbedding(ctx, "ping"); err != nil {
 
 ### 2. PDF File Reading Support
 
-**Description**: Since the PDF reader depends on third-party libraries, to avoid introducing unnecessary dependencies in the main module, the PDF reader uses a separate `go.mod`.
+For PDF files, register DocBolt or MinerU with `knowledge.WithParser` and select the corresponding parser during ingestion.
 
-**Usage**: To support PDF file reading, manually import the PDF reader package in your code:
 ```go
-import (
-    // Import PDF reader to support .pdf file parsing
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
-)
+knowledge.WithParser("docbolt", docbolt.New(docbolt.WithEndpoint("http://localhost:8000")))
 ```
-
 
 ## Environment Variables for Running Examples
 

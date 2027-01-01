@@ -4,7 +4,6 @@ go 1.24.1
 
 replace (
 	github.com/aqcool/cool-agent-go => ../
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../knowledge/document/reader/pdf
 	github.com/aqcool/cool-agent-go/memory/mysql => ../memory/mysql
 	github.com/aqcool/cool-agent-go/memory/pgvector => ../memory/pgvector
 	github.com/aqcool/cool-agent-go/memory/postgres => ../memory/postgres
@@ -89,7 +88,6 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
 	github.com/andybalholm/brotli v1.2.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1 // indirect
 	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.13.1 // indirect
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect

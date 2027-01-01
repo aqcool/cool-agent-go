@@ -4,7 +4,6 @@ go 1.24.4
 
 replace (
 	github.com/aqcool/cool-agent-go => ../..
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
 	github.com/aqcool/cool-agent-go/tool/arxivsearch => ../../tool/arxivsearch
 	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch => ../../tool/webfetch/httpfetch
 	github.com/aqcool/cool-agent-go/tool/wikipedia => ../../tool/wikipedia
@@ -23,7 +22,6 @@ require (
 require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

@@ -138,14 +138,14 @@ Strategy。Reader 会按文档类型选择默认行为：
 | `.json` | JSONChunking（JSON 结构） |
 | `.txt`、`.text` | 使用自然文本边界的 FixedSizeChunking |
 | `.csv` | 保留完整行的 FixedSizeChunking；仅当单条记录超过当前新正文预算时拆分 |
-| `.pdf`、`.doc`、`.docx` | 导入可选格式 Reader 后使用 FixedSizeChunking |
+| `.doc`、`.docx` | 导入可选格式 Reader 后使用 FixedSizeChunking |
 | `.proto` | ProtoReader 按 AST 实体分块 |
 | `.go`、`.py` | 导入可选语言 Reader 后按 AST 实体分块 |
 
 如果普通文本需要按分隔符层级处理，可以显式使用 RecursiveChunking
 作为自定义策略。
 
-PDF、DOCX、Go 和 Python Reader 都是按需导入的包。应用需要显式导入所需
+DOCX、Go 和 Python Reader 都是按需导入的包。应用需要显式导入所需
 Reader，让它注册到 Reader registry。
 
 Python AST 实体签名和类骨架会保留仅限位置（`/`）、可变参数及仅限关键字（`*`）
@@ -350,8 +350,4 @@ parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(
 ))}
 ```
 
-在 Reader 上配置分块前后的处理。使用 PDF 时显式导入 PDF Reader。将需要的解析器标识注册到消费端。
-
-```go
-import _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
-```
+在 Reader 上配置分块前后的处理。解析 PDF 时，用 `knowledge.WithParser` 注册 DocBolt 或 MinerU，并在导入时指定对应的解析器。

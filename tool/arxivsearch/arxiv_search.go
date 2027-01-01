@@ -2,20 +2,22 @@
 package arxivsearch
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 	"github.com/aqcool/cool-agent-go/tool"
 	"github.com/aqcool/cool-agent-go/tool/arxivsearch/internal/arxiv"
 	"github.com/aqcool/cool-agent-go/tool/function"
+	"github.com/ledongthuc/pdf"
 )
 
 var (
@@ -195,11 +197,7 @@ func (t *ToolSet) search(
 		return nil, fmt.Errorf("search failed: %w", err)
 	}
 	articles := make([]article, 0, len(results))
-	var pdfReader reader.Reader
 	maxContentRunes := normalizedMaxContentRunes(req.MaxContentRunes)
-	if req.ReadArxivPapers {
-		pdfReader = pdf.New()
-	}
 	for _, result := range results {
 		arti := article{
 			Title:           result.Title,
@@ -222,7 +220,7 @@ func (t *ToolSet) search(
 			arti.Published = result.Published.Format(time.RFC3339)
 		}
 		if req.ReadArxivPapers {
-			documents, err := pdfReader.ReadFromURL(result.PdfURL)
+			documents, err := t.readPaper(ctx, result.PdfURL)
 			if err != nil {
 				return nil, fmt.Errorf("failed to read PDF from URL: %w", err)
 			}
@@ -231,6 +229,47 @@ func (t *ToolSet) search(
 		articles = append(articles, arti)
 	}
 	return articles, nil
+}
+
+func (t *ToolSet) readPaper(ctx context.Context, url string) ([]*document.Document, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	if req.URL.Scheme != "https" && req.URL.Scheme != "http" {
+		return nil, fmt.Errorf("unsupported URL scheme: %s", req.URL.Scheme)
+	}
+	resp, err := t.client.HTTPClient().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("download paper: %s", resp.Status)
+	}
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	paper, err := pdf.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return nil, err
+	}
+	var text strings.Builder
+	for i, n := 1, paper.NumPage(); i <= n; i++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		page := paper.Page(i)
+		if page.V.IsNull() {
+			continue
+		}
+		if content, err := page.GetPlainText(nil); err == nil && content != "" {
+			text.WriteString(content)
+			text.WriteByte('\n')
+		}
+	}
+	return chunking.NewFixedSizeChunking().Split(&document.Document{Content: text.String()})
 }
 
 func isEmptySearch(search arxiv.Search) bool {

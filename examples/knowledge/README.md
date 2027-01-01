@@ -64,7 +64,7 @@ Different data source types:
 
 | Case | Description |
 |------|-------------|
-| file-source/ | Load individual files (Markdown, PDF, DOCX, CSV, JSON) |
+| file-source/ | Load individual files (Markdown, DOCX, CSV, JSON) |
 | directory-source/ | Recursively load entire directory |
 | url-source/ | Fetch and parse web pages |
 | auto-source/ | Auto-detect source type from path |

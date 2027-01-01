@@ -27,8 +27,8 @@ var globalRegistry = &Registry{
 }
 
 // RegisterReader registers a reader builder for specific file extensions.
-// Extensions should include the dot prefix (e.g., ".pdf", ".txt").
-// RegisterReader 为指定文件扩展名注册读取器构造函数。扩展名应带前导点，例如 .pdf 或 .txt。
+// Extensions should include the dot prefix (e.g., ".md", ".txt").
+// RegisterReader 为指定文件扩展名注册读取器构造函数。扩展名应带前导点，例如 .md 或 .txt。
 func RegisterReader(extensions []string, builder Builder) {
 	globalRegistry.mu.Lock()
 	defer globalRegistry.mu.Unlock()
@@ -42,7 +42,7 @@ func RegisterReader(extensions []string, builder Builder) {
 }
 
 // GetReader returns a new reader instance for the given file extension with options.
-// The extension should include the dot prefix (e.g., ".pdf").
+// The extension should include the dot prefix (e.g., ".md").
 // Returns nil and false if no reader is registered for the extension.
 // GetReader 根据扩展名和选项创建读取器实例。扩展名应带前导点；未注册时返回 nil 和 false。
 func GetReader(extension string, opts ...Option) (Reader, bool) {
@@ -61,9 +61,9 @@ func GetReader(extension string, opts ...Option) (Reader, bool) {
 }
 
 // GetAllReaders returns all registered readers as a map of file type to reader.
-// The returned map uses simplified type names (e.g., "text", "pdf") as keys.
+// The returned map uses simplified type names (e.g., "text", "markdown") as keys.
 // Each call creates new reader instances with the provided options.
-// GetAllReaders 返回全部已注册的读取器，以简化的类型名（如 text 或 pdf）为键。每次调用都会按给定选项创建新实例。
+// GetAllReaders 返回全部已注册的读取器，以简化的类型名（如 text 或 markdown）为键。每次调用都会按给定选项创建新实例。
 func GetAllReaders(opts ...Option) map[string]Reader {
 	globalRegistry.mu.RLock()
 	defer globalRegistry.mu.RUnlock()
@@ -106,8 +106,6 @@ func extensionToType(ext string) string {
 		return "json"
 	case "csv":
 		return "csv"
-	case "pdf":
-		return "pdf"
 	case "docx", "doc":
 		return "docx"
 	case "py":

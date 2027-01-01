@@ -4,7 +4,6 @@ go 1.24.1
 
 replace (
 	github.com/aqcool/cool-agent-go => ../..
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
 	github.com/aqcool/cool-agent-go/tool/arxivsearch => ../../tool/arxivsearch
 )
 
@@ -14,7 +13,6 @@ require (
 )
 
 require (
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

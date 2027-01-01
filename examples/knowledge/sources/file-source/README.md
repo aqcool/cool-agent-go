@@ -6,7 +6,7 @@ Demonstrates how to use file sources with metadata.
 
 - Multiple file sources
 - Custom metadata (category, format)
-- Support for different file formats (Markdown, PDF, etc.)
+- Support for different file formats (Markdown, text, etc.)
 
 ## Run
 
@@ -20,7 +20,6 @@ go run main.go
 ## Supported formats
 
 - Markdown (`.md`)
-- PDF (`.pdf`) - requires PDF reader import
 - Text (`.txt`)
 - CSV (`.csv`)
 - JSON (`.json`)

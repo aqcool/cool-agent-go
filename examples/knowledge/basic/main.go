@@ -26,7 +26,6 @@ import (
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"

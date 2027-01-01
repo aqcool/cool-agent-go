@@ -121,7 +121,7 @@ directly. The framework chooses by document type:
 | `.json` | `JSONReader -> JSONChunking` |
 | `.txt`, `.text` | `TextReader` uses `FixedSizeChunking` with natural text boundaries |
 | `.csv` | `CSVReader` uses line-preserving `FixedSizeChunking`; a record is split only when it exceeds the active new-content budget |
-| `.pdf`, `.doc`, `.docx` | The optional format Reader uses `FixedSizeChunking` when its package is imported |
+| `.doc`, `.docx` | The optional format Reader uses `FixedSizeChunking` when its package is imported |
 | `.proto` | `ProtoReader` creates AST entity chunks |
 | `.go`, `.py` | The optional language Reader creates AST entity chunks when imported; otherwise Source falls back to `TextReader` |
 

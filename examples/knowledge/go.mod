@@ -5,7 +5,6 @@ go 1.24.6
 replace (
 	github.com/aqcool/cool-agent-go => ../../
 	github.com/aqcool/cool-agent-go/knowledge/document/reader/golang => ../../knowledge/document/reader/golang
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf => ../../knowledge/document/reader/pdf
 	github.com/aqcool/cool-agent-go/knowledge/document/reader/python => ../../knowledge/document/reader/python
 	github.com/aqcool/cool-agent-go/knowledge/embedder/gemini => ../../knowledge/embedder/gemini
 	github.com/aqcool/cool-agent-go/knowledge/graphstore/age => ../../knowledge/graphstore/age
@@ -27,7 +26,6 @@ replace (
 require (
 	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
 	github.com/aqcool/cool-agent-go/knowledge/document/reader/golang v1.13.1
-	github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf v1.13.1
 	github.com/aqcool/cool-agent-go/knowledge/document/reader/python v1.13.1
 	github.com/aqcool/cool-agent-go/knowledge/graphstore/age v1.13.1
 	github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma v1.13.1
@@ -115,7 +113,6 @@ require (
 	github.com/klauspost/compress v1.17.11 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728 // indirect
 	github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0 // indirect
 	github.com/mailru/easyjson v0.9.0 // indirect
 	github.com/mattn/go-sqlite3 v1.14.32 // indirect

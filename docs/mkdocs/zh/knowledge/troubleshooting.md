@@ -48,16 +48,11 @@ if _, err := embedder.GetEmbedding(ctx, "ping"); err != nil {
 
 ### 2. PDF 文件读取支持
 
-**说明**：由于 PDF reader 依赖第三方库，为避免主模块引入不必要的依赖，PDF reader 采用独立 `go.mod` 管理。
+解析 PDF 时，用 `knowledge.WithParser` 注册 DocBolt 或 MinerU，并在导入时指定对应的解析器。
 
-**使用方式**：如需支持 PDF 文件读取，需在代码中手动引入 PDF reader 包进行注册：
 ```go
-import (
-    // 引入 PDF reader 以支持 .pdf 文件解析
-    _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
-)
+knowledge.WithParser("docbolt", docbolt.New(docbolt.WithEndpoint("http://localhost:8000")))
 ```
-
 
 ## 运行示例所需的环境变量
 

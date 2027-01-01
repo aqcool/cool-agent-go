@@ -109,7 +109,7 @@ type Reader interface {
 	Name() string
 
 	// SupportedExtensions returns the file extensions this reader supports.
-	// Extensions should include the dot prefix (e.g., ".pdf", ".txt").
-	// SupportedExtensions 返回读取器支持的扩展名，扩展名须包含前导点，例如 .pdf 或 .txt。
+	// Extensions should include the dot prefix (e.g., ".md", ".txt").
+	// SupportedExtensions 返回读取器支持的扩展名，扩展名须包含前导点，例如 .md 或 .txt。
 	SupportedExtensions() []string
 }

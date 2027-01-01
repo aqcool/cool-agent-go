@@ -138,14 +138,14 @@ strategy directly. The Reader selects the default behavior:
 | `.json` | JSONChunking (JSON structure) |
 | `.txt`, `.text` | FixedSizeChunking with natural text boundaries |
 | `.csv` | Line-preserving FixedSizeChunking; a record is split only when it exceeds the active new-content budget |
-| `.pdf`, `.doc`, `.docx` | The optional format Reader uses FixedSizeChunking when its package is imported |
+| `.doc`, `.docx` | The optional format Reader uses FixedSizeChunking when its package is imported |
 | `.proto` | ProtoReader creates AST entity chunks |
 | `.go`, `.py` | The optional language Reader creates AST entity chunks when imported |
 
 RecursiveChunking is available as an explicit custom strategy when
 separator-aware plain-text splitting is preferred.
 
-PDF, DOCX, Go, and Python Readers are opt-in packages. Import the Reader package
+DOCX, Go, and Python Readers are opt-in packages. Import the Reader package
 for the formats an application needs so it registers itself with the Reader
 registry.
 
@@ -364,8 +364,4 @@ parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(
 ))}
 ```
 
-Configure preprocessing and postprocessing on the reader. Import the PDF reader explicitly if needed. Register each parser key on the consumer.
-
-```go
-import _ "github.com/aqcool/cool-agent-go/knowledge/document/reader/pdf"
-```
+Configure preprocessing and postprocessing on the reader. For PDF files, register DocBolt or MinerU with `knowledge.WithParser` and select the corresponding parser during ingestion.

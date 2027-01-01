@@ -104,7 +104,7 @@ func TestExtensionToType(t *testing.T) {
 		{".markdown", "markdown"},
 		{".json", "json"},
 		{".csv", "csv"},
-		{".pdf", "pdf"},
+		{".custom", "custom"},
 		{".docx", "docx"},
 		{".py", "python"},
 		// unknown -> passthrough without dot
