@@ -145,7 +145,7 @@ func RegisterOCRServiceServer(s grpc.ServiceRegistrar, srv OCRServiceServer) {
 	s.RegisterService(&OCRService_ServiceDesc, srv)
 }
 
-func _OCRService_Recognize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _OCRService_Recognize_Handler(srv any, ctx context.Context, dec func(any) error, interceptor grpc.UnaryServerInterceptor) (any, error) {
 	in := new(OCRRequest)
 	if err := dec(in); err != nil {
 		return nil, err
@@ -157,13 +157,13 @@ func _OCRService_Recognize_Handler(srv interface{}, ctx context.Context, dec fun
 		Server:     srv,
 		FullMethod: OCRService_Recognize_FullMethodName,
 	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+	handler := func(ctx context.Context, req any) (any, error) {
 		return srv.(OCRServiceServer).Recognize(ctx, req.(*OCRRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OCRService_RecognizeBatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _OCRService_RecognizeBatch_Handler(srv any, ctx context.Context, dec func(any) error, interceptor grpc.UnaryServerInterceptor) (any, error) {
 	in := new(OCRBatchRequest)
 	if err := dec(in); err != nil {
 		return nil, err
@@ -175,13 +175,13 @@ func _OCRService_RecognizeBatch_Handler(srv interface{}, ctx context.Context, de
 		Server:     srv,
 		FullMethod: OCRService_RecognizeBatch_FullMethodName,
 	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+	handler := func(ctx context.Context, req any) (any, error) {
 		return srv.(OCRServiceServer).RecognizeBatch(ctx, req.(*OCRBatchRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OCRService_RecognizePDF_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _OCRService_RecognizePDF_Handler(srv any, ctx context.Context, dec func(any) error, interceptor grpc.UnaryServerInterceptor) (any, error) {
 	in := new(OCRPDFRequest)
 	if err := dec(in); err != nil {
 		return nil, err
@@ -193,13 +193,13 @@ func _OCRService_RecognizePDF_Handler(srv interface{}, ctx context.Context, dec 
 		Server:     srv,
 		FullMethod: OCRService_RecognizePDF_FullMethodName,
 	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+	handler := func(ctx context.Context, req any) (any, error) {
 		return srv.(OCRServiceServer).RecognizePDF(ctx, req.(*OCRPDFRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OCRService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _OCRService_Health_Handler(srv any, ctx context.Context, dec func(any) error, interceptor grpc.UnaryServerInterceptor) (any, error) {
 	in := new(HealthRequest)
 	if err := dec(in); err != nil {
 		return nil, err
@@ -211,7 +211,7 @@ func _OCRService_Health_Handler(srv interface{}, ctx context.Context, dec func(i
 		Server:     srv,
 		FullMethod: OCRService_Health_FullMethodName,
 	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+	handler := func(ctx context.Context, req any) (any, error) {
 		return srv.(OCRServiceServer).Health(ctx, req.(*HealthRequest))
 	}
 	return interceptor(ctx, in, info, handler)
