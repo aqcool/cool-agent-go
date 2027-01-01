@@ -81,11 +81,94 @@ func TestFAQValidation(t *testing.T) {
 		require.Error(t, err)
 		require.Nil(t, d)
 	}
-	d, err := p.Parse(ctx, extractor.Input{Reader: strings.NewReader(`{"standard_question":"test","answers":["one"," ","ONE"]}`)})
+	d, err := p.Parse(ctx, extractor.Input{Reader: strings.NewReader(`[{"standard_question":"Q","answers":["A"]},{}]`)})
+	require.Nil(t, d)
+	require.EqualError(t, err, "faq: entry 2: missing standard question or answer")
+	d, err = p.Parse(ctx, extractor.Input{Reader: strings.NewReader(`{"standard_question":"test","answers":["one"," ","ONE"]}`)})
 	require.NoError(t, err)
 	parts, err := chunking.Chunk(ctx, d, nil)
 	require.NoError(t, err)
 	require.Len(t, parts, 2)
 	require.Equal(t, "one\n\nONE", parts[0].Content)
 	require.Equal(t, "test", parts[1].Content)
+}
+
+func TestFAQCSVHeadersAndRows(t *testing.T) {
+	parse := func(raw string) (*extractor.Document, error) {
+		return (faq.Parser{}).Parse(context.Background(), extractor.Input{Filename: "q.csv", Reader: strings.NewReader(raw)})
+	}
+	for _, tc := range []struct{ raw, want string }{
+		{"question,答案\nQ,A", "missing header standard_question"},
+		{"标准问,answer\nQ,A", "missing header answers"},
+		{"标准问,答案, answers \nQ,A,B", "duplicate header answers"},
+		{"标准问,标准问题,答案\nQ,Q2,A", "duplicate header standard_question"},
+		{"标准问,答案,反例,反例问题\nQ,A,B,C", "duplicate header negative_questions"},
+		{"标准问,答案,similar_questions,similar_questions\nQ,A,B,C", "duplicate header similar_questions"},
+		{"标准问,答案\nQ,\"A\nB\"\n\nQ2,", "line 5"},
+		{"标准问,答案,反例\nQ,A,Q", "conflicting questions"},
+		{"标准问,答案\nQ,A\nQ2", "wrong number of fields"},
+		{"标准问,答案\n,\n", "no entries"},
+	} {
+		doc, err := parse(tc.raw)
+		require.ErrorContains(t, err, tc.want, tc.raw)
+		require.Nil(t, doc)
+	}
+	doc, err := parse("\ufeff备注, 答案 ,标准问题,相似问,反例问题\r\n1,\"A\r\nB\",Q,Alias,No\r\n, , ,\r\n2,C,Q,,")
+	require.NoError(t, err)
+	require.Len(t, doc.Blocks, 2)
+	require.Equal(t, extractor.FAQ{StandardQuestion: "Q", Answers: []string{"A", "B"}, SimilarQuestions: []string{"Alias"}, NegativeQuestions: []string{"No"}}, *doc.Blocks[0].FAQ)
+	require.Equal(t, "2", doc.Blocks[1].ID)
+	require.Equal(t, []string{"C"}, doc.Blocks[1].FAQ.Answers)
+}
+
+func TestFAQSpreadsheetRegions(t *testing.T) {
+	ctx := context.Background()
+	header := []string{"标准问", "答案"}
+	block := func(page int, area string, rows ...[]string) extractor.Block {
+		return extractor.Block{ID: area, Regions: []extractor.Region{{Page: page, Range: area}}, Table: &extractor.Table{Rows: rows}}
+	}
+	layout := &extractor.Document{
+		Pages: []extractor.Page{{Name: "FAQ"}, {Name: "Other"}},
+		Blocks: []extractor.Block{
+			block(1, "A1:B2", header, []string{"Q", "A"}),
+			block(1, "A4:B4", []string{"Q2", "答案"}),
+			block(2, "A1:B4", []string{"answers", "standard_question"}, nil, []string{" ", " "}, []string{"C", "Q3"}),
+		},
+	}
+	layout.Blocks[1].ContinuedFrom = layout.Blocks[0].ID
+	p := faq.Parser{Spreadsheet: parseFunc(func(_ context.Context, in extractor.Input) (*extractor.Document, error) {
+		require.True(t, strings.HasSuffix(in.Filename, ".xlsx"))
+		return layout, nil
+	})}
+	parse := func() (*extractor.Document, error) {
+		return p.Parse(ctx, extractor.Input{Filename: "questions", ContentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", Reader: strings.NewReader("xlsx")})
+	}
+	doc, err := parse()
+	require.NoError(t, err)
+	require.Len(t, doc.Blocks, 3)
+	require.Equal(t, "Q2", doc.Blocks[1].FAQ.StandardQuestion)
+	require.Equal(t, []string{"答案"}, doc.Blocks[1].FAQ.Answers)
+	require.Equal(t, "Q3", doc.Blocks[2].FAQ.StandardQuestion)
+	layout.Blocks[2].ContinuedFrom = layout.Blocks[1].ID
+	layout.Blocks[2].Table.HeaderRows = 1
+	doc, err = parse()
+	require.NoError(t, err)
+	require.Len(t, doc.Blocks, 3)
+	require.Equal(t, "Q3", doc.Blocks[2].FAQ.StandardQuestion)
+	for _, tc := range []struct {
+		b    extractor.Block
+		want string
+	}{
+		{block(1, "A4:B5", []string{"部门", "负责人"}, []string{"市场部", "小王"}), "missing header"},
+		{block(2, "A4:B4", []string{"Q2", "B"}), "missing header"},
+		{block(1, "C4:D4", []string{"Q2", "B"}), "missing header"},
+		{block(2, "A1:C2", []string{"标准问", "答案", "answers"}, []string{"Q", "A", "B"}), "duplicate header answers"},
+		{block(2, "A1:B2", header, []string{"Q"}), "row 2"},
+	} {
+		layout.Blocks = append(layout.Blocks[:1], tc.b)
+		doc, err = parse()
+		require.ErrorContains(t, err, tc.want)
+		require.ErrorContains(t, err, tc.b.Regions[0].Range)
+		require.Nil(t, doc)
+	}
 }

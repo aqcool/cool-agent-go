@@ -10,12 +10,14 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
 
-func (c *catalog) inspect(rows []store.ItemSummary) {
+func (c *catalog) inspect(rows []store.ItemSummary, audit bool) {
+	c.existing = map[string]store.ItemSummary{}
+	c.issues = nil
 	pages := map[string]int64{}
 	inbound := map[string]bool{}
 	for _, r := range rows {
 		m := r.Metadata
-		if m["generation_conflict"] == true {
+		if audit && m["generation_conflict"] == true {
 			c.issues = append(c.issues, Issue{"conflict", r.ID, r.Title})
 		}
 		if managed(m) {
@@ -28,13 +30,19 @@ func (c *catalog) inspect(rows []store.ItemSummary) {
 		if slug == "" {
 			continue
 		}
+		if !managed(m) {
+			c.manual[slug] = true
+		}
+		if !audit {
+			continue
+		}
 		if _, found := pages[slug]; found {
 			c.issues = append(c.issues, Issue{"duplicate_slug", r.ID, slug})
 		}
 		pages[slug] = r.ID
-		if !managed(m) {
-			c.manual[slug] = true
-		}
+	}
+	if !audit {
+		return
 	}
 	for _, r := range rows {
 		if !active(r) {

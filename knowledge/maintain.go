@@ -57,7 +57,7 @@ type catalog struct {
 
 func (k *BuiltinKnowledge) reconcile(ctx context.Context, base *store.Knowledge, task worker.Task) error {
 	if task.Type == worker.Audit {
-		return k.sweep(ctx, base, processing{}, true)
+		return k.sweep(ctx, base, processing{audit: true})
 	}
 	p, err := k.processing(base)
 	if err != nil {
@@ -71,7 +71,7 @@ func (k *BuiltinKnowledge) reconcile(ctx context.Context, base *store.Knowledge,
 		if task.Type == worker.Restore {
 			return k.restore(ctx, base, task)
 		}
-		return k.sweep(ctx, base, p, false)
+		return k.sweep(ctx, base, p)
 	}
 	if k.gen.lock != nil {
 		return k.gen.lock(ctx, base.Scope, fn)
@@ -85,18 +85,18 @@ func (k *BuiltinKnowledge) reconcile(ctx context.Context, base *store.Knowledge,
 	return fn(ctx)
 }
 
-func (k *BuiltinKnowledge) sweep(ctx context.Context, base *store.Knowledge, p processing, audit bool) error {
-	c := &catalog{base: base, opts: p, existing: map[string]store.ItemSummary{}, groups: map[string]*output{}, manual: map[string]bool{}, questions: map[string]bool{}, names: map[string]string{}}
-	rows, err := k.listKnowledgeItems(ctx, base.Scope)
-	if err != nil {
-		return err
-	}
-	c.resolveFAQ = k.gen.faq.Hooks.Resolve != nil
-	c.resolveWiki = k.gen.wiki.Hooks.Resolve != nil
-	c.inspect(rows)
-	if !audit {
+func (k *BuiltinKnowledge) sweep(ctx context.Context, base *store.Knowledge, p processing) error {
+	c := &catalog{base: base, opts: p, groups: map[string]*output{}, manual: map[string]bool{}, questions: map[string]bool{}, names: map[string]string{}}
+	if p.faq || p.wiki {
+		rows, err := k.listKnowledgeItems(ctx, base.Scope)
+		if err != nil {
+			return err
+		}
+		c.resolveFAQ = k.gen.faq.Hooks.Resolve != nil
+		c.resolveWiki = k.gen.wiki.Hooks.Resolve != nil
+		c.inspect(rows, false)
 		for _, row := range rows {
-			if managed(row.Metadata) || !active(row) || (!p.wiki && !p.faq) {
+			if managed(row.Metadata) || !active(row) {
 				continue
 			}
 			if err := k.collect(ctx, c, row); err != nil {
@@ -106,16 +106,13 @@ func (k *BuiltinKnowledge) sweep(ctx context.Context, base *store.Knowledge, p p
 		if err := k.publish(ctx, c); err != nil {
 			return err
 		}
-		if p.audit {
-			rows, err = k.listKnowledgeItems(ctx, base.Scope)
-			if err != nil {
-				return err
-			}
-			c.issues = nil
-			c.inspect(rows)
-		}
 	}
-	if audit || p.audit {
+	if p.audit {
+		rows, err := k.listKnowledgeItems(ctx, base.Scope)
+		if err != nil {
+			return err
+		}
+		c.inspect(rows, true)
 		if k.gen.report == nil {
 			return errors.New("missing audit reporter")
 		}
@@ -131,9 +128,11 @@ func active(row store.ItemSummary) bool {
 	return row.Status != store.StatusDisabled && row.ProcessStatus == store.ProcessStatusReady
 }
 
+const maintenancePageSize = 500
+
 func (k *BuiltinKnowledge) listKnowledgeItems(ctx context.Context, scope store.Scope) ([]store.ItemSummary, error) {
 	var rows []store.ItemSummary
-	var q store.ItemQuery
+	q := store.ItemQuery{Page: store.Page{Limit: maintenancePageSize}}
 	for {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -160,7 +159,7 @@ func (k *BuiltinKnowledge) listKnowledgeItems(ctx context.Context, scope store.S
 }
 
 func (k *BuiltinKnowledge) collect(ctx context.Context, c *catalog, row store.ItemSummary) error {
-	var page store.Page
+	page := store.Page{Limit: maintenancePageSize}
 	scope := c.base.Scope
 	var linked bool
 	for {

@@ -61,6 +61,8 @@ kb := knowledge.New(
 
 也支持 UTF-8 CSV。导入 XLSX 时使用 `faq.Parser{Spreadsheet: cooldoc.New()}`，CoolDoc 在独立模块中。表头必填 `standard_question`、`answers`，可选 `similar_questions`、`negative_questions`，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。
 
+每个 FAQ 字段只能出现一次，例如“答案”和 `answers` 同时出现会导致整份导入失败。解析器忽略额外列和整行空白，保留重复问句。每个独立的 XLSX 表格都需要表头。CoolDoc 可能将空行两侧的数据拆成独立表格，此时请重复表头。只有解析器用 `ContinuedFrom` 指向先前的表格且 `HeaderRows` 为 0 时，续表才会沿用原表头。
+
 ### Wiki
 
 Wiki 是知识库的组织方式。新库设置 `Type: store.KnowledgeTypeWiki` 和 `MetadataSchema: wiki.Schema()`。已有库先检查同名字段，将缺少的定义合并到原配置后用 `UpdateKnowledge` 保存。未声明 `wiki_slug` 的旧库继续按普通文档处理。
@@ -121,12 +123,25 @@ opts = append(opts,
 - 宿主回调接收 `context.Context`、`store.Scope` 和一段正文。其余参数和返回值见 `faqgen.Hooks`、`wiki.Hooks`。模型和凭据由宿主管理。原件保存函数必须为不同内容返回不同的持久 URI，同名文件不能互相覆盖。
 - `Generate` 返回 `[]extractor.FAQ`，`Extract` 返回 `wiki.Extraction`，两个回调的第二个返回值均为 `error`。主题类型为 `entity` 或 `concept`，需要标题和事实。标准问、标题和别名用于分组。`Resolve` 可选择候选名称，返回空字符串表示新建。未提供 `Merge` 时保留不同答案并标记冲突，Wiki 按条列出事实。`BuildIndex` 可为自动目录添加导语。
 - `summary` 配合 `WithSummary` 生成摘要，启用 Wiki 时也能使用提取结果的摘要。`questions` 配合 `WithQuestions` 补充向量检索问法，返回原文。FAQ 默认仅索引问句，`IndexAnswers` 可同时索引答案。检索端使用 `WithKnowStore` 和 `WithSearchScope`，按需配置 `AnswerStrategy` 为 `all`（默认）、`first` 或 `random`，`Reject` 可补充反例判断。仅限定范围的检索会复查来源。
-- 一次来源任务结束后统一维护。开启 `batch` 后由宿主在批次完成时投递下方任务。批量和多实例部署使用 `WithMaintenanceLock`，宿主对同一租户和库加共享排他锁，在锁内调用传入函数一次并返回其错误。默认仅在单实例内串行。维护会扫描该库有效分块，仅重写发生变化或需要修复的结果。旧资料需先设为 `pending` 并投递 `ItemIngest` 来补提取。
+- 维护会扫描该库有效分块，仅重写发生变化或需要修复的结果。旧资料需先设为 `pending` 并投递 `ItemIngest` 来补提取。
+
+**批量导入**
+
+能合并提交时，优先用一次 `Add` 交付多份资料。默认在来源任务成功结束后统一维护一次。比如按[来源配置](source.md)注册 `auto` 后，可以一次提交多段文本。
+
+```go
+_, err := kb.Add(ctx, scope, "auto", auto.Input{Values: []string{"周一营业", "周二营业"}})
+if err != nil { return err }
+```
+
+需要多次独立调用 `Add` 时，在库配置中设置 `Processing["batch"] = true` 并提供 `WithMaintenanceLock`。宿主等同一库中本批入库任务全部处理完成后，再投递一次下方的 `Maintain`。仅收到 `Add` 返回的任务 ID 表示已入队。批量模式会推迟生成结果的更新，单件删除的 `Cleanup` 仍会触发维护。
 
 ```go
 _, err := kb.Worker().Enqueue(ctx, worker.Task{Type: worker.Maintain, Scope: scope})
 if err != nil { return err }
 ```
+
+批量模式和多实例部署使用 `WithMaintenanceLock`，宿主对同一租户和库加共享排他锁，在锁内调用传入函数一次并返回其错误。默认仅在单实例内串行。
 
 直接启停或修改资料后投递 `Maintain`。全部来源失效时自动停用生成条目，人工页面和锁定内容保留。设置 `generation_locked=true` 可保护编辑结果。来源输入不得设置 `generation_*`、`faq_generated` 或 `wiki_generated`。管理端应限制对原始分块、历史记录及内部字段的访问。
 

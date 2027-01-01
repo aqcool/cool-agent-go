@@ -59,7 +59,9 @@ Save a UTF-8 JSON object or array of up to 32 MiB and call `kb.Add(ctx, scope, "
 
 Configure the search instance with `WithKnowStore(db)` and `WithSearchScope(scope)`. Standard and similar questions are indexed individually. Each entry returns once, with answers joined in order by blank lines. Results include `standard_question` and `matched_question` metadata. An exact negative match on the original query after trimming and ignoring case excludes only that entry. Unscoped retrieval returns indexed questions directly.
 
-UTF-8 CSV is supported. For XLSX, use `faq.Parser{Spreadsheet: cooldoc.New()}` from the separate CoolDoc adapter module. Include `standard_question` and `answers` headers, optionally `similar_questions` and `negative_questions`. Put multiple values on separate lines in a cell. Preserve the extension or MIME type when opening the original.
+UTF-8 CSV is supported. For XLSX, use `faq.Parser{Spreadsheet: cooldoc.New()}` from the separate CoolDoc adapter module. Include `standard_question` and `answers` headers, optionally `similar_questions` and `negative_questions`. The corresponding Chinese headers are `标准问`, `答案`, `相似问` and `反例`. Put multiple values on separate lines in a cell. Preserve the extension or MIME type when opening the original.
+
+Use each FAQ field only once. For example, including both `answers` and its Chinese alias `答案` rejects the entire import. The parser ignores extra columns and blank rows and keeps repeated questions. Each independent XLSX table needs its own header. If CoolDoc splits a sheet at blank rows, repeat the header in each table. A continuation inherits columns only when the spreadsheet parser sets `ContinuedFrom` to an earlier table ID and `HeaderRows` to zero.
 
 ### Wiki
 
@@ -121,12 +123,25 @@ opts = append(opts,
 - The host owns model calls and credentials. Both extraction hooks accept a context, scope and passage. `Generate` returns `([]extractor.FAQ, error)` and `Extract` returns `(wiki.Extraction, error)`. Each entity or concept needs a title and facts. Save distinct originals under distinct immutable URIs even when filenames match.
 - Titles, standard questions and aliases group contributions. Optional `Resolve` hooks return a candidate name or an empty string to create a group. Without `Merge`, the library keeps distinct answers and flags conflicts across entries, and lists Wiki facts as bullets. `BuildIndex` can introduce the generated directory.
 - Enable `summary` with `WithSummary` or use the Wiki extraction summary. Enable `questions` with `WithQuestions` to enrich embeddings while returning the original passage. `IndexAnswers` includes answers in the question index. On the search instance, configure `WithKnowStore` and `WithSearchScope` to recheck evidence. Select `AnswerStrategy` from `all` (default), `first` or `random`. Optional `Reject` extends negative matching.
-- Maintenance runs once after a source task. With `batch`, submit the task below after the batch completes. For batch or multiple instances, supply `WithMaintenanceLock` to execute the function once under an exclusive tenant and base lock and propagate its error. The default serializes only within one instance. Maintenance scans live chunks in the base and rewrites only changed or damaged results. Backfill older documents by setting them to `pending` and submitting `ItemIngest` first.
+- Maintenance scans live chunks in the base and rewrites only changed or damaged results. Backfill older documents by setting them to `pending` and submitting `ItemIngest` first.
+
+**Batch imports**
+
+When possible, submit multiple materials in one `Add` call. By default, maintenance runs once after the source task succeeds. For example, after [registering the auto source](source.md), submit several texts together.
+
+```go
+_, err := kb.Add(ctx, scope, "auto", auto.Input{Values: []string{"Open Monday", "Open Tuesday"}})
+if err != nil { return err }
+```
+
+For separate `Add` calls, set `Processing["batch"] = true` on the base and supply `WithMaintenanceLock`. A task ID from `Add` confirms queue submission only. Wait for all ingestion tasks in the batch to finish, then submit one `Maintain` task per scope as shown below. Generated results update at maintenance time. Single-item deletion still triggers maintenance through `Cleanup`.
 
 ```go
 _, err := kb.Worker().Enqueue(ctx, worker.Task{Type: worker.Maintain, Scope: scope})
 if err != nil { return err }
 ```
+
+For batch mode or multiple instances, use `WithMaintenanceLock` to execute the function once under an exclusive tenant and base lock and propagate its error. The default serializes only within one instance.
 
 Submit `Maintain` after direct status or content changes. Generated entries without live sources are disabled. Manual pages and results protected by `generation_locked=true` remain intact. Reserve `generation_*`, `faq_generated` and `wiki_generated` for internal use. Restrict administrative access to raw chunks, history and internal fields.
 
