@@ -3768,7 +3768,7 @@
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 <p>Configure the search instance with <code>WithKnowStore(db)</code> and <code>WithSearchScope(scope)</code>. Standard and similar questions are indexed individually. Each entry returns once, with answers joined in order by blank lines. Results include <code>standard_question</code> and <code>matched_question</code> metadata. An exact negative match on the original query after trimming and ignoring case excludes only that entry. Unscoped retrieval returns indexed questions directly.</p>
-<p>UTF-8 CSV is supported. For XLSX, use <code>faq.Parser{Spreadsheet: cooldoc.New()}</code> from the separate CoolDoc adapter module. Include <code>standard_question</code> and <code>answers</code> headers, optionally <code>similar_questions</code> and <code>negative_questions</code>. The corresponding Chinese headers are <code>标准问</code>, <code>答案</code>, <code>相似问</code> and <code>反例</code>. Put multiple values on separate lines in a cell. Preserve the extension or MIME type when opening the original.</p>
+<p>UTF-8 CSV is supported. For CSV and XLSX, <code>Parse</code> ignores unrelated columns and <code>ParseStrict</code> rejects them. For XLSX, use <code>faq.Parser{Spreadsheet: cooldoc.New()}</code> from the separate CoolDoc adapter module. Include <code>standard_question</code> and <code>answers</code> headers, optionally <code>similar_questions</code> and <code>negative_questions</code>. The corresponding Chinese headers are <code>标准问</code>, <code>答案</code>, <code>相似问</code> and <code>反例</code>. Put multiple values on separate lines in a cell. Preserve the extension or MIME type when opening the original.</p>
 <p>Use each FAQ field only once. For example, including both <code>answers</code> and its Chinese alias <code>答案</code> rejects the entire import. The parser ignores extra columns and blank rows and keeps repeated questions. Each independent XLSX table needs its own header. If CoolDoc splits a sheet at blank rows, repeat the header in each table. A continuation inherits columns only when the spreadsheet parser sets <code>ContinuedFrom</code> to an earlier table ID and <code>HeaderRows</code> to zero.</p>
 <h3 id="wiki">Wiki</h3>
 <p>Set <code>Type: store.KnowledgeTypeWiki</code> and <code>MetadataSchema: wiki.Schema()</code> on a new base. For an existing base, check conflicting keys and merge missing fields with <code>UpdateKnowledge</code>. Wiki bases without the <code>wiki_slug</code> field retain ordinary ingestion.</p>
@@ -3882,7 +3882,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="January 1, 2027 13:08:36 UTC">2027-01-01 13:08:36</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="January 1, 2027 13:55:56 UTC">2027-01-01 13:55:56</span>
   </span>
 
     

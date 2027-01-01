@@ -3768,7 +3768,7 @@
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 <p>检索实例需配置 <code>WithKnowStore(db)</code> 和 <code>WithSearchScope(scope)</code>。标准问、相似问分别参与召回，同一条目只返回一次，多个答案按顺序用空行分隔。结果元数据包含 <code>standard_question</code> 和 <code>matched_question</code>。原始问题去除首尾空白、忽略大小写后与反例完全相同时，排除这一条。未限定范围的检索直接返回索引中的问句。</p>
-<p>也支持 UTF-8 CSV。导入 XLSX 时使用 <code>faq.Parser{Spreadsheet: cooldoc.New()}</code>，CoolDoc 在独立模块中。表头必填 <code>standard_question</code>、<code>answers</code>，可选 <code>similar_questions</code>、<code>negative_questions</code>，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。</p>
+<p>也支持 UTF-8 CSV。对于 CSV 和 XLSX，<code>Parse</code> 默认忽略无关列，<code>ParseStrict</code> 遇到不支持的列时返回错误。导入 XLSX 时使用 <code>faq.Parser{Spreadsheet: cooldoc.New()}</code>，CoolDoc 在独立模块中。表头必填 <code>standard_question</code>、<code>answers</code>，可选 <code>similar_questions</code>、<code>negative_questions</code>，也可写成“标准问、答案、相似问、反例”。同一单元格内的多个值按换行分隔。原件打开函数需保留扩展名或正确的 MIME 类型。</p>
 <p>每个 FAQ 字段只能出现一次，例如“答案”和 <code>answers</code> 同时出现会导致整份导入失败。解析器忽略额外列和整行空白，保留重复问句。每个独立的 XLSX 表格都需要表头。CoolDoc 可能将空行两侧的数据拆成独立表格，此时请重复表头。只有解析器用 <code>ContinuedFrom</code> 指向先前的表格且 <code>HeaderRows</code> 为 0 时，续表才会沿用原表头。</p>
 <h3 id="wiki">Wiki</h3>
 <p>Wiki 是知识库的组织方式。新库设置 <code>Type: store.KnowledgeTypeWiki</code> 和 <code>MetadataSchema: wiki.Schema()</code>。已有库先检查同名字段，将缺少的定义合并到原配置后用 <code>UpdateKnowledge</code> 保存。未声明 <code>wiki_slug</code> 的旧库继续按普通文档处理。</p>
@@ -3882,7 +3882,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2027年1月1日 13:08:36 UTC">2027-01-01 13:08:36</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="2027年1月1日 13:55:56 UTC">2027-01-01 13:55:56</span>
   </span>
 
     
