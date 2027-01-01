@@ -12,17 +12,24 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 )
 
+// AudioSegment is the seekable WAV supplied to RecognizeAudio. StartMS is
+// relative to the original file. DurationMS rounds up to the next millisecond.
+// The reader is valid only during the callback.
+type AudioSegment struct {
+	*bytes.Reader
+	StartMS, DurationMS int64
+}
+
 func (p Parser) recognize(ctx context.Context, at time.Duration, pcm []int16) ([]extractor.Block, error) {
 	data, err := wav(pcm)
 	if err != nil {
 		return nil, err
 	}
-	blocks, err := p.RecognizeAudio(ctx, bytes.NewReader(data))
+	limit := int64((len(pcm) + 15) / 16)
+	blocks, err := p.RecognizeAudio(ctx, &AudioSegment{Reader: bytes.NewReader(data), StartMS: at.Milliseconds(), DurationMS: limit})
 	if err != nil {
 		return nil, err
 	}
-	// Round a partial final millisecond up so it can be referenced by the model.
-	limit := int64((len(pcm) + 15) / 16)
 	out := make([]extractor.Block, 0, len(blocks))
 	for i, b := range blocks {
 		if b.Type == extractor.BlockAudioEvent && strings.TrimSpace(b.Text) == "" {

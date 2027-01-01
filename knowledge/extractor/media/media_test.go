@@ -28,6 +28,10 @@ func input(t *testing.T, name string) extractor.Input {
 func TestAudioSegment(t *testing.T) {
 	start, end := int64(0), int64(1)
 	p := Parser{RecognizeAudio: func(_ context.Context, r io.Reader) ([]extractor.Block, error) {
+		segment, ok := r.(*AudioSegment)
+		if !ok || segment.StartMS != 300125 || segment.DurationMS != 1 {
+			t.Fatalf("unexpected segment: %+v", r)
+		}
 		data, err := io.ReadAll(r)
 		if err != nil {
 			return nil, err
@@ -48,7 +52,7 @@ func TestAudioSegment(t *testing.T) {
 		t.Fatalf("segment offset: %+v, %v", blocks, err)
 	}
 	end = 2
-	if _, err = p.recognize(t.Context(), 0, pcm); err == nil {
+	if _, err = p.recognize(t.Context(), 5*time.Minute+125*time.Millisecond, pcm); err == nil {
 		t.Fatal("accepted a timestamp beyond the segment")
 	}
 }
@@ -132,7 +136,7 @@ func TestAudioOnly(t *testing.T) {
 	}}
 	formats := p.SupportedFormats()
 	formats[0] = ".bad"
-	if !extractor.Supports(p, ".mp4") || !extractor.Supports(p, ".m4a") || slices.Contains(p.SupportedFormats(), ".bad") {
+	if !extractor.Supports(p, ".mp4") || !extractor.Supports(p, ".m4a") || !extractor.Supports(p, ".wav") || !extractor.Supports(p, ".avi") || slices.Contains(p.SupportedFormats(), ".bad") {
 		t.Fatal(p.SupportedFormats())
 	}
 	doc, err := p.Parse(t.Context(), input(t, "mono.m4a"))

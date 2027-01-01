@@ -1,0 +1,104 @@
+// Source: https://github.com/aiptimizer/TurboOCR/blob/ed01c3ea2a3c7011bc361c2985215444918409b8/proto/ocr.proto
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Turbo OCR Contributors
+
+syntax = "proto3";
+
+package ocr;
+
+option go_package = "github.com/aqcool/cool-agent-go/knowledge/extractor/ocr/internal/pb;internalpb";
+
+// Every non-OK response carries the provider error code in the trailing
+// metadata key x-error-code.
+service OCRService {
+  rpc Recognize(OCRRequest) returns (OCRResponse);
+  rpc RecognizeBatch(OCRBatchRequest) returns (OCRBatchResponse);
+  rpc RecognizePDF(OCRPDFRequest) returns (OCRPDFResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message OCRRequest {
+  bytes image = 1;
+  bool layout = 5;
+  bytes pixels = 6;
+  int32 width = 7;
+  int32 height = 8;
+  int32 channels = 9;
+  bool reading_order = 10;
+  bool as_blocks = 11;
+  bool tables = 12;
+  bool formulas = 13;
+  string route_table = 14;
+  string route_formula = 15;
+  bool layout_only = 16;
+}
+
+message OCRBatchRequest {
+  repeated bytes images = 1;
+  int32 det_batch_num = 2 [deprecated = true];
+  bool layout = 3;
+  bool reading_order = 4;
+  bool as_blocks = 5;
+  bool tables = 6;
+  bool formulas = 7;
+  string route_table = 8;
+  string route_formula = 9;
+}
+
+message BoundingBox {
+  repeated float x = 1;
+  repeated float y = 2;
+}
+
+message OCRResult {
+  string text = 1;
+  float confidence = 2;
+  repeated BoundingBox bounding_box = 3;
+}
+
+message OCRResponse {
+  repeated OCRResult results = 1;
+  int32 num_detections = 2;
+  bytes json_response = 3;
+  repeated int32 reading_order = 4;
+  string error = 5;
+}
+
+message OCRBatchResponse {
+  repeated OCRResponse batch_results = 1;
+  int32 total_images = 2;
+}
+
+message OCRPDFRequest {
+  bytes pdf_data = 1;
+  string mode = 2;
+  int32 dpi = 3;
+  bool layout = 4;
+  bool as_blocks = 5;
+  bool tables = 6;
+  bool formulas = 7;
+  bool reading_order = 8;
+}
+
+message OCRPDFResponse {
+  repeated OCRPageResult pages = 1;
+}
+
+message OCRPageResult {
+  int32 page_number = 1;
+  repeated OCRResult results = 2;
+  int32 width = 3;
+  int32 height = 4;
+  int32 dpi = 5;
+  string mode = 6;
+  string text_layer_quality = 7;
+  bytes json_response = 8;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+  string response_mode = 2;
+  string capabilities_json = 3;
+}

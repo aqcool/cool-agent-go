@@ -19,7 +19,7 @@ import (
 // Parser requires at least one model callback. Callbacks run serially per
 // document, must support concurrent parses and must consume readers before returning.
 type Parser struct {
-	// RecognizeAudio receives up to five minutes of mono 16 kHz PCM16 WAV.
+	// RecognizeAudio receives an *AudioSegment with up to five minutes of mono 16 kHz PCM16 WAV.
 	// Return transcript or audio event blocks with segment-relative millisecond
 	// intervals. Silence may return no blocks. Speaker IDs must be document-wide.
 	RecognizeAudio func(context.Context, io.Reader) ([]extractor.Block, error)
@@ -42,9 +42,9 @@ func (p Parser) SupportedFormats() []string {
 	if p.RecognizeAudio == nil && p.DescribeFrame == nil {
 		return nil
 	}
-	formats := []string{".mp4", ".mov", ".mkv", ".webm"}
+	formats := []string{".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
 	if p.RecognizeAudio != nil {
-		formats = append(formats, ".m4a")
+		formats = append(formats, ".m4a", ".wav", ".mp3", ".flac", ".aac", ".ogg", ".opus")
 	}
 	return formats
 }
