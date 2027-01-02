@@ -278,7 +278,7 @@ AG-UI client while the agent plans, calls tools, and updates the interface.
 ### Import the Go module
 
 ```bash
-go get github.com/aqcool/cool-agent-go@v1.14.0
+go get github.com/aqcool/cool-agent-go@v1.14.1
 ```
 
 ### Run the Example

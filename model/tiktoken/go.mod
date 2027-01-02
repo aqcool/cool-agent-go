@@ -5,7 +5,7 @@ go 1.23
 replace github.com/aqcool/cool-agent-go => ../../
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
 	github.com/stretchr/testify v1.11.1
 	github.com/tiktoken-go/tokenizer v0.7.0
 )

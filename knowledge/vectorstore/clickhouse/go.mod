@@ -9,8 +9,8 @@ replace (
 
 require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.34.0
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.1
 	github.com/stretchr/testify v1.11.1
 )
 

@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/tool/webfetch/geminifetch v1.14.1
 )
 
 require (

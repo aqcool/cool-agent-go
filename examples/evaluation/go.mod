@@ -16,11 +16,11 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/evaluation v1.14.0
-	github.com/aqcool/cool-agent-go/runner/bestofn v1.14.0
-	github.com/aqcool/cool-agent-go/server/evaluation v1.14.0
-	github.com/aqcool/cool-agent-go/server/promptiter v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/evaluation v1.14.1
+	github.com/aqcool/cool-agent-go/runner/bestofn v1.14.1
+	github.com/aqcool/cool-agent-go/server/evaluation v1.14.1
+	github.com/aqcool/cool-agent-go/server/promptiter v1.14.1
 	github.com/stretchr/testify v1.11.1
 	github.com/yanyiwu/gojieba v1.4.7
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
@@ -34,15 +34,15 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.4.0 // indirect
 	github.com/anthropics/anthropic-sdk-go v1.37.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/model/anthropic v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/model/gemini v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/model/ollama v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/model/provider v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/mysql v1.14.0 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/model/provider v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v1.14.1 // indirect
 	github.com/aqcool/cool-doc-go v1.8.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
@@ -141,7 +141,7 @@ require (
 
 require (
 	github.com/aqcool/cool-agent-go/examples/knowledge/ingest v0.0.0-20261231191847-5f5a8e49694c
-	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.0 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.1 // indirect
 )
 
 replace github.com/aqcool/cool-agent-go/knowledge/store/postgres => ../../knowledge/store/postgres

@@ -3,8 +3,8 @@ module github.com/aqcool/cool-agent-go/examples/n8n
 go 1.21
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/agent/n8n v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/agent/n8n v1.14.1
 )
 
 require (

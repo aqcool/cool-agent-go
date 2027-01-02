@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/storage/tcvector v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/storage/tcvector v1.14.1
 	github.com/stretchr/testify v1.11.1
 	github.com/tencent/vectordatabase-sdk-go v1.8.0
 )

@@ -9,8 +9,8 @@ replace (
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/storage/postgres v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/storage/postgres v1.14.1
 )
 
 require (

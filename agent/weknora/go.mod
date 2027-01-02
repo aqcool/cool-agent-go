@@ -6,7 +6,7 @@ replace github.com/aqcool/cool-agent-go => ../..
 
 require (
 	github.com/Tencent/WeKnora/client v0.0.0-20260324035655-62e6ae960f46
-	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
 	github.com/google/uuid v1.6.0
 )
 

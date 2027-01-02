@@ -5,7 +5,7 @@ go 1.24.1
 replace github.com/aqcool/cool-agent-go => ../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728
 	github.com/stretchr/testify v1.11.1

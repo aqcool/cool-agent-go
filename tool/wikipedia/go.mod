@@ -6,7 +6,7 @@ replace github.com/aqcool/cool-agent-go => ../..
 
 require (
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0
-	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
 	github.com/stretchr/testify v1.11.1
 )
 

@@ -22,17 +22,17 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/graphstore/age v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/sqlitevec v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector v1.14.0
-	github.com/aqcool/cool-agent-go/storage/chroma v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/postgres v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/graphstore/age v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/clickhouse v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/milvus v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/sqlitevec v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/tcvector v1.14.1
+	github.com/aqcool/cool-agent-go/storage/chroma v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.14.1
 	github.com/getkin/kin-openapi v0.131.0
 	github.com/jackc/pgx/v5 v5.7.2
 	trpc.group/trpc-go/trpc-mcp-go v0.0.10
@@ -46,14 +46,14 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.4.0 // indirect
 	github.com/andybalholm/brotli v1.1.1 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/milvus v1.14.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/tcvector v1.14.0 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/milvus v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/storage/tcvector v1.14.1 // indirect
 	github.com/aqcool/cool-doc-go v1.8.0 // indirect
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -232,7 +232,7 @@ require (
 
 require (
 	github.com/aqcool/cool-agent-go/examples/knowledge/ingest v0.0.0-20261231191847-5f5a8e49694c
-	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.0
+	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.1
 )
 
 replace github.com/aqcool/cool-agent-go/knowledge/store/postgres => ../../knowledge/store/postgres

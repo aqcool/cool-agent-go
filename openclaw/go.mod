@@ -35,30 +35,30 @@ require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.46.0
 	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/alicebob/miniredis/v2 v2.35.0
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.14.0
-	github.com/aqcool/cool-agent-go/memory/mysql v1.14.0
-	github.com/aqcool/cool-agent-go/memory/pgvector v1.14.0
-	github.com/aqcool/cool-agent-go/memory/postgres v1.14.0
-	github.com/aqcool/cool-agent-go/memory/redis v1.14.0
-	github.com/aqcool/cool-agent-go/memory/sqlite v1.14.0
-	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.14.0
-	github.com/aqcool/cool-agent-go/session/clickhouse v1.14.0
-	github.com/aqcool/cool-agent-go/session/mysql v1.14.0
-	github.com/aqcool/cool-agent-go/session/postgres v1.14.0
-	github.com/aqcool/cool-agent-go/session/redis v1.14.0
-	github.com/aqcool/cool-agent-go/session/sqlite v1.14.0
-	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.0
-	github.com/aqcool/cool-agent-go/storage/mysql v1.14.0
-	github.com/aqcool/cool-agent-go/storage/postgres v1.14.0
-	github.com/aqcool/cool-agent-go/storage/redis v1.14.0
-	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.14.0
-	github.com/aqcool/cool-agent-go/tool/email v1.14.0
-	github.com/aqcool/cool-agent-go/tool/google v1.14.0
-	github.com/aqcool/cool-agent-go/tool/openapi v1.14.0
-	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.14.0
-	github.com/aqcool/cool-agent-go/tool/wikipedia v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/elasticsearch v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/vectorstore/pgvector v1.14.1
+	github.com/aqcool/cool-agent-go/memory/mysql v1.14.1
+	github.com/aqcool/cool-agent-go/memory/pgvector v1.14.1
+	github.com/aqcool/cool-agent-go/memory/postgres v1.14.1
+	github.com/aqcool/cool-agent-go/memory/redis v1.14.1
+	github.com/aqcool/cool-agent-go/memory/sqlite v1.14.1
+	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.14.1
+	github.com/aqcool/cool-agent-go/session/clickhouse v1.14.1
+	github.com/aqcool/cool-agent-go/session/mysql v1.14.1
+	github.com/aqcool/cool-agent-go/session/postgres v1.14.1
+	github.com/aqcool/cool-agent-go/session/redis v1.14.1
+	github.com/aqcool/cool-agent-go/session/sqlite v1.14.1
+	github.com/aqcool/cool-agent-go/storage/clickhouse v1.14.1
+	github.com/aqcool/cool-agent-go/storage/mysql v1.14.1
+	github.com/aqcool/cool-agent-go/storage/postgres v1.14.1
+	github.com/aqcool/cool-agent-go/storage/redis v1.14.1
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.14.1
+	github.com/aqcool/cool-agent-go/tool/email v1.14.1
+	github.com/aqcool/cool-agent-go/tool/google v1.14.1
+	github.com/aqcool/cool-agent-go/tool/openapi v1.14.1
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.14.1
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.14.1
 	github.com/creack/pty v1.1.24
 	github.com/extrame/xls v0.0.1
 	github.com/fsnotify/fsnotify v1.7.0
@@ -94,7 +94,7 @@ require (
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.0 // indirect
 	github.com/andybalholm/brotli v1.2.0 // indirect
-	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.14.0 // indirect
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.14.1 // indirect
 	github.com/aqcool/cool-doc-go v1.8.0
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect

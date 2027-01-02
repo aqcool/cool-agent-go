@@ -3,8 +3,8 @@ module github.com/aqcool/cool-agent-go/examples/dify
 go 1.21
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/agent/dify v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/agent/dify v1.14.1
 	github.com/cloudernative/dify-sdk-go v1.0.0
 )
 

@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.0
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.0
+	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1
 	github.com/sony/sonyflake v1.3.0
 	gorm.io/gorm v1.25.12
 )
