@@ -33,16 +33,27 @@ func (p Parser) recognize(ctx context.Context, at time.Duration, pcm []int16) ([
 	out := make([]extractor.Block, 0, len(blocks))
 	for i, b := range blocks {
 		if b.Type == extractor.BlockAudioEvent && strings.TrimSpace(b.Text) == "" {
-			b.Text, _ = b.Metadata["label"].(string)
+			b.Text = b.Label
 		}
 		if (b.Type != extractor.BlockTranscript && b.Type != extractor.BlockAudioEvent) || strings.TrimSpace(b.Text) == "" {
 			return nil, fmt.Errorf("invalid audio block %d", i)
 		}
-		if b.StartMS == nil || b.EndMS == nil || *b.StartMS < 0 || *b.StartMS >= *b.EndMS || *b.EndMS > limit {
+		found := false
+		for j := range b.Locations {
+			loc := &b.Locations[j]
+			if loc.StartMS == nil && loc.EndMS == nil {
+				continue
+			}
+			if loc.StartMS == nil || loc.EndMS == nil || *loc.StartMS < 0 || *loc.StartMS >= *loc.EndMS || *loc.EndMS > limit {
+				return nil, fmt.Errorf("invalid time range for audio block %d", i)
+			}
+			start, end := at.Milliseconds()+*loc.StartMS, at.Milliseconds()+*loc.EndMS
+			loc.StartMS, loc.EndMS = &start, &end
+			found = true
+		}
+		if !found {
 			return nil, fmt.Errorf("invalid time range for audio block %d", i)
 		}
-		start, end := at.Milliseconds()+*b.StartMS, at.Milliseconds()+*b.EndMS
-		b.StartMS, b.EndMS = &start, &end
 		out = append(out, b)
 	}
 	return out, ctx.Err()

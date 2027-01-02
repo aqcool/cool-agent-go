@@ -13,6 +13,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/graphstore"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/query"
 	"github.com/aqcool/cool-agent-go/knowledge/reranker"
 	"github.com/aqcool/cool-agent-go/knowledge/retriever"
@@ -63,14 +64,14 @@ func TestScopedHybridSearch(t *testing.T) {
 	require.NoError(t, err)
 	rows, err := db.ReplaceChunks(ctx, scope, 1, []store.ChunkSpec{
 		{Content: "first"},
-		{Index: 1, Content: "speech", Locator: store.Locator{StartMS: &start, EndMS: &end}},
-		{Index: 2, Content: "page", Locator: store.Locator{Pages: []store.PageSpan{{Page: 4, BlockIDs: []string{"a"}}}}},
+		{Index: 1, Content: "speech", Locations: []location.Span{{StartMS: &start, EndMS: &end}}},
+		{Index: 2, Content: "page", Locations: []location.Span{{BlockID: "a", Page: 4}}},
 	}, nil)
 	require.NoError(t, err)
 	db.rows = []store.ChunkHit{{Chunk: rows[1]}, {Chunk: rows[2]}}
 	hit := func(id, tenant string) *retriever.RelevantDocument {
 		return &retriever.RelevantDocument{Score: .8, Document: &document.Document{Metadata: map[string]any{
-			"tenant_id": tenant, "knowledge_id": "9", "item_id": "1", "chunk_id": id, source.MetaLocator: "spoof",
+			"tenant_id": tenant, "knowledge_id": "9", "item_id": "1", "chunk_id": id, source.MetaLocations: "spoof",
 		}}}
 	}
 	first := hit("100", "7")
@@ -82,10 +83,10 @@ func TestScopedHybridSearch(t *testing.T) {
 	require.Len(t, got.Documents, 3)
 	require.Equal(t, "speech", got.Text)
 	require.InDelta(t, (1+61.0/62)/2, got.Score, 1e-10)
-	require.Equal(t, rows[1].Locator, got.Document.Metadata[source.MetaLocator])
-	require.Equal(t, rows[2].Locator, got.Documents[2].Document.Metadata[source.MetaLocator])
-	require.NotContains(t, got.Documents[1].Document.Metadata, source.MetaLocator)
-	require.Equal(t, "spoof", first.Document.Metadata[source.MetaLocator])
+	require.Equal(t, rows[1].Locations, got.Document.Metadata[source.MetaLocations])
+	require.Equal(t, rows[2].Locations, got.Documents[2].Document.Metadata[source.MetaLocations])
+	require.NotContains(t, got.Documents[1].Document.Metadata, source.MetaLocations)
+	require.Equal(t, "spoof", first.Document.Metadata[source.MetaLocations])
 	require.Equal(t, .8, first.Score)
 	q.MinScore = .6
 	got, err = kb.Search(ctx, q)
@@ -175,7 +176,7 @@ func TestMediaGraphEvidenceAndRetry(t *testing.T) {
 	const spoken = "李明参观了档案馆。"
 	start, end := int64(0), int64(1234)
 	parser := parseFunc(func(context.Context, extractor.Input) (*extractor.Document, error) {
-		return &extractor.Document{Blocks: []extractor.Block{{Type: extractor.BlockTranscript, Text: spoken, StartMS: &start, EndMS: &end}}}, nil
+		return &extractor.Document{Blocks: []extractor.Block{{Type: extractor.BlockTranscript, Text: spoken, Locations: []location.Span{{StartMS: &start, EndMS: &end}}}}}, nil
 	})
 	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithSearchScope(scope), knowledge.WithParser("media", parser),
 		knowledge.WithOriginalOpener(func(context.Context, store.Scope, string) (extractor.Input, error) {
@@ -207,7 +208,7 @@ func TestMediaGraphEvidenceAndRetry(t *testing.T) {
 	require.Equal(t, 1, m.calls)
 	require.Equal(t, spoken, got.Text)
 	require.Equal(t, "100", got.Document.Metadata["chunk_id"])
-	require.Equal(t, store.Locator{StartMS: &start, EndMS: &end}, got.Document.Metadata[source.MetaLocator])
+	require.Equal(t, []location.Span{{StartMS: &start, EndMS: &end}}, got.Document.Metadata[source.MetaLocations])
 	db.chunks[1][0].Status = store.StatusDisabled
 	_, err = kb.Search(ctx, &knowledge.SearchRequest{Query: "李明"})
 	require.ErrorContains(t, err, "no relevant documents")
@@ -297,7 +298,7 @@ func TestHybridLexicalParentsBeforeRerank(t *testing.T) {
 	p := 0
 	rows, err := db.ReplaceChunks(ctx, db.scope, 1, []store.ChunkSpec{
 		{Type: store.ChunkTypeParent, Content: "full paragraph"},
-		{Index: 1, ParentIndex: &p, Content: "first", Locator: store.Locator{Pages: []store.PageSpan{{Page: 4}}}},
+		{Index: 1, ParentIndex: &p, Content: "first", Locations: []location.Span{{Page: 4}}},
 		{Index: 2, ParentIndex: &p, Content: "second"},
 		{Index: 3, Content: "another paragraph"},
 		{Index: 4, Content: "disabled", Status: store.StatusDisabled},
@@ -318,7 +319,7 @@ func TestHybridLexicalParentsBeforeRerank(t *testing.T) {
 	require.Equal(t, "101", child.Metadata["chunk_id"])
 	require.Equal(t, "100", child.Metadata["context_chunk_id"])
 	require.Equal(t, "100", child.Metadata["parent_chunk_id"])
-	require.Equal(t, rows[1].Locator, child.Metadata[source.MetaLocator])
+	require.Equal(t, rows[1].Locations, child.Metadata[source.MetaLocations])
 	rows[0].Status = store.StatusDisabled
 	got, err = kb.Search(ctx, q)
 	require.NoError(t, err)

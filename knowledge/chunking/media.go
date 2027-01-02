@@ -11,9 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/aqcool/cool-agent-go/knowledge/internal/chunk"
-
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
@@ -33,8 +32,8 @@ type Audio struct {
 type Video Audio
 
 // Chunk groups adjacent segments of the same kind. Each block must have a
-// valid time interval. Timed text is treated as speech. The optional string
-// metadata speaker_id and label identify speakers and audio events.
+// valid time interval. Timed text is treated as speech. Speaker and Label
+// identify speakers and audio events.
 func (a Audio) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	if doc == nil {
 		return nil, ErrNilDocument
@@ -53,7 +52,7 @@ func (v Video) Chunk(ctx context.Context, doc *extractor.Document) ([]store.Chun
 }
 
 func timed(b extractor.Block) bool {
-	return b.StartMS != nil || b.EndMS != nil || b.Type == extractor.BlockTranscript || b.Type == extractor.BlockAudioEvent || visual(b)
+	return locationsTimed(b.Locations) || b.Type == extractor.BlockTranscript || b.Type == extractor.BlockAudioEvent || visual(b)
 }
 
 func visual(b extractor.Block) bool {
@@ -117,7 +116,11 @@ func mediaChunks(ctx context.Context, blocks []extractor.Block, a Audio, video b
 		return nil, ErrEmptyDocument
 	}
 	if video {
-		sort.SliceStable(out, func(i, j int) bool { return *out[i].Locator.StartMS < *out[j].Locator.StartMS })
+		sort.SliceStable(out, func(i, j int) bool {
+			a, _, _ := locationsTime(out[i].Locations)
+			b, _, _ := locationsTime(out[j].Locations)
+			return a < b
+		})
 	}
 	for i := range out {
 		setIndex(&out[i], i)
@@ -129,7 +132,7 @@ func mediaChunks(ctx context.Context, blocks []extractor.Block, a Audio, video b
 func (a Audio) window(ordered []extractor.Block, covered []bool, i int) (store.ChunkSpec, int) {
 	video := covered != nil
 	first := ordered[i]
-	end := *first.EndMS
+	start, end, _ := blockTime(first)
 	used := utf8.RuneCountInString(first.Text)
 	j := i + 1
 	for ; j < len(ordered); j++ {
@@ -137,17 +140,22 @@ func (a Audio) window(ordered []extractor.Block, covered []bool, i int) (store.C
 		if (video && covered[j]) || (!video && b.Type != first.Type) {
 			break
 		}
+		_, nextEnd, _ := blockTime(b)
 		used += utf8.RuneCountInString(b.Text) + 1
-		if used > a.Size || max(end, *b.EndMS)-*first.StartMS > a.Duration.Milliseconds() {
+		if nextEnd > end {
+			if used > a.Size || nextEnd-start > a.Duration.Milliseconds() {
+				break
+			}
+			end = nextEnd
+		} else if used > a.Size || end-start > a.Duration.Milliseconds() {
 			break
 		}
-		end = max(end, *b.EndMS)
 	}
 	kind := first.Type
 	if video {
 		kind = extractor.BlockVideoScene
 	}
-	return mediaSpec(kind, *first.StartMS, end, ordered[i:j]), j
+	return mediaSpec(kind, ordered[i:j]), j
 }
 
 func orderedMedia(ctx context.Context, blocks []extractor.Block, video bool) ([]extractor.Block, error) {
@@ -156,8 +164,8 @@ func orderedMedia(ctx context.Context, blocks []extractor.Block, video bool) ([]
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		if b.StartMS == nil || !chunk.ValidRange(b.StartMS, b.EndMS) {
-			return nil, fmt.Errorf("invalid time range for block %q", b.ID)
+		if _, _, err := blockTime(b); err != nil {
+			return nil, err
 		}
 		if !video && visual(b) {
 			return nil, fmt.Errorf("visual block %q in audio", b.ID)
@@ -166,10 +174,14 @@ func orderedMedia(ctx context.Context, blocks []extractor.Block, video bool) ([]
 			ordered[i].Type = extractor.BlockTranscript
 		}
 		if b.Type == extractor.BlockAudioEvent && isBlankText(b.Text) {
-			ordered[i].Text, _ = b.Metadata["label"].(string)
+			ordered[i].Text = b.Label
 		}
 	}
-	sort.SliceStable(ordered, func(i, j int) bool { return *ordered[i].StartMS < *ordered[j].StartMS })
+	sort.SliceStable(ordered, func(i, j int) bool {
+		a, _, _ := blockTime(ordered[i])
+		b, _, _ := blockTime(ordered[j])
+		return a < b
+	})
 	return ordered, nil
 }
 
@@ -186,20 +198,27 @@ func videoScenes(ctx context.Context, ordered []extractor.Block) ([]store.ChunkS
 		if err := ctx.Err(); err != nil {
 			return nil, nil, err
 		}
-		start, end := *scene.StartMS, *scene.EndMS
-		for left < i && *ordered[left].EndMS <= start {
+		start, end, _ := blockTime(scene)
+		for left < i {
+			_, endMS, _ := blockTime(ordered[left])
+			if endMS > start {
+				break
+			}
 			left++
 		}
 		group := []extractor.Block{scene}
 		covered[i] = true
-		for j := left; j < len(ordered) && *ordered[j].StartMS < end; j++ {
-			b := ordered[j]
-			if b.Type != extractor.BlockVideoScene && *b.EndMS > start {
-				group = append(group, b)
+		for j := left; j < len(ordered); j++ {
+			bStart, bEnd, _ := blockTime(ordered[j])
+			if bStart >= end {
+				break
+			}
+			if ordered[j].Type != extractor.BlockVideoScene && bEnd > start {
+				group = append(group, ordered[j])
 				covered[j] = true
 			}
 		}
-		s := mediaSpec(scene.Type, start, end, group)
+		s := mediaSpec(scene.Type, group)
 		if !isBlankText(s.Content) {
 			out = append(out, s)
 		}
@@ -207,7 +226,7 @@ func videoScenes(ctx context.Context, ordered []extractor.Block) ([]store.ChunkS
 	return out, covered, nil
 }
 
-func mediaSpec(kind extractor.BlockType, start, end int64, group []extractor.Block) store.ChunkSpec {
+func mediaSpec(kind extractor.BlockType, group []extractor.Block) store.ChunkSpec {
 	m := store.Metadata{}
 	if len(group) == 1 || group[0].Type == extractor.BlockVideoScene {
 		maps.Copy(m, group[0].Metadata)
@@ -216,27 +235,36 @@ func mediaSpec(kind extractor.BlockType, start, end int64, group []extractor.Blo
 	if len(group) == 1 && group[0].EmbeddingText != "" {
 		m[source.MetaEmbeddingText] = group[0].EmbeddingText
 	}
-	var lines, ids, speakers, events, frames []string
+	var lines, ids, speakers, events, frames, languages []string
 	var times []int64
+	var locations []location.Span
 	for _, b := range group {
+		for _, span := range b.Locations {
+			span.BlockID = b.ID
+			locations = append(locations, span)
+		}
 		if !isBlankText(b.Text) {
 			lines = append(lines, b.Text)
 		}
 		if b.ID != "" {
 			ids = append(ids, b.ID)
 		}
-		if id, _ := b.Metadata["speaker_id"].(string); id != "" && !slices.Contains(speakers, id) {
-			speakers = append(speakers, id)
+		if b.Speaker != "" && !slices.Contains(speakers, b.Speaker) {
+			speakers = append(speakers, b.Speaker)
+		}
+		if b.Language != "" && !slices.Contains(languages, b.Language) {
+			languages = append(languages, b.Language)
 		}
 		switch b.Type {
 		case extractor.BlockVideoScene:
 			m["scene_id"] = b.ID
 		case extractor.BlockKeyframe:
 			frames = append(frames, b.ID)
-			times = append(times, *b.StartMS)
+			start, _, _ := blockTime(b)
+			times = append(times, start)
 		case extractor.BlockAudioEvent:
-			if label, _ := b.Metadata["label"].(string); label != "" && !slices.Contains(events, label) {
-				events = append(events, label)
+			if b.Label != "" && !slices.Contains(events, b.Label) {
+				events = append(events, b.Label)
 			}
 		}
 	}
@@ -246,6 +274,9 @@ func mediaSpec(kind extractor.BlockType, start, end int64, group []extractor.Blo
 	if len(speakers) > 0 {
 		m["speaker_ids"] = speakers
 	}
+	if len(languages) > 0 {
+		m["languages"] = languages
+	}
 	if len(events) > 0 {
 		m["event_labels"] = events
 	}
@@ -254,6 +285,6 @@ func mediaSpec(kind extractor.BlockType, start, end int64, group []extractor.Blo
 	}
 	return store.ChunkSpec{
 		Type: string(kind), Content: strings.Join(lines, "\n"),
-		Locator: store.Locator{StartMS: &start, EndMS: &end}, Metadata: m,
+		Locations: locations, Metadata: m,
 	}
 }

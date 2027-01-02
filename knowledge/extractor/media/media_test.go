@@ -14,7 +14,42 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
+
+func blockTime(t *testing.T, b extractor.Block) (int64, int64) {
+	t.Helper()
+	for _, span := range b.Locations {
+		if span.StartMS != nil && span.EndMS != nil {
+			return *span.StartMS, *span.EndMS
+		}
+	}
+	t.Fatalf("missing time location: %+v", b)
+	return 0, 0
+}
+
+func chunkTime(t *testing.T, spec store.ChunkSpec) (int64, int64) {
+	t.Helper()
+	var start, end int64
+	found := false
+	for _, span := range spec.Locations {
+		if span.StartMS == nil || span.EndMS == nil {
+			continue
+		}
+		if !found || *span.StartMS < start {
+			start = *span.StartMS
+		}
+		if !found || *span.EndMS > end {
+			end = *span.EndMS
+		}
+		found = true
+	}
+	if !found {
+		t.Fatalf("missing time locations: %+v", spec.Locations)
+	}
+	return start, end
+}
 
 func input(t *testing.T, name string) extractor.Input {
 	t.Helper()
@@ -43,12 +78,13 @@ func TestAudioSegment(t *testing.T) {
 			le.Uint32(data[40:]) != 32 || int16(le.Uint16(data[44:])) != -1234 {
 			t.Fatalf("invalid WAV: %x", data)
 		}
-		return []extractor.Block{{Type: extractor.BlockTranscript, Text: "hello", StartMS: &start, EndMS: &end}}, nil
+		return []extractor.Block{{Type: extractor.BlockTranscript, Text: "hello", Locations: []location.Span{{StartMS: &start, EndMS: &end}}}}, nil
 	}}
 	pcm := make([]int16, 16)
 	pcm[0] = -1234
 	blocks, err := p.recognize(t.Context(), 5*time.Minute+125*time.Millisecond, pcm)
-	if err != nil || len(blocks) != 1 || *blocks[0].StartMS != 300125 || *blocks[0].EndMS != 300126 || start != 0 || end != 1 {
+	startMS, endMS := blockTime(t, blocks[0])
+	if err != nil || len(blocks) != 1 || startMS != 300125 || endMS != 300126 || start != 0 || end != 1 {
 		t.Fatalf("segment offset: %+v, %v", blocks, err)
 	}
 	end = 2
@@ -65,7 +101,7 @@ func TestMediaAuto(t *testing.T) {
 				t.Fatalf("WAV bytes %d, err %v", n, err)
 			}
 			start, end := int64(0), int64(2000)
-			return []extractor.Block{{Type: extractor.BlockTranscript, Text: "speech", StartMS: &start, EndMS: &end, Metadata: map[string]any{"speaker_id": "alice"}}}, nil
+			return []extractor.Block{{Type: extractor.BlockTranscript, Text: "speech", Speaker: "alice", Locations: []location.Span{{StartMS: &start, EndMS: &end}}}}, nil
 		},
 		DescribeFrame: func(_ context.Context, r io.Reader) (string, error) {
 			_, err := jpeg.Decode(r)
@@ -86,11 +122,23 @@ func TestMediaAuto(t *testing.T) {
 		t.Fatal(doc.Blocks)
 	}
 	a, b := doc.Blocks[0], doc.Blocks[1]
-	if a.ID == "" || a.ID == b.ID || *a.StartMS != 0 || b.Type != extractor.BlockKeyframe || b.URI != "asset/frames/1000.jpg" || *b.StartMS != 1000 || *b.EndMS != 1001 {
+	aStart, aEnd := blockTime(t, a)
+	bStart, bEnd := blockTime(t, b)
+	if a.ID == "" || a.ID == b.ID || aStart != 0 || aEnd != 2000 || b.Type != extractor.BlockKeyframe ||
+		b.URI != "asset/frames/1000.jpg" || bStart != 1000 || bEnd != 1001 || a.Speaker != "alice" {
 		t.Fatalf("unexpected layout: %+v", doc)
 	}
+	if doc.Media == nil || doc.Media.DurationMS <= 0 || doc.Media.Width <= 0 || doc.Media.Height <= 0 || doc.Media.VideoCodec == "" {
+		t.Fatalf("unexpected media metadata: %+v", doc.Media)
+	}
 	chunks, err := chunking.Chunk(ctx, doc, chunking.Auto{})
-	if err != nil || len(chunks) != 1 || chunks[0].Content != "speech\npicture" || *chunks[0].Locator.StartMS != 0 || *chunks[0].Locator.EndMS != 2000 {
+	if err != nil || len(chunks) != 1 || chunks[0].Content != "speech\npicture" {
+		t.Fatalf("chunks: %+v, err %v", chunks, err)
+	}
+	start, end := chunkTime(t, chunks[0])
+	speakers, _ := chunks[0].Metadata["speaker_ids"].([]string)
+	if start != 0 || end != 2000 || len(chunks[0].Locations) != 2 || chunks[0].Locations[0].BlockID != a.ID || chunks[0].Locations[1].BlockID != b.ID ||
+		len(speakers) != 1 || speakers[0] != "alice" {
 		t.Fatalf("chunks: %+v, err %v", chunks, err)
 	}
 }
@@ -123,7 +171,9 @@ func TestCMAFScenes(t *testing.T) {
 	for i, want := range []string{"black", "white", "red"} {
 		start := int64(125 + i*1000)
 		c := chunks[i]
-		if c.Content != want || *c.Locator.StartMS != start || *c.Locator.EndMS != start+1000 || *doc.Blocks[2*i+1].StartMS != start+500 {
+		gotStart, gotEnd := chunkTime(t, c)
+		frameStart, _ := blockTime(t, doc.Blocks[2*i+1])
+		if c.Content != want || gotStart != start || gotEnd != start+1000 || frameStart != start+500 {
 			t.Errorf("scene %d: %+v", i, c)
 		}
 	}
@@ -132,7 +182,7 @@ func TestCMAFScenes(t *testing.T) {
 func TestAudioOnly(t *testing.T) {
 	start, end := int64(0), int64(1000)
 	p := Parser{RecognizeAudio: func(context.Context, io.Reader) ([]extractor.Block, error) {
-		return []extractor.Block{{Type: extractor.BlockAudioEvent, Metadata: map[string]any{"label": "bell"}, StartMS: &start, EndMS: &end}}, nil
+		return []extractor.Block{{Type: extractor.BlockAudioEvent, Label: "bell", Locations: []location.Span{{StartMS: &start, EndMS: &end}}}}, nil
 	}}
 	formats := p.SupportedFormats()
 	formats[0] = ".bad"

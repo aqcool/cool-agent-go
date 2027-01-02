@@ -149,7 +149,7 @@ knowledge.New(
 | `Scope`、`Knowledge` | 租户与库 ID、库类型、状态、处理策略、模型绑定。创建或列出库按租户授权，库内操作必须同时限定库 ID | 所有读写与检索 |
 | `MetadataSchema`、`FieldDefinition` | 每库独立的字段键、类型、必填、多值、可过滤性。区分未填写、显式清空与零值 | 编辑、导入、条件过滤 |
 | `Item` | 知识 ID、内容类型、原始资源地址（URI）、完整元数据、内容哈希、启停状态、处理状态和产物地址 | 上传、Wiki、Source、Worker |
-| `Item.Artifacts`、`Chunk.Locator` | 按产物类型查找文件地址，按分块定位页码、布局块或时间段。完整布局留在 S3 | 解析、重新分块、引用回显 |
+| `Item.Artifacts`、`Chunk.Locations` | 按产物类型查找文件地址，按分块定位页码、布局块、空间范围或时间段。完整布局留在 S3 | 解析、重新分块、引用回显 |
 | `Chunk` | 分块 ID、所属知识、分块序号、父分块序号、分块正文、定位、元数据、分块状态 | 分块、索引、检索、图谱证据 |
 
 **需要先验证的写入规则**
@@ -196,7 +196,7 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 |---|---|---|
 | `knowledge` | `tenant_id, id, type, status, graph_enabled, processing, models, metadata_schema` | 库级配置、字段定义和启停状态 |
 | `knowledge_item` | `knowledge_id, content_type, uri, content_hash, parser_key, metadata, artifacts, status, process_status` | 主输入、知识属性、当前产物和状态 |
-| `knowledge_chunk` | `knowledge_id, item_id, index, parent_index, type, content, locator, metadata, status` | 按条全量替换，支持父子分块和引用定位 |
+| `knowledge_chunk` | `knowledge_id, item_id, index, parent_index, type, content, locations, metadata, status` | 按条全量替换，支持父子分块和引用定位 |
 
 `knowledge_item.parser_key` 与原件引用一起保存。部署前执行 [解析选择迁移](SOURCE_DESIGN.md#31-保存解析选择)。
 
@@ -229,8 +229,8 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 - MinerU 默认使用 Tasks 服务。提交单文件后，文件处于 `waiting-file` 却缺少上传地址时立即报错。独立的 file-parse 服务可以直接返回 ZIP，也可以先返回请求 ID，再轮询状态并下载结果。
 - MinerU 先检查布局页码，再按文档去重并通过 `Input.SaveAsset` 保存图片。`Parse` 通过 `WithLimits` 设置资源上限。单独转换 ZIP 时调用 `mineru.Convert(ctx, archive, saveImage, mineru.Limits{})`，第四个参数传一份限制，零值沿用默认配置。
 
-- `Block.ID` 在当前文档内唯一，供 `Locator.Pages[].BlockIDs` 引用。没有可靠分页的文档可省略 `pages` 和 `regions`，有分页的文档保留空白页。
-- 已合并的跨页内容使用多个 `regions`。分开输出的续段、续表通过 `continued_from` 指向上一块，图注和脚注通过 `target_id` 指向主体。
+- `Block.ID` 在当前文档内唯一，供 `Chunk.Locations[].BlockID` 引用。`Document` 同时保存 `Pages`、`Media` 和 `Blocks`，没有可靠分页的文档可省略 `pages`，有分页的文档保留空白页。
+- 已合并的跨页内容使用 `Locations` 中的多个位置项。分开输出的续段、续表通过 `continued_from` 指向上一块，图注和脚注通过 `target_id` 指向主体。
 - [Table](extractor/table.go) 用 `rows` 保存单元格显示文本。`merges` 只记录明确的合并区域，普通重复值和前导零原样保留。无法用行列表示的表格单独保存为 `html`。
 
 默认按件保存压缩布局。普通文档一次读取，超大文档按页段拆分，清单记录页码范围及对象键。拆分阈值由样本大小和单页打开延迟决定。下面是一种目录示例，实际路径由文件存储层决定。
@@ -250,7 +250,7 @@ Store 按新库设计，独立确定主键、字段类型和分块替换规则�
 | `knowledge_item.artifacts` | `map[string]string` 对应的 JSONB 对象，键为产物类型，值为 S3 对象键，例如 `layout` 指向布局文件。无产物时为 `{}` |
 | S3 产物清单 | 页数或时长、解析器及格式版本、分段与图片引用 |
 | `layout.json.gz` | 页面尺寸及旋转、块 ID、阅读顺序、类别、文字、坐标、置信度、表格结构和图片引用 |
-| `knowledge_chunk.locator` | 页码、布局块 ID 和文本偏移。跨页时按页记录，媒体保存时间范围。省略可选空字段，保留显式的零偏移 |
+| `knowledge_chunk.locations` | 无归一化框、单元格范围、页码与布局块 ID 以及时间/文本偏移。跨页或多区域按项记录，媒体保存时间范围。省略可选空字段，保留显式的零偏移 |
 
 解析和分块模块负责检查分块类型、页码和定位范围，Store 只保存结果。页码从 1 开始。布局块坐标只保存在布局 JSON 中，以页面左上角为原点，取值范围为 0～1。需要高亮原文时，通过 `Artifacts["layout"]` 读取布局文件，按页码和 `BlockIDs` 查找坐标。保留无正文的图片、标题等布局块，避免从已切分的文本反推版面。图片以对象引用表示，布局中不嵌入 Base64。需要留存解析器原始响应时单独保存。
 

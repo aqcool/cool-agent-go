@@ -11,6 +11,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/internal/layout"
 	turboocr "github.com/aqcool/cool-agent-go/knowledge/extractor/ocr/internal/pb"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 // Turbo recognizes images and optionally PDFs using the advertised gRPC features.
@@ -165,7 +166,7 @@ func convertTurboOCRImage(response *turboocr.OCRResponse, width, height int32) (
 	if err != nil {
 		return nil, err
 	}
-	return document(blocks)
+	return document([]extractor.Page{{Width: float64(width), Height: float64(height)}}, blocks)
 }
 
 func convertTurboOCRPage(page *turboocr.OCRPageResult) ([]extractor.Block, error) {
@@ -422,25 +423,28 @@ func turboOCRDocumentBlock(
 	box [][]float64,
 	source string,
 ) (extractor.Block, error) {
-	locator := map[string]any{
-		"page": int(page.GetPageNumber()), "order": order, "width": page.GetWidth(), "height": page.GetHeight(),
-		"dpi": page.GetDpi(), "mode": page.GetMode(), "text_layer_quality": page.GetTextLayerQuality(),
-	}
-	if layoutID >= 0 {
-		locator["layout_id"] = layoutID
-	}
+	span := location.Span{Page: int(page.GetPageNumber())}
 	if len(box) > 0 {
-		coordinate, err := layout.Coordinate(int(page.GetPageNumber()), float64(page.GetWidth()), float64(page.GetHeight()), box, false)
+		var err error
+		span, err = layout.Span(int(page.GetPageNumber()), float64(page.GetWidth()), float64(page.GetHeight()), box, false)
 		if err != nil {
 			return extractor.Block{}, fmt.Errorf("normalize TurboOCR page %d coordinates: %w", page.GetPageNumber(), err)
 		}
-		locator["coordinate"] = coordinate
 	}
-	metadata := map[string]any{"layout_class": class, "confidence": confidence}
+	metadata := map[string]any{
+		"order": order, "layout_class": class, "dpi": page.GetDpi(), "mode": page.GetMode(),
+		"text_layer_quality": page.GetTextLayerQuality(),
+	}
+	if layoutID >= 0 {
+		metadata["layout_id"] = layoutID
+	}
 	if strings.TrimSpace(source) != "" {
 		metadata["source"] = source
 	}
-	return layout.Block(kind, strings.TrimSpace(content), locator, metadata), nil
+	block := layout.Block(kind, strings.TrimSpace(content), &span, metadata)
+	value := float32(confidence)
+	block.Confidence = &value
+	return block, nil
 }
 
 func renderTurboOCRText(class, value string) (string, string) {
@@ -491,12 +495,21 @@ func renderTurboOCRFormula(value, class string) string {
 
 func convertTurboPDF(pages []*turboocr.OCRPageResult) (*extractor.Document, error) {
 	var blocks []extractor.Block
+	var docPages []extractor.Page
 	for _, page := range pages {
+		if page == nil || page.GetPageNumber() < 1 {
+			return nil, fmt.Errorf("TurboOCR returned an invalid PDF page")
+		}
+		index := int(page.GetPageNumber()) - 1
+		for len(docPages) <= index {
+			docPages = append(docPages, extractor.Page{})
+		}
+		docPages[index] = extractor.Page{Width: float64(page.GetWidth()), Height: float64(page.GetHeight())}
 		b, err := convertTurboOCRPage(page)
 		if err != nil {
 			return nil, err
 		}
 		blocks = append(blocks, b...)
 	}
-	return document(blocks)
+	return document(docPages, blocks)
 }

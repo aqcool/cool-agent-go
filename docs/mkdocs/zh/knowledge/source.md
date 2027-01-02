@@ -235,20 +235,21 @@ knowledge.WithParsers([]knowledge.ParserBinding{
 - `Video` 每个明确的场景生成一块，合并与之有时间交集的转录、声音事件和关键帧描述。跨场景的语音会关联多个场景。没有场景边界或未被场景覆盖的片段按时间和字符预算聚合，默认值与 `Audio` 相同。明确的场景不受这两个预算限制。
 - `ParentChild` 跳过表格和时间片段的二次文本切分。需要限制它们的大小时，请给父策略设置预算。
 
-数据行的 `row_start`、`row_end` 是源布局块内从 1 开始的行号，含首尾，计入原表头行。页码和布局块 ID 在 `Locator.Pages` 中。单个区域可另带工作表名 `sheet_name` 和原始区域 `source_range`。
+数据行的 `row_start`、`row_end` 是源布局块内从 1 开始的行号，含首尾，计入原表头行。页码、布局块 ID、归一化框或单元格范围保存在分块的 `Locations` 中，每项带来源 `block_id`。表格还可另带工作表名 `sheet_name` 和原始区域 `source_range`。
 
 音视频解析器提供下列布局。每个片段使用原件时间轴上的毫秒区间 `[start_ms, end_ms)`，必须满足 `0 <= start_ms < end_ms`。分块策略只处理已有描述，不执行转录或抽帧。
 
 ```json
-{"blocks":[
-  {"id":"s1","type":"video_scene","start_ms":0,"end_ms":6000,"text":"Meeting"},
-  {"id":"f1","type":"keyframe","start_ms":1000,"end_ms":1001,"text":"Budget chart"},
-  {"id":"t1","type":"transcript","start_ms":1500,"end_ms":4000,"text":"Revenue grew","metadata":{"speaker_id":"A"}},
-  {"id":"a1","type":"audio_event","start_ms":4500,"end_ms":4900,"text":"Applause","metadata":{"label":"applause"}}
+{"media":{"duration_ms":6000,"width":1280,"height":720,"video_codec":"h264","audio_codec":"aac"},
+ "blocks":[
+  {"id":"s1","type":"video_scene","text":"Meeting","locations":[{"start_ms":0,"end_ms":6000}]},
+  {"id":"f1","type":"keyframe","text":"Budget chart","uri":"frames/1000.jpg","locations":[{"start_ms":1000,"end_ms":1001}]},
+  {"id":"t1","type":"transcript","text":"Revenue grew","speaker":"A","locations":[{"start_ms":1500,"end_ms":4000}]},
+  {"id":"a1","type":"audio_event","text":"Applause","label":"applause","locations":[{"start_ms":4500,"end_ms":4900}]}
 ]}
 ```
 
-该样例产生一条覆盖 0 至 6000 毫秒的场景块。`Locator.StartMS` 与 `EndMS` 用于播放定位。`source_segment_ids` 关联原始片段，元数据按需记录 `scene_id`、`frame_ids`、`frame_timestamps_ms`、`speaker_ids` 和 `event_labels`。
+该样例产生一条覆盖 0 至 6000 毫秒的场景块。分块的 `Locations` 为每个贡献块保留带 `block_id` 的精确时间区间，可用于播放定位和逐段高亮。`source_segment_ids` 关联原始片段，元数据按需记录 `scene_id`、`frame_ids`、`frame_timestamps_ms`、`speaker_ids`、`languages` 和 `event_labels`。完整媒体信息与逐块描述仍保存在 `layout.json`。
 
 ### 自定义分块策略
 

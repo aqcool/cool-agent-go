@@ -20,9 +20,9 @@ const MetaPrefix = "cool_agent_go_"
 // MetaEmbeddingText stores an unsplit block's embedding input for index retries.
 const MetaEmbeddingText = MetaPrefix + "embedding_text"
 
-// MetaLocator holds the matched chunk's store.Locator on scoped search results.
-// It is omitted when the source has no page, time or byte location.
-const MetaLocator = MetaPrefix + "locator"
+// MetaLocations holds the matched chunk's []location.Span on scoped search results.
+// It is omitted when the source has no page, spatial, time or byte location.
+const MetaLocations = MetaPrefix + "locations"
 
 // Metadata keys
 // 元数据键。

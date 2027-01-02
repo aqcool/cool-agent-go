@@ -19,6 +19,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/media"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/model/openai"
 	sdk "github.com/openai/openai-go"
@@ -118,7 +119,7 @@ func transcript(raw string) ([]extractor.Block, error) {
 		start, end := int64(math.Round(*s.Start*1000)), int64(math.Round(*s.End*1000))
 		blocks = append(blocks, extractor.Block{
 			Type: extractor.BlockTranscript, Text: strings.TrimSpace(s.Text),
-			StartMS: &start, EndMS: &end,
+			Locations: []location.Span{{StartMS: &start, EndMS: &end}},
 		})
 	}
 	return blocks, nil

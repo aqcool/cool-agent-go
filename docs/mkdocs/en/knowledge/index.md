@@ -139,7 +139,7 @@ opts = append(opts, knowledge.WithHooks(hooks))
 
 ## Hybrid search with source locations
 
-`WithSearchScope` checks the visibility of indexed chunks against the authorized store. Each hit carries `item_id` and `chunk_id` in `Document.Metadata`. When available, `source.MetaLocator` contains pages and block IDs, UTF-8 byte offsets or media times in milliseconds. Ranges exclude the end. The location points to the matched child even when the response includes its parent. The search tool preserves the locator by default. Authorize access by item ID before opening the original. Search does not add its URI.
+`WithSearchScope` checks the visibility of indexed chunks against the authorized store. Each hit carries `item_id` and `chunk_id` in `Document.Metadata`. When available, `source.MetaLocations` contains `[]location.Span`; each span identifies a contributing block with `block_id`, a page and normalized box or sheet range, a millisecond media interval, or a UTF-8 byte interval. Ranges exclude the end. The locations point to the matched child even when the response includes its parent. The search tool preserves them by default. Authorize access by item ID before opening the original. Search does not add its URI.
 
 ```go
 // Add to the worker options alongside the source and parser bindings.
@@ -155,9 +155,13 @@ result, err := kb.Search(ctx, &knowledge.SearchRequest{Query: query, MaxResults:
 if err != nil {
     return err
 }
-loc, ok := result.Document.Metadata[source.MetaLocator].(store.Locator)
-if ok && loc.StartMS != nil && loc.EndMS != nil {
-    fmt.Println(*loc.StartMS, *loc.EndMS)
+locations, ok := result.Document.Metadata[source.MetaLocations].([]location.Span)
+if ok {
+    for _, loc := range locations {
+        if loc.StartMS != nil && loc.EndMS != nil {
+            fmt.Println(loc.BlockID, *loc.StartMS, *loc.EndMS)
+        }
+    }
 }
 ```
 

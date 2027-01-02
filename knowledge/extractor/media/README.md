@@ -35,8 +35,9 @@ func mediaOption(
 ## 模型输入和时间
 
 - 至少提供一个回调。单份文档内按顺序调用，多个任务可并发。回调应在返回前读完输入并响应取消。
-- `RecognizeAudio` 接收最长 5 分钟的单声道、16 kHz、PCM16 WAV。回调的 `io.Reader` 是 `*media.AudioSegment`，可重复读取，`StartMS` 为原件内的起点，`DurationMS` 为向上取整的毫秒时长。返回 `BlockTranscript` 或 `BlockAudioEvent`，静音可返回空切片。用 `StartMS` 和 `EndMS` 给出相对本段的毫秒区间，零起点也要显式填写。解析器自动加上片段起点。声音事件可用 `Metadata["label"]` 表示。使用 `speaker_id` 时由宿主保证同一文档内的编号一致。
-- `DescribeFrame` 接收 JPEG，返回画面描述。默认每 30 秒在窗口中点附近抽一帧，记录实际显示时间。提供 `Input.SaveAsset` 时会保存为 `frames/<毫秒>.jpg`，并记录返回的 URI。
+- `RecognizeAudio` 接收最长 5 分钟的单声道、16 kHz、PCM16 WAV。回调的 `io.Reader` 是 `*media.AudioSegment`，可重复读取，`StartMS` 为原件内的起点，`DurationMS` 为向上取整的毫秒时长。返回 `BlockTranscript` 或 `BlockAudioEvent`，静音可返回空切片。用 `Locations` 中的 `StartMS`/`EndMS` 给出相对本段的毫秒区间，零起点也要显式填写。解析器自动加上片段起点。声音事件用 `Label` 表示，转写用 `Speaker`、`Language` 和 `Confidence` 保存常用字段，其余扩展放在 `Metadata`。
+- `DescribeFrame` 接收 JPEG，返回画面描述。默认每 30 秒在窗口中点附近抽一帧，记录实际显示时间。提供 `Input.SaveAsset` 时会保存为 `frames/<毫秒>.jpg`，并记录返回的 URI。每个关键帧是独立 `BlockKeyframe`，带自己的时间 `Locations`、描述 `Text` 和 `URI`。
+- 解析结果在 `Document.Media` 写入原件时长、显示尺寸、音视频编码、采样率和声道数，显示尺寸已按画面旋转校正；场景、关键帧、转写和声音事件都保留为独立块，后续分块通过 `Locations[].BlockID` 回溯。
 - `DetectScenes` 默认关闭。开启后检测硬切，按最短镜头调整抽帧间隔，最短 1 秒。每个场景的每个 30 秒窗口最多描述一帧。短于 1 秒的镜头可能未采到画面。没有切换时仍按默认规则采样。
 - 原件写入本次调用的私有临时文件，解析结束后移除。默认上限为 4 GiB 和 4 小时，使用 `MaxBytes` 和 `MaxDuration` 调整。模型或保存回调失败时整次解析返回错误。已写入的资源由宿主管理。
 

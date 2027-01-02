@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	native "github.com/aqcool/cool-doc-go"
 )
 
@@ -27,7 +28,7 @@ func Convert(ctx context.Context, doc *native.Document, save extractor.AssetSave
 		Blocks: make([]extractor.Block, len(doc.Blocks)),
 	}
 	for i, page := range doc.Pages {
-		out.Pages[i] = extractor.Page(page)
+		out.Pages[i] = extractor.Page{Name: page.Name, Width: page.Width, Height: page.Height, Rotation: page.Rotation}
 	}
 	assets := make(map[string]string)
 	for i, b := range doc.Blocks {
@@ -45,14 +46,14 @@ func Convert(ctx context.Context, doc *native.Document, save extractor.AssetSave
 			Level:         b.Level,
 			URI:           uri,
 			Table:         (*extractor.Table)(b.Table),
-			Regions:       make([]extractor.Region, len(b.Regions)),
+			Locations:     make([]location.Span, len(b.Regions)),
 			Confidence:    b.Confidence,
 			TargetID:      b.TargetID,
 			ContinuedFrom: b.ContinuedFrom,
 		}
 		block := &out.Blocks[i]
 		for j, region := range b.Regions {
-			block.Regions[j] = extractor.Region(region)
+			block.Locations[j] = location.Span{Page: region.Page, Box: region.Box, Range: region.Range}
 		}
 	}
 	return out, nil

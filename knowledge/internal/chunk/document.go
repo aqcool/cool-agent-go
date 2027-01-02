@@ -62,7 +62,7 @@ func Indexed(c store.Chunk, item *store.Item) *document.Document {
 	embedding, _ := metadata[source.MetaEmbeddingText].(string)
 	maps.Copy(metadata, item.Metadata)
 	delete(metadata, source.MetaEmbeddingText)
-	delete(metadata, source.MetaLocator)
+	delete(metadata, source.MetaLocations)
 	delete(metadata, Contribution)
 	delete(metadata, SourceRefs)
 	delete(metadata, QuestionText)

@@ -602,7 +602,7 @@ func filterMetadata(metadata map[string]any, excludeKeys map[string]struct{}) ma
 		}
 		if !strings.HasPrefix(k, source.MetaPrefix) ||
 			k == source.MetaChunkIndex ||
-			k == source.MetaLocator ||
+			k == source.MetaLocations ||
 			k == source.MetaMarkdownHeaderPath ||
 			k == source.MetadataDenseScore ||
 			k == source.MetadataSparseScore {

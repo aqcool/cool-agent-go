@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 type content struct {
@@ -109,7 +110,7 @@ func (b block) toBlock(page, id int) extractor.Block {
 		URI:        b.ImageSource,
 		Level:      b.Level,
 		Confidence: b.Score,
-		Regions:    []extractor.Region{{Page: page, Box: b.Box}},
+		Locations:  []location.Span{{Page: page, Box: b.Box}},
 	}
 	if kind == extractor.BlockTable && strings.HasPrefix(strings.TrimSpace(b.Content), "<table") {
 		item.Table = &extractor.Table{HTML: b.Content}
@@ -163,11 +164,11 @@ func readContent(archive *zip.Reader, limit int64) (*content, error) {
 func addNotes(doc *extractor.Document, notes []note, t extractor.BlockType, page int, target string) {
 	for _, n := range notes {
 		doc.Blocks = append(doc.Blocks, extractor.Block{
-			ID:       strconv.Itoa(len(doc.Blocks) + 1),
-			Type:     t,
-			Text:     n.Content,
-			TargetID: target,
-			Regions:  []extractor.Region{{Page: page, Box: n.Box}},
+			ID:        strconv.Itoa(len(doc.Blocks) + 1),
+			Type:      t,
+			Text:      n.Content,
+			TargetID:  target,
+			Locations: []location.Span{{Page: page, Box: n.Box}},
 		})
 	}
 }

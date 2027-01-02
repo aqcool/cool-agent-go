@@ -35,7 +35,7 @@ func saveImages(ctx context.Context, archive *zip.Reader, blocks []extractor.Blo
 		}
 		uri, err := saveImage(ctx, archive, save, source, b.ID, limit)
 		if err != nil {
-			return fmt.Errorf("mineru: page %d block %s: %w", b.Regions[0].Page, b.ID, err)
+			return fmt.Errorf("mineru: page %d block %s: %w", b.Locations[0].Page, b.ID, err)
 		}
 		saved[source] = uri
 		b.URI = uri

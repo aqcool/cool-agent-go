@@ -273,9 +273,9 @@ func (p Parser) spreadsheetEntries(ctx context.Context, in extractor.Input, stri
 		if b.Table == nil {
 			continue
 		}
-		location := fmt.Sprintf("block %d", i+1)
-		if len(b.Regions) > 0 {
-			location = fmt.Sprintf("sheet %d %s", b.Regions[0].Page, b.Regions[0].Range)
+		position := fmt.Sprintf("block %d", i+1)
+		if len(b.Locations) > 0 {
+			position = fmt.Sprintf("sheet %d %s", b.Locations[0].Page, b.Locations[0].Range)
 		}
 		var cols columns
 		if b.Table.HeaderRows == 0 {
@@ -291,13 +291,13 @@ func (p Parser) spreadsheetEntries(ctx context.Context, in extractor.Input, stri
 			if cols == nil {
 				cols, err = readHeader(row, strict)
 				if err != nil {
-					return nil, fmt.Errorf("%s row %d: %w", location, j+1, err)
+					return nil, fmt.Errorf("%s row %d: %w", position, j+1, err)
 				}
 				continue
 			}
 			e, err := cols.entry(row)
 			if err != nil {
-				return nil, fmt.Errorf("%s row %d: %w", location, j+1, err)
+				return nil, fmt.Errorf("%s row %d: %w", position, j+1, err)
 			}
 			entries = append(entries, e)
 		}

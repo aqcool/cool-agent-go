@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/knowledge/store/model"
 	pg "github.com/aqcool/cool-agent-go/knowledge/store/postgres"
@@ -137,11 +138,11 @@ func TestModelRoundTrip(t *testing.T) {
 	}
 
 	batch := []store.ChunkSpec{{
-		Type:     "text",
-		Status:   store.StatusEnabled,
-		Content:  "正文",
-		Metadata: store.Metadata{"ref": large},
-		Locator:  store.Locator{Pages: []store.PageSpan{{Page: 1}}},
+		Type:      "text",
+		Status:    store.StatusEnabled,
+		Content:   "正文",
+		Metadata:  store.Metadata{"ref": large},
+		Locations: []location.Span{{Page: 1}},
 	}}
 	chunks, err := s.ReplaceChunks(ctx, scope, item.ID, batch, nil)
 	check(t, err)

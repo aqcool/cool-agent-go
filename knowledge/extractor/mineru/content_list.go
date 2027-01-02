@@ -15,6 +15,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/internal/layout"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 // WithBatchUpload selects the hosted v4 signed-upload API for Parse. It requires
@@ -187,10 +188,12 @@ func (c *Client) contentList(ctx context.Context, r *zip.Reader) (*extractor.Doc
 		if err != nil {
 			return nil, err
 		}
-		doc.Blocks, err = contentBlocks(ctx, raw, v2, limits.MaxPages)
+		var pages int
+		doc.Blocks, pages, err = contentBlocks(ctx, raw, v2, limits.MaxPages)
 		if err != nil {
 			return nil, err
 		}
+		doc.Pages = make([]extractor.Page, pages)
 	}
 	if len(doc.Blocks) == 0 && md != nil {
 		b, err := read(md)
@@ -262,10 +265,11 @@ func minerUBlockKind(blockType, subType string) string {
 	}
 }
 
-func contentBlocks(ctx context.Context, raw []byte, v2 bool, maxPages int) ([]extractor.Block, error) {
+func contentBlocks(ctx context.Context, raw []byte, v2 bool, maxPages int) ([]extractor.Block, int, error) {
 	var pages [][]listItem
 	var err error
 	var blocks []extractor.Block
+	pageCount := 0
 	if v2 {
 		err = json.Unmarshal(raw, &pages)
 	} else {
@@ -273,37 +277,38 @@ func contentBlocks(ctx context.Context, raw []byte, v2 bool, maxPages int) ([]ex
 		err = json.Unmarshal(raw, &pages[0])
 	}
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	for i, items := range pages {
 		for j, item := range items {
 			if err := ctx.Err(); err != nil {
-				return nil, err
+				return nil, 0, err
 			}
 			page, text, meta := item.content(i, v2)
 			if text == "" {
 				continue
 			}
 			if page < 1 || page > maxPages {
-				return nil, fmt.Errorf("mineru: invalid page %d", page)
+				return nil, 0, fmt.Errorf("mineru: invalid page %d", page)
 			}
-			loc := map[string]any{"page": page, "order": j}
+			meta["order"] = j
+			span := location.Span{Page: page}
 			if b := item.BBox; len(b) > 0 {
 				if len(b) != 4 || b[2] < b[0] || b[3] < b[1] {
-					return nil, fmt.Errorf("mineru: invalid bounding box")
+					return nil, 0, fmt.Errorf("mineru: invalid bounding box")
 				}
-				coord, err := layout.Coordinate(page, 0, 0, layout.Rectangle(float64(b[0]), float64(b[1]), float64(b[2]), float64(b[3])), true)
+				span, err = layout.Span(page, 0, 0, layout.Rectangle(float64(b[0]), float64(b[1]), float64(b[2]), float64(b[3])), true)
 				if err != nil {
-					return nil, err
+					return nil, 0, err
 				}
-				loc["coordinate"] = coord
 			}
-			block := layout.Block(minerUBlockKind(item.Type, item.SubType), text, loc, meta)
+			block := layout.Block(minerUBlockKind(item.Type, item.SubType), text, &span, meta)
 			block.ID = strconv.Itoa(len(blocks) + 1)
 			blocks = append(blocks, block)
+			pageCount = max(pageCount, page)
 		}
 	}
-	return blocks, nil
+	return blocks, pageCount, nil
 }
 
 func (item listItem) content(index int, v2 bool) (int, string, map[string]any) {

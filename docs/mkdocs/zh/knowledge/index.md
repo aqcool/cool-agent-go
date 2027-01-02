@@ -139,7 +139,7 @@ opts = append(opts, knowledge.WithHooks(hooks))
 
 ## 带出处的混合检索
 
-`WithSearchScope` 会按授权范围回读仍可见的分块。每个命中的 `Document.Metadata` 包含 `item_id`、`chunk_id`。有定位信息时，`source.MetaLocator` 提供页码与块 ID、UTF-8 字节范围或音视频毫秒区间，起点包含、终点不包含。返回父段落时仍定位到命中的子分块。搜索工具默认保留该字段。宿主按知识 ID 鉴权后打开原件，搜索结果不附加原件 URI。
+`WithSearchScope` 会按授权范围回读仍可见的分块。每个命中的 `Document.Metadata` 包含 `item_id`、`chunk_id`。有定位信息时，`source.MetaLocations` 提供 `[]location.Span`，每项包含贡献分块的 `block_id`、页码、归一化框或单元格范围、音视频毫秒区间或 UTF-8 字节区间，区间起点包含、终点不包含。返回父段落时仍定位到命中的子分块。搜索工具默认保留该字段。宿主按知识 ID 鉴权后打开原件，搜索结果不附加原件 URI。
 
 ```go
 // Add to the worker options alongside the source and parser bindings.
@@ -155,9 +155,13 @@ result, err := kb.Search(ctx, &knowledge.SearchRequest{Query: query, MaxResults:
 if err != nil {
     return err
 }
-loc, ok := result.Document.Metadata[source.MetaLocator].(store.Locator)
-if ok && loc.StartMS != nil && loc.EndMS != nil {
-    fmt.Println(*loc.StartMS, *loc.EndMS)
+locations, ok := result.Document.Metadata[source.MetaLocations].([]location.Span)
+if ok {
+    for _, loc := range locations {
+        if loc.StartMS != nil && loc.EndMS != nil {
+            fmt.Println(loc.BlockID, *loc.StartMS, *loc.EndMS)
+        }
+    }
 }
 ```
 

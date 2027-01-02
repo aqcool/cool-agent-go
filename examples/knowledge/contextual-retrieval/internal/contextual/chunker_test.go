@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
 	"maps"
 	"os"
 	"path/filepath"
@@ -13,6 +12,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
@@ -78,7 +79,7 @@ func TestChunkerChangesOnlyEmbeddingText(t *testing.T) {
 	for i := range original {
 		want := original[i]
 		actual := got[i]
-		if actual.Index != want.Index || actual.Content != want.Content || !reflect.DeepEqual(actual.Locator, want.Locator) {
+		if actual.Index != want.Index || actual.Content != want.Content || !reflect.DeepEqual(actual.Locations, want.Locations) {
 			t.Errorf("chunk %d changed", i)
 		}
 		metadata := maps.Clone(actual.Metadata)

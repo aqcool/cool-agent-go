@@ -95,7 +95,7 @@ func canMerge(s store.ChunkSpec) bool {
 }
 
 func plainText(s store.ChunkSpec) bool {
-	return s.Locator.StartMS == nil && (s.Type == "" || s.Type == string(extractor.BlockText)) && s.Metadata[source.MetaEmbeddingText] == nil
+	return !locationsTimed(s.Locations) && (s.Type == "" || s.Type == string(extractor.BlockText)) && s.Metadata[source.MetaEmbeddingText] == nil
 }
 
 // A list or a table of contents has no body between consecutive markers.
@@ -239,11 +239,6 @@ func (a Auto) mergeParagraph(last *store.ChunkSpec, s store.ChunkSpec) bool {
 		return false
 	}
 	last.Content += "\n\n" + s.Content
-	pages, next := last.Locator.Pages, s.Locator.Pages
-	if n := len(pages); n > 0 && len(next) > 0 && pages[n-1].Page == next[0].Page {
-		pages[n-1].BlockIDs = append(pages[n-1].BlockIDs, next[0].BlockIDs...)
-		next = next[1:]
-	}
-	last.Locator.Pages = append(pages, next...)
+	last.Locations = append(last.Locations, s.Locations...)
 	return true
 }

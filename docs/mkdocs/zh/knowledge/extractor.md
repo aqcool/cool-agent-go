@@ -22,7 +22,7 @@ return json.NewEncoder(output).Encode(doc)
 
 调用方打开和关闭原件，通过 context 设置截止时间。`Size` 是可选的原件字节数。DocBolt 和 MinerU 的默认根地址均为 `http://localhost:8000`，可通过 `WithEndpoint` 和 `WithHTTPClient` 指定可信服务与传输策略。
 
-`extractor.Document.Pages` 保留空白页。布局块按阅读顺序排列，ID 在文档内唯一。`Regions` 的页码从 1 开始，坐标按左、上、右、下归一化到 0～1。无法确定尺寸时只记录页码。表格保留 HTML，独立公式保留 LaTeX。
+`extractor.Document` 同时描述文档和媒体：`Pages` 保存页面宽高、旋转、名称与隐藏标记，`Media` 保存媒体时长、显示尺寸、旋转、编码、采样率和声道数，`Blocks` 按阅读顺序排列且 ID 在文档内唯一。每个块通过统一的 `Locations`（`location.Span`）定位，包含页码、归一化边界框 `[left, top, right, bottom]`、原始多边形、单元格 `range` 以及半开的时间或字节区间；不同类型的字段可以同时存在。无法确定尺寸时保留页码位置。表格保留 HTML，独立公式保留 LaTeX。
 
 ## CoolDoc 本地解析
 

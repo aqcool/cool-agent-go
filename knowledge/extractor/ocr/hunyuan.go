@@ -12,6 +12,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/internal/layout"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 // Hunyuan uses a chat completions endpoint. By default it requests line boxes.
@@ -77,7 +78,9 @@ func (p Hunyuan) Parse(ctx context.Context, in extractor.Input) (*extractor.Docu
 		return nil, fmt.Errorf("hunyuan: empty result")
 	}
 	if p.Document {
-		return document([]extractor.Block{layout.Block("page", text, map[string]any{"page": 1, "order": 0}, map[string]any{"source": "document_parsing", "structured": true})})
+		span := location.Span{Page: 1}
+		block := layout.Block("page", text, &span, map[string]any{"order": 0, "source": "document_parsing", "structured": true})
+		return document([]extractor.Page{{Width: float64(cfg.Width), Height: float64(cfg.Height)}}, []extractor.Block{block})
 	}
 	items, err := spotting(text)
 	if err != nil {
@@ -86,13 +89,13 @@ func (p Hunyuan) Parse(ctx context.Context, in extractor.Input) (*extractor.Docu
 	var blocks []extractor.Block
 	for i, item := range items {
 		b := item.Box
-		coord, err := layout.Coordinate(1, float64(cfg.Width), float64(cfg.Height), layout.Rectangle(b[0], b[1], b[2], b[3]), true)
+		span, err := layout.Span(1, float64(cfg.Width), float64(cfg.Height), layout.Rectangle(b[0], b[1], b[2], b[3]), true)
 		if err != nil {
 			return nil, err
 		}
-		blocks = append(blocks, layout.Block("text", item.Text, map[string]any{"page": 1, "order": i, "coordinate": coord}, map[string]any{"source": "spotting_json"}))
+		blocks = append(blocks, layout.Block("text", item.Text, &span, map[string]any{"order": i, "source": "spotting_json"}))
 	}
-	return document(blocks)
+	return document([]extractor.Page{{Width: float64(cfg.Width), Height: float64(cfg.Height)}}, blocks)
 }
 
 type spottingItem struct {

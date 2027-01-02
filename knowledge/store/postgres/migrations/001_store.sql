@@ -78,7 +78,7 @@ CREATE TABLE knowledge_chunk (
     parent_index integer CHECK (parent_index >= 0 AND parent_index < index),
     type text NOT NULL,
     content text NOT NULL,
-    locator jsonb NOT NULL DEFAULT '{}',
+    locations jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(locations) = 'array'),
     metadata jsonb NOT NULL DEFAULT '{}',
     status text NOT NULL DEFAULT 'enabled' CHECK (status IN ('enabled','disabled')),
     UNIQUE (tenant_id,knowledge_id,item_id,index),
@@ -93,6 +93,6 @@ COMMENT ON COLUMN knowledge_chunk.index IS '分块序号';
 COMMENT ON COLUMN knowledge_chunk.parent_index IS '父分块序号';
 COMMENT ON COLUMN knowledge_chunk.type IS '分块类型';
 COMMENT ON COLUMN knowledge_chunk.content IS '分块正文';
-COMMENT ON COLUMN knowledge_chunk.locator IS '分块在原始资料中的位置';
+COMMENT ON COLUMN knowledge_chunk.locations IS '分块在原始资料中的位置';
 COMMENT ON COLUMN knowledge_chunk.metadata IS '分块自身的元数据';
 COMMENT ON COLUMN knowledge_chunk.status IS '分块状态';

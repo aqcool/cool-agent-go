@@ -42,7 +42,7 @@ CREATE TABLE knowledge_chunk (
     parent_index INT COMMENT '父分块序号',
     type TEXT NOT NULL COMMENT '分块类型',
     content LONGTEXT NOT NULL COMMENT '分块正文',
-    locator JSON NOT NULL DEFAULT (JSON_OBJECT()) COMMENT '分块在原始资料中的位置',
+    locations JSON NOT NULL DEFAULT (JSON_ARRAY()) COMMENT '分块在原始资料中的位置' CHECK (JSON_TYPE(locations) = 'ARRAY'),
     metadata JSON NOT NULL DEFAULT (JSON_OBJECT()) COMMENT '分块自身的元数据',
     status VARCHAR(16) NOT NULL DEFAULT 'enabled' COMMENT '分块状态' CHECK (status IN ('enabled','disabled')),
     CHECK (parent_index >= 0 AND parent_index < `index`),

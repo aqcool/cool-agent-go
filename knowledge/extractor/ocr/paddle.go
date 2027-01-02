@@ -17,6 +17,7 @@ import (
 	paddleapi "github.com/PaddlePaddle/PaddleOCR/api_sdk/go"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/internal/layout"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 // Paddle calls the official PaddleOCR SDK or a self-hosted PaddleX service.
@@ -89,6 +90,7 @@ func (p Paddle) Parse(ctx context.Context, in extractor.Input) (*extractor.Docum
 		return nil, err
 	}
 	var blocks []extractor.Block
+	var docPages []extractor.Page
 	for i, page := range pages {
 		if page.PrunedResult.PageIndex != nil {
 			i = *page.PrunedResult.PageIndex
@@ -100,16 +102,21 @@ func (p Paddle) Parse(ctx context.Context, in extractor.Input) (*extractor.Docum
 				return nil, err
 			}
 		}
+		for len(docPages) <= i {
+			docPages = append(docPages, extractor.Page{})
+		}
+		docPages[i] = extractor.Page{Width: w, Height: h}
 		b, err := convertPaddlePage(page.PrunedResult, i, w, h)
 		if err != nil {
 			return nil, err
 		}
 		if t := strings.TrimSpace(page.Markdown.Text); len(b) == 0 && t != "" {
-			b = append(b, layout.Block("text", t, map[string]any{"page": i + 1, "order": 0}, nil))
+			span := location.Span{Page: i + 1}
+			b = append(b, layout.Block("text", t, &span, map[string]any{"order": 0}))
 		}
 		blocks = append(blocks, b...)
 	}
-	return document(blocks)
+	return document(docPages, blocks)
 }
 
 func (p Paddle) pages(ctx context.Context, filename, ext string, raw []byte) ([]paddlePage, error) {
@@ -185,21 +192,19 @@ func convertPaddlePage(result paddleResult, pageIndex int, width, height float64
 		if content == "" {
 			continue
 		}
-		locator := map[string]any{"page": pageIndex + 1, "order": index}
+		span := location.Span{Page: pageIndex + 1}
 		if paddleBoundingBoxPresent(item.BlockBBox) {
 			if width <= 0 || height <= 0 {
 				return nil, fmt.Errorf("PaddleOCR page %d returned pixel coordinates without source dimensions", pageIndex+1)
 			}
-
 			b := item.BlockBBox
-			coordinate, err := layout.Coordinate(pageIndex+1, width, height, layout.Rectangle(b.X0, b.Y0, b.X1, b.Y1), false)
+			var err error
+			span, err = layout.Span(pageIndex+1, width, height, layout.Rectangle(b.X0, b.Y0, b.X1, b.Y1), false)
 			if err != nil {
 				return nil, fmt.Errorf("normalize PaddleOCR page %d block %d: %w", pageIndex+1, index, err)
 			}
-			locator["coordinate"] = coordinate
 		}
-
-		blocks = append(blocks, layout.Block(paddleBlockKind(item.BlockLabel), content, locator, map[string]any{"label": item.BlockLabel, "sub_label": item.SubLabel}))
+		blocks = append(blocks, layout.Block(paddleBlockKind(item.BlockLabel), content, &span, map[string]any{"order": index, "label": item.BlockLabel, "sub_label": item.SubLabel}))
 	}
 	if len(blocks) == 0 && result.OverallOCRRes != nil {
 		for index, text := range result.OverallOCRRes.RecTexts {
@@ -207,22 +212,23 @@ func convertPaddlePage(result paddleResult, pageIndex int, width, height float64
 			if text == "" {
 				continue
 			}
-			locator := map[string]any{"page": pageIndex + 1, "order": index}
+			span := location.Span{Page: pageIndex + 1}
 			if index < len(result.OverallOCRRes.RecPolys) {
 				if width <= 0 || height <= 0 {
 					return nil, fmt.Errorf("PaddleOCR page %d returned pixel coordinates without source dimensions", pageIndex+1)
 				}
-				coordinate, err := layout.Coordinate(pageIndex+1, width, height, result.OverallOCRRes.RecPolys[index], false)
+				var err error
+				span, err = layout.Span(pageIndex+1, width, height, result.OverallOCRRes.RecPolys[index], false)
 				if err != nil {
 					return nil, fmt.Errorf("normalize PaddleOCR page %d line %d: %w", pageIndex+1, index, err)
 				}
-				locator["coordinate"] = coordinate
 			}
-			metadata := map[string]any{}
+			block := layout.Block("text", text, &span, map[string]any{"order": index})
 			if index < len(result.OverallOCRRes.RecScores) {
-				metadata["confidence"] = result.OverallOCRRes.RecScores[index]
+				confidence := float32(result.OverallOCRRes.RecScores[index])
+				block.Confidence = &confidence
 			}
-			blocks = append(blocks, layout.Block("text", text, locator, metadata))
+			blocks = append(blocks, block)
 		}
 	}
 	return blocks, nil

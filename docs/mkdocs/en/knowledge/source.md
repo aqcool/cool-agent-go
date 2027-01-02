@@ -227,7 +227,7 @@ kb := knowledge.New(
 )
 ```
 
-A parent is stored only for sections that produce multiple children. Children inherit the parent locator. With a host-authorized `WithSearchScope`, Search reads visible chunks and returns each parent once. Hybrid fusion merges children before reranking. Other searches merge them after the retriever returns. The matched child's ID remains in `chunk_id` and `context_chunk_id` identifies the returned text. Without the option, Search returns retriever results directly.
+A parent is stored only for sections that produce multiple children. Children inherit the parent locations. With a host-authorized `WithSearchScope`, Search reads visible chunks and returns each parent once. Hybrid fusion merges children before reranking. Other searches merge them after the retriever returns. The matched child's ID remains in `chunk_id` and `context_chunk_id` identifies the returned text. Without the option, Search returns retriever results directly.
 
 ### Table, audio and video chunking
 
@@ -246,20 +246,21 @@ knowledge.WithParsers([]knowledge.ParserBinding{
 - `Video` combines each explicit scene with overlapping transcripts, sound events and keyframe captions. Speech spanning a cut belongs to both scenes. Segments outside scenes use the same default time and size targets as `Audio`. Explicit scenes stay whole regardless of these targets.
 - `ParentChild` leaves tables and timed chunks intact. Set their budgets on the parent strategy.
 
-Data row numbers `row_start` and `row_end` are one-based, inclusive and relative to the source block, counting its original header rows. `Locator.Pages` holds pages and block IDs. A single region can also provide `sheet_name` and `source_range`.
+Data row numbers `row_start` and `row_end` are one-based, inclusive and relative to the source block, counting its original header rows. Pages, block IDs, normalized boxes or cell ranges live in the chunk `Locations`, each with its source `block_id`. Tables can also provide `sheet_name` and `source_range`.
 
 Media parsers supply the layout below. Each interval uses milliseconds on the original timeline, with `0 <= start_ms < end_ms` and an exclusive end. Chunking consumes descriptions supplied by the parser. It performs no transcription or frame extraction.
 
 ```json
-{"blocks":[
-  {"id":"s1","type":"video_scene","start_ms":0,"end_ms":6000,"text":"Meeting"},
-  {"id":"f1","type":"keyframe","start_ms":1000,"end_ms":1001,"text":"Budget chart"},
-  {"id":"t1","type":"transcript","start_ms":1500,"end_ms":4000,"text":"Revenue grew","metadata":{"speaker_id":"A"}},
-  {"id":"a1","type":"audio_event","start_ms":4500,"end_ms":4900,"text":"Applause","metadata":{"label":"applause"}}
+{"media":{"duration_ms":6000,"width":1280,"height":720,"video_codec":"h264","audio_codec":"aac"},
+ "blocks":[
+  {"id":"s1","type":"video_scene","text":"Meeting","locations":[{"start_ms":0,"end_ms":6000}]},
+  {"id":"f1","type":"keyframe","text":"Budget chart","uri":"frames/1000.jpg","locations":[{"start_ms":1000,"end_ms":1001}]},
+  {"id":"t1","type":"transcript","text":"Revenue grew","speaker":"A","locations":[{"start_ms":1500,"end_ms":4000}]},
+  {"id":"a1","type":"audio_event","text":"Applause","label":"applause","locations":[{"start_ms":4500,"end_ms":4900}]}
 ]}
 ```
 
-This example produces one scene covering 0 to 6000 milliseconds. Use `Locator.StartMS` and `EndMS` for playback. Metadata links the original `source_segment_ids` and records `scene_id`, `frame_ids`, `frame_timestamps_ms`, `speaker_ids` and `event_labels` when present.
+This example produces one scene covering 0 to 6000 milliseconds. Chunk `Locations` retain the exact time span and `block_id` of every contributing block for playback and segment highlighting. Metadata links the original `source_segment_ids` and records `scene_id`, `frame_ids`, `frame_timestamps_ms`, `speaker_ids`, `languages` and `event_labels` when present. The complete media metadata and per-block descriptions remain in `layout.json`.
 
 ### Custom Chunking Strategy
 

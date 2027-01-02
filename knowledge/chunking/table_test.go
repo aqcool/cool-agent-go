@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
-	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/stretchr/testify/require"
 )
 
@@ -14,9 +14,9 @@ func TestTableHeadersAndContinuation(t *testing.T) {
 	doc := &extractor.Document{
 		Pages: []extractor.Page{{Name: "清单"}, {Name: "续表"}},
 		Blocks: []extractor.Block{
-			{ID: "a", Type: extractor.BlockTable, Text: "preview", EmbeddingText: "whole table", Regions: []extractor.Region{{Page: 1, Range: "B2:C5"}},
+			{ID: "a", Type: extractor.BlockTable, Text: "preview", EmbeddingText: "whole table", Locations: []location.Span{{Page: 1, Range: "B2:C5"}},
 				Table: &extractor.Table{HeaderRows: 2, Rows: [][]string{{"人员", ""}, {"工号", "姓名"}, {"001", "甲"}, {"002", "乙"}}, Merges: [][4]int{{0, 0, 1, 2}}}},
-			{ID: "b", Type: extractor.BlockTable, ContinuedFrom: "a", Regions: []extractor.Region{{Page: 2}}, Table: &extractor.Table{Rows: [][]string{{"003", "丙"}}}},
+			{ID: "b", Type: extractor.BlockTable, ContinuedFrom: "a", Locations: []location.Span{{Page: 2}}, Table: &extractor.Table{Rows: [][]string{{"003", "丙"}}}},
 			{ID: "c", Type: extractor.BlockTable, ContinuedFrom: "b", Table: &extractor.Table{Rows: [][]string{{"004", "丁"}}}},
 		}}
 	for _, strategy := range []Strategy{Table{Size: 15}, Auto{Size: 15}, ParentChild{Parent: Auto{Size: 15}, Child: NewFixedSizeChunking(WithChunkSize(2))}} {
@@ -35,7 +35,7 @@ func TestTableHeadersAndContinuation(t *testing.T) {
 		require.Equal(t, 4, parts[1].Metadata["row_end"])
 		require.Equal(t, "a", parts[2].Metadata["continued_from"])
 		require.Equal(t, 1, parts[2].Metadata["row_start"])
-		require.Equal(t, []store.PageSpan{{Page: 2, BlockIDs: []string{"b"}}}, parts[2].Locator.Pages)
+		require.Equal(t, []location.Span{{BlockID: "b", Page: 2}}, parts[2].Locations)
 	}
 	require.Equal(t, "preview", doc.Blocks[0].Text)
 }

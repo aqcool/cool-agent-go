@@ -59,13 +59,12 @@ func TestImageProviders(t *testing.T) {
 			t.Fatal(err)
 		}
 		b := doc.Blocks[0]
-		if b.ID != "1" || b.Text != "Hello" || b.Regions[0].Page != 1 {
+		if b.ID != "1" || b.Text != "Hello" || b.Locations[0].Page != 1 {
 			t.Fatal(b)
 		}
-		loc := b.Metadata["layout"].(map[string]any)
-		bounds := loc["coordinate"].(map[string]any)["bounds"].([]float64)
-		if bounds[0] != 0.1 || bounds[3] != 0.8 {
-			t.Fatal(bounds)
+		bounds := b.Locations[0].Box
+		if bounds == nil || bounds[0] != 0.1 || bounds[3] != 0.8 || len(b.Locations[0].Polygon) == 0 {
+			t.Fatal(bounds, b.Locations)
 		}
 	}
 	h.Model = "invalid"
@@ -74,7 +73,7 @@ func TestImageProviders(t *testing.T) {
 	}
 	p.Document = true
 	doc, err := p.Parse(context.Background(), input())
-	if err != nil || len(doc.Blocks) != 2 || doc.Blocks[0].Text != "first" || doc.Blocks[1].Text != "# Title" || doc.Blocks[1].Regions[0].Page != 2 {
+	if err != nil || len(doc.Blocks) != 2 || doc.Blocks[0].Text != "first" || doc.Blocks[1].Text != "# Title" || doc.Blocks[1].Locations[0].Page != 2 {
 		t.Fatal(doc, err)
 	}
 }
@@ -101,7 +100,7 @@ func TestTurboPDF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(doc.Blocks) != 2 || doc.Blocks[0].Text != "hello" || doc.Blocks[1].Text != "<table/>" || doc.Blocks[1].Regions[0].Page != 3 {
+	if len(doc.Blocks) != 2 || doc.Blocks[0].Text != "hello" || doc.Blocks[1].Text != "<table/>" || doc.Blocks[1].Locations[0].Page != 3 {
 		t.Fatal(doc)
 	}
 }

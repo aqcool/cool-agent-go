@@ -10,6 +10,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
@@ -56,22 +57,22 @@ func missing(v any) bool {
 	return v == nil || reflect.ValueOf(v).Kind() == reflect.Pointer && reflect.ValueOf(v).IsNil()
 }
 
-// Chunk splits each nonblank block independently and retains its locator.
+// Chunk splits each nonblank block independently and retains its locations.
 func (s *FixedSizeChunking) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	return splitBlocks(ctx, doc, s)
 }
 
-// Chunk splits each nonblank block independently and retains its locator.
+// Chunk splits each nonblank block independently and retains its locations.
 func (s *RecursiveChunking) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	return splitBlocks(ctx, doc, s)
 }
 
-// Chunk splits each nonblank block independently and retains its locator.
+// Chunk splits each nonblank block independently and retains its locations.
 func (s *MarkdownChunking) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	return splitBlocks(ctx, doc, s)
 }
 
-// Chunk splits each nonblank block independently and retains its locator.
+// Chunk splits each nonblank block independently and retains its locations.
 func (s *JSONChunking) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	return splitBlocks(ctx, doc, s)
 }
@@ -115,38 +116,76 @@ func splitBlocks(ctx context.Context, doc *extractor.Document, splitter Splitter
 }
 
 func blockSpec(b extractor.Block) (store.ChunkSpec, error) {
-	if timed(b) && (b.StartMS == nil || !chunk.ValidRange(b.StartMS, b.EndMS)) {
-		return store.ChunkSpec{}, fmt.Errorf("invalid time range for block %q", b.ID)
+	if timed(b) {
+		if _, _, err := blockTime(b); err != nil {
+			return store.ChunkSpec{}, err
+		}
+	}
+	for _, span := range b.Locations {
+		if span.Page < 0 || span.Page == 0 && (span.Box != nil || span.Range != "" || len(span.Polygon) > 0) {
+			return store.ChunkSpec{}, fmt.Errorf("invalid page for block %q", b.ID)
+		}
 	}
 	content := b.Content()
 	if isBlankText(content) {
 		return store.ChunkSpec{}, nil
 	}
 	s := store.ChunkSpec{Type: string(b.Type), Content: content, Metadata: store.Metadata{}}
-	if b.StartMS != nil {
-		start, end := *b.StartMS, *b.EndMS
-		s.Locator.StartMS, s.Locator.EndMS = &start, &end
+	for _, span := range b.Locations {
+		span.BlockID = b.ID
+		s.Locations = append(s.Locations, span)
 	}
 	maps.Copy(s.Metadata, b.Metadata)
 	delete(s.Metadata, source.MetaEmbeddingText)
 	if b.EmbeddingText != "" {
 		s.Metadata[source.MetaEmbeddingText] = b.EmbeddingText
 	}
-	for _, r := range b.Regions {
-		if r.Page <= 0 {
-			return store.ChunkSpec{}, fmt.Errorf("invalid page for block %q", b.ID)
+	return s, nil
+}
+
+func locationsTimed(locations []location.Span) bool {
+	for _, span := range locations {
+		if span.StartMS != nil || span.EndMS != nil {
+			return true
 		}
-		pages := s.Locator.Pages
-		if len(pages) > 0 && pages[len(pages)-1].Page == r.Page {
+	}
+	return false
+}
+
+func blockTime(b extractor.Block) (int64, int64, error) {
+	start, end, err := locationsTime(b.Locations)
+	if err != nil {
+		return 0, 0, fmt.Errorf("invalid time range for block %q", b.ID)
+	}
+	return start, end, nil
+}
+
+func locationsTime(locations []location.Span) (int64, int64, error) {
+	var start, end int64
+	found := false
+	for _, span := range locations {
+		if span.StartMS == nil && span.EndMS == nil {
 			continue
 		}
-		page := store.PageSpan{Page: r.Page}
-		if b.ID != "" {
-			page.BlockIDs = []string{b.ID}
+		if !chunk.ValidRange(span.StartMS, span.EndMS) {
+			return 0, 0, fmt.Errorf("invalid time range")
 		}
-		s.Locator.Pages = append(pages, page)
+		if !found {
+			start, end = *span.StartMS, *span.EndMS
+			found = true
+			continue
+		}
+		if *span.StartMS < start {
+			start = *span.StartMS
+		}
+		if *span.EndMS > end {
+			end = *span.EndMS
+		}
 	}
-	return s, nil
+	if !found {
+		return 0, 0, fmt.Errorf("missing time range")
+	}
+	return start, end, nil
 }
 
 func splitSpec(s store.ChunkSpec, splitter Splitter) ([]store.ChunkSpec, error) {

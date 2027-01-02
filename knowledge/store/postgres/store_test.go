@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	pg "github.com/aqcool/cool-agent-go/knowledge/store/postgres"
@@ -307,13 +308,13 @@ func TestStorePreservesCallerValues(t *testing.T) {
 	})
 	check(t, err)
 	start := int64(0)
-	locator := store.Locator{Pages: []store.PageSpan{{Page: 0}}, StartByte: &start}
+	locations := []location.Span{{Page: 1, StartByte: &start}}
 	artifacts := map[string]string{"layout": ""}
-	_, err = s.ReplaceChunks(ctx, knowledge.Scope, item.ID, []store.ChunkSpec{{Content: "正文", Locator: locator}}, artifacts)
+	_, err = s.ReplaceChunks(ctx, knowledge.Scope, item.ID, []store.ChunkSpec{{Content: "正文", Locations: locations}}, artifacts)
 	check(t, err)
 	page, err := s.ListChunks(ctx, knowledge.Scope, item.ID, store.Page{})
 	check(t, err)
-	if len(page.Rows) != 1 || page.Rows[0].Type != "" || !reflect.DeepEqual(page.Rows[0].Locator, locator) {
+	if len(page.Rows) != 1 || page.Rows[0].Type != "" || !reflect.DeepEqual(page.Rows[0].Locations, locations) {
 		t.Fatal(page.Rows)
 	}
 	got, err := s.GetItem(ctx, knowledge.Scope, item.ID)

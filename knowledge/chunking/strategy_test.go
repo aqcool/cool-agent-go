@@ -6,6 +6,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/stretchr/testify/require"
@@ -15,8 +16,8 @@ func TestAutoLayout(t *testing.T) {
 	d := &extractor.Document{Blocks: []extractor.Block{
 		{Type: extractor.BlockTitle, Text: "指南"},
 		{Type: extractor.BlockHeading, Level: 2, Text: "申请条件"},
-		{ID: "a", Type: extractor.BlockText, Text: "第一段", Regions: []extractor.Region{{Page: 1}}},
-		{ID: "b", Type: extractor.BlockText, Text: "第二段", Regions: []extractor.Region{{Page: 1}, {Page: 2}}},
+		{ID: "a", Type: extractor.BlockText, Text: "第一段", Locations: []location.Span{{Page: 1}}},
+		{ID: "b", Type: extractor.BlockText, Text: "第二段", Locations: []location.Span{{Page: 1}, {Page: 2}}},
 		{Type: extractor.BlockHeading, Level: 2, Text: "所需材料"},
 		{Type: extractor.BlockText, Text: "身份证"},
 		{Type: extractor.BlockTable, Table: &extractor.Table{Rows: [][]string{{"a", "b"}}}},
@@ -32,7 +33,7 @@ func TestAutoLayout(t *testing.T) {
 	require.Len(t, got, 5)
 	require.Equal(t, "第一段\n\n第二段", got[0].Content)
 	require.Equal(t, "指南 > 申请条件", got[0].Metadata[source.MetaMarkdownHeaderPath])
-	require.Equal(t, []store.PageSpan{{Page: 1, BlockIDs: []string{"a", "b"}}, {Page: 2, BlockIDs: []string{"b"}}}, got[0].Locator.Pages)
+	require.Equal(t, []location.Span{{BlockID: "a", Page: 1}, {BlockID: "b", Page: 1}, {BlockID: "b", Page: 2}}, got[0].Locations)
 	require.Equal(t, "指南 > 所需材料", got[1].Metadata[source.MetaMarkdownHeaderPath])
 	require.Equal(t, "a\tb", got[2].Content)
 	require.Equal(t, "func example() {}", got[3].Content)
@@ -82,8 +83,9 @@ func TestStrategyValidation(t *testing.T) {
 		{{Index: 1, Content: "x"}},
 		{{Content: "x", ParentIndex: &zero}},
 		{{Content: "x", Type: store.ChunkTypeParent}},
-		{{Content: "x", Locator: store.Locator{StartMS: new(int64)}}},
-		{{Content: "x", Locator: store.Locator{Pages: []store.PageSpan{{Page: 0}}}}},
+		{{Content: "x", Locations: []location.Span{{StartMS: new(int64)}}}},
+		{{Content: "x", Locations: []location.Span{{Box: &[4]float32{0, 0, 1, 1}}}}},
+		{{Content: "x", Locations: []location.Span{{Page: 1, Box: &[4]float32{1, 0, 0, 1}}}}},
 	} {
 		_, err := Chunk(ctx, d, s)
 		require.Error(t, err)

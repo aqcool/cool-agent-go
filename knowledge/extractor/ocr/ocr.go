@@ -47,14 +47,14 @@ func readInput(ctx context.Context, in extractor.Input, image bool) ([]byte, err
 	return b, nil
 }
 
-func document(blocks []extractor.Block) (*extractor.Document, error) {
+func document(pages []extractor.Page, blocks []extractor.Block) (*extractor.Document, error) {
 	if len(blocks) == 0 {
 		return nil, fmt.Errorf("ocr: no readable content")
 	}
 	for i := range blocks {
 		blocks[i].ID = strconv.Itoa(i + 1)
 	}
-	return &extractor.Document{Blocks: blocks}, nil
+	return &extractor.Document{Pages: pages, Blocks: blocks}, nil
 }
 
 func decodeImageDimensions(payload []byte) (int32, int32, error) {

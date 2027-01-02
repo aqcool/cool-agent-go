@@ -1,6 +1,6 @@
 # OCR extractors
 
-Use a parser directly or register it with `knowledge.WithParser`. Each call reads one original and returns ordered `extractor.Block` values with one-based pages. Coordinates, when available, are page-relative ratios in `Metadata["layout"].coordinate`. Paddle uses Markdown only on pages without usable structured text. The caller owns the input stream.
+Use a parser directly or register it with `knowledge.WithParser`. Each call reads one original and returns ordered `extractor.Block` values with one-based pages and `Locations` spans. Coordinates, when available, are page-relative normalized boxes and polygons in `Locations`; page sizes are stored in `Document.Pages` and provider extras remain in `Metadata`. Paddle uses Markdown only on pages without usable structured text. The caller owns the input stream.
 
 ```go
 p := ocr.Paddle{

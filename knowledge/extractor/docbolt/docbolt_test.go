@@ -46,7 +46,7 @@ func TestOCRAndConvert(t *testing.T) {
 	require.Len(t, doc.Blocks, 2)
 	require.Equal(t, "先", doc.Blocks[0].Text)
 	require.Equal(t, float32(0), *doc.Blocks[1].Confidence)
-	require.Equal(t, [4]float32{.1, .075, .45, .25}, *doc.Blocks[1].Regions[0].Box)
+	require.Equal(t, [4]float32{.1, .075, .45, .25}, *doc.Blocks[1].Locations[0].Box)
 }
 
 func TestParsePDF(t *testing.T) {
@@ -83,7 +83,7 @@ func TestParsePDF(t *testing.T) {
 	require.Empty(t, doc.Blocks[2].Text)
 	require.Equal(t, "x=2", doc.Blocks[3].Text)
 	require.Equal(t, "5", doc.Blocks[4].ID)
-	require.Equal(t, 3, doc.Blocks[4].Regions[0].Page)
+	require.Equal(t, 3, doc.Blocks[4].Locations[0].Page)
 }
 
 func TestNativeMethods(t *testing.T) {

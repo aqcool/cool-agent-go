@@ -4,6 +4,7 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/knowledge/store/model"
 	"gorm.io/gorm"
@@ -42,7 +43,7 @@ func (s *Store) ReplaceChunks(ctx context.Context, scope store.Scope, itemID int
 
 		// 分批限制单条 SQL 的参数数量。回读含引用的字段，避免返回值与调用方共享数据。
 		returning := clause.Returning{Columns: []clause.Column{
-			{Name: "metadata"}, {Name: "locator"}, {Name: "parent_index"},
+			{Name: "metadata"}, {Name: "locations"}, {Name: "parent_index"},
 		}}
 		if err := tx.Clauses(returning).CreateInBatches(&rows, 500).Error; err != nil {
 			return err
@@ -51,7 +52,7 @@ func (s *Store) ReplaceChunks(ctx context.Context, scope store.Scope, itemID int
 		if tx.Name() == "mysql" {
 			var saved []model.KnowledgeChunk
 			if err := chunksForItem(tx, scope, itemID).
-				Select("Metadata", "Locator", "ParentIndex").
+				Select("Metadata", "Locations", "ParentIndex").
 				Order(chunkOrder).Find(&saved).Error; err != nil {
 				return err
 			}
@@ -61,7 +62,7 @@ func (s *Store) ReplaceChunks(ctx context.Context, scope store.Scope, itemID int
 			for i := range rows {
 				stored := saved[rows[i].Index]
 				rows[i].Metadata = stored.Metadata
-				rows[i].Locator = stored.Locator
+				rows[i].Locations = stored.Locations
 				rows[i].ParentIndex = stored.ParentIndex
 			}
 		}
@@ -110,6 +111,7 @@ func (s *Store) prepareChunks(ctx context.Context, scope store.Scope, itemID int
 		if spec.Metadata == nil {
 			spec.Metadata = store.Metadata{}
 		}
+		locations := append([]location.Span{}, spec.Locations...)
 		rows[i] = model.KnowledgeChunk{
 			ID:          id,
 			TenantID:    scope.TenantID,
@@ -119,7 +121,7 @@ func (s *Store) prepareChunks(ctx context.Context, scope store.Scope, itemID int
 			ParentIndex: spec.ParentIndex,
 			Type:        spec.Type,
 			Content:     spec.Content,
-			Locator:     spec.Locator,
+			Locations:   locations,
 			Metadata:    spec.Metadata,
 			Status:      spec.Status,
 		}
@@ -304,7 +306,7 @@ func toChunk(row model.KnowledgeChunk) store.Chunk {
 			ParentIndex: row.ParentIndex,
 			Type:        row.Type,
 			Content:     row.Content,
-			Locator:     row.Locator,
+			Locations:   row.Locations,
 			Metadata:    row.Metadata,
 			Status:      row.Status,
 		},

@@ -2,6 +2,7 @@ package retriever
 
 import (
 	"context"
+	"slices"
 	"strconv"
 
 	"github.com/aqcool/cool-agent-go/knowledge/internal/chunk"
@@ -97,9 +98,9 @@ func (s *Scoped) resolveVisible(ctx context.Context, query string, visible map[i
 				doc.Metadata[key] = value
 			}
 		}
-		delete(doc.Metadata, source.MetaLocator)
-		if loc := child.Locator; len(loc.Pages) > 0 || loc.StartMS != nil || loc.StartByte != nil {
-			doc.Metadata[source.MetaLocator] = loc
+		delete(doc.Metadata, source.MetaLocations)
+		if len(child.Locations) > 0 {
+			doc.Metadata[source.MetaLocations] = slices.Clone(child.Locations)
 		}
 		out = append(out, &RelevantDocument{Document: doc, Score: hit.Score})
 	}

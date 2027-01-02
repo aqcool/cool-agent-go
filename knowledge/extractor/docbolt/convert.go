@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 )
 
 var _ extractor.Parser = (*Client)(nil)
@@ -149,7 +150,7 @@ func (p *Page) indexRegions() (map[int]pageRegion, []int) {
 func insertByPosition(blocks []extractor.Block, start int) int {
 	i := len(blocks) - 1
 	for i > start {
-		a, b := blocks[i-1].Regions[0].Box, blocks[i].Regions[0].Box
+		a, b := blocks[i-1].Locations[0].Box, blocks[i].Locations[0].Box
 		if a == nil || b == nil || a[1] <= b[1] {
 			break
 		}
@@ -176,7 +177,7 @@ func (p *Page) makeBlock(page int, class, text string, box Box, confidence *floa
 		Type:       classType(class),
 		Text:       text,
 		Confidence: confidence,
-		Regions:    []extractor.Region{{Page: page, Box: p.normalize(box)}},
+		Locations:  []location.Span{{Page: page, Box: p.normalize(box)}},
 	}
 	if r.detail.HTML != "" {
 		b.Type, b.Table, b.Text = extractor.BlockTable, &extractor.Table{HTML: r.detail.HTML}, ""

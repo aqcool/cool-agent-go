@@ -106,14 +106,15 @@ func tableLocation(m store.Metadata, b extractor.Block, pages []extractor.Page) 
 	if b.ContinuedFrom != "" {
 		m["continued_from"] = b.ContinuedFrom
 	}
-	if len(b.Regions) == 1 {
-		r := b.Regions[0]
-		if r.Range != "" {
-			m["source_range"] = r.Range
+	for _, span := range b.Locations {
+		if span.Range == "" {
+			continue
 		}
-		if r.Page > 0 && r.Page <= len(pages) && pages[r.Page-1].Name != "" {
-			m["sheet_name"] = pages[r.Page-1].Name
+		m["source_range"] = span.Range
+		if span.Page > 0 && span.Page <= len(pages) && pages[span.Page-1].Name != "" {
+			m["sheet_name"] = pages[span.Page-1].Name
 		}
+		break
 	}
 }
 

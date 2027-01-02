@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
@@ -194,8 +195,8 @@ func TestItemURIAndArtifacts(t *testing.T) {
 			t.Fatal(item.URI)
 		}
 	}
-	span := store.PageSpan{Page: 1, BlockIDs: []string{"block_1"}}
-	chunk := store.ChunkSpec{Type: "text", Content: "A", Locator: store.Locator{Pages: []store.PageSpan{span}}}
+	span := location.Span{BlockID: "block_1", Page: 1}
+	chunk := store.ChunkSpec{Type: "text", Content: "A", Locations: []location.Span{span}}
 	if item.Artifacts == nil || len(item.Artifacts) != 0 {
 		t.Fatal(item.Artifacts)
 	}
@@ -205,7 +206,7 @@ func TestItemURIAndArtifacts(t *testing.T) {
 	check(t, err)
 	hits, err := s.GetChunks(ctx, scope, []int64{chunks[0].ID})
 	check(t, err)
-	if len(hits) != 1 || !reflect.DeepEqual(hits[0].Locator, chunk.Locator) {
+	if len(hits) != 1 || !reflect.DeepEqual(hits[0].Locations, chunk.Locations) {
 		t.Fatal(hits)
 	}
 	ready, err := s.GetItem(ctx, scope, item.ID)

@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	native "github.com/aqcool/cool-doc-go"
 )
 
@@ -100,7 +102,7 @@ func TestParseImage(t *testing.T) {
 		doc.Blocks[0].URI != "s3://archive/images/1.png" || doc.Blocks[0].Text != "" {
 		t.Fatalf("expected a single image without text, got %+v", doc.Blocks)
 	}
-	regions := doc.Blocks[0].Regions
+	regions := doc.Blocks[0].Locations
 	if len(regions) != 1 || regions[0].Page != 1 || regions[0].Box == nil ||
 		*regions[0].Box != [4]float32{0, 0, 1, 1} {
 		t.Fatalf("expected a full-page image, got %+v", regions)
@@ -124,13 +126,20 @@ func TestConvertLayout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := json.Marshal(src)
-	if err != nil {
-		t.Fatal(err)
+	if len(doc.Pages) != 2 || doc.Pages[0] != (extractor.Page{Name: "Sheet1", Width: 100, Height: 200, Rotation: 90}) || doc.Pages[1] != (extractor.Page{}) {
+		t.Fatalf("pages changed: %+v", doc.Pages)
 	}
-	got, err := json.Marshal(doc)
-	if err != nil || !bytes.Equal(got, want) {
-		t.Fatalf("layout changed: %s, %v; want %s", got, err, want)
+	if len(doc.Blocks) != 4 || doc.Blocks[0].ID != "a" || doc.Blocks[0].Table == nil ||
+		!reflect.DeepEqual(doc.Blocks[0].Locations, []location.Span{{Page: 1, Range: "A1:B1", Box: &[4]float32{0, 0, 1, 1}}}) {
+		t.Fatalf("block layout changed: %+v", doc.Blocks)
+	}
+	if doc.Blocks[1].ContinuedFrom != "a" || doc.Blocks[1].Confidence == nil || *doc.Blocks[1].Confidence != 0 ||
+		doc.Blocks[2].TargetID != "a" || doc.Blocks[3].URI != "https://example.org/a.png" {
+		t.Fatalf("block relations changed: %+v", doc.Blocks)
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil || bytes.Contains(raw, []byte(`"regions"`)) || !bytes.Contains(raw, []byte(`"locations"`)) {
+		t.Fatalf("unexpected layout JSON: %s, %v", raw, err)
 	}
 }
 

@@ -104,7 +104,7 @@ func TestTasksParse(t *testing.T) {
 	require.Equal(t, float64(720), doc.Pages[0].Height)
 	require.Len(t, doc.Blocks, 8)
 	require.Equal(t, 2, doc.Blocks[0].Level)
-	require.Equal(t, [4]float32{0, 0, 1, .1}, *doc.Blocks[0].Regions[0].Box)
+	require.Equal(t, [4]float32{0, 0, 1, .1}, *doc.Blocks[0].Locations[0].Box)
 	require.Equal(t, "<table>01</table>", doc.Blocks[1].Table.HTML)
 	require.Equal(t, "s3://demo/img.png", doc.Blocks[1].URI)
 	require.Equal(t, doc.Blocks[1].ID, doc.Blocks[2].TargetID)
@@ -148,7 +148,7 @@ func TestFileParse(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, doc.Pages, 3)
 		require.Empty(t, doc.Blocks[0].URI)
-		require.Equal(t, 3, doc.Blocks[0].Regions[0].Page)
+		require.Equal(t, 3, doc.Blocks[0].Locations[0].Page)
 	}
 }
 
@@ -429,7 +429,8 @@ func TestContentListProtocols(t *testing.T) {
 		require.Len(t, doc.Blocks, 1)
 		b := doc.Blocks[0]
 		assert.Equal(t, "answer", b.Text)
-		assert.Equal(t, 2, b.Regions[0].Page)
-		assert.Contains(t, b.Metadata["layout"], "coordinate")
+		assert.Equal(t, 2, b.Locations[0].Page)
+		assert.NotNil(t, b.Locations[0].Box)
+		assert.NotEmpty(t, b.Locations[0].Polygon)
 	}
 }

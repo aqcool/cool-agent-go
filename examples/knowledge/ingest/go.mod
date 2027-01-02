@@ -61,6 +61,8 @@ require (
 
 replace github.com/aqcool/cool-agent-go => ../../..
 
+replace github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc => ../../../knowledge/extractor/cooldoc
+
 replace github.com/aqcool/cool-agent-go/knowledge/store/postgres => ../../../knowledge/store/postgres
 
 replace github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore => ../../../knowledge/store/internal/gormstore

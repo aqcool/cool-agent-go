@@ -259,18 +259,17 @@ type Item struct {
 }
 ```
 
-命中分块后，通过 `Artifacts["layout"]` 读取布局文件，再根据分块的 `Locator` 定位原文。
+命中分块后，通过分块的 `Locations` 直接取得页码、归一化框、单元格范围、时间或字节区间，并按需读取 `Artifacts["layout"]` 获取完整页面和媒体元信息。
 
 ### 2.4 分块与定位
 
 ```go
-type PageSpan struct {
-    Page     int
-    BlockIDs []string
-}
-
-type Locator struct {
-    Pages     []PageSpan
+type Location struct {
+    BlockID   string
+    Page      int
+    Box       *[4]float32
+    Polygon   [][2]float64
+    Range     string
     StartMS   *int64
     EndMS     *int64
     StartByte *int64
@@ -282,7 +281,7 @@ type ChunkSpec struct {
     ParentIndex    *int
     Type           string
     Content        string
-    Locator        Locator
+    Locations      []location.Span
     Metadata       Metadata
     Status         string
 }
@@ -300,8 +299,8 @@ type Chunk struct {
 - `Content` 保存分块正文。生成向量时可按需拼接知识标题、章节名和正文，拼接后的文本不写入分块表。
 - `Metadata` 保存分块独有的属性，例如章节名或表名。整份资料共用的字段保存在 `Item.Metadata`。
 - `Status` 留空时默认为 `enabled`，设为 `disabled` 后仍可预览，但不会出现在检索结果中。其他值返回 `ErrInvalid`。
-- `Locator` 和 `PageSpan` 的可选字段使用 `omitempty`。没有定位信息时保存 `{}`，显式传入的起始偏移 `0` 会保留。
-- 解析层按以下约定提供定位信息。`Pages` 支持跨页，页码从 1 开始。需要高亮时，用页码和 `BlockIDs` 从 `Artifacts["layout"]` 指向的布局文件中读取坐标。`StartMS/EndMS` 指媒体毫秒，`StartByte/EndByte` 指 UTF-8 原文或当前 Markdown 的字节区间。区间成对出现，左闭右开，指针区分未设置与 0。
+- `Locations` 使用共享 `location.Span`，可选字段使用 `omitempty`。没有定位信息时保存 `[]`，显式传入的起始偏移 `0` 会保留。
+- 解析层按以下约定提供定位信息。每项 `BlockID` 指向布局中的贡献块；`Page` 从 1 开始，`Box` 和 `Polygon` 按页面归一化，`Range` 保存单元格范围，`StartMS/EndMS` 指媒体毫秒，`StartByte/EndByte` 指 UTF-8 原文或当前 Markdown 的字节区间。空间、时间和字节字段可同时存在；时间与字节区间成对出现，左闭右开，指针区分未设置与 0。
 
 ## 3. 读写接口
 
@@ -501,7 +500,7 @@ type Chunks interface {
 | | 时间 | `created_at, updated_at`，`deleted_at` 可空 |
 | `knowledge_chunk` | 归属 | `id, tenant_id, knowledge_id, item_id bigint` |
 | | 层级、正文 | `index integer`，`parent_index integer` 可空，`type, content text` |
-| | 定位和控制 | `locator, metadata jsonb`，`status text` |
+| | 定位和控制 | `locations, metadata jsonb`，`status text` |
 
 `Knowledge.Scope.KnowledgeID` 对应知识库表主键。知识库表和知识表按租户及归属建立复合唯一键，子表用相应复合外键保证作用域一致。知识之间平级，父子分块只在同一条知识内生效。
 

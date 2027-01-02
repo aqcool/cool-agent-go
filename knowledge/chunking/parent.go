@@ -10,7 +10,7 @@ import (
 
 // ParentChild keeps larger sections for context and indexes their smaller parts.
 // Tables and timed chunks bypass the text splitter.
-// Children inherit the section locator. A section that fits in one part is stored once.
+// Children inherit the section locations. A section that fits in one part is stored once.
 type ParentChild struct {
 	// Parent selects context sections. Nil uses the original layout blocks.
 	Parent Strategy
@@ -36,7 +36,7 @@ func (p ParentChild) Chunk(ctx context.Context, doc *extractor.Document) ([]stor
 		if section.Type == store.ChunkTypeParent || section.ParentIndex != nil {
 			return nil, errors.New("nested parent chunks")
 		}
-		if section.Type == string(extractor.BlockTable) || section.Locator.StartMS != nil {
+		if section.Type == string(extractor.BlockTable) || locationsTimed(section.Locations) {
 			out = appendSpec(out, section)
 			continue
 		}

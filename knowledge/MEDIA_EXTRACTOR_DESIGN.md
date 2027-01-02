@@ -49,14 +49,14 @@ type Parser struct {
 
 ## 4. 输出契约
 
-复用 [extractor.Block](extractor/block.go)。所有时间均为原件上的毫秒半开区间，满足 `0 <= StartMS < EndMS <= 原件时长`，显式保留零起点。
+复用 [extractor.Block](extractor/block.go)。所有时间均为原件上的毫秒半开区间，满足 `0 <= StartMS < EndMS <= 原件时长`，显式保留零起点；时间字段位于 `Block.Locations` 的 `location.Span` 中。`extractor.Document.Media` 保存原件级时长、显示尺寸、旋转、编码、采样率和声道数。
 
 | 类型 | 内容与定位 |
 |---|---|
-| `BlockTranscript` | `Text` 是原始语句，可附 `Metadata["speaker_id"]`、语言和置信度。分片内的说话人编号应加分片前缀，除非模型已保证全局一致。 |
-| `BlockAudioEvent` | `Text` 或 `Metadata["label"]` 提供声音事件名称。 |
+| `BlockTranscript` | `Text` 是原始语句，使用 `Speaker`、`Language`、`Confidence` 保存常用字段，其余扩展放入 `Metadata`。分片内的说话人编号应加分片前缀，除非模型已保证全局一致。 |
+| `BlockAudioEvent` | `Text` 或 `Label` 提供声音事件名称。 |
 | `BlockVideoScene` | 明确的场景区间，`Text` 可空。无需把场景内的语句再复制一遍。 |
-| `BlockKeyframe` | `Text` 是画面描述，定位为 [t, t+1) ms。提供 `Input.SaveAsset` 时保存 JPEG，将持久地址写入 `URI`。未提供时保留描述和时间。 |
+| `BlockKeyframe` | `Text` 是画面描述，`Locations` 定位为 [t, t+1) ms。提供 `Input.SaveAsset` 时保存 JPEG，将持久地址写入 `URI`。未提供时保留描述和时间。 |
 
 完整布局示例见[音视频分块文档](../docs/mkdocs/zh/knowledge/source.md#表格音频和视频分块)。Knowledge 已负责保存 `layout.json`，无需再定义一份媒体清单。
 
@@ -65,7 +65,7 @@ type Parser struct {
 - 默认限制为 4 GiB 和 4 小时，可通过 `MaxBytes` 和 `MaxDuration` 调整。若提供了原件大小，实际字节数必须与其一致。
 - 原件流由调用方关闭。解析器在成功、失败和取消时清理自己的临时文件。保存帧时使用相对名称，已写入资产的覆盖或清理由宿主负责。
 - 纯音频可只配识别，无声视频可只配画面描述。两条轨道都无法处理、时间越界、没有可检索文字或事件时返回错误。只有场景边界不算有效结果。
-- 单测用假回调验证零起点、分片偏移、音轨延迟、跨场景语句、静音及错误取消。集成测试用短媒体验证临时文件回收、帧保存和 `Parser → Auto → Locator`，不需要模型凭据。
+- 单测用假回调验证零起点、分片偏移、音轨延迟、跨场景语句、静音及错误取消。集成测试用短媒体验证临时文件回收、帧保存和 `Parser → Auto → Locations`，不需要模型凭据。
 
 ## 6. 参考实现与取舍（历史记录）
 

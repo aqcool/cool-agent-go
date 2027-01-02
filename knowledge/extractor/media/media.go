@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	native "github.com/aqcool/cool-media-go"
 )
 
@@ -117,11 +118,26 @@ func (p Parser) extract(ctx context.Context, f *native.File, save extractor.Asse
 	if len(blocks) == 0 {
 		return nil, errors.New("media: no searchable audio or video")
 	}
-	sort.SliceStable(blocks, func(i, j int) bool { return *blocks[i].StartMS < *blocks[j].StartMS })
+	sort.SliceStable(blocks, func(i, j int) bool {
+		a, _, _ := timeRange(blocks[i])
+		b, _, _ := timeRange(blocks[j])
+		return a < b
+	})
 	for i := range blocks {
 		blocks[i].ID = fmt.Sprintf("media-%d", i+1)
 	}
-	return &extractor.Document{Blocks: blocks}, nil
+	return &extractor.Document{
+		Media: &extractor.Media{
+			DurationMS: info.Duration.Milliseconds(),
+			Width:      info.Width,
+			Height:     info.Height,
+			AudioCodec: info.AudioCodec,
+			VideoCodec: info.VideoCodec,
+			SampleRate: info.SampleRate,
+			Channels:   info.Channels,
+		},
+		Blocks: blocks,
+	}, nil
 }
 
 func copyOriginal(ctx context.Context, dst io.Writer, in extractor.Input, limit int64) error {
@@ -161,7 +177,7 @@ func (p Parser) video(ctx context.Context, f *native.File, save extractor.AssetS
 			a, b := start.Milliseconds(), end.Milliseconds()
 			if a < b {
 				interval = min(interval, max(time.Second, end-start))
-				blocks = append(blocks, extractor.Block{Type: extractor.BlockVideoScene, StartMS: &a, EndMS: &b})
+				blocks = append(blocks, extractor.Block{Type: extractor.BlockVideoScene, Locations: []location.Span{{StartMS: &a, EndMS: &b}}})
 			}
 			return nil
 		})
@@ -179,15 +195,19 @@ func (p Parser) video(ctx context.Context, f *native.File, save extractor.AssetS
 		start := at.Milliseconds()
 		// Frames samples at a fixed cadence. Describe at most one frame per
 		// scene window even if a short shot needed a finer sampling interval.
-		for len(scenes) > 0 && start >= *scenes[0].EndMS {
+		for len(scenes) > 0 {
+			_, end, _ := timeRange(scenes[0])
+			if start < end {
+				break
+			}
 			scenes = scenes[1:]
 		}
 		if len(scenes) > 0 {
 			if start < nextMS {
 				return nil
 			}
-			base := *scenes[0].StartMS
-			nextMS = min(*scenes[0].EndMS, base+((start-base)/window.Milliseconds()+1)*window.Milliseconds())
+			base, end, _ := timeRange(scenes[0])
+			nextMS = min(end, base+((start-base)/window.Milliseconds()+1)*window.Milliseconds())
 		}
 		text, err := p.DescribeFrame(ctx, bytes.NewReader(jpeg))
 		if err != nil {
@@ -200,7 +220,7 @@ func (p Parser) video(ctx context.Context, f *native.File, save extractor.AssetS
 			return fmt.Errorf("empty frame description at %s", at)
 		}
 		end := start + 1
-		b := extractor.Block{Type: extractor.BlockKeyframe, StartMS: &start, EndMS: &end, Text: text}
+		b := extractor.Block{Type: extractor.BlockKeyframe, Text: text, Locations: []location.Span{{StartMS: &start, EndMS: &end}}}
 		if save != nil {
 			b.URI, err = save(ctx, fmt.Sprintf("frames/%d.jpg", start), bytes.NewReader(jpeg))
 			if err != nil {
@@ -214,4 +234,27 @@ func (p Parser) video(ctx context.Context, f *native.File, save extractor.AssetS
 		return nil
 	})
 	return blocks, err
+}
+
+// timeRange returns the bounding millisecond interval from a block's timed locations.
+func timeRange(b extractor.Block) (start, end int64, err error) {
+	found := false
+	for _, loc := range b.Locations {
+		if loc.StartMS == nil && loc.EndMS == nil {
+			continue
+		}
+		if loc.StartMS == nil || loc.EndMS == nil || *loc.StartMS < 0 || *loc.StartMS >= *loc.EndMS {
+			return 0, 0, fmt.Errorf("invalid time range for block %q", b.ID)
+		}
+		if !found {
+			start, end = *loc.StartMS, *loc.EndMS
+			found = true
+			continue
+		}
+		start, end = min(start, *loc.StartMS), max(end, *loc.EndMS)
+	}
+	if !found {
+		return 0, 0, fmt.Errorf("missing time range for block %q", b.ID)
+	}
+	return start, end, nil
 }

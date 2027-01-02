@@ -10,6 +10,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/faq"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/retriever"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/knowledge/worker"
@@ -127,7 +128,7 @@ func TestFAQSpreadsheetRegions(t *testing.T) {
 	ctx := context.Background()
 	header := []string{"标准问", "答案"}
 	block := func(page int, area string, rows ...[]string) extractor.Block {
-		return extractor.Block{ID: area, Regions: []extractor.Region{{Page: page, Range: area}}, Table: &extractor.Table{Rows: rows}}
+		return extractor.Block{ID: area, Locations: []location.Span{{Page: page, Range: area}}, Table: &extractor.Table{Rows: rows}}
 	}
 	layout := &extractor.Document{
 		Pages: []extractor.Page{{Name: "FAQ"}, {Name: "Other"}},
@@ -180,7 +181,7 @@ func TestFAQSpreadsheetRegions(t *testing.T) {
 		layout.Blocks = append(layout.Blocks[:1], tc.b)
 		doc, err = parse()
 		require.ErrorContains(t, err, tc.want)
-		require.ErrorContains(t, err, tc.b.Regions[0].Range)
+		require.ErrorContains(t, err, tc.b.Locations[0].Range)
 		require.Nil(t, doc)
 	}
 }

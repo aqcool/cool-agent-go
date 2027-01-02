@@ -61,10 +61,23 @@ func TestMediaHooks(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &chunks); err != nil {
 		t.Fatal(err)
 	}
-	if len(chunks) != 1 || chunks[0].Content != "hello\na person" ||
-		chunks[0].Locator.StartMS == nil || *chunks[0].Locator.StartMS != 125 ||
-		chunks[0].Locator.EndMS == nil || *chunks[0].Locator.EndMS != 1750 {
+	if len(chunks) != 1 || chunks[0].Content != "hello\na person" || len(chunks[0].Locations) != 2 {
 		t.Fatalf("unexpected chunks %+v", chunks)
+	}
+	var start, end int64
+	for i, span := range chunks[0].Locations {
+		if span.StartMS == nil || span.EndMS == nil {
+			t.Fatalf("missing time span: %+v", span)
+		}
+		if i == 0 || *span.StartMS < start {
+			start = *span.StartMS
+		}
+		if i == 0 || *span.EndMS > end {
+			end = *span.EndMS
+		}
+	}
+	if start != 125 || end != 1750 {
+		t.Fatalf("unexpected time range %d..%d in %+v", start, end, chunks[0].Locations)
 	}
 	if extractor.Supports(mediaBinding("", vision).Parser, ".m4a") {
 		t.Fatal("vision-only parser advertised audio")

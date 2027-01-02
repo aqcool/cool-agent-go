@@ -16,6 +16,7 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
+	"github.com/aqcool/cool-agent-go/knowledge/location"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/auto"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
@@ -177,7 +178,7 @@ func TestAddFeishu(t *testing.T) {
 					if fail && want == "scan" {
 						return nil, parseErr
 					}
-					return &extractor.Document{Blocks: []extractor.Block{{ID: "b", Type: extractor.BlockText, Text: want, Regions: []extractor.Region{{Page: 2}, {Page: 2}, {Page: 3}}}}}, nil
+					return &extractor.Document{Blocks: []extractor.Block{{ID: "b", Type: extractor.BlockText, Text: want, Locations: []location.Span{{Page: 2}, {Page: 2}, {Page: 3}}}}}, nil
 				}
 			}
 			consumer := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithSourceHandler("feishu", h),
@@ -215,7 +216,7 @@ func TestAddFeishu(t *testing.T) {
 				chunks := db.chunks[item.ID]
 				require.Len(t, chunks, 2)
 				require.Equal(t, 1, chunks[1].Index)
-				require.Equal(t, []store.PageSpan{{Page: 2, BlockIDs: []string{"b"}}, {Page: 3, BlockIDs: []string{"b"}}}, chunks[1].Locator.Pages)
+				require.Equal(t, []location.Span{{BlockID: "b", Page: 2}, {BlockID: "b", Page: 2}, {BlockID: "b", Page: 3}}, chunks[1].Locations)
 			}
 		})
 	}
@@ -531,8 +532,8 @@ func TestWorkerRetriesTimedChunksFromStore(t *testing.T) {
 		parses++
 		var layout extractor.Document
 		err := json.Unmarshal([]byte(`{"blocks":[
-   {"type":"video_scene","id":"scene","text":"会议","start_ms":0,"end_ms":6000},
-   {"type":"transcript","id":"speech","text":"开场","start_ms":1,"end_ms":4000}
+   {"type":"video_scene","id":"scene","text":"会议","locations":[{"start_ms":0,"end_ms":6000}]},
+   {"type":"transcript","id":"speech","text":"开场","locations":[{"start_ms":1,"end_ms":4000}]}
   ]}`), &layout)
 		return &layout, err
 	})
@@ -546,12 +547,17 @@ func TestWorkerRetriesTimedChunksFromStore(t *testing.T) {
 	task := worker.Task{Type: worker.ItemIngest, Scope: scope, ItemID: item.ID}
 	require.ErrorIs(t, kb.HandleTask(ctx, task), index.err)
 	require.Len(t, saved.Blocks, 2)
-	require.EqualValues(t, 0, *saved.Blocks[0].StartMS)
-	require.EqualValues(t, 4000, *saved.Blocks[1].EndMS)
+	require.EqualValues(t, 0, *saved.Blocks[0].Locations[0].StartMS)
+	require.EqualValues(t, 4000, *saved.Blocks[1].Locations[0].EndMS)
 	require.Len(t, db.chunks[item.ID], 1)
-	loc := db.chunks[item.ID][0].Locator
-	require.EqualValues(t, 0, *loc.StartMS)
-	require.EqualValues(t, 6000, *loc.EndMS)
+	locs := db.chunks[item.ID][0].Locations
+	require.Len(t, locs, 2)
+	require.Equal(t, "scene", locs[0].BlockID)
+	require.EqualValues(t, 0, *locs[0].StartMS)
+	require.EqualValues(t, 6000, *locs[0].EndMS)
+	require.Equal(t, "speech", locs[1].BlockID)
+	require.EqualValues(t, 1, *locs[1].StartMS)
+	require.EqualValues(t, 4000, *locs[1].EndMS)
 	index.err = nil
 	require.NoError(t, kb.HandleTask(ctx, task))
 	require.Equal(t, 1, parses)

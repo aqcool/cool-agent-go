@@ -22,7 +22,7 @@ return json.NewEncoder(output).Encode(doc)
 
 The caller closes the input and sets a context deadline. `Size` is optional and measured in bytes. DocBolt and MinerU default to `http://localhost:8000`. Configure a trusted service and transport with `WithEndpoint` and `WithHTTPClient`.
 
-`extractor.Document` preserves blank pages and lists blocks in reading order with document-wide IDs. Regions use one-based pages and normalized left, top, right and bottom coordinates. Unknown dimensions yield page-only regions. Tables retain HTML and display equations retain LaTeX.
+`extractor.Document` describes both paged documents and media. `Pages` records page dimensions, rotation, name and hidden state; `Media` records duration, display size, rotation, codecs, sample rate and channels; `Blocks` lists layout units in reading order with document-wide IDs. Each block uses unified `Locations` (`location.Span`) with a one-based page, normalized `[left, top, right, bottom]` box, original polygon, sheet `range`, and half-open time or byte intervals; fields for different axes may coexist. A page-only location is retained when dimensions are unknown. Tables retain HTML and display equations retain LaTeX.
 
 ## Local parsing with CoolDoc
 
