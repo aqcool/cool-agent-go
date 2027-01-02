@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
-	github.com/aqcool/cool-agent-go/tool/email v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go/tool/email v1.14.0
 )
 
 require (

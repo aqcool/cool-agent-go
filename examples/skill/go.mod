@@ -10,10 +10,10 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
-	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.13.1
-	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.13.1
-	github.com/aqcool/cool-agent-go/tool/wikipedia v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go/tool/arxivsearch v1.14.0
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.14.0
+	github.com/aqcool/cool-agent-go/tool/wikipedia v1.14.0
 	github.com/google/uuid v1.6.0
 	github.com/ledongthuc/pdf v0.0.0-20250511090121-5959a4027728
 	github.com/xuri/excelize/v2 v2.9.0

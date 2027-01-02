@@ -4,7 +4,7 @@ go 1.24.6
 
 replace github.com/aqcool/cool-agent-go => ../../../
 
-require github.com/aqcool/cool-agent-go v1.13.1
+require github.com/aqcool/cool-agent-go v1.14.0
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect

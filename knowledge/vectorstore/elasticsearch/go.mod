@@ -10,8 +10,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
-	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go/storage/elasticsearch v1.14.0
 	github.com/elastic/go-elasticsearch/v9 v9.1.0
 	github.com/stretchr/testify v1.11.1
 )

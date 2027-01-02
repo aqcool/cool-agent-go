@@ -5,7 +5,7 @@ go 1.25.0
 replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
 	github.com/openai/openai-go/v3 v3.74.0
 	github.com/stretchr/testify v1.11.1
 )

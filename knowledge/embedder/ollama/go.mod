@@ -5,7 +5,7 @@ go 1.24.1
 replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
 	github.com/ollama/ollama v0.17.1
 )
 

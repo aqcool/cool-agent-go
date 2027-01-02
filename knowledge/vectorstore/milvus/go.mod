@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.13.1
-	github.com/aqcool/cool-agent-go/storage/milvus v1.13.1
+	github.com/aqcool/cool-agent-go v1.14.0
+	github.com/aqcool/cool-agent-go/storage/milvus v1.14.0
 	github.com/milvus-io/milvus/client/v2 v2.6.1
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.79.3

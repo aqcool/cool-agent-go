@@ -6,7 +6,7 @@ replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
 	github.com/alicebob/miniredis/v2 v2.35.0
-	github.com/aqcool/cool-agent-go v1.13.2-0.20261231191847-0b3d951bb797
+	github.com/aqcool/cool-agent-go v1.14.0
 	github.com/hibiken/asynq v0.26.0
 )
 
