@@ -11,8 +11,8 @@ replace (
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/storage/mysql v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/storage/mysql v1.14.2
 	github.com/go-sql-driver/mysql v1.9.3
 	github.com/google/uuid v1.6.0
 	github.com/openai/openai-go v1.12.0

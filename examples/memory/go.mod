@@ -16,14 +16,14 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/memory/mysql v1.14.1
-	github.com/aqcool/cool-agent-go/memory/mysqlvec v1.14.1
-	github.com/aqcool/cool-agent-go/memory/pgvector v1.14.1
-	github.com/aqcool/cool-agent-go/memory/postgres v1.14.1
-	github.com/aqcool/cool-agent-go/memory/redis v1.14.1
-	github.com/aqcool/cool-agent-go/memory/sqlite v1.14.1
-	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/memory/mysql v1.14.2
+	github.com/aqcool/cool-agent-go/memory/mysqlvec v1.14.2
+	github.com/aqcool/cool-agent-go/memory/pgvector v1.14.2
+	github.com/aqcool/cool-agent-go/memory/postgres v1.14.2
+	github.com/aqcool/cool-agent-go/memory/redis v1.14.2
+	github.com/aqcool/cool-agent-go/memory/sqlite v1.14.2
+	github.com/aqcool/cool-agent-go/memory/sqlitevec v1.14.2
 	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/mattn/go-sqlite3 v1.14.32
 	github.com/ncruces/go-sqlite3 v0.32.0
@@ -33,13 +33,13 @@ require (
 	filippo.io/edwards25519 v1.1.1 // indirect
 	github.com/JohannesKaufmann/dom v0.2.0 // indirect
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.4.0 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/storage/mysql v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/storage/postgres v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/storage/redis v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/storage/mysql v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/storage/postgres v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/storage/redis v1.14.2 // indirect
 	github.com/aqcool/cool-doc-go v1.8.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.9.1 // indirect
 	github.com/bufbuild/protocompile v0.14.1 // indirect
@@ -117,7 +117,7 @@ replace github.com/aqcool/cool-agent-go/storage/redis => ../../storage/redis
 
 require (
 	github.com/aqcool/cool-agent-go/examples/knowledge/ingest v0.0.0-20261231191847-5f5a8e49694c
-	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.2 // indirect
 )
 
 replace github.com/aqcool/cool-agent-go/knowledge/store/postgres => ../../knowledge/store/postgres

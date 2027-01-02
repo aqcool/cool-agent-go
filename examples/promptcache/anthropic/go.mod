@@ -8,8 +8,8 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/model/anthropic v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/model/anthropic v1.14.2
 )
 
 require (

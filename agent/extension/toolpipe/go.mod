@@ -5,7 +5,7 @@ go 1.21
 replace github.com/aqcool/cool-agent-go => ../../../
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
 	github.com/itchyny/gojq v0.12.16
 	github.com/stretchr/testify v1.11.1
 	mvdan.cc/sh/v3 v3.8.0

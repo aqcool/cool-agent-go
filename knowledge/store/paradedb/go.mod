@@ -9,14 +9,14 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.2
 	gorm.io/driver/postgres v1.5.11
 	gorm.io/gorm v1.25.12
 )
 
 require (
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.2 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20221227161230-091c0ba34f0a // indirect
 	github.com/jackc/pgx/v5 v5.5.5 // indirect

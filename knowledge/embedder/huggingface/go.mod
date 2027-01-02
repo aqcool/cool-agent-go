@@ -4,7 +4,7 @@ go 1.21
 
 replace github.com/aqcool/cool-agent-go => ../../..
 
-require github.com/aqcool/cool-agent-go v1.14.1
+require github.com/aqcool/cool-agent-go v1.14.2
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

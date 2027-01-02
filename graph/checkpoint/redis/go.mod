@@ -9,8 +9,8 @@ replace (
 
 require (
 	github.com/alicebob/miniredis/v2 v2.35.0
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/storage/redis v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/storage/redis v1.14.2
 	github.com/google/uuid v1.6.0
 	github.com/redis/go-redis/v9 v9.16.0
 	github.com/stretchr/testify v1.11.1

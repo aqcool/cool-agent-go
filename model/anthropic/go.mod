@@ -6,7 +6,7 @@ replace github.com/aqcool/cool-agent-go => ../../
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
-	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
 	github.com/stretchr/testify v1.11.1
 )
 

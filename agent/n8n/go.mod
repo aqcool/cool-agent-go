@@ -4,7 +4,7 @@ go 1.21
 
 replace github.com/aqcool/cool-agent-go => ../..
 
-require github.com/aqcool/cool-agent-go v1.14.1
+require github.com/aqcool/cool-agent-go v1.14.2
 
 require (
 	github.com/google/uuid v1.6.0 // indirect

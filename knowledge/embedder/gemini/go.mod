@@ -7,7 +7,7 @@ toolchain go1.24.10
 replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
 	google.golang.org/genai v1.0.0
 )
 

@@ -3,9 +3,9 @@ module github.com/aqcool/cool-agent-go/examples/knowledge/ingest
 go 1.26.0
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/store/postgres v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/worker/asynq v1.14.2
 	github.com/hibiken/asynq v0.26.0
 	gorm.io/driver/postgres v1.5.11
 	gorm.io/gorm v1.25.12
@@ -30,9 +30,9 @@ require (
 )
 
 require (
-	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.2 // indirect
 	github.com/bufbuild/protocompile v0.14.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f // indirect

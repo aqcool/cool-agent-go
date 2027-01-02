@@ -9,9 +9,9 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/store/internal/gormstore v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/store/model v1.14.2
 	gorm.io/driver/postgres v1.5.11
 	gorm.io/gorm v1.25.12
 )

@@ -5,7 +5,7 @@ go 1.21
 replace github.com/aqcool/cool-agent-go => ../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
 	github.com/coder/acp-go-sdk v0.15.0
 	github.com/stretchr/testify v1.11.1
 	go.opentelemetry.io/otel v1.29.0

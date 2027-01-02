@@ -5,7 +5,7 @@
 Cool Agent Go is an independently maintained distribution of [tRPC-Agent-Go](https://github.com/trpc-group/trpc-agent-go). Use it to run agents, call tools, manage sessions, and search knowledge bases in Go services.
 
 ```bash
-go get github.com/aqcool/cool-agent-go@v1.14.1
+go get github.com/aqcool/cool-agent-go@v1.14.2
 ```
 
 ## 2. Architecture Design

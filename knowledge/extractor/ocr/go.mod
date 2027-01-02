@@ -6,7 +6,7 @@ replace github.com/aqcool/cool-agent-go => ../../..
 
 require (
 	github.com/PaddlePaddle/PaddleOCR/api_sdk/go v0.2.0
-	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
 	golang.org/x/image v0.21.0
 	google.golang.org/grpc v1.65.0
 	google.golang.org/protobuf v1.34.2

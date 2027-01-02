@@ -5,8 +5,8 @@ go 1.27.4
 replace github.com/aqcool/cool-agent-go => ../../../..
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/knowledge/extractor/media v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/knowledge/extractor/media v1.14.2
 	github.com/openai/openai-go v1.12.0
 )
 

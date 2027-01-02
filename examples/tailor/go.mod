@@ -15,9 +15,9 @@ replace (
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.37.0
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/model/provider v1.14.1
-	github.com/aqcool/cool-agent-go/model/tiktoken v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/model/provider v1.14.2
+	github.com/aqcool/cool-agent-go/model/tiktoken v1.14.2
 	github.com/ollama/ollama v0.17.1
 	github.com/openai/openai-go v1.12.0
 )
@@ -26,9 +26,9 @@ require (
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.17.0 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
-	github.com/aqcool/cool-agent-go/model/anthropic v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/model/gemini v1.14.1 // indirect
-	github.com/aqcool/cool-agent-go/model/ollama v1.14.1 // indirect
+	github.com/aqcool/cool-agent-go/model/anthropic v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/model/gemini v1.14.2 // indirect
+	github.com/aqcool/cool-agent-go/model/ollama v1.14.2 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

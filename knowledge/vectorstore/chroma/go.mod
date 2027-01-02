@@ -3,8 +3,8 @@ module github.com/aqcool/cool-agent-go/knowledge/vectorstore/chroma
 go 1.21
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/storage/chroma v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/storage/chroma v1.14.2
 )
 
 replace (

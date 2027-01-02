@@ -265,7 +265,7 @@ _ = result.OverallStatus
 ### 作为 Go 模块引入
 
 ```bash
-go get github.com/aqcool/cool-agent-go@v1.14.1
+go get github.com/aqcool/cool-agent-go@v1.14.2
 ```
 
 ### 运行示例

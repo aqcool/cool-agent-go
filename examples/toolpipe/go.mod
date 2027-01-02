@@ -11,9 +11,9 @@ replace (
 )
 
 require (
-	github.com/aqcool/cool-agent-go v1.14.1
-	github.com/aqcool/cool-agent-go/agent/extension/toolpipe v1.14.1
-	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.14.1
+	github.com/aqcool/cool-agent-go v1.14.2
+	github.com/aqcool/cool-agent-go/agent/extension/toolpipe v1.14.2
+	github.com/aqcool/cool-agent-go/tool/webfetch/httpfetch v1.14.2
 	github.com/openai/openai-go v1.12.0
 )
 
