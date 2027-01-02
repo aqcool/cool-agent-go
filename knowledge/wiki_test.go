@@ -10,8 +10,6 @@ import (
 
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
@@ -74,7 +72,7 @@ func TestWikiIngestionAndSearch(t *testing.T) {
 			return "db://policy", "", err
 		},
 	}
-	md := reader.Parser{Reader: markdown.New(reader.WithChunk(false))}
+	md := parseFunc(parseTestText)
 	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithWorker(queue),
 		knowledge.WithSourceHandlers([]knowledge.SourceBinding{knowledge.BindSource("text", handler)}),
 		knowledge.WithParsers([]knowledge.ParserBinding{{Key: "md", Parser: md, Chunker: chunking.Auto{}}}),
@@ -166,7 +164,7 @@ func TestWikiBatchUsesFinalLayoutPerItem(t *testing.T) {
 	})
 	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithWorker(queue),
 		knowledge.WithSourceHandler("batch", batch),
-		knowledge.WithParser("md", reader.Parser{Reader: markdown.New(reader.WithChunk(false))}),
+		knowledge.WithParser("md", parseFunc(parseTestText)),
 		knowledge.WithOriginalOpener(func(context.Context, store.Scope, string) (extractor.Input, error) {
 			return extractor.Input{Filename: "page.md", Reader: strings.NewReader("draft [[old]]")}, nil
 		}),

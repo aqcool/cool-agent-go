@@ -18,7 +18,6 @@ import (
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
@@ -29,7 +28,7 @@ import (
 var (
 	vectorStore  = flag.String("vectorstore", "inmemory", "Vector store type: inmemory|pgvector|sqlitevec|tcvector|elasticsearch|milvus")
 	dumpDir      = flag.String("dumpdir", "chunked", "Output directory for parsed documents under repo-source/")
-	goRepoURL    = flag.String("gorepo", "https://github.com/trpc-group/trpc-go", "Remote Go repository URL used for Go reader and repo source demo")
+	goRepoURL    = flag.String("gorepo", "https://github.com/trpc-group/trpc-go", "Remote Go repository URL used for Go parser and repo source demo")
 	embedderMode = flag.String("embedder", "mock", "Embedder mode: auto|mock|openai. mock is useful for chunk preview and local validation without real embeddings")
 )
 

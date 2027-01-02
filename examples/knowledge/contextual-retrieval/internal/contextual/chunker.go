@@ -7,14 +7,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"strconv"
 	"strings"
 
-	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 	"github.com/aqcool/cool-agent-go/model"
 )
 
@@ -22,8 +23,8 @@ import (
 // budget for unique cache misses.
 const DefaultMaxPromptBytes int64 = 4 << 20
 
-// ParserConfig configures index-time contextualization for a parser.
-type ParserConfig struct {
+// ChunkerConfig configures index-time contextualization for a chunker.
+type ChunkerConfig struct {
 	// ParentText is the complete parent document shared by the delegated chunks.
 	ParentText string
 	// Model generates the short context prepended to each embedding text.
@@ -44,8 +45,8 @@ type contextGenerator interface {
 	Generate(ctx context.Context, parentText, chunkText string) (string, error)
 }
 
-type contextualParser struct {
-	delegate           reader.Reader
+type contextualChunker struct {
+	delegate           chunking.Strategy
 	parentText         string
 	generator          contextGenerator
 	generationIdentity string
@@ -53,10 +54,10 @@ type contextualParser struct {
 	maxPromptBytes     int64
 }
 
-// NewParser wraps delegate and prepends generated context only to each
-// document's EmbeddingText. The original document content and metadata are
+// NewChunker wraps delegate and prepends generated context only to each
+// chunk's embedding text. The original document content and metadata are
 // preserved.
-func NewParser(delegate reader.Reader, cfg ParserConfig) (extractor.Parser, error) {
+func NewChunker(delegate chunking.Strategy, cfg ChunkerConfig) (chunking.Strategy, error) {
 	if cfg.Model == nil {
 		return nil, errors.New("context model is required")
 	}
@@ -68,7 +69,7 @@ func NewParser(delegate reader.Reader, cfg ParserConfig) (extractor.Parser, erro
 	if err != nil {
 		return nil, err
 	}
-	return newContextualParser(
+	return newContextualChunker(
 		delegate,
 		cfg.ParentText,
 		newModelContextGenerator(cfg.Model),
@@ -78,16 +79,16 @@ func NewParser(delegate reader.Reader, cfg ParserConfig) (extractor.Parser, erro
 	)
 }
 
-func newContextualParser(
-	delegate reader.Reader,
+func newContextualChunker(
+	delegate chunking.Strategy,
 	parentText string,
 	generator contextGenerator,
 	generationIdentity string,
 	cache *contextCache,
 	maxPromptBytes int64,
-) (*contextualParser, error) {
+) (*contextualChunker, error) {
 	if delegate == nil {
-		return nil, errors.New("delegate reader is required")
+		return nil, errors.New("delegate chunker is required")
 	}
 	if strings.TrimSpace(parentText) == "" {
 		return nil, errors.New("parent document is empty")
@@ -108,7 +109,7 @@ func newContextualParser(
 	if maxPromptBytes == 0 {
 		maxPromptBytes = DefaultMaxPromptBytes
 	}
-	return &contextualParser{
+	return &contextualChunker{
 		delegate:           delegate,
 		parentText:         parentText,
 		generator:          generator,
@@ -119,15 +120,15 @@ func newContextualParser(
 }
 
 type preparedDocument struct {
-	document *document.Document
+	document store.ChunkSpec
 	baseText string
 	cacheKey string
 }
 
-func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*document.Document, error) {
-	docs, err := s.delegate.ReadFromReader(in.Filename, in.Reader)
+func (s *contextualChunker) Chunk(ctx context.Context, in *extractor.Document) ([]store.ChunkSpec, error) {
+	docs, err := s.delegate.Chunk(ctx, in)
 	if err != nil {
-		return nil, fmt.Errorf("read delegate documents: %w", err)
+		return nil, fmt.Errorf("split document: %w", err)
 	}
 
 	prepared := make([]preparedDocument, len(docs))
@@ -137,19 +138,14 @@ func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		if doc == nil {
-			return nil, fmt.Errorf("delegate returned nil document at index %d", i)
-		}
-
-		clone := doc.Clone()
-		baseText := embeddingText(clone)
+		baseText := embeddingText(doc)
 		cacheKey := contextCacheKey(
 			s.generationIdentity,
 			s.parentText,
-			clone.Content,
+			doc.Content,
 			baseText,
 		)
-		prepared[i] = preparedDocument{document: clone, baseText: baseText, cacheKey: cacheKey}
+		prepared[i] = preparedDocument{document: doc, baseText: baseText, cacheKey: cacheKey}
 		if _, ok := s.cache.get(cacheKey); ok {
 			continue
 		}
@@ -157,7 +153,7 @@ func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*
 			continue
 		}
 		uncachedKeys[cacheKey] = struct{}{}
-		totalPromptBytes += contextRequestBytes(s.parentText, clone.Content)
+		totalPromptBytes += contextRequestBytes(s.parentText, doc.Content)
 	}
 	if totalPromptBytes > s.maxPromptBytes {
 		return nil, fmt.Errorf(
@@ -171,16 +167,16 @@ func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*
 		)
 	}
 
-	contextualized := make([]*document.Document, len(prepared))
+	contextualized := make([]store.ChunkSpec, len(prepared))
 	for i, item := range prepared {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		clone := item.document
+		doc := item.document
 		cacheKey := item.cacheKey
 		contextText, ok := s.cache.get(cacheKey)
 		if !ok {
-			contextText, err = s.generator.Generate(ctx, s.parentText, clone.Content)
+			contextText, err = s.generator.Generate(ctx, s.parentText, doc.Content)
 			if err != nil {
 				return nil, fmt.Errorf("generate context for document %d: %w", i, err)
 			}
@@ -193,29 +189,19 @@ func (s *contextualParser) prepare(ctx context.Context, in extractor.Input) ([]*
 			}
 		}
 
-		clone.EmbeddingText = contextualEmbeddingText(contextText, item.baseText)
-		contextualized[i] = clone
+		doc.Metadata = maps.Clone(doc.Metadata)
+		if doc.Metadata == nil {
+			doc.Metadata = store.Metadata{}
+		}
+		doc.Metadata[source.MetaEmbeddingText] = contextualEmbeddingText(contextText, item.baseText)
+		contextualized[i] = doc
 	}
 	return contextualized, nil
 }
 
-func (s *contextualParser) SupportedFormats() []string { return s.delegate.SupportedExtensions() }
-
-func (s *contextualParser) Parse(ctx context.Context, in extractor.Input) (*extractor.Document, error) {
-	docs, err := s.prepare(ctx, in)
-	if err != nil {
-		return nil, err
-	}
-	out := &extractor.Document{}
-	for i, d := range docs {
-		out.Blocks = append(out.Blocks, extractor.Block{ID: strconv.Itoa(i + 1), Type: extractor.BlockText, Text: d.Content, EmbeddingText: d.EmbeddingText, Metadata: d.Metadata})
-	}
-	return out, nil
-}
-
-func embeddingText(doc *document.Document) string {
-	if doc.EmbeddingText != "" {
-		return doc.EmbeddingText
+func embeddingText(doc store.ChunkSpec) string {
+	if text, _ := doc.Metadata[source.MetaEmbeddingText].(string); text != "" {
+		return text
 	}
 	if doc.Metadata == nil {
 		return doc.Content

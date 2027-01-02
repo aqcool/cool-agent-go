@@ -9,7 +9,7 @@ cool-agent-go provides a set of **code knowledge base (Code RAG)** capabilities:
 ## Capabilities
 
 1. **AST semantic parsing**: parse code into complete semantic entities (function / method / struct / class / interface / service / rpc, etc.), each carrying structured metadata (signature, comment, package path, file location) rather than fixed-length character slices. Currently open-sourced for Go / Python / Proto; C++ / JavaScript and others are being progressively opened.
-2. **Repo-source ingestion**: ingest a remote Git repository or local directory directly, dispatch files to the matching reader by type, and process multi-language code + Markdown uniformly for a single repo.
+2. **Repo-source ingestion**: ingest a remote Git repository or local directory directly, dispatch files to the matching parser by type, and process multi-language code + Markdown uniformly for a single repo.
 3. **`code_search` vector retrieval**: AST-aware hybrid search — semantic query + `trpc_ast_*` metadata filters + `content` literal matching, with built-in per-turn dedup and multi-angle query guidance.
 4. **`code_graph_*` graph retrieval (GraphRAG)**: use call / dependency edges extracted from the AST together with a graph database (Apache AGE) for structural navigation such as call chains and dependency paths.
 5. **MCP reuse**: `code_search` can be wrapped into an MCP server so Cursor, another runner, or any external MCP client shares the same code search pipeline.
@@ -18,7 +18,7 @@ These capabilities form one pipeline:
 
 ```text
 Repo source (clone + walk files)
-  → AST reader (parse into semantic entities: function / method / struct / class / service …)
+  → AST parser (parse into semantic entities: function / method / struct / class / service …)
   → Vector store (+ optional graph store)
   → code_search / code_graph_* (agent retrieval tools)
 ```
@@ -27,7 +27,7 @@ The sections below cover usage: "Repo Source" is the ingest side (how to configu
 
 ## Repo Source
 
-Set `Snapshot: true` for cross-file analysis. Authorize each checkout and set a unique, stable `RepoName`. Only use trusted repositories. The handler saves a single tar original. The consumer imports the Go or Python reader, registers `code.Parser` from `knowledge/extractor/code` and runs [HandleTask](index.md).
+Set `Snapshot: true` for cross-file analysis. Authorize each checkout and set a unique, stable `RepoName`. Only use trusted repositories. The handler saves a single tar original. The consumer registers `code.Parser` from `knowledge/extractor/code` and runs [HandleTask](index.md).
 
 ```go
 sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
@@ -38,7 +38,7 @@ sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
         },
     }),
 })
-parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{}}})
+parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{Documents: cooldoc.New()}}})
 kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
 id, err := kb.Add(ctx, scope, "repo", repo.Input{
     Repository: repo.Repository{Dir: checkoutDir, RepoName: "demo"},
@@ -147,7 +147,7 @@ ag := llmagent.New(
 
 > **Example Code**: [examples/knowledge/features/graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag)
 
-Beyond vector retrieval (embedding + vector store), the repo source also supports storing structural code relationships as a graph. AST readers extract edges between entities during parsing. Combined with a graph database (Apache AGE), this enables structural code navigation.
+Beyond vector retrieval (embedding + vector store), the repo source also supports storing structural code relationships as a graph. AST parsers extract edges between entities during parsing. Combined with a graph database (Apache AGE), this enables structural code navigation.
 
 ![AGE Graph Viewer - Code Graph Visualization](../../assets/img/knowledge/viewer.jpg)
 

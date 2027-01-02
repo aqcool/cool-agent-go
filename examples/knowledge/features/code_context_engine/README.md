@@ -105,4 +105,4 @@ Because `mcp/server.go` exposes `code_search` over standard MCP, you can point a
 
 - **Code RAG** docs: [zh](../../../../docs/mkdocs/zh/knowledge/code-rag.md) · [en](../../../../docs/mkdocs/en/knowledge/code-rag.md)
 - GraphRAG (graph traversal over the same AST entities): [../graphrag](../graphrag)
-- Repo source & AST readers: [../../sources](../../sources)
+- Repo source & AST parsers: [../../sources](../../sources)

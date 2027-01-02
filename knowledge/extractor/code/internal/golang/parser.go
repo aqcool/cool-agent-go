@@ -24,10 +24,6 @@ import (
 
 const defaultGoModuleConcurrency = 4
 
-func init() {
-	codeast.RegisterDirectoryParser(codeast.FileTypeGo, NewParser(WithEdgeAnalysis(true)))
-}
-
 // Parser parses Go source content into code-aware AST nodes.
 // 将 Go 源码解析为包含代码语义的语法树节点。
 type Parser struct {

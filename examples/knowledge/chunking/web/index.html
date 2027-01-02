@@ -442,7 +442,7 @@
   <main>
     <h1>Knowledge Chunking Viewer</h1>
     <p class="subtitle">
-      Start with the document reader's default, see which strategy it selects,
+      Start with automatic selection by file extension, see which strategy it selects,
       then override it only when you need to compare behavior. Developed by
       cool-agent-go.
     </p>
@@ -485,7 +485,7 @@
         <div class="parameters">
           <label>Chunking mode
             <select id="strategy">
-              <option value="reader" selected>Reader default (recommended)</option>
+              <option value="auto" selected>Automatic (recommended)</option>
               <optgroup label="Advanced overrides">
                 <option value="fixed">FixedSizeChunking</option>
                 <option value="recursive">RecursiveChunking</option>
@@ -588,8 +588,8 @@
     }
 
     function syncStrategy() {
-      const selection = readerSelection(currentName);
-      const effectiveStrategy = strategyInput.value === "reader"
+      const selection = formatSelection(currentName);
+      const effectiveStrategy = strategyInput.value === "auto"
         ? selection.strategy
         : strategyInput.value;
       const isJSON = effectiveStrategy === "json";
@@ -598,18 +598,18 @@
         : "";
       overlapInput.disabled = isJSON;
       if (isJSON) overlapInput.value = "0";
-      if (strategyInput.value === "reader") {
+      if (strategyInput.value === "auto") {
         const defaultSize = selection.strategy === "json" ? 2000 : 1024;
-        const csvNote = selection.reader === "CSVReader"
-          ? " CSVReader keeps a normalized row intact when it fits the active new-content budget; connectors use the corresponding source rows."
+        const csvNote = selection.format === "CSV"
+          ? " The preview keeps a normalized row intact when it fits the active new-content budget; connectors use the corresponding source rows."
           : "";
         parameterNote.textContent =
-          `${selection.reader} selects ${strategyDisplayName(selection.strategy)} ` +
+          `${selection.format} selects ${strategyDisplayName(selection.strategy)} ` +
           `for ${selection.extension}. Chunk size 0 uses its default (${defaultSize}).` +
           csvNote +
           markdownNote;
       } else {
-        const fixedCSVNote = selection.reader === "CSVReader" &&
+        const fixedCSVNote = selection.format === "CSV" &&
           effectiveStrategy === "fixed"
           ? " CSV input keeps complete normalized rows when they fit the active new-content budget."
           : "";
@@ -621,20 +621,20 @@
       }
     }
 
-    function readerSelection(name) {
+    function formatSelection(name) {
       const extension = name.includes(".")
         ? `.${name.split(".").pop().toLowerCase()}`
         : "(no extension)";
       if (extension === ".md" || extension === ".markdown") {
-        return {reader: "MarkdownReader", strategy: "markdown", extension};
+        return {format: "Markdown", strategy: "markdown", extension};
       }
       if (extension === ".json") {
-        return {reader: "JSONReader", strategy: "json", extension};
+        return {format: "JSON", strategy: "json", extension};
       }
       if (extension === ".csv") {
-        return {reader: "CSVReader", strategy: "fixed", extension};
+        return {format: "CSV", strategy: "fixed", extension};
       }
-      return {reader: "TextReader", strategy: "fixed", extension};
+      return {format: "Text", strategy: "fixed", extension};
     }
 
     function strategyDisplayName(strategy) {
@@ -703,7 +703,7 @@
       currentName = sample.name;
       contentInput.value = sample.content;
       sampleDescription.textContent = sample.description;
-      strategyInput.value = "reader";
+      strategyInput.value = "auto";
       chunkSizeInput.value = "0";
       overlapInput.value = "0";
       syncStrategy();
@@ -722,8 +722,8 @@
       sampleSelect.selectedIndex = -1;
       useSampleButton.disabled = true;
       sampleDescription.textContent =
-        "Uploaded document. Reader selection follows the filename extension.";
-      strategyInput.value = "reader";
+        "Uploaded document. Strategy selection follows the filename extension.";
+      strategyInput.value = "auto";
       syncStrategy();
       mappingSummary = "";
       updateSourceStats();
@@ -764,7 +764,7 @@
       resultTitle.textContent = `${data.strategy.name} · ${data.strategy.total} chunks`;
 
       const selectionText = data.config.automatic
-        ? `${data.config.reader} → ${data.strategy.name} · `
+        ? `${data.config.format} → ${data.strategy.name} · `
         : `advanced override · ${data.strategy.name} · `;
 
       summary.replaceChildren(
@@ -846,7 +846,7 @@
         appendJSON(content, chunk.content);
         return content;
       }
-      if (data.config.reader === "CSVReader" && chunk.actual_overlap === 0) {
+      if (data.config.format === "CSV" && chunk.actual_overlap === 0) {
         const rows = parseNormalizedCSV(chunk.content);
         if (rows.length > 0) {
           const content = element("div", "chunk-content chunk-table-content");
@@ -1180,7 +1180,7 @@
     function mapCSVChunks(sourceContent, chunks) {
       const normalizedRows = parseCSV(sourceContent)
         .map(values => values
-          .map(normalizeCSVReaderField)
+          .map(normalizeCSVField)
           .join(" | "));
       const rowStarts = [];
       let normalizedContent = "";
@@ -1224,7 +1224,7 @@
       return {chunksByRow, anchorsByRow, mappedChunks};
     }
 
-    function normalizeCSVReaderField(field) {
+    function normalizeCSVField(field) {
       return field
         .replace(/\r\n/g, "\n")
         .replace(/\r/g, "\n")
@@ -1306,7 +1306,7 @@
         updateSourceStats();
         return;
       }
-      if (data.config.reader === "CSVReader") {
+      if (data.config.format === "CSV") {
         sourceMap.classList.add("structured");
         const mapping = mapCSVChunks(
           data.source.content,

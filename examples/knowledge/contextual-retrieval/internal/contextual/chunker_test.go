@@ -4,7 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -13,20 +14,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
+	"github.com/aqcool/cool-agent-go/knowledge/store"
 )
 
-type fakeReader struct {
-	reader.Reader
-	docs []*document.Document
+type fakeChunker struct {
+	docs []store.ChunkSpec
 	err  error
 }
 
-func (f *fakeReader) ReadFromReader(string, io.Reader) ([]*document.Document, error) {
+func (f *fakeChunker) Chunk(context.Context, *extractor.Document) ([]store.ChunkSpec, error) {
 	return f.docs, f.err
 }
 
@@ -54,7 +53,7 @@ func (g *fakeGenerator) callCount() int {
 	return g.calls
 }
 
-func TestParserChangesOnlyEmbeddingText(t *testing.T) {
+func TestChunkerChangesOnlyEmbeddingText(t *testing.T) {
 	original := testDocuments()
 
 	generator := &fakeGenerator{generate: func(
@@ -67,9 +66,9 @@ func TestParserChangesOnlyEmbeddingText(t *testing.T) {
 		}
 		return "Context for " + chunkText, nil
 	}}
-	src := newTestParser(t, &fakeReader{docs: original}, generator, "parent document")
+	src := newTestChunker(t, &fakeChunker{docs: original}, generator, "parent document")
 
-	got, err := src.prepare(context.Background(), extractor.Input{})
+	got, err := src.Chunk(context.Background(), &extractor.Document{})
 	if err != nil {
 		t.Fatalf("prepare: %v", err)
 	}
@@ -79,21 +78,22 @@ func TestParserChangesOnlyEmbeddingText(t *testing.T) {
 	for i := range original {
 		want := original[i]
 		actual := got[i]
-		if actual == want {
-			t.Errorf("document %d was not cloned", i)
+		if actual.Index != want.Index || actual.Content != want.Content || !reflect.DeepEqual(actual.Locator, want.Locator) {
+			t.Errorf("chunk %d changed", i)
 		}
-		if actual.ID != want.ID || actual.Name != want.Name || actual.Content != want.Content {
-			t.Errorf("document %d identity or content changed", i)
-		}
-		if !reflect.DeepEqual(actual.Metadata, want.Metadata) {
-			t.Errorf("document %d metadata changed: got %v want %v", i, actual.Metadata, want.Metadata)
+		metadata := maps.Clone(actual.Metadata)
+		delete(metadata, source.MetaEmbeddingText)
+		originalMetadata := maps.Clone(want.Metadata)
+		delete(originalMetadata, source.MetaEmbeddingText)
+		if !reflect.DeepEqual(metadata, originalMetadata) {
+			t.Errorf("chunk %d metadata changed", i)
 		}
 		wantEmbedding := contextualEmbeddingText("Context for "+want.Content, embeddingText(want))
-		if actual.EmbeddingText != wantEmbedding {
-			t.Errorf("document %d EmbeddingText = %q, want %q", i, actual.EmbeddingText, wantEmbedding)
+		if actual.Metadata[source.MetaEmbeddingText] != wantEmbedding {
+			t.Errorf("document %d EmbeddingText = %q, want %q", i, actual.Metadata[source.MetaEmbeddingText], wantEmbedding)
 		}
 	}
-	if original[0].EmbeddingText != "" || original[1].EmbeddingText != "specialized embedding text" {
+	if original[0].Metadata[source.MetaEmbeddingText] != nil || original[1].Metadata[source.MetaEmbeddingText] != "specialized embedding text" {
 		t.Fatal("source mutated documents owned by its delegate")
 	}
 	if generator.callCount() != len(original) {
@@ -101,7 +101,7 @@ func TestParserChangesOnlyEmbeddingText(t *testing.T) {
 	}
 }
 
-func TestParserCacheHitSkipsGenerator(t *testing.T) {
+func TestChunkerCacheHitSkipsGenerator(t *testing.T) {
 	cachePath := filepath.Join(t.TempDir(), "contexts.json")
 	docs := testDocuments()[:1]
 	firstGenerator := &fakeGenerator{generate: func(
@@ -111,8 +111,8 @@ func TestParserCacheHitSkipsGenerator(t *testing.T) {
 	) (string, error) {
 		return "cached context", nil
 	}}
-	first := newTestParserAtPath(t, &fakeReader{docs: docs}, firstGenerator, "parent", cachePath)
-	if _, err := first.prepare(context.Background(), extractor.Input{}); err != nil {
+	first := newTestChunkerAtPath(t, &fakeChunker{docs: docs}, firstGenerator, "parent", cachePath)
+	if _, err := first.Chunk(context.Background(), &extractor.Document{}); err != nil {
 		t.Fatalf("populate cache: %v", err)
 	}
 
@@ -123,21 +123,21 @@ func TestParserCacheHitSkipsGenerator(t *testing.T) {
 	) (string, error) {
 		return "", errors.New("generator must not run on a cache hit")
 	}}
-	second := newTestParserAtPath(t, &fakeReader{docs: docs}, secondGenerator, "parent", cachePath)
+	second := newTestChunkerAtPath(t, &fakeChunker{docs: docs}, secondGenerator, "parent", cachePath)
 	second.maxPromptBytes = 1
-	got, err := second.prepare(context.Background(), extractor.Input{})
+	got, err := second.Chunk(context.Background(), &extractor.Document{})
 	if err != nil {
 		t.Fatalf("read cached documents: %v", err)
 	}
 	if secondGenerator.callCount() != 0 {
 		t.Fatalf("generator calls = %d, want 0", secondGenerator.callCount())
 	}
-	if !strings.Contains(got[0].EmbeddingText, "cached context") {
-		t.Fatalf("EmbeddingText = %q, want cached context", got[0].EmbeddingText)
+	if !strings.Contains(embeddingText(got[0]), "cached context") {
+		t.Fatalf("EmbeddingText = %q, want cached context", embeddingText(got[0]))
 	}
 }
 
-func TestParserRejectsCumulativePromptCostBeforeGeneration(t *testing.T) {
+func TestChunkerRejectsCumulativePromptCostBeforeGeneration(t *testing.T) {
 	generator := &fakeGenerator{generate: func(
 		context.Context,
 		string,
@@ -151,15 +151,15 @@ func TestParserRejectsCumulativePromptCostBeforeGeneration(t *testing.T) {
 	for _, doc := range docs {
 		requiredPromptBytes += contextRequestBytes("parent", doc.Content)
 	}
-	src := newTestParserWithMaxPromptBytes(
+	src := newTestChunkerWithMaxPromptBytes(
 		t,
-		&fakeReader{docs: docs},
+		&fakeChunker{docs: docs},
 		generator,
 		"parent",
 		limit,
 	)
 
-	_, err := src.prepare(context.Background(), extractor.Input{})
+	_, err := src.Chunk(context.Background(), &extractor.Document{})
 	if err == nil {
 		t.Fatal("parse unexpectedly succeeded")
 	}
@@ -181,7 +181,7 @@ func TestParserRejectsCumulativePromptCostBeforeGeneration(t *testing.T) {
 	}
 }
 
-func TestParserUsesConfiguredPromptBudget(t *testing.T) {
+func TestChunkerUsesConfiguredPromptBudget(t *testing.T) {
 	docs := testDocuments()
 	generator := &fakeGenerator{generate: func(
 		context.Context,
@@ -192,15 +192,15 @@ func TestParserUsesConfiguredPromptBudget(t *testing.T) {
 	}}
 	limit := contextRequestBytes("parent", docs[0].Content) +
 		contextRequestBytes("parent", docs[1].Content)
-	src := newTestParserWithMaxPromptBytes(
+	src := newTestChunkerWithMaxPromptBytes(
 		t,
-		&fakeReader{docs: docs},
+		&fakeChunker{docs: docs},
 		generator,
 		"parent",
 		limit,
 	)
 
-	if _, err := src.prepare(context.Background(), extractor.Input{}); err != nil {
+	if _, err := src.Chunk(context.Background(), &extractor.Document{}); err != nil {
 		t.Fatalf("prepare: %v", err)
 	}
 	if generator.callCount() != len(docs) {
@@ -208,10 +208,10 @@ func TestParserUsesConfiguredPromptBudget(t *testing.T) {
 	}
 }
 
-func TestParserUsesDefaultPromptBudget(t *testing.T) {
-	src := newTestParser(
+func TestChunkerUsesDefaultPromptBudget(t *testing.T) {
+	src := newTestChunker(
 		t,
-		&fakeReader{},
+		&fakeChunker{},
 		&fakeGenerator{generate: func(context.Context, string, string) (string, error) {
 			return "context", nil
 		}},
@@ -222,28 +222,22 @@ func TestParserUsesDefaultPromptBudget(t *testing.T) {
 	}
 }
 
-func TestParserFailsClosed(t *testing.T) {
+func TestChunkerFailsClosed(t *testing.T) {
 	tests := []struct {
 		name     string
-		delegate *fakeReader
+		delegate *fakeChunker
 		generate func(context.Context, string, string) (string, error)
 		wantErr  string
 	}{
 		{
 			name:     "delegate error",
-			delegate: &fakeReader{err: errors.New("read failed")},
+			delegate: &fakeChunker{err: errors.New("read failed")},
 			generate: func(context.Context, string, string) (string, error) { return "unused", nil },
 			wantErr:  "read failed",
 		},
 		{
-			name:     "nil document",
-			delegate: &fakeReader{docs: []*document.Document{nil}},
-			generate: func(context.Context, string, string) (string, error) { return "unused", nil },
-			wantErr:  "nil document",
-		},
-		{
 			name:     "generator error",
-			delegate: &fakeReader{docs: testDocuments()[:1]},
+			delegate: &fakeChunker{docs: testDocuments()[:1]},
 			generate: func(context.Context, string, string) (string, error) {
 				return "", errors.New("provider unavailable")
 			},
@@ -251,7 +245,7 @@ func TestParserFailsClosed(t *testing.T) {
 		},
 		{
 			name:     "empty context",
-			delegate: &fakeReader{docs: testDocuments()[:1]},
+			delegate: &fakeChunker{docs: testDocuments()[:1]},
 			generate: func(context.Context, string, string) (string, error) { return "  ", nil },
 			wantErr:  "empty context",
 		},
@@ -259,8 +253,8 @@ func TestParserFailsClosed(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			src := newTestParser(t, tt.delegate, &fakeGenerator{generate: tt.generate}, "parent")
-			if _, err := src.prepare(context.Background(), extractor.Input{}); err == nil ||
+			src := newTestChunker(t, tt.delegate, &fakeGenerator{generate: tt.generate}, "parent")
+			if _, err := src.Chunk(context.Background(), &extractor.Document{}); err == nil ||
 				!strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("parse error = %v, want containing %q", err, tt.wantErr)
 			}
@@ -268,7 +262,7 @@ func TestParserFailsClosed(t *testing.T) {
 	}
 }
 
-func TestParserHonorsCancellation(t *testing.T) {
+func TestChunkerHonorsCancellation(t *testing.T) {
 	started := make(chan struct{})
 	generator := &fakeGenerator{generate: func(
 		ctx context.Context,
@@ -279,11 +273,11 @@ func TestParserHonorsCancellation(t *testing.T) {
 		<-ctx.Done()
 		return "", ctx.Err()
 	}}
-	src := newTestParser(t, &fakeReader{docs: testDocuments()[:1]}, generator, "parent")
+	src := newTestChunker(t, &fakeChunker{docs: testDocuments()[:1]}, generator, "parent")
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() {
-		_, err := src.prepare(ctx, extractor.Input{})
+		_, err := src.Chunk(ctx, &extractor.Document{})
 		done <- err
 	}()
 	<-started
@@ -299,8 +293,8 @@ func TestParserHonorsCancellation(t *testing.T) {
 	}
 }
 
-func TestParserReusesContextForDuplicateChunks(t *testing.T) {
-	docs := []*document.Document{
+func TestChunkerReusesContextForDuplicateChunks(t *testing.T) {
+	docs := []store.ChunkSpec{
 		testDocument("duplicate chunk", 0),
 		testDocument("duplicate chunk", 1),
 	}
@@ -312,8 +306,8 @@ func TestParserReusesContextForDuplicateChunks(t *testing.T) {
 	) (string, error) {
 		return "shared context", nil
 	}}
-	src := newTestParser(t, &fakeReader{docs: docs}, generator, "parent")
-	got, err := src.prepare(context.Background(), extractor.Input{})
+	src := newTestChunker(t, &fakeChunker{docs: docs}, generator, "parent")
+	got, err := src.Chunk(context.Background(), &extractor.Document{})
 	if err != nil {
 		t.Fatalf("prepare: %v", err)
 	}
@@ -321,13 +315,13 @@ func TestParserReusesContextForDuplicateChunks(t *testing.T) {
 		t.Fatalf("generator calls = %d, want 1", generator.callCount())
 	}
 	for i, doc := range got {
-		if !strings.Contains(doc.EmbeddingText, "shared context") {
+		if !strings.Contains(embeddingText(doc), "shared context") {
 			t.Errorf("document %d is missing shared context", i)
 		}
 	}
 }
 
-func TestParserWrapsPublicFileParser(t *testing.T) {
+func TestChunkerWithCoolDoc(t *testing.T) {
 	directory := t.TempDir()
 	path := filepath.Join(directory, "parent.md")
 	content := "# Retrieval\n\nA parent document gives meaning to each smaller chunk. " +
@@ -346,8 +340,8 @@ func TestParserWrapsPublicFileParser(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open cache: %v", err)
 	}
-	src, err := newContextualParser(
-		markdown.New(reader.WithChunkSize(60), reader.WithChunkOverlap(10)),
+	src, err := newContextualChunker(
+		chunking.Auto{Size: 60, Overlap: 10},
 		content,
 		generator,
 		"test-model",
@@ -355,27 +349,30 @@ func TestParserWrapsPublicFileParser(t *testing.T) {
 		0,
 	)
 	if err != nil {
-		t.Fatalf("new parser: %v", err)
+		t.Fatalf("new chunker: %v", err)
 	}
-	layout, err := src.Parse(context.Background(), extractor.Input{Filename: path, Reader: strings.NewReader(content)})
+	layout, err := cooldoc.New().Parse(context.Background(), extractor.Input{Filename: path, Reader: strings.NewReader(content)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	docs := layout.Blocks
+	docs, err := src.Chunk(context.Background(), layout)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(docs) == 0 {
-		t.Fatal("parser returned no chunks")
+		t.Fatal("chunker returned no chunks")
 	}
 	for i, doc := range docs {
-		if strings.Contains(doc.Text, "Context:\n") {
-			t.Errorf("document %d content was rewritten: %q", i, doc.Text)
+		if strings.Contains(doc.Content, "Context:\n") {
+			t.Errorf("document %d content was rewritten: %q", i, doc.Content)
 		}
-		if !strings.HasPrefix(doc.EmbeddingText, "Context:\n") {
-			t.Errorf("document %d embedding text is not contextual: %q", i, doc.EmbeddingText)
+		if !strings.HasPrefix(embeddingText(doc), "Context:\n") {
+			t.Errorf("document %d embedding text is not contextual: %q", i, embeddingText(doc))
 		}
 	}
 }
 
-func TestNewContextualParserValidatesRequiredInputs(t *testing.T) {
+func TestNewContextualChunkerValidatesRequiredInputs(t *testing.T) {
 	cache, err := openContextCache(filepath.Join(t.TempDir(), "contexts.json"))
 	if err != nil {
 		t.Fatalf("open cache: %v", err)
@@ -385,7 +382,7 @@ func TestNewContextualParserValidatesRequiredInputs(t *testing.T) {
 	}}
 	tests := []struct {
 		name           string
-		delegate       reader.Reader
+		delegate       chunking.Strategy
 		parent         string
 		generator      contextGenerator
 		identity       string
@@ -393,15 +390,15 @@ func TestNewContextualParserValidatesRequiredInputs(t *testing.T) {
 		maxPromptBytes int64
 	}{
 		{"delegate", nil, "parent", generator, "model", cache, 0},
-		{"parent", &fakeReader{}, " ", generator, "model", cache, 0},
-		{"generator", &fakeReader{}, "parent", nil, "model", cache, 0},
-		{"generation identity", &fakeReader{}, "parent", generator, " ", cache, 0},
-		{"cache", &fakeReader{}, "parent", generator, "model", nil, 0},
-		{"maximum prompt bytes", &fakeReader{}, "parent", generator, "model", cache, -1},
+		{"parent", &fakeChunker{}, " ", generator, "model", cache, 0},
+		{"generator", &fakeChunker{}, "parent", nil, "model", cache, 0},
+		{"generation identity", &fakeChunker{}, "parent", generator, " ", cache, 0},
+		{"cache", &fakeChunker{}, "parent", generator, "model", nil, 0},
+		{"maximum prompt bytes", &fakeChunker{}, "parent", generator, "model", cache, -1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := newContextualParser(
+			if _, err := newContextualChunker(
 				tt.delegate,
 				tt.parent,
 				tt.generator,
@@ -409,20 +406,20 @@ func TestNewContextualParserValidatesRequiredInputs(t *testing.T) {
 				tt.cache,
 				tt.maxPromptBytes,
 			); err == nil {
-				t.Fatal("newContextualParser unexpectedly succeeded")
+				t.Fatal("newContextualChunker unexpectedly succeeded")
 			}
 		})
 	}
 }
 
-func newTestParser(
+func newTestChunker(
 	t *testing.T,
-	delegate reader.Reader,
+	delegate chunking.Strategy,
 	generator contextGenerator,
 	parent string,
-) *contextualParser {
+) *contextualChunker {
 	t.Helper()
-	return newTestParserAtPath(
+	return newTestChunkerAtPath(
 		t,
 		delegate,
 		generator,
@@ -431,15 +428,15 @@ func newTestParser(
 	)
 }
 
-func newTestParserWithMaxPromptBytes(
+func newTestChunkerWithMaxPromptBytes(
 	t *testing.T,
-	delegate reader.Reader,
+	delegate chunking.Strategy,
 	generator contextGenerator,
 	parent string,
 	maxPromptBytes int64,
-) *contextualParser {
+) *contextualChunker {
 	t.Helper()
-	return newTestParserAtPathWithMaxPromptBytes(
+	return newTestChunkerAtPathWithMaxPromptBytes(
 		t,
 		delegate,
 		generator,
@@ -449,15 +446,15 @@ func newTestParserWithMaxPromptBytes(
 	)
 }
 
-func newTestParserAtPath(
+func newTestChunkerAtPath(
 	t *testing.T,
-	delegate reader.Reader,
+	delegate chunking.Strategy,
 	generator contextGenerator,
 	parent string,
 	cachePath string,
-) *contextualParser {
+) *contextualChunker {
 	t.Helper()
-	return newTestParserAtPathWithMaxPromptBytes(
+	return newTestChunkerAtPathWithMaxPromptBytes(
 		t,
 		delegate,
 		generator,
@@ -467,20 +464,20 @@ func newTestParserAtPath(
 	)
 }
 
-func newTestParserAtPathWithMaxPromptBytes(
+func newTestChunkerAtPathWithMaxPromptBytes(
 	t *testing.T,
-	delegate reader.Reader,
+	delegate chunking.Strategy,
 	generator contextGenerator,
 	parent string,
 	cachePath string,
 	maxPromptBytes int64,
-) *contextualParser {
+) *contextualChunker {
 	t.Helper()
 	cache, err := openContextCache(cachePath)
 	if err != nil {
 		t.Fatalf("open cache: %v", err)
 	}
-	src, err := newContextualParser(
+	src, err := newContextualChunker(
 		delegate,
 		parent,
 		generator,
@@ -489,32 +486,31 @@ func newTestParserAtPathWithMaxPromptBytes(
 		maxPromptBytes,
 	)
 	if err != nil {
-		t.Fatalf("new parser: %v", err)
+		t.Fatalf("new chunker: %v", err)
 	}
 	return src
 }
 
-func testDocuments() []*document.Document {
-	return []*document.Document{
+func testDocuments() []store.ChunkSpec {
+	return []store.ChunkSpec{
 		testDocument("first chunk", 0),
 		{
-			ID:            "doc-1",
-			Name:          "second",
-			Content:       "second chunk",
-			EmbeddingText: "specialized embedding text",
+			Index:   1,
+			Content: "second chunk",
+
 			Metadata: map[string]any{
-				source.MetaURI:        "file:///second.md",
-				source.MetaChunkIndex: 1,
-				"custom":              "value-1",
+				source.MetaEmbeddingText: "specialized embedding text",
+				source.MetaURI:           "file:///second.md",
+				source.MetaChunkIndex:    1,
+				"custom":                 "value-1",
 			},
 		},
 	}
 }
 
-func testDocument(content string, index int) *document.Document {
-	return &document.Document{
-		ID:      fmt.Sprintf("doc-%d", index),
-		Name:    fmt.Sprintf("chunk-%d", index),
+func testDocument(content string, index int) store.ChunkSpec {
+	return store.ChunkSpec{
+		Index:   index,
 		Content: content,
 		Metadata: map[string]any{
 			source.MetaURI:        fmt.Sprintf("file:///document-%d.md", index),

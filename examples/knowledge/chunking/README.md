@@ -1,14 +1,8 @@
 # Chunking Examples
 
-These offline examples start from the same Reader defaults used by knowledge
-sources and show the effective chunking strategy. Advanced controls let you
-override the Reader and compare `FixedSizeChunking`, `RecursiveChunking`,
-`MarkdownChunking`, and `JSONChunking`. No model, embedding service, vector
-store, or API credentials are required.
+The offline viewer compares fixed, recursive, Markdown and JSON splitting. Automatic mode chooses a strategy by filename. The viewer works on editable text and uses CoolDoc to read CSV rows. No model, API credentials or storage service is required.
 
-This demo calls `chunking.Splitter.Split(doc)` on individual Reader documents.
-For whole-document ingestion, disable Reader splitting with `reader.WithChunk(false)`
-and pass `knowledge.WithChunker(chunking.Auto{})`. See the
+For knowledge ingestion, register CoolDoc and set `knowledge.WithChunker(chunking.Auto{})` to split the complete layout. See the
 [parser-specific parent/child example](../../../docs/mkdocs/en/knowledge/source.md#whole-document-chunking).
 
 ```text
@@ -29,7 +23,7 @@ chunking/
     └── main.go
 ```
 
-The bundled samples cover the default Readers and several boundary cases:
+The bundled samples cover the supported formats and several boundary cases:
 
 | Sample | What it exercises |
 |--------|-------------------|
@@ -38,7 +32,7 @@ The bundled samples cover the default Readers and several boundary cases:
 | [`sample-boundaries.md`](./samples/sample-boundaries.md) | Strict overlap budgets, Markdown section packing, CJK boundaries, numeric dots, version labels, punctuation clusters, and rune fallback |
 | [`sample-catalog.md`](./samples/sample-catalog.md) | A realistic reference-document shape with grouped rows, several short tables, and a long table cell |
 | [`sample.txt`](./samples/sample.txt) | Plain-text paragraphs, punctuation, whitespace, logs, CJK text, emoji, and an unbroken token |
-| [`sample.csv`](./samples/sample.csv) | Multilingual records, empty fields, long values, URLs, and CSVReader normalization |
+| [`sample.csv`](./samples/sample.csv) | Multilingual records, empty fields, long values, URLs, and CSV normalization |
 | [`sample.json`](./samples/sample.json) | Nested objects and arrays, empty values, multilingual strings, and properties that compete for a byte budget |
 
 ## Text usage example
@@ -49,13 +43,11 @@ From `examples/knowledge`:
 go run ./chunking/cmd
 ```
 
-This offline preview uses `markdown.New` directly. The default reader takes
-`reader.WithChunkSize` and `reader.WithChunkOverlap`. For the second preview,
-`reader.WithCustomChunkingStrategy` selects recursive chunking.
+The command splits the same Markdown source with `NewMarkdownChunking` and `NewRecursiveChunking`.
 
 Both paths use a 240-rune chunk budget and a 24-rune overlap. Change the
 constants at the top of `cmd/main.go` to try other budgets. The output shows
-the reader configuration, chunk content, and the chunk metadata used by
+the strategy configuration, chunk content, and the chunk metadata used by
 the knowledge pipeline. Pass another sample or local document with:
 
 ```bash
@@ -74,16 +66,16 @@ Then open [http://127.0.0.1:8080](http://127.0.0.1:8080).
 
 ![Knowledge Chunking Viewer](../../../docs/mkdocs/assets/img/knowledge/chunk-viewer.png)
 
-The page opens with the Markdown overview and uses **Reader default
+The page opens with the Markdown overview and uses **Automatic
 (recommended)**. Use the built-in sample selector to switch between Markdown,
-plain text, CSV, and JSON inputs. Each selection restores Reader mode and shows
-the Reader and effective strategy before the chunks. The left side contains the
+plain text, CSV, and JSON inputs. Each selection restores automatic mode and shows
+the format and effective strategy before the chunks. The left side contains the
 editable source document and controls; the right side contains the generated
 chunks. You can:
 
 - switch among bundled overview and edge-case samples or upload a local document
-- let the filename select the Reader and its default chunking strategy
-- explicitly override the Reader with Fixed, Recursive, Markdown, or JSON
+- let the filename select the format and its default chunking strategy
+- explicitly override automatic selection with Fixed, Recursive, Markdown, or JSON
 - leave chunk size at zero for the framework default, or tune size and overlap
 - follow connector lines from each chunk to its source range
 - click a chunk to jump the source view directly to its mapped position
@@ -97,7 +89,7 @@ The example does not store them. JSONChunking disables overlap because that
 strategy does not support it. JSONChunking restructures and serializes the input
 instead of returning contiguous text ranges, so the viewer connects each chunk
 to its matching JSON paths instead of pretending that it has one textual range.
-CSVReader normalizes comma-separated rows into pipe-separated text, so its
+The viewer converts comma-separated rows into pipe-separated text, so its
 connectors use the corresponding source rows. The viewer formats JSON with
 syntax colors and renders CSV records as tables. CSV chunks with overlap stay in
 the text view so the repeated boundary remains exact and visible.
@@ -110,25 +102,14 @@ at least 16 units of new-content budget after overlap, at most 5000 output
 chunks, at most 8 MiB of estimated and generated chunk content, and two
 concurrent chunking requests.
 
-## What the Reader selects
+## Automatic selection
 
-Most applications configure a `Reader`, not a chunking strategy
-directly. The framework chooses by document type:
-
-| Document type | Reader behavior |
-|---------------|-----------------|
-| `.md`, `.markdown` | `MarkdownReader -> MarkdownChunking` |
-| `.json` | `JSONReader -> JSONChunking` |
-| `.txt`, `.text` | `TextReader` uses `FixedSizeChunking` with natural text boundaries |
-| `.csv` | `CSVReader` uses line-preserving `FixedSizeChunking`; a record is split only when it exceeds the active new-content budget |
-| `.doc`, `.docx` | The optional format Reader uses `FixedSizeChunking` when its package is imported |
-| `.proto` | `ProtoReader` creates AST entity chunks |
-| `.go`, `.py` | The optional language Reader creates AST entity chunks when imported; otherwise Source falls back to `TextReader` |
-
-`RecursiveChunking` is available as an explicit override when separator-aware
-plain-text chunks are preferable. The web viewer demonstrates the text,
-Markdown, JSON, and CSV Readers; it does not load optional AST readers or
-attempt to decode binary PDF or DOCX uploads in the browser.
+| Input | Strategy |
+|---|---|
+| Markdown | MarkdownChunking |
+| JSON | JSONChunking |
+| CSV | CoolDoc rows followed by FixedSizeChunking with `WithPreserveLines` |
+| Other text | FixedSizeChunking |
 
 ## Displayed data
 
@@ -153,7 +134,7 @@ behavior without hiding or correcting it.
 Within an oversized logical block, tail rebalancing keeps the split at natural
 boundaries. Markdown paragraphs prefer sentence and punctuation boundaries,
 tables and fenced code prefer complete lines, and an unbroken token uses
-UTF-8-safe rune boundaries. CSVReader enables `WithPreserveLines`, so a
+UTF-8-safe rune boundaries. The CSV preview enables `WithPreserveLines`, so a
 normalized record that fits the active new-content budget stays intact; only
 an oversized record is refined internally. Markdown headings are preferred
 boundaries, not mandatory chunk boundaries: adjacent small sections are packed

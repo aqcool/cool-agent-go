@@ -1,17 +1,16 @@
-// Package main demonstrates how to preview chunking with document readers.
+// Package main demonstrates how to preview chunking with two splitting strategies.
 package main
 
 import (
 	"flag"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 )
 
@@ -28,15 +27,19 @@ func main() {
 		"path to the document to chunk",
 	)
 	flag.Parse()
-	r := markdown.New(reader.WithChunkSize(chunkSize), reader.WithChunkOverlap(chunkOverlap))
-	chunks, err := r.ReadFromFile(*inputPath)
+	data, err := os.ReadFile(*inputPath)
 	if err != nil {
 		log.Fatal(err)
 	}
-	printChunks("Markdown", "Format-aware reader", chunks)
+	doc := &document.Document{Name: *inputPath, Content: string(data)}
+	md := chunking.NewMarkdownChunking(chunking.WithMarkdownChunkSize(chunkSize), chunking.WithMarkdownOverlap(chunkOverlap))
+	chunks, err := md.Split(doc)
+	if err != nil {
+		log.Fatal(err)
+	}
+	printChunks("Markdown", "Markdown chunking", chunks)
 	strategy := chunking.NewRecursiveChunking(chunking.WithRecursiveChunkSize(chunkSize), chunking.WithRecursiveOverlap(chunkOverlap))
-	r = markdown.New(reader.WithCustomChunkingStrategy(strategy))
-	chunks, err = r.ReadFromFile(*inputPath)
+	chunks, err = strategy.Split(doc)
 	if err != nil {
 		log.Fatal(err)
 	}

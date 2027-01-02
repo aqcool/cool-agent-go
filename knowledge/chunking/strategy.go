@@ -57,24 +57,6 @@ func missing(v any) bool {
 	return v == nil || reflect.ValueOf(v).Kind() == reflect.Pointer && reflect.ValueOf(v).IsNil()
 }
 
-func blockContent(block extractor.Block) string {
-	content := block.Text
-	if block.Table != nil && content == "" {
-		content = block.Table.HTML
-		if content == "" {
-			rows := make([]string, len(block.Table.Rows))
-			for i, row := range block.Table.Rows {
-				rows[i] = strings.Join(row, "\t")
-			}
-			content = strings.Join(rows, "\n")
-		}
-	}
-	if content == "" {
-		content = block.URI
-	}
-	return content
-}
-
 // Chunk splits each nonblank block independently and retains its locator.
 func (s *FixedSizeChunking) Chunk(ctx context.Context, doc *extractor.Document) ([]store.ChunkSpec, error) {
 	return splitBlocks(ctx, doc, s)
@@ -137,7 +119,7 @@ func blockSpec(b extractor.Block) (store.ChunkSpec, error) {
 	if timed(b) && (b.StartMS == nil || !chunk.ValidRange(b.StartMS, b.EndMS)) {
 		return store.ChunkSpec{}, fmt.Errorf("invalid time range for block %q", b.ID)
 	}
-	content := blockContent(b)
+	content := b.Content()
 	if isBlankText(content) {
 		return store.ChunkSpec{}, nil
 	}

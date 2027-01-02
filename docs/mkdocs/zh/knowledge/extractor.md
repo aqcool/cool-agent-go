@@ -122,4 +122,14 @@ doc, err := client.Parse(ctx, extractor.Input{
 
 ## 与 Source 的关系
 
-处理器为每份原件选择解析器标识。消费端按标识找到 `extractor.Parser`。复用流式 Reader 时可注册 `reader.Parser{Reader: markdown.New()}`。如使用 `knowledge.WithChunker`，请关闭 Reader 内部分块。
+Source 为每份原件选择解析器标识。消费端注册对应的 `extractor.Parser`，通过 `knowledge.WithChunker` 指定分块策略。CoolDoc 需要 Go 1.26。解析 PDF 时请单独注册 DocBolt 或 MinerU。
+
+`code.Parser{}` 支持 Go、Python、Protobuf 单文件和可信仓库的 tar 快照。Python 需要本机解释器。快照包含说明文档时，把 CoolDoc 传给 `Documents`。
+
+```go
+docs := cooldoc.New()
+knowledge.WithParsers([]knowledge.ParserBinding{
+    {Key: "cooldoc", Parser: docs},
+    {Key: "code", Parser: code.Parser{Documents: docs}},
+})
+```

@@ -20,7 +20,6 @@ import (
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
 	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/searchfilter"
 	"github.com/aqcool/cool-agent-go/knowledge/source/repo"

@@ -51,8 +51,6 @@ import (
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/golang"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/python"
 	openaiembedder "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	agegraphstore "github.com/aqcool/cool-agent-go/knowledge/graphstore/age"
 	"github.com/aqcool/cool-agent-go/knowledge/source/repo"

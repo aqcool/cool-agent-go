@@ -18,10 +18,10 @@
   "configuration": {
     "default_chunk_size_bytes": 2000,
     "overlap_supported": false,
-    "reader": {
-      "name": "JSONReader",
+    "format": {
+      "name": "JSON",
       "strategy": "JSONChunking",
-      "pretty_prints_input": true
+      "pretty_prints_input": false
     },
     "limits": {
       "small": 240,
@@ -59,7 +59,7 @@
           "id": "nested-a",
           "name": "first child",
           "facts": {
-            "reader": "JSONReader",
+            "format": "JSON",
             "strategy": "JSONChunking",
             "unit": "serialized bytes"
           }

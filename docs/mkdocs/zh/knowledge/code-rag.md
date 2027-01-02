@@ -9,7 +9,7 @@ cool-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代
 ## 能力概览
 
 1. **AST 语义解析**：按 AST 把代码切成完整的语义实体（函数 / 方法 / 结构体 / 类 / 接口 / service / rpc 等），每个实体带结构化 metadata（签名、注释、包路径、文件位置），而不是按字符长度硬切。目前已开源 Go / Python / Proto，C++ / JavaScript 等正在逐步开放。
-2. **仓库加载**：直接 ingest 远程 Git 仓库或本地目录，按文件类型分发到对应 reader，对单个仓库统一处理多语言代码 + Markdown。
+2. **仓库加载**：直接 ingest 远程 Git 仓库或本地目录，按文件类型分发到对应解析器，对单个仓库统一处理多语言代码 + Markdown。
 3. **`code_search` 向量检索**：AST 感知的混合检索——语义 query + `trpc_ast_*` 元数据过滤 + `content` 字面匹配，并自带同轮去重与多角度查询引导。
 4. **`code_graph_*` 图检索（GraphRAG）**：基于 AST 提取的调用 / 依赖等边关系，结合图数据库（Apache AGE）做调用链、依赖路径等结构化导航。
 5. **MCP 复用**：`code_search` 可直接包成 MCP server，供 Cursor、其他 runner 等外部 MCP 客户端共用同一套代码检索能力。
@@ -18,7 +18,7 @@ cool-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代
 
 ```text
 仓库源（拉取 + 遍历文件）
-  → AST Reader（按语义实体解析：函数 / 方法 / 结构体 / 类 / service …）
+  → AST 解析器（按语义实体解析：函数 / 方法 / 结构体 / 类 / service …）
   → 向量库（+ 可选图库）存储
   → code_search / code_graph_*（Agent 检索工具）
 ```
@@ -27,7 +27,7 @@ cool-agent-go 提供了一部分**代码知识库（Code RAG）**能力：把代
 
 ## 仓库源 (Repo Source)
 
-跨文件分析需要 `Snapshot: true`。宿主授权每次检出，设置稳定且唯一的 `RepoName`，只允许可信仓库。处理器将选定文件保存为一份 tar 原件。消费端导入 Go 或 Python Reader，注册 `knowledge/extractor/code` 的 `code.Parser`，并运行 [HandleTask](index.md)。
+跨文件分析需要 `Snapshot: true`。宿主授权每次检出，设置稳定且唯一的 `RepoName`，只允许可信仓库。处理器将选定文件保存为一份 tar 原件。消费端注册 `knowledge/extractor/code` 的 `code.Parser`，并运行 [HandleTask](index.md)。
 
 ```go
 sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
@@ -38,7 +38,7 @@ sources := knowledge.WithSourceHandlers([]knowledge.SourceBinding{
         },
     }),
 })
-parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{}}})
+parsers := knowledge.WithParsers([]knowledge.ParserBinding{{Key: "code", Parser: code.Parser{Documents: cooldoc.New()}}})
 kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
 id, err := kb.Add(ctx, scope, "repo", repo.Input{
     Repository: repo.Repository{Dir: checkoutDir, RepoName: "demo"},
@@ -150,7 +150,7 @@ ag := llmagent.New(
 
 > **示例代码**: [examples/knowledge/features/graphrag](https://github.com/aqcool/cool-agent-go/tree/main/examples/knowledge/features/graphrag)
 
-除了向量化检索（embedding + vector store），仓库源还支持以图谱的方式存储代码结构关系。AST reader 在解析时会提取实体之间的边关系，结合图数据库（Apache AGE）实现结构化的代码导航。
+除了向量化检索（embedding + vector store），仓库源还支持以图谱的方式存储代码结构关系。AST 解析器在解析时会提取实体之间的边关系，结合图数据库（Apache AGE）实现结构化的代码导航。
 
 ![AGE Graph Viewer - 代码图谱可视化](../../assets/img/knowledge/viewer.jpg)
 

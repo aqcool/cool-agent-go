@@ -8,7 +8,7 @@
 
 ## 按实例注册与分发
 
-下例注册文本、文件、目录、URL、自动识别和仓库六个处理器，`urlsource` 是 `knowledge/source/url` 的导入别名。宿主授权 `scope`，提供业务存储 `db`、原件服务 `originals`、抓取回调 `web.Fetch`、仓库授权回调 `authorizeRepo` 及三个解析器。选择规则支持纯文本、HTML 和 PDF，缺少已验证的 MIME 时按扩展名匹配。
+下例注册文本、文件、目录、URL、自动识别和仓库六个处理器，`urlsource` 是 `knowledge/source/url` 的导入别名。宿主授权 `scope`，提供业务存储 `db`、原件服务 `originals`、抓取回调 `web.Fetch`、仓库授权回调 `authorizeRepo` 及已配置的 DocBolt 或 MinerU 客户端 `pdfParser`。选择规则支持纯文本、HTML 和 PDF，缺少已验证的 MIME 时按扩展名匹配。
 
 ```go
 selectParser := func(_ context.Context, _ store.Scope, info source.FileInfo) (string, error) {
@@ -16,15 +16,15 @@ selectParser := func(_ context.Context, _ store.Scope, info source.FileInfo) (st
     switch strings.ToLower(filepath.Ext(info.Filename)) {
     case ".txt":
         if unknown || info.ContentType == "text/plain" {
-            return "plain", nil
+            return "cooldoc", nil
         }
     case ".html", ".htm":
         if unknown || info.ContentType == "text/html" {
-            return "html", nil
+            return "cooldoc", nil
         }
     case ".pdf":
         if unknown || info.ContentType == "application/pdf" {
-            return "ocr", nil
+            return "pdf", nil
         }
     }
     return "", errors.New("unsupported file type")
@@ -50,9 +50,8 @@ kb := knowledge.New(
         }),
     }),
     knowledge.WithParsers([]knowledge.ParserBinding{
-        {Key: "plain", Parser: textParser},
-        {Key: "html", Parser: htmlParser},
-        {Key: "ocr", Parser: ocrParser},
+        {Key: "cooldoc", Parser: cooldoc.New()},
+        {Key: "pdf", Parser: pdfParser},
     }),
 )
 id, err := kb.Add(ctx, scope, "file", file.Input{URI: "db://originals/42"})
@@ -129,24 +128,7 @@ id, err := kb.Add(ctx, scope, "feishu", feishu.Input{DocumentID: documentID})
 
 ### 默认行为
 
-多数应用只需要配置 Reader，不需要直接创建 Chunking
-Strategy。Reader 会按文档类型选择默认行为：
-
-| 文档类型 | Reader 默认行为 |
-|---------|----------------|
-| `.md`、`.markdown` | MarkdownChunking（标题层级 H1→H6→段落→自然文本边界） |
-| `.json` | JSONChunking（JSON 结构） |
-| `.txt`、`.text` | 使用自然文本边界的 FixedSizeChunking |
-| `.csv` | 保留完整行的 FixedSizeChunking；仅当单条记录超过当前新正文预算时拆分 |
-| `.doc`、`.docx` | 导入可选格式 Reader 后使用 FixedSizeChunking |
-| `.proto` | ProtoReader 按 AST 实体分块 |
-| `.go`、`.py` | 导入可选语言 Reader 后按 AST 实体分块 |
-
-如果普通文本需要按分隔符层级处理，可以显式使用 RecursiveChunking
-作为自定义策略。
-
-DOCX、Go 和 Python Reader 都是按需导入的包。应用需要显式导入所需
-Reader，让它注册到 Reader registry。
+文档解析使用 `cooldoc.New()`，代码解析使用 `code.Parser{}`。前者从独立的 `knowledge/extractor/cooldoc` 模块导入，后者来自 `knowledge/extractor/code`。PDF 需要注册 DocBolt 或 MinerU。解析器负责生成布局，分块策略按布局处理文本、表格和代码。
 
 Python AST 实体签名和类骨架会保留仅限位置（`/`）、可变参数及仅限关键字（`*`）
 参数，包括参数的类型注解和默认值。
@@ -208,20 +190,14 @@ JSONChunking 会按确定顺序遍历对象字段，并按数值顺序遍历数�
 继续拆分。如果不可拆分的值连同路径仍然无法放入 byte 预算，chunking 会
 返回错误，而不是输出 over-budget chunk。
 
-可通过 `WithChunkSize` 和 `WithChunkOverlap` 调整默认策略的参数：
-
-```go
-parser := reader.Parser{Reader: textreader.New(reader.WithChunkSize(512), reader.WithChunkOverlap(64))}
-```
-
 ### 整份文档分块
 
-`WithChunker` 在解析后处理完整的 `extractor.Document`，默认每个非空布局块入库一次。解析器注册项上的 `Chunker` 优先于实例默认策略。使用 Reader 作为解析器时，传入 `reader.WithChunk(false)` 避免提前分块。
+`WithChunker` 处理解析后的完整布局。默认每个非空布局块生成一个分块。解析器绑定的 `Chunker` 优先于实例默认策略。
 
 `chunking.Auto{}` 按标题组织段落，保留代码、表格、图片边界和页码。单块文本会尝试 JSON、Markdown、编号章节，剩余文本递归拆分。默认大小为 1024 个字符，JSON 按字节计算。无法满足 JSON 预算时回退到文本分块。需要严格的 JSON 输出时，显式使用 `NewJSONChunking`。
 
 ```go
-parser := reader.Parser{Reader: textreader.New(reader.WithChunk(false))}
+parser := cooldoc.New()
 kb := knowledge.New(
     knowledge.WithKnowStore(db),
     knowledge.WithSearchScope(scope),
@@ -278,7 +254,7 @@ knowledge.WithParsers([]knowledge.ParserBinding{
 
 自定义 `chunking.Strategy` 实现 `Chunk(context.Context, *extractor.Document) ([]store.ChunkSpec, error)`。结果按序从 0 编号，正文不能为空。子块的 `ParentIndex` 指向前面的 `store.ChunkTypeParent`。策略必须支持并发调用并保持输入不变。
 
-原先只处理单段文本的 `Chunk(doc)` 迁移到 `chunking.Splitter.Split(doc)`，适用于 Reader 和子块拆分。固定、递归、Markdown 和 JSON 四种算法同时支持这两个接口。
+原先只处理单段文本的 `Chunk(doc)` 迁移到 `chunking.Splitter.Split(doc)`，适用于纯文本和子块拆分。固定、递归、Markdown 和 JSON 四种算法同时支持这两个接口。
 
 #### FixedSizeChunking - 固定大小分块
 
@@ -302,7 +278,7 @@ opt := knowledge.WithChunker(fixedChunking)
 当输入中的每一行都是一条逻辑记录时，可以配置
 `chunking.WithPreserveLines()`。能够放入当前新正文预算的完整行不会被
 拆开；单行自身超预算时，才继续按句子、标点、空白和 UTF-8 安全的 rune
-边界切分。CSVReader 默认启用这个选项。
+边界切分。
 
 #### RecursiveChunking - 递归分块
 
@@ -342,12 +318,6 @@ Markdown 标题作用域或无关的结构化记录，因此语义完整的短�
 保留为较小的 chunk。
 
 
-## 内容转换器与可选 Reader
+## 内容转换
 
-```go
-parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(
-    transform.NewCharFilter("\t"), transform.NewCharDedup(" ", "\n"),
-))}
-```
-
-在 Reader 上配置分块前后的处理。解析 PDF 时，用 `knowledge.WithParser` 注册 DocBolt 或 MinerU，并在导入时指定对应的解析器。
+如需清理空白字符，可在提交原件前调用 `transform.Transformer.Preprocess`。示例见 [transform](../../../examples/knowledge/features/transform/main.go)。

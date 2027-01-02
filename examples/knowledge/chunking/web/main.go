@@ -58,7 +58,7 @@ type inputView struct {
 type configView struct {
 	RequestedStrategy string `json:"requested_strategy"`
 	Strategy          string `json:"strategy"`
-	Reader            string `json:"reader,omitempty"`
+	Format            string `json:"format,omitempty"`
 	Automatic         bool   `json:"automatic"`
 	ChunkSize         int    `json:"chunk_size"`
 	Overlap           int    `json:"overlap"`
@@ -212,7 +212,7 @@ func serveChunks(w http.ResponseWriter, r *http.Request) {
 
 func validateRequest(request chunkRequest) error {
 	switch request.Strategy {
-	case "", "reader", "fixed", "recursive", "markdown", "json":
+	case "", "auto", "fixed", "recursive", "markdown", "json":
 	default:
 		return fmt.Errorf("unsupported viewer strategy %q", request.Strategy)
 	}
@@ -236,7 +236,7 @@ func validateRequest(request chunkRequest) error {
 	}
 
 	jsonStrategy := request.Strategy == "json" ||
-		request.Strategy == "reader" &&
+		request.Strategy == "auto" &&
 			strings.EqualFold(filepath.Ext(request.Name), ".json")
 	effectiveChunkSize := request.ChunkSize
 	if effectiveChunkSize == 0 {
@@ -263,7 +263,7 @@ func validateRequest(request chunkRequest) error {
 	estimatedPayload := max(1, coreSize/2)
 	estimatedChunks := (units + estimatedPayload - 1) / estimatedPayload
 	if request.Strategy == "markdown" ||
-		request.Strategy == "reader" &&
+		request.Strategy == "auto" &&
 			(strings.EqualFold(filepath.Ext(request.Name), ".md") ||
 				strings.EqualFold(filepath.Ext(request.Name), ".markdown")) {
 		estimatedChunks = max(
@@ -367,7 +367,7 @@ func buildResponse(request chunkRequest, result chunkingdemo.Result) chunkRespon
 		Config: configView{
 			RequestedStrategy: request.Strategy,
 			Strategy:          result.Name,
-			Reader:            result.Reader,
+			Format:            result.Format,
 			Automatic:         result.Automatic,
 			ChunkSize:         result.ChunkSize,
 			Overlap:           result.Overlap,

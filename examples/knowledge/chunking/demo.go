@@ -3,6 +3,7 @@
 package chunkingdemo
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -11,11 +12,8 @@ import (
 
 	frameworkchunking "github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	documentreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/csv"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/json"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
 )
 
 const (
@@ -86,14 +84,14 @@ var sampleDocuments = []SampleDocument{
 		ID:          "plain-text",
 		Name:        "sample.txt",
 		Label:       "Plain text",
-		Description: "Paragraph, sentence, whitespace, CJK punctuation, emoji, and unbroken-token boundaries for TextReader.",
+		Description: "Paragraph, sentence, whitespace, CJK punctuation, emoji, and unbroken-token boundaries for plain text.",
 		Content:     sampleText,
 	},
 	{
 		ID:          "csv-records",
 		Name:        "sample.csv",
 		Label:       "CSV records",
-		Description: "Multilingual rows, empty fields, emoji, URLs, and long values normalized by CSVReader before chunking.",
+		Description: "Multilingual rows, empty fields, emoji, URLs, and long values parsed by CoolDoc before chunking.",
 		Content:     sampleCSV,
 	},
 	{
@@ -108,7 +106,7 @@ var sampleDocuments = []SampleDocument{
 // Result contains the chunks produced by one strategy.
 type Result struct {
 	Name      string
-	Reader    string
+	Format    string
 	Automatic bool
 	ChunkSize int
 	Overlap   int
@@ -137,7 +135,7 @@ func Run(
 	overlap int,
 ) ([]Result, error) {
 	if strategyName == "" {
-		strategyName = "reader"
+		strategyName = "auto"
 	}
 	if chunkSize < 0 {
 		return nil, fmt.Errorf("chunk size must not be negative")
@@ -145,13 +143,37 @@ func Run(
 	if documentName == "" {
 		documentName = "document.txt"
 	}
-	if strategyName == "reader" {
-		return runReaderDefault(
-			documentName,
-			content,
-			chunkSize,
-			overlap,
-		)
+	automatic := strategyName == "auto"
+	ext := strings.ToLower(filepath.Ext(documentName))
+	format := ""
+	if automatic {
+		switch ext {
+		case ".md", ".markdown":
+			format, strategyName = "Markdown", "markdown"
+		case ".json":
+			format, strategyName = "JSON", "json"
+		case ".csv":
+			format, strategyName = "CSV", "fixed"
+			layout, err := cooldoc.New().Parse(context.Background(), extractor.Input{Filename: documentName, Reader: strings.NewReader(content)})
+			if err != nil {
+				return nil, err
+			}
+			var lines []string
+			for _, b := range layout.Blocks {
+				if b.Table == nil {
+					continue
+				}
+				for _, row := range b.Table.Rows {
+					for i, v := range row {
+						row[i] = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(v, "\r\n", "\n"), "\n", " "))
+					}
+					lines = append(lines, strings.Join(row, " | "))
+				}
+			}
+			content = strings.Join(lines, "\n")
+		default:
+			format, strategyName = "Text", "fixed"
+		}
 	}
 	effectiveChunkSize := resolveChunkSize(strategyName, chunkSize)
 	if overlap < 0 || overlap >= effectiveChunkSize {
@@ -165,7 +187,7 @@ func Run(
 		frameworkchunking.WithChunkSize(effectiveChunkSize),
 		frameworkchunking.WithOverlap(overlap),
 	}
-	if strings.EqualFold(filepath.Ext(documentName), ".csv") {
+	if ext == ".csv" {
 		fixedOptions = append(
 			fixedOptions,
 			frameworkchunking.WithPreserveLines(),
@@ -216,7 +238,7 @@ func Run(
 		}
 		if len(selected) == 0 {
 			return nil, fmt.Errorf(
-				"unknown strategy %q; use reader, all, fixed, recursive, markdown, or json",
+				"unknown strategy %q; use auto, all, fixed, recursive, markdown, or json",
 				strategyName,
 			)
 		}
@@ -239,7 +261,7 @@ func Run(
 			resultOverlap = 0
 		}
 		results = append(results, Result{
-			Name:      candidate.name,
+			Name: candidate.name, Format: format, Automatic: automatic,
 			ChunkSize: effectiveChunkSize,
 			Overlap:   resultOverlap,
 			SizeUnit:  sizeUnit(candidate.name),
@@ -247,60 +269,6 @@ func Run(
 		})
 	}
 	return results, nil
-}
-
-func runReaderDefault(
-	documentName string,
-	content string,
-	configuredChunkSize int,
-	overlap int,
-) ([]Result, error) {
-	extension := strings.ToLower(filepath.Ext(documentName))
-	switch extension {
-	case ".md", ".markdown", ".json", ".csv", ".txt", ".text":
-	default:
-		extension = ".txt"
-	}
-
-	var opts []documentreader.Option
-	if configuredChunkSize > 0 {
-		opts = append(opts, documentreader.WithChunkSize(configuredChunkSize))
-	}
-	if overlap > 0 {
-		opts = append(opts, documentreader.WithChunkOverlap(overlap))
-	}
-	selectedReader, ok := documentreader.GetReader(extension, opts...)
-	if !ok {
-		return nil, fmt.Errorf("no reader registered for %s", extension)
-	}
-
-	strategyName := readerStrategyName(selectedReader.Name())
-	effectiveChunkSize := resolveChunkSize(strategyName, configuredChunkSize)
-	if overlap < 0 || overlap >= effectiveChunkSize {
-		return nil, fmt.Errorf("overlap must be between 0 and chunk size - 1")
-	}
-	if strategyName == "json" && overlap != 0 {
-		return nil, fmt.Errorf(
-			"%s selects JSONChunking, which does not support overlap",
-			selectedReader.Name(),
-		)
-	}
-	chunks, err := selectedReader.ReadFromReader(
-		documentName,
-		strings.NewReader(content),
-	)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", selectedReader.Name(), err)
-	}
-	return []Result{{
-		Name:      strategyName,
-		Reader:    selectedReader.Name(),
-		Automatic: true,
-		ChunkSize: effectiveChunkSize,
-		Overlap:   overlap,
-		SizeUnit:  sizeUnit(strategyName),
-		Chunks:    chunks,
-	}}, nil
 }
 
 func resolveChunkSize(strategyName string, configuredSize int) int {
@@ -311,17 +279,6 @@ func resolveChunkSize(strategyName string, configuredSize int) int {
 		return defaultJSONChunkSize
 	}
 	return defaultChunkSize
-}
-
-func readerStrategyName(readerName string) string {
-	switch readerName {
-	case "MarkdownReader":
-		return "markdown"
-	case "JSONReader":
-		return "json"
-	default:
-		return "fixed"
-	}
 }
 
 func sizeUnit(strategyName string) string {

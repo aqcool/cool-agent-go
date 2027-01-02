@@ -50,10 +50,6 @@ func WithExtractImports(enabled bool) Option {
 
 const defaultParseConcurrency = 4
 
-func init() {
-	codeast.RegisterDirectoryParser(codeast.FileTypePython, NewParser())
-}
-
 // NewParser creates a new Python AST parser.
 // 创建 Python 语法树解析器。
 func NewParser(opts ...Option) *Parser {

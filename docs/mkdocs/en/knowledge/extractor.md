@@ -110,4 +110,14 @@ For an existing ZIP, pass a `*zip.Reader` to `mineru.Convert(ctx, archive, saveI
 
 ## Source integration
 
-Choose a parser key for each original in the handler. Match it to an `extractor.Parser` on the consumer. To reuse a stream reader, register `reader.Parser{Reader: markdown.New()}`. Disable reader chunking when using `knowledge.WithChunker`.
+The source selects a parser key for each original. Register the matching `extractor.Parser` on the consumer and configure splitting with `knowledge.WithChunker`. CoolDoc requires Go 1.26. Register DocBolt or MinerU separately for PDFs.
+
+`code.Parser{}` accepts individual Go, Python and Protobuf files and trusted repository tar snapshots. Python requires a local interpreter. Pass CoolDoc to `Documents` to include documentation from the snapshot.
+
+```go
+docs := cooldoc.New()
+knowledge.WithParsers([]knowledge.ParserBinding{
+    {Key: "cooldoc", Parser: docs},
+    {Key: "code", Parser: code.Parser{Documents: docs}},
+})
+```

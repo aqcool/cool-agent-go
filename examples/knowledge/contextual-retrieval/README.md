@@ -30,7 +30,7 @@ base text after the generated context. `Document.Content`, IDs, metadata, and
 chunk order stay unchanged, so the Agent receives the original chunk.
 
 ```text
-file URI -> Add -> Asynq -> HandleTask -> file.Handler -> optional contextual parser
+file URI -> Add -> Asynq -> HandleTask -> file.Handler -> CoolDoc -> optional contextual chunker
                                       |                         |
                                       +-> model + local cache   +-> vector search -> Agent
 ```
@@ -169,7 +169,7 @@ those boundaries as needed.
 
 ## Tests
 
-The tests use fake readers and models; they require no API key or network:
+The tests use fake chunkers and models; they require no API key or network:
 
 ```bash
 go test ./...

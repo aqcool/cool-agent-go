@@ -27,8 +27,6 @@ import (
 	"github.com/aqcool/cool-agent-go/knowledge"
 	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	"github.com/aqcool/cool-agent-go/knowledge/document"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
 	"github.com/aqcool/cool-agent-go/knowledge/source/file"
 	"github.com/aqcool/cool-agent-go/knowledge/store"
@@ -100,7 +98,6 @@ func main() {
 	fmt.Printf("Chunk Size: 100, Overlap: 10\n")
 
 	kb, err := ingest.Run(ctx, ingest.Config{
-		Parser: reader.Parser{Reader: markdown.New(reader.WithChunk(false))},
 		Inputs: []ingest.Input{
 			{Key: "file", Value: file.Input{URI: filePath, Title: "LLM Docs",
 				Metadata: store.Metadata{"chunking": "fixed"}}},

@@ -85,6 +85,14 @@ func (f parseFunc) Parse(ctx context.Context, in extractor.Input) (*extractor.Do
 }
 func (parseFunc) SupportedFormats() []string { return nil }
 
+func parseTestText(_ context.Context, in extractor.Input) (*extractor.Document, error) {
+	data, err := io.ReadAll(in.Reader)
+	if err != nil {
+		return nil, err
+	}
+	return &extractor.Document{Blocks: []extractor.Block{{ID: "1", Type: extractor.BlockText, Text: string(data)}}}, nil
+}
+
 type originalReader struct {
 	io.Reader
 	closed int

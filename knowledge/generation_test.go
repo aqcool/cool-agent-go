@@ -10,8 +10,6 @@ import (
 	"testing"
 
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	faqparser "github.com/aqcool/cool-agent-go/knowledge/extractor/faq"
 	"github.com/aqcool/cool-agent-go/knowledge/faq"
@@ -110,7 +108,7 @@ func TestGeneratedKnowledgeLifecycle(t *testing.T) {
 		}),
 		knowledge.WithAuditReporter(func(_ context.Context, _ store.Scope, v []knowledge.Issue) error { issues = v; return nil }),
 		knowledge.WithSourceHandler("text", text.Handler{Save: save, Select: func(context.Context, store.Scope, source.FileInfo) (string, error) { return "md", nil }}),
-		knowledge.WithParsers([]knowledge.ParserBinding{{Key: "md", Parser: reader.Parser{Reader: markdown.New(reader.WithChunk(false))}}, {Key: "faq", Parser: faqparser.Parser{}}}),
+		knowledge.WithParsers([]knowledge.ParserBinding{{Key: "md", Parser: parseFunc(parseTestText)}, {Key: "faq", Parser: faqparser.Parser{}}}),
 		knowledge.WithOriginalOpener(func(_ context.Context, _ store.Scope, uri string) (extractor.Input, error) {
 			return extractor.Input{Reader: strings.NewReader(originals[uri])}, nil
 		}),
@@ -273,7 +271,7 @@ func TestGeneratedContentBoundaries(t *testing.T) {
 				return "db://1", "", nil
 			},
 			Select: func(context.Context, store.Scope, source.FileInfo) (string, error) { return "md", nil },
-		}), knowledge.WithParser("md", reader.Parser{Reader: markdown.New()}),
+		}), knowledge.WithParser("md", parseFunc(parseTestText)),
 		knowledge.WithOriginalOpener(func(context.Context, store.Scope, string) (extractor.Input, error) {
 			t.Fatal("opened forged item")
 			return extractor.Input{}, nil
@@ -320,7 +318,7 @@ func TestGenerationBatch(t *testing.T) {
 			}
 			kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithWorker(queue),
 				knowledge.WithSourceHandler("auto", auto.Handler{Save: save, Select: func(context.Context, store.Scope, source.FileInfo) (string, error) { return "md", nil }}),
-				knowledge.WithParser("md", reader.Parser{Reader: markdown.New(reader.WithChunk(false))}),
+				knowledge.WithParser("md", parseFunc(parseTestText)),
 				knowledge.WithParser("faq", faqparser.Parser{}),
 				knowledge.WithOriginalOpener(func(_ context.Context, _ store.Scope, uri string) (extractor.Input, error) {
 					return extractor.Input{Reader: strings.NewReader(uri)}, nil

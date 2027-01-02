@@ -1,4 +1,4 @@
-// Package code parses repository snapshots into searchable symbols and relationships.
+// Package code parses source files and repository snapshots into searchable symbols and relationships.
 package code
 
 import (
@@ -12,32 +12,40 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code/internal/golang"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code/internal/proto"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code/internal/python"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 )
 
-// Parser consumes tar snapshots from repo.Handler. Register the corresponding
-// language readers in the consumer. Only parse trusted repositories.
+// Parser extracts Go, Python and Protobuf symbols. Only parse trusted repositories.
 type Parser struct {
+	// Documents optionally handles non-code files in repository snapshots.
+	Documents extractor.Parser `desc:"仓库文档解析器"`
 	// Concurrency sets directory parser parallelism. Zero uses the parser default.
 	Concurrency int
 }
 
-// SupportedFormats reports the snapshot extension.
-func (Parser) SupportedFormats() []string { return []string{".tar"} }
+// SupportedFormats lists source files and the tar snapshots produced by repo.Handler.
+func (Parser) SupportedFormats() []string { return []string{".go", ".py", ".proto", ".tar"} }
 
-// Parse reconstructs selected regular files in an isolated directory so that
+// Parse reads one file or reconstructs a snapshot in an isolated directory so that
 // cross-file references can be resolved. The caller bounds the input size.
 func (p Parser) Parse(ctx context.Context, in extractor.Input) (out *extractor.Document, err error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if in.Reader == nil {
-		return nil, errors.New("missing snapshot reader")
+		return nil, errors.New("missing code input")
+	}
+	if ext := strings.ToLower(filepath.Ext(in.Filename)); ext != "" && ext != ".tar" {
+		return parseFile(ctx, in, ext)
 	}
 	root, err := os.MkdirTemp("", "knowledge-code-*")
 	if err != nil {
@@ -56,24 +64,37 @@ func (p Parser) Parse(ctx context.Context, in extractor.Input) (out *extractor.D
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		ext := filepath.Ext(name)
+		ext := strings.ToLower(filepath.Ext(name))
 		if ext == ".go" || ext == ".py" || ext == ".mod" {
 			continue
 		}
-		r, ok := reader.GetReader(ext, reader.WithChunk(false))
-		if !ok {
+		parser := p.Documents
+		if ext == ".proto" {
+			parser = p
+		}
+		if parser == nil || !extractor.Supports(parser, ext) {
 			continue
 		}
-		docs, err := r.ReadFromFile(filepath.Join(root, filepath.FromSlash(name)))
+		f, err := os.Open(filepath.Join(root, filepath.FromSlash(name)))
 		if err != nil {
 			return nil, err
 		}
-		for i, doc := range docs {
-			if doc == nil {
-				return nil, errors.New("reader returned a nil document")
+		doc, err := parser.Parse(ctx, extractor.Input{Filename: name, Reader: f})
+		if err = errors.Join(err, f.Close()); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		if doc == nil {
+			return nil, errors.New("parser returned a nil document")
+		}
+		for i, b := range doc.Blocks {
+			content := b.Content()
+			if strings.TrimSpace(content) == "" {
+				continue
 			}
 			key := repoGraphNodeKey(repoGraphNamespace(info), "document", fmt.Sprintf("%s:%d", name, i))
-			node := graphNodeFromDocumentChunk(doc, generatedGraphID("node", key), name, i, baseMetadata(info))
+			symbol, _ := b.Metadata[codeast.TrpcAstMetaPrefix+"name"].(string)
+			part := &document.Document{Name: symbol, Content: content, Metadata: b.Metadata}
+			node := graphNodeFromDocumentChunk(part, generatedGraphID("node", key), name, i, baseMetadata(info))
 			data.Nodes = append(data.Nodes, node)
 		}
 	}
@@ -96,6 +117,46 @@ func (p Parser) Parse(ctx context.Context, in extractor.Input) (out *extractor.D
 	return out, ctx.Err()
 }
 
+func parseFile(ctx context.Context, in extractor.Input, ext string) (*extractor.Document, error) {
+	var parse func(string, string) (*codeast.Result, error)
+	var opts codeast.NodeDocumentPayloadOptions
+	switch ext {
+	case ".go":
+		parse = golang.NewParser().ParseContent
+		opts.BuildEmbeddingText = golang.BuildNodeEmbeddingText
+	case ".py":
+		parse = python.NewParser().ParseContent
+		opts.BuildEmbeddingText = python.BuildNodeEmbeddingText
+	case ".proto":
+		parse = proto.NewParser().ParseContent
+		opts.BuildEmbeddingText = proto.BuildNodeEmbeddingText
+		opts.FormatType = func(t codeast.EntityType) string { return strings.ToLower(string(t)) }
+	default:
+		return nil, fmt.Errorf("unsupported code format %q", ext)
+	}
+	raw, err := io.ReadAll(in.Reader)
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	content := string(raw)
+	result, err := parse(in.Filename, content)
+	if err != nil {
+		return nil, err
+	}
+	opts.FileInfo = result.File
+	doc := &extractor.Document{}
+	for i, node := range codeast.NodesToDocumentPayloads(result, opts) {
+		doc.Blocks = append(doc.Blocks, extractor.Block{ID: strconv.Itoa(i + 1), Type: extractor.BlockCode, Text: node.Content, EmbeddingText: node.EmbeddingText, Metadata: node.Metadata})
+	}
+	if len(doc.Blocks) == 0 {
+		doc.Blocks = []extractor.Block{{ID: "1", Type: extractor.BlockCode, Text: content}}
+	}
+	return doc, ctx.Err()
+}
+
 func (p Parser) parseSymbols(ctx context.Context, root string, files []string, info *repoInfo, data *graph.Data) error {
 	for _, lang := range supportedCodeLanguages {
 		allowed := make(map[string]struct{})
@@ -113,11 +174,7 @@ func (p Parser) parseSymbols(ctx context.Context, root string, files []string, i
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		parser, ok := codeast.GetDirectoryParser(lang.fileType)
-		if !ok {
-			return fmt.Errorf("missing directory parser for %s", lang.fileType)
-		}
-		result, err := parser.ParseDirectory(root, codeast.WithParseConcurrency(p.Concurrency), codeast.WithParseIncludeFiles(absoluteAllowedPaths(root, allowed)))
+		result, err := lang.parser.ParseDirectory(root, codeast.WithParseConcurrency(p.Concurrency), codeast.WithParseIncludeFiles(absoluteAllowedPaths(root, allowed)))
 		if err != nil {
 			return err
 		}

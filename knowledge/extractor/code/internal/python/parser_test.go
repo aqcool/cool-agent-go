@@ -499,16 +499,6 @@ func TestParseDirectory_ParserUnavailable(t *testing.T) {
 	}
 }
 
-func TestParseDirectory_RegisteredAsDirectoryParser(t *testing.T) {
-	p, ok := codeast.GetDirectoryParser(codeast.FileTypePython)
-	if !ok {
-		t.Fatal("Python parser not registered as DirectoryParser")
-	}
-	if p == nil {
-		t.Fatal("registered Python DirectoryParser is nil")
-	}
-}
-
 func TestBuildNodeEmbeddingText(t *testing.T) {
 	node := &codeast.Node{
 		ID:        "mymodule.MyClass",

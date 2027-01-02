@@ -1,4 +1,4 @@
-package proto_test
+package code_test
 
 import (
 	"bytes"
@@ -8,9 +8,8 @@ import (
 	"testing/fstest"
 
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/proto"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/auto"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
@@ -45,7 +44,7 @@ message Record { string id=1; }
 		knowledge.BindSource("file", file.Handler{Save: save, Select: choose}),
 		knowledge.BindSource("dir", dir.Handler{Save: save, Select: choose}),
 		knowledge.BindSource("auto", auto.Handler{Save: save, Select: choose}),
-	}), knowledge.WithParser("proto", reader.Parser{Reader: proto.New()}))
+	}), knowledge.WithParser("proto", code.Parser{}))
 	for _, tc := range []struct {
 		key  string
 		in   any

@@ -12,9 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	docreader "github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	docxreader "github.com/aqcool/cool-agent-go/knowledge/document/reader/docx"
 	"github.com/aqcool/cool-agent-go/tool"
+	"github.com/aqcool/cool-doc-go"
 	legacyxls "github.com/extrame/xls"
 	pdfpkg "github.com/ledongthuc/pdf"
 	"github.com/xuri/excelize/v2"
@@ -612,24 +611,15 @@ func pdfPageText(
 }
 
 func readDOCXText(path string) (string, error) {
-	rdr := docxreader.New(docreader.WithChunk(false))
-	docs, err := rdr.ReadFromFile(path)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return "", fmt.Errorf("read docx: %w", err)
 	}
-
-	parts := make([]string, 0, len(docs))
-	for _, doc := range docs {
-		if doc == nil {
-			continue
-		}
-		text := strings.TrimSpace(doc.Content)
-		if text == "" {
-			continue
-		}
-		parts = append(parts, text)
+	doc, err := cooldoc.ParseByExt(path, data)
+	if err != nil {
+		return "", fmt.Errorf("parse docx: %w", err)
 	}
-	return strings.Join(parts, "\n\n"), nil
+	return doc.Text(), nil
 }
 
 func readTextFile(path string) (string, error) {

@@ -16,14 +16,14 @@ The same trade-off appears in English documents. Large chunks preserve context b
 - MarkdownChunking should preserve the relationship between headings and their content.
 - Adjacent chunks should repeat content only when overlap is configured explicitly.
 
-### Readers and Default Strategies
+### Formats and Default Strategies
 
-| Document type | Reader | Default strategy | Size unit | Focus |
+| Document type | Input | Default strategy | Size unit | Focus |
 |---|---|---|---|---|
-| Markdown | MarkdownReader | MarkdownChunking | Unicode runes | Header paths, paragraphs, and code blocks |
-| Text | TextReader | FixedSizeChunking | Unicode runes | Natural boundaries and overlap |
-| CSV | CSVReader | FixedSizeChunking | Unicode runes | Text normalized by the Reader |
-| JSON | JSONReader | JSONChunking | serialized bytes | Object and array hierarchy |
+| Markdown | Raw Markdown | MarkdownChunking | Unicode runes | Header paths, paragraphs, and code blocks |
+| Text | Plain text | FixedSizeChunking | Unicode runes | Natural boundaries and overlap |
+| CSV | CoolDoc | FixedSizeChunking | Unicode runes | Rows normalized by CoolDoc |
+| JSON | JSON | JSONChunking | serialized bytes | Object and array hierarchy |
 
 The table is a Markdown block in its own right. Set the chunk size to 240 or less to see whether the header, separator, and data rows remain together or require finer splitting.
 
@@ -115,7 +115,7 @@ The program prints each strategy's chunk count plus every chunk's rune size, byt
 
 ## Long Paragraph
 
-In a real knowledge base, one paragraph can explain several related concepts in sequence. A document may describe how data enters a Reader, how the Reader produces a Document, how a Chunking Strategy creates multiple chunks, and how an Embedder and Vector Store complete indexing. RecursiveChunking should try higher-priority separators first and use lower-priority separators to refine pieces that remain oversized. This recursive process must preserve source order and avoid corrupting multibyte Unicode content.
+In a real knowledge base, one paragraph can explain several related concepts in sequence. A document may describe how data enters a parser, how the parser produces a Document, how a Chunking Strategy creates multiple chunks, and how an Embedder and Vector Store complete indexing. RecursiveChunking should try higher-priority separators first and use lower-priority separators to refine pieces that remain oversized. This recursive process must preserve source order and avoid corrupting multibyte Unicode content.
 
 The following long identifier tests content without whitespace:
 

@@ -7,11 +7,11 @@ All entries below are fictional. The document demonstrates how Markdown tables, 
 | pipeline_profile | Stage or purpose |
 |------------------|------------------|
 | **General reading** | |
-| `reader_auto` | Select a registered Reader from the file extension and fall back to plain text when the type is unknown |
-| `reader_markdown` | Read Markdown headings, paragraphs, lists, tables, and fenced code blocks |
-| `reader_text` | Read plain text without structural markup while preserving the original paragraph order |
-| `reader_json` | Parse objects and arrays into structured JSON document content |
-| `reader_csv` | Normalize multiline records into a text representation suitable for retrieval |
+| `format_auto` | Select the input format from the file extension and fall back to plain text when the type is unknown |
+| `format_markdown` | Read Markdown headings, paragraphs, lists, tables, and fenced code blocks |
+| `format_text` | Read plain text without structural markup while preserving the original paragraph order |
+| `format_json` | Parse objects and arrays into structured JSON document content |
+| `format_csv` | Normalize multiline records into a text representation suitable for retrieval |
 | **Structural preprocessing** | |
 | `normalize_space` | Normalize line endings and repeated whitespace before locating natural boundaries |
 | `preserve_unicode` | Preserve CJK text, combining characters, emoji, and other Unicode content |
@@ -33,9 +33,9 @@ All entries below are fictional. The document demonstrates how Markdown tables, 
 | `check_mapping` | Map each chunk back to a contiguous region of the source when possible |
 | **Other modes** | |
 | `pipeline_preview` | Produce preview output without connecting to a model, embedding service, or vector database |
-| `pipeline_trace` | Report the Reader, strategy, size unit, and selected boundaries |
+| `pipeline_trace` | Report the input format, strategy, size unit, and selected boundaries |
 | `pipeline_noop` | Preserve the original Document without applying another content transformation |
-| `pipeline_fallback` | Fall back to TextReader and the default FixedSizeChunking strategy when a Reader is unavailable |
+| `pipeline_fallback` | Fall back to plain text and the default FixedSizeChunking strategy when a Reader is unavailable |
 
 ## Offline Jobs
 

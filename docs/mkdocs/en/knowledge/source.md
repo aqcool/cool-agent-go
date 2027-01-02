@@ -8,7 +8,7 @@ The source module provides various document source types, each supporting rich c
 
 ## Register and dispatch sources per instance
 
-Register text, file, directory, URL, auto and repository handlers on the instance. Here `urlsource` aliases `knowledge/source/url`. The host authorizes `scope` and provides the store `db`, storage service `originals`, fetch callback `web.Fetch`, repository authorization callback `authorizeRepo` and three parsers. The selector uses the extension for plain text, HTML and PDF when the media type is unknown.
+Register text, file, directory, URL, auto and repository handlers on the instance. Here `urlsource` aliases `knowledge/source/url`. The host authorizes `scope` and provides the store `db`, storage service `originals`, fetch callback `web.Fetch`, repository authorization callback `authorizeRepo` and a configured DocBolt or MinerU client `pdfParser`. The selector uses the extension for plain text, HTML and PDF when the media type is unknown.
 
 ```go
 selectParser := func(_ context.Context, _ store.Scope, info source.FileInfo) (string, error) {
@@ -16,15 +16,15 @@ selectParser := func(_ context.Context, _ store.Scope, info source.FileInfo) (st
     switch strings.ToLower(filepath.Ext(info.Filename)) {
     case ".txt":
         if unknown || info.ContentType == "text/plain" {
-            return "plain", nil
+            return "cooldoc", nil
         }
     case ".html", ".htm":
         if unknown || info.ContentType == "text/html" {
-            return "html", nil
+            return "cooldoc", nil
         }
     case ".pdf":
         if unknown || info.ContentType == "application/pdf" {
-            return "ocr", nil
+            return "pdf", nil
         }
     }
     return "", errors.New("unsupported file type")
@@ -50,9 +50,8 @@ kb := knowledge.New(
         }),
     }),
     knowledge.WithParsers([]knowledge.ParserBinding{
-        {Key: "plain", Parser: textParser},
-        {Key: "html", Parser: htmlParser},
-        {Key: "ocr", Parser: ocrParser},
+        {Key: "cooldoc", Parser: cooldoc.New()},
+        {Key: "pdf", Parser: pdfParser},
     }),
 )
 id, err := kb.Add(ctx, scope, "file", file.Input{URI: "db://originals/42"})
@@ -129,25 +128,7 @@ Chunking is the process of splitting long documents into smaller fragments, whic
 
 ### Default Behavior
 
-Most applications configure a Reader and do not need to construct a
-strategy directly. The Reader selects the default behavior:
-
-| Document type | Default Reader behavior |
-|---------------|-------------------------|
-| `.md`, `.markdown` | MarkdownChunking (heading levels H1→H6→paragraph→natural text boundary) |
-| `.json` | JSONChunking (JSON structure) |
-| `.txt`, `.text` | FixedSizeChunking with natural text boundaries |
-| `.csv` | Line-preserving FixedSizeChunking; a record is split only when it exceeds the active new-content budget |
-| `.doc`, `.docx` | The optional format Reader uses FixedSizeChunking when its package is imported |
-| `.proto` | ProtoReader creates AST entity chunks |
-| `.go`, `.py` | The optional language Reader creates AST entity chunks when imported |
-
-RecursiveChunking is available as an explicit custom strategy when
-separator-aware plain-text splitting is preferred.
-
-DOCX, Go, and Python Readers are opt-in packages. Import the Reader package
-for the formats an application needs so it registers itself with the Reader
-registry.
+Register `cooldoc.New()` from the separate `knowledge/extractor/cooldoc` module for documents, `code.Parser{}` from `knowledge/extractor/code` for source code, and DocBolt or MinerU for PDFs. Parsers produce layout blocks. Chunking strategies decide how to split those blocks.
 
 Python AST entity signatures and class skeletons preserve positional-only (`/`),
 variadic, and keyword-only (`*`) parameters, including their annotations and
@@ -220,20 +201,14 @@ is split at UTF-8-safe boundaries. If an indivisible value plus its path cannot
 fit within the byte budget, chunking returns an error instead of emitting an
 over-budget chunk.
 
-Adjust default strategy parameters via `WithChunkSize` and `WithChunkOverlap`:
-
-```go
-parser := reader.Parser{Reader: textreader.New(reader.WithChunkSize(512), reader.WithChunkOverlap(64))}
-```
-
 ### Whole-document chunking
 
-`WithChunker` processes a complete `extractor.Document` after parsing. By default each nonblank block becomes one chunk. A parser binding's `Chunker` overrides the instance default. Use `reader.WithChunk(false)` to avoid splitting input twice.
+`WithChunker` processes the complete layout. By default, each nonblank block becomes one chunk. A parser binding’s `Chunker` overrides the instance default.
 
 `chunking.Auto{}` groups paragraphs under headings and preserves code, table, image and page boundaries. It detects JSON, Markdown and numbered sections in single text blocks and recursively splits ordinary text. Size defaults to 1024 runes, or bytes for JSON. Auto falls back to text if JSON cannot fit the budget. Use `NewJSONChunking` for strict JSON output.
 
 ```go
-parser := reader.Parser{Reader: textreader.New(reader.WithChunk(false))}
+parser := cooldoc.New()
 kb := knowledge.New(
     knowledge.WithKnowStore(db),
     knowledge.WithSearchScope(scope),
@@ -290,7 +265,7 @@ This example produces one scene covering 0 to 6000 milliseconds. Use `Locator.St
 
 Implement `Chunk(context.Context, *extractor.Document) ([]store.ChunkSpec, error)` for a custom `chunking.Strategy`. Return nonblank chunks numbered consecutively from zero. Each `ParentIndex` must refer to an earlier `store.ChunkTypeParent`. Strategies must support concurrent calls and leave the input unchanged.
 
-Migrate single-document `Chunk(doc)` calls to `chunking.Splitter.Split(doc)` for Readers and child splitting. Fixed, recursive, Markdown and JSON strategies implement both interfaces.
+Migrate single-document `Chunk(doc)` calls to `chunking.Splitter.Split(doc)` for plain text and child splitting. Fixed, recursive, Markdown and JSON strategies implement both interfaces.
 
 #### FixedSizeChunking - Fixed Size Chunking
 
@@ -315,8 +290,7 @@ opt := knowledge.WithChunker(fixedChunking)
 Use `chunking.WithPreserveLines()` when each input line is a logical record.
 Complete lines are packed without splitting whenever they fit the active
 new-content budget; an oversized line still falls back to sentence,
-punctuation, whitespace, and UTF-8-safe rune boundaries. CSVReader enables this
-option by default.
+punctuation, whitespace, and UTF-8-safe rune boundaries.
 
 #### RecursiveChunking - Recursive Chunking
 
@@ -356,12 +330,6 @@ UTF-8-safe rune boundary. Rebalancing does not cross Markdown heading scope or
 unrelated structured records, so a complete short section may remain a small
 chunk.
 
-## Content transformers and optional readers
+## Content transformation
 
-```go
-parser := reader.Parser{Reader: markdown.New(reader.WithTransformers(
-    transform.NewCharFilter("\t"), transform.NewCharDedup(" ", "\n"),
-))}
-```
-
-Configure preprocessing and postprocessing on the reader. For PDF files, register DocBolt or MinerU with `knowledge.WithParser` and select the corresponding parser during ingestion.
+To clean up whitespace before ingestion, call `transform.Transformer.Preprocess` on your input documents. See the [transform example](../../../examples/knowledge/features/transform/main.go).

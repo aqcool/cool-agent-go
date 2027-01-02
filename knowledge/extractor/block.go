@@ -1,5 +1,7 @@
 package extractor
 
+import "strings"
+
 // BlockType 表示原文中的布局块类型。
 type BlockType string
 
@@ -71,4 +73,23 @@ type Block struct {
 	TargetID   string   `json:"target_id,omitempty" desc:"说明或脚注对应的布局块ID"`
 	// ContinuedFrom 仅在解析器明确给出续段或续表关系时填写。
 	ContinuedFrom string `json:"continued_from,omitempty" desc:"续接的上一布局块ID"`
+}
+
+// Content returns the block text, falling back to table content or a resource URI.
+func (block Block) Content() string {
+	content := block.Text
+	if block.Table != nil && content == "" {
+		content = block.Table.HTML
+		if content == "" {
+			rows := make([]string, len(block.Table.Rows))
+			for i, row := range block.Table.Rows {
+				rows[i] = strings.Join(row, "\t")
+			}
+			content = strings.Join(rows, "\n")
+		}
+	}
+	if content == "" {
+		content = block.URI
+	}
+	return content
 }

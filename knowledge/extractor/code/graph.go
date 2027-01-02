@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/document"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code/internal/golang"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/code/internal/python"
 	"github.com/aqcool/cool-agent-go/knowledge/graph"
 	"github.com/aqcool/cool-agent-go/knowledge/internal/codeast"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
@@ -18,19 +20,16 @@ import (
 // codeLanguageSpec describes one programming language for graph source parsing.
 // 描述图数据源解析的一种编程语言。
 type codeLanguageSpec struct {
-	fileType   string   `desc:"文件类型"`
-	ext        string   `desc:"文件扩展名"`
-	skipSuffix string   `desc:"排除的文件后缀"`
-	skipPrefix string   `desc:"排除的文件前缀"`
-	skipNames  []string `desc:"跳过的文件名"`
+	parser     codeast.DirectoryParser `desc:"目录解析器"`
+	ext        string                  `desc:"文件扩展名"`
+	skipSuffix string                  `desc:"排除的文件后缀"`
+	skipPrefix string                  `desc:"排除的文件前缀"`
+	skipNames  []string                `desc:"跳过的文件名"`
 }
 
-// supportedCodeLanguages lists all languages that Parser can parse when a
-// DirectoryParser is registered and matching files exist in the repository.
-// 列出已注册目录解析器且仓库存在匹配文件时可进行图解析的语言。
 var supportedCodeLanguages = []codeLanguageSpec{
-	{fileType: codeast.FileTypeGo, ext: ".go", skipSuffix: "_test.go"},
-	{fileType: codeast.FileTypePython, ext: ".py", skipPrefix: "test_", skipNames: []string{"conftest.py", "setup.py"}},
+	{parser: golang.NewParser(golang.WithEdgeAnalysis(true)), ext: ".go", skipSuffix: "_test.go"},
+	{parser: python.NewParser(), ext: ".py", skipPrefix: "test_", skipNames: []string{"conftest.py", "setup.py"}},
 }
 
 func absoluteAllowedPaths(repoRoot string, allowed map[string]struct{}) []string {

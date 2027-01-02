@@ -39,7 +39,7 @@ kb := knowledge.New(
     }),
     knowledge.WithParsers([]knowledge.ParserBinding{
         {Key: "faq", Parser: faq.Parser{}, Chunker: chunking.Auto{}},
-        {Key: "md", Parser: reader.Parser{Reader: markdown.New(reader.WithChunk(false))}, Chunker: chunking.Auto{}},
+        {Key: "md", Parser: cooldoc.New(), Chunker: chunking.Auto{}},
     }),
 )
 ```

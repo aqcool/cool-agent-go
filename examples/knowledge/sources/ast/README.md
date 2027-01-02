@@ -4,7 +4,7 @@ Follow the [demo setup](../../README.md#environment). The example submits a
 trusted GitHub repository and a local Proto directory as two source tasks.
 The repository handler saves one tar snapshot containing Go files, module
 descriptors and Markdown. The registered Go parser resolves symbols across
-files. The directory handler sends individual originals to the Proto reader.
+files. The directory handler sends individual originals to `code.Parser`.
 After consumption, the example prints and dumps chunks read from Store.
 
 ## Usage

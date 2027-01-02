@@ -19,10 +19,8 @@ import (
 	"github.com/aqcool/cool-agent-go/examples/knowledge/contextual-retrieval/internal/contextual"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
+	"github.com/aqcool/cool-agent-go/knowledge/chunking"
 	embedderopenai "github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	filesource "github.com/aqcool/cool-agent-go/knowledge/source/file"
 	knowledgetool "github.com/aqcool/cool-agent-go/knowledge/tool"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
@@ -97,8 +95,7 @@ func run(ctx context.Context, cfg config) error {
 	if cfg.query == "" {
 		return errors.New("-query must not be empty")
 	}
-	base := markdown.New(reader.WithChunkSize(defaultChunkSize), reader.WithChunkOverlap(defaultChunkOverlap))
-	var parser extractor.Parser = reader.Parser{Reader: base}
+	var strategy chunking.Strategy = chunking.Auto{Size: defaultChunkSize, Overlap: defaultChunkOverlap}
 	if cfg.variant == variantContextual {
 		parentText, err := readParentDocument(cfg.inputPath)
 		if err != nil {
@@ -108,7 +105,7 @@ func run(ctx context.Context, cfg config) error {
 			"CONTEXT_MODEL_NAME",
 			knowledgeutil.GetEnvOrDefault("MODEL_NAME", defaultAnswerModel),
 		)
-		parser, err = contextual.NewParser(base, contextual.ParserConfig{
+		strategy, err = contextual.NewChunker(strategy, contextual.ChunkerConfig{
 			ParentText:     parentText,
 			Model:          openaimodel.New(contextModelName),
 			ModelName:      contextModelName,
@@ -117,16 +114,16 @@ func run(ctx context.Context, cfg config) error {
 			MaxPromptBytes: cfg.contextMaxPromptBytes,
 		})
 		if err != nil {
-			return fmt.Errorf("configure contextual parser: %w", err)
+			return fmt.Errorf("configure contextual chunker: %w", err)
 		}
 	}
 
 	kb, err := ingest.Run(ctx, ingest.Config{
-		Parser: parser,
 		Inputs: []ingest.Input{
 			{Key: "file", Value: filesource.Input{URI: cfg.inputPath}},
 		},
 	},
+		knowledge.WithChunker(strategy),
 		knowledge.WithVectorStore(inmemory.New()),
 		knowledge.WithEmbedder(embedderopenai.New(
 			embedderopenai.WithModel(knowledgeutil.GetEnvOrDefault(

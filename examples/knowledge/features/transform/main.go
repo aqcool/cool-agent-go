@@ -14,16 +14,15 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/aqcool/cool-agent-go/knowledge/document"
 	"log"
+	"os"
 
 	util "github.com/aqcool/cool-agent-go/examples/knowledge"
 	"github.com/aqcool/cool-agent-go/examples/knowledge/ingest"
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 	"github.com/aqcool/cool-agent-go/knowledge/embedder/openai"
-	"github.com/aqcool/cool-agent-go/knowledge/source/file"
+	"github.com/aqcool/cool-agent-go/knowledge/source/text"
 	"github.com/aqcool/cool-agent-go/knowledge/transform"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore"
 	"github.com/aqcool/cool-agent-go/knowledge/vectorstore/inmemory"
@@ -61,11 +60,23 @@ func main() {
 }
 
 func runDemo(ctx context.Context, demoName string, transformers ...transform.Transformer) {
+	raw, err := os.ReadFile(util.ExampleDataPath("file/content_transform.md"))
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	docs := []*document.Document{{Content: string(raw)}}
+	for _, tr := range transformers {
+		docs, err = tr.Preprocess(docs)
+		if err != nil {
+			log.Print(err)
+			return
+		}
+	}
 	vs := inmemory.New()
 	kb, err := ingest.Run(ctx, ingest.Config{
-		Parser: reader.Parser{Reader: markdown.New(reader.WithTransformers(transformers...))},
 		Inputs: []ingest.Input{
-			{Key: "file", Value: file.Input{Title: demoName, URI: util.ExampleDataPath("file/content_transform.md")}},
+			{Key: "text", Value: text.Input{Title: demoName, ContentType: "text/markdown", Content: docs[0].Content}},
 		},
 	},
 		knowledge.WithVectorStore(vs),

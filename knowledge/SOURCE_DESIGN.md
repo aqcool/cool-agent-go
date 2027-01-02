@@ -198,7 +198,16 @@ func (h Handler) Read(ctx context.Context, scope store.Scope, in Input,
 
 Text 要求 `Save` 和 `Select` 均已配置。标题必填，正文必须为有效 UTF-8 且包含非空白字符。显式字符集只接受 UTF-8。拒绝其他格式，不通过正文符号猜测 Markdown。使用 `strings.NewReader(in.Content)` 和 `int64(len(in.Content))`，不改变换行、缩进、首尾空格或 Unicode 表示。标题仅用于展示，宿主按独立对象键保存同名原件。
 
-Text 只完成文本接入。宿主可将 `reader.Parser{Reader: textreader.New()}` 注册到解析器列表。需要由 `WithChunker` 统一分块时，给 Reader 设置 `reader.WithChunk(false)`。
+Text 保存 `content.txt` 或 `content.md`。消费端用 `knowledge.WithParser("cooldoc", cooldoc.New())` 注册文档解析器。分块策略由 `knowledge.WithChunker` 或解析器绑定的 `Chunker` 指定。
+
+### 文档与代码解析
+
+Source 负责取得原件、保存原件并选择解析器标识。消费端使用 `WithOriginalOpener` 打开原件一次，将输入流交给对应的 `extractor.Parser`。解析器返回 `extractor.Document`，不负责下载原件或选择分块策略。
+
+- 普通文档使用独立模块 `knowledge/extractor/cooldoc`（Go 1.26）。按 `SupportedFormats()` 判断支持的扩展名。PDF 交给已配置的 DocBolt 或 MinerU。
+- 单个 `.go`、`.py`、`.proto` 文件使用 `code.Parser{}`，按语法实体输出代码块，保留符号元数据与向量文本。Python 解析需要本机 Python 解释器。
+- 仓库快照使用 `code.Parser{Documents: cooldoc.New()}` 解析 `repository.tar`。Go 和 Python 按目录解析以保留跨文件关系，Protobuf 按文件解析。可选的 `Documents` 处理快照中受支持的文档，未配置时只处理代码。只解析可信仓库。
+- 移除旧的文件读取器及其全局注册表。调用方直接注册解析器，按需通过 `extractor.Supports` 判断格式。无需空导入。
 
 ### 2.6 File 上传与已有原件
 

@@ -17,12 +17,9 @@ import (
 	"time"
 
 	"github.com/aqcool/cool-agent-go/knowledge"
-	"github.com/aqcool/cool-agent-go/knowledge/document/reader"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/markdown"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/proto"
-	_ "github.com/aqcool/cool-agent-go/knowledge/document/reader/text"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor"
 	"github.com/aqcool/cool-agent-go/knowledge/extractor/code"
+	"github.com/aqcool/cool-agent-go/knowledge/extractor/cooldoc"
 	"github.com/aqcool/cool-agent-go/knowledge/source"
 	"github.com/aqcool/cool-agent-go/knowledge/source/auto"
 	"github.com/aqcool/cool-agent-go/knowledge/source/dir"
@@ -211,14 +208,12 @@ func (cfg Config) bindings(scope store.Scope) ([]knowledge.Option, error) {
 		f, err := os.Open(uri)
 		return extractor.Input{Filename: info.Filename, ContentType: info.ContentType, Size: info.Size, Reader: f}, err
 	}
-	var parsers []knowledge.ParserBinding
-	for _, ext := range reader.GetRegisteredExtensions() {
-		r, ok := reader.GetReader(ext)
-		if ok {
-			parsers = append(parsers, knowledge.ParserBinding{Key: ext, Parser: reader.Parser{Reader: r}})
-		}
+	docs := cooldoc.New()
+	sources := code.Parser{Documents: docs}
+	parsers := []knowledge.ParserBinding{
+		{Key: "cooldoc", Parser: docs},
+		{Key: "code", Parser: sources},
 	}
-	parsers = append(parsers, knowledge.ParserBinding{Key: "snapshot", Parser: code.Parser{}})
 	if cfg.Parser != nil {
 		parsers = append(parsers, knowledge.ParserBinding{Key: "custom", Parser: cfg.Parser})
 	}
@@ -227,10 +222,13 @@ func (cfg Config) bindings(scope store.Scope) ([]knowledge.Option, error) {
 			return "custom", nil
 		}
 		ext := strings.ToLower(filepath.Ext(f.Filename))
-		if ext == ".html" {
-			return ".txt", nil
+		if extractor.Supports(sources, ext) {
+			return "code", nil
 		}
-		return ext, nil
+		if extractor.Supports(docs, ext) {
+			return "cooldoc", nil
+		}
+		return "", fmt.Errorf("unsupported document format %q", ext)
 	}
 	rootFS := func(_ context.Context, s store.Scope) (fs.FS, error) {
 		if s != scope || cfg.Root == "" {
@@ -246,7 +244,7 @@ func (cfg Config) bindings(scope store.Scope) ([]knowledge.Option, error) {
 		knowledge.BindSource("url", web.Handler{Save: save, Select: choose, Fetch: fetch}),
 		knowledge.BindSource("repo", repo.Handler{
 			Snapshot: true, Save: save,
-			Select: func(context.Context, store.Scope, source.FileInfo) (string, error) { return "snapshot", nil },
+			Select: func(context.Context, store.Scope, source.FileInfo) (string, error) { return "code", nil },
 			Authorize: func(_ context.Context, s store.Scope, r repo.Repository) error {
 				if !repos[r] || s != scope {
 					return store.ErrNotFound

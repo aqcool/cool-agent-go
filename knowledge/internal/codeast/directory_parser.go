@@ -3,7 +3,6 @@ package codeast
 import (
 	"errors"
 	"path/filepath"
-	"sync"
 )
 
 // ErrParserUnavailable indicates a directory parser is registered but its
@@ -13,12 +12,6 @@ import (
 // the whole operation.
 // 表示目录解析器已注册，但运行时依赖缺失或不兼容，例如解释器未安装或版本过低。多语言调用方可跳过该语言而不终止整个操作。
 var ErrParserUnavailable = errors.New("codeast: directory parser runtime unavailable")
-
-// FileType constants for directory parser registration.
-const (
-	FileTypeGo     = "go"
-	FileTypePython = "python"
-)
 
 // ParseOption configures a ParseDirectory call.
 // 配置目录解析调用。
@@ -84,27 +77,4 @@ func ParseIncludeFiles(opts []ParseOption) []string {
 // 将目录内的代码解析为代码语法树结果。
 type DirectoryParser interface {
 	ParseDirectory(dirPath string, opts ...ParseOption) (*Result, error)
-}
-
-var (
-	directoryParsersMu sync.RWMutex
-	directoryParsers   = map[string]DirectoryParser{}
-)
-
-// RegisterDirectoryParser registers a directory parser for the given file type.
-// Last registration wins.
-// 为文件类型注册目录解析器，重复注册时以最后一次为准。
-func RegisterDirectoryParser(fileType string, parser DirectoryParser) {
-	directoryParsersMu.Lock()
-	defer directoryParsersMu.Unlock()
-	directoryParsers[fileType] = parser
-}
-
-// GetDirectoryParser returns the registered directory parser for the given file type.
-// 获取指定文件类型已注册的目录解析器。
-func GetDirectoryParser(fileType string) (DirectoryParser, bool) {
-	directoryParsersMu.RLock()
-	defer directoryParsersMu.RUnlock()
-	p, ok := directoryParsers[fileType]
-	return p, ok
 }
