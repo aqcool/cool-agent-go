@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
-	"strings"
 
 	"github.com/aqcool/cool-agent-go/knowledge/internal/chunk"
 
