@@ -68,6 +68,19 @@ type Chunks interface {
 	GetChunks(ctx context.Context, scope Scope, ids []int64) ([]Chunk, error)
 }
 
+// ChunkReader supports chunk previews without paging every item.
+// Implementations return stored chunks regardless of item readiness or chunk status.
+type ChunkReader interface {
+	// GetChunk returns one stored chunk in the scope, including disabled chunks.
+	// Deleted knowledge bases, deleted items and chunks outside the scope return ErrNotFound.
+	GetChunk(ctx context.Context, scope Scope, id int64) (*Chunk, error)
+	// QueryChunks returns stored chunks of one item in index order.
+	// A positive ParentID selects direct children of that chunk; RootOnly selects chunks
+	// without a parent. A negative ParentID or both together return ErrInvalid.
+	// A missing item or parent returns ErrNotFound.
+	QueryChunks(ctx context.Context, scope Scope, query ChunkQuery) (Result[Chunk], error)
+}
+
 // Cleaner supports asynchronous reclamation after soft deletion.
 type Cleaner interface {
 	// PurgeDeleted calls release for one deleted item or, for itemID zero, each

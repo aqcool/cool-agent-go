@@ -196,6 +196,15 @@ func WithParser(key string, parser extractor.Parser) Option {
 	return WithParsers([]ParserBinding{{Key: key, Parser: parser}})
 }
 
+// WithParserSelector chooses the parser key for an ItemIngest that will parse its
+// original. The selector receives the stored item and returns a registered key; an
+// empty key keeps the stored parser. Index-only replays of ready items skip selection.
+// A changed key is saved before parsing. Selector or unknown-key errors mark the item
+// failed without replacing its previous chunks.
+func WithParserSelector(selectParser func(context.Context, store.Scope, store.Item) (string, error)) Option {
+	return func(k *BuiltinKnowledge) { k.selectParser = selectParser }
+}
+
 // DispatchSource reads a registered source and calls yield in order with each material
 // and its selected parser. Parsing and persistence are left to the caller, who must
 // authorize scope, supply a non-nil input of the registered type and a non-nil yield.

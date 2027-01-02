@@ -19,9 +19,22 @@ updated, err := db.PatchMetadata(ctx, scope, itemID, store.MetadataPatch{
 
 元数据字段需在知识库中预先声明。用 `NextCursor` 读取后续页。修改元数据会保留分块，需要另行刷新外部索引。
 
+内置 SQL Store 实现 `store.ChunkReader`。查看单条分块或按父级筛选时不需要遍历该知识的全部条目：
+
+```go
+reader, ok := db.(store.ChunkReader)
+if ok {
+    chunk, err := reader.GetChunk(ctx, scope, chunkID)
+    children, err := reader.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: itemID, ParentID: chunkID})
+    roots, err := reader.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: itemID, RootOnly: true})
+}
+```
+
+与 `GetChunks` 不同，这两个方法返回已存分块，不受知识就绪状态和分块启停影响。`QueryChunks` 在 `ParentID` 为正数时返回其直接子分块，`RootOnly` 返回没有父分块的分块；同时设置返回 `store.ErrInvalid`。目标已删除或不在作用域内时返回 `store.ErrNotFound`。
+
 ## 失败恢复
 
-任务状态由队列后端管理。知识状态 `ready` 表示数据库已提交分块，外部向量索引仍可能失败。使用知识 ID 投递 `worker.ItemIngest` 可以重写这些分块的索引。解析失败时，同一任务会按已存的解析器标识重新打开原件。之前成功的知识会保留。宿主管理原件与外部索引的保留周期。
+任务状态由队列后端管理。知识状态 `ready` 表示数据库已提交分块，外部向量索引仍可能失败。使用 `kb.ReindexItem`（或投递 `worker.ItemIngest`）可以重写这些分块的索引。解析失败时，同一任务会按已存的解析器标识重新打开原件。需要强制重新解析时调用 `kb.ReprocessItem`，它会将条目标为待处理并提交任务。之前成功的知识会保留。宿主管理原件与外部索引的保留周期。
 
 ## FAQ 和 Wiki
 

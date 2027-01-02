@@ -194,10 +194,39 @@ func (s *Store) GetChunks(ctx context.Context, scope store.Scope, ids []int64) (
 	return inIDOrder(ids, byID), nil
 }
 
+// GetChunk returns one stored chunk in the scope, including disabled or unready content.
+func (s *Store) GetChunk(ctx context.Context, scope store.Scope, id int64) (*store.Chunk, error) {
+	if id <= 0 {
+		return nil, store.ErrNotFound
+	}
+	db := s.db.WithContext(ctx)
+	var row model.KnowledgeChunk
+	query := db.Model(&model.KnowledgeChunk{}).
+		Where("tenant_id = ? AND knowledge_id = ? AND id = ?", scope.TenantID, scope.KnowledgeID, id).
+		Where("item_id IN (?)", itemQuery(db, scope).Select("id"))
+	if err := query.Take(&row).Error; err != nil {
+		return nil, s.dbError(err)
+	}
+	chunk := toChunk(row)
+	return &chunk, nil
+}
+
+// QueryChunks returns chunk previews filtered by item and parent position.
+func (s *Store) QueryChunks(ctx context.Context, scope store.Scope, query store.ChunkQuery) (store.Result[store.Chunk], error) {
+	if query.ParentID < 0 || query.ParentID > 0 && query.RootOnly {
+		return store.Result[store.Chunk]{}, invalid("chunk query")
+	}
+	return s.listChunks(ctx, scope, query)
+}
+
 // ListChunks 按序号预览分块，停用或未就绪时也能查看。
 func (s *Store) ListChunks(ctx context.Context, scope store.Scope, itemID int64, page store.Page) (store.Result[store.Chunk], error) {
+	return s.listChunks(ctx, scope, store.ChunkQuery{ItemID: itemID, Page: page})
+}
+
+func (s *Store) listChunks(ctx context.Context, scope store.Scope, input store.ChunkQuery) (store.Result[store.Chunk], error) {
 	var result store.Result[store.Chunk]
-	limit, after, err := parsePage(page)
+	limit, after, err := parsePage(input.Page)
 	if err != nil {
 		return result, err
 	}
@@ -206,8 +235,8 @@ func (s *Store) ListChunks(ctx context.Context, scope store.Scope, itemID int64,
 	var firstID int64
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// 知识不存在时返回 ErrNotFound，尚未分块时首个 ID 为 0。
-		item := itemQuery(tx, scope).Where("id = ?", itemID)
-		first := chunksForItem(tx, scope, itemID).Select("id").Where(clause.Eq{Column: "index", Value: 0})
+		item := itemQuery(tx, scope).Where("id = ?", input.ItemID)
+		first := chunksForItem(tx, scope, input.ItemID).Select("id").Where(clause.Eq{Column: "index", Value: 0})
 		if err := item.Select("COALESCE((?), 0)", first).Row().Scan(&firstID); err != nil {
 			return err
 		}
@@ -215,8 +244,17 @@ func (s *Store) ListChunks(ctx context.Context, scope store.Scope, itemID int64,
 			return store.ErrConflict
 		}
 
-		query := chunksForItem(tx, scope, itemID)
-		if page.WithTotal {
+		query := chunksForItem(tx, scope, input.ItemID)
+		if input.RootOnly {
+			query = query.Where("parent_index IS NULL")
+		} else if input.ParentID > 0 {
+			var parent model.KnowledgeChunk
+			if err := chunksForItem(tx, scope, input.ItemID).Where("id = ?", input.ParentID).Take(&parent).Error; err != nil {
+				return err
+			}
+			query = query.Where("parent_index = ?", parent.Index)
+		}
+		if input.Page.WithTotal {
 			total, err := countBeforeCursor(query)
 			if err != nil {
 				return err

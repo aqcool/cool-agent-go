@@ -37,6 +37,18 @@ type ChunkHit struct {
 	Score float64
 }
 
+// ChunkQuery filters stored chunk previews within one item.
+type ChunkQuery struct {
+	// ItemID identifies the item in the authorized scope.
+	ItemID int64 `json:"item_id" desc:"所属知识ID"`
+	// ParentID selects direct children of the chunk. Zero selects all chunks.
+	ParentID int64 `json:"parent_id,omitempty" desc:"父分块ID"`
+	// RootOnly selects chunks without a parent. It cannot be combined with ParentID.
+	RootOnly bool `json:"root_only,omitempty" desc:"仅返回无父分块的分块"`
+	// Page uses the same index cursor as ListChunks. Clear the cursor when the query changes.
+	Page Page `json:"page" desc:"分页参数"`
+}
+
 // PageSpan 记录页码及该页对应的布局块。
 type PageSpan struct {
 	// Page 页码从 1 开始。

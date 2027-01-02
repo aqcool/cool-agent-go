@@ -19,7 +19,10 @@ type Store struct {
 	idGenerator store.IDGenerator `desc:"知识库、知识和分块的主键生成器"`
 }
 
-var _ store.Store = (*Store)(nil)
+var (
+	_ store.Store       = (*Store)(nil)
+	_ store.ChunkReader = (*Store)(nil)
+)
 
 // Option configures a store.
 type Option func(*Store)

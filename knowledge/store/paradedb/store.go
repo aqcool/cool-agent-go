@@ -18,7 +18,10 @@ type base = gormstore.Store
 // Store uses a caller-owned ParadeDB connection pool and supports concurrent use.
 type Store struct{ *base }
 
-var _ store.ChunkSearcher = (*Store)(nil)
+var (
+	_ store.ChunkSearcher = (*Store)(nil)
+	_ store.ChunkReader   = (*Store)(nil)
+)
 
 // Option configures one Store.
 type Option = gormstore.Option

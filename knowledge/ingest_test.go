@@ -56,6 +56,15 @@ func (s *ingestStore) GetItem(_ context.Context, _ store.Scope, id int64) (*stor
 	return s.items[id-1], nil
 }
 
+func (s *ingestStore) UpdateItem(_ context.Context, _ store.Scope, id int64, spec store.ItemSpec) (*store.Item, error) {
+	item := s.items[id-1]
+	if spec.ParserKey == "" {
+		spec.ParserKey = item.ParserKey
+	}
+	item.ItemSpec = spec
+	return item, nil
+}
+
 func (s *ingestStore) SetItemProcessStatus(_ context.Context, _ store.Scope, id int64, status string) (*store.Item, error) {
 	item := s.items[id-1]
 	item.ProcessStatus = status
@@ -259,6 +268,101 @@ type ingestIndex struct {
 func (v *ingestIndex) Add(_ context.Context, d *document.Document, _ []float64) error {
 	v.docs = append(v.docs, d)
 	return v.err
+}
+
+func TestParserSelector(t *testing.T) {
+	ctx := context.Background()
+	scope := store.Scope{TenantID: 2, KnowledgeID: 5}
+	db := &ingestStore{dispatchStore: dispatchStore{scope: scope}}
+	item, err := db.CreateItem(ctx, scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "db://1", ParserKey: "old"}})
+	require.NoError(t, err)
+	selected := func(context.Context, extractor.Input) (*extractor.Document, error) {
+		return &extractor.Document{Blocks: []extractor.Block{{ID: "1", Type: extractor.BlockText, Text: "selected"}}}, nil
+	}
+	opener := func(context.Context, store.Scope, string) (extractor.Input, error) {
+		return extractor.Input{Reader: strings.NewReader("original")}, nil
+	}
+	calls := 0
+	var selectedIDs []int64
+	selector := func(_ context.Context, s store.Scope, got store.Item) (string, error) {
+		calls++
+		selectedIDs = append(selectedIDs, got.ID)
+		require.Equal(t, scope, s)
+		switch calls {
+		case 1:
+			require.Equal(t, "original title", got.Title)
+			return "new", nil
+		case 2:
+			return "new", nil
+		default:
+			return "", nil
+		}
+	}
+	kb := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithOriginalOpener(opener), knowledge.WithParsers([]knowledge.ParserBinding{
+		{Key: "old", Parser: parseFunc(func(context.Context, extractor.Input) (*extractor.Document, error) {
+			t.Fatal("selected parser was not used")
+			return nil, nil
+		})},
+		{Key: "new", Parser: parseFunc(selected)},
+	}), knowledge.WithParserSelector(selector))
+	item.Title = "original title"
+	task := worker.Task{Type: worker.ItemIngest, Scope: scope, ItemID: item.ID}
+	require.NoError(t, kb.HandleTask(ctx, task))
+	require.Equal(t, 1, calls)
+	require.Equal(t, "new", item.ParserKey)
+	require.Len(t, db.chunks[item.ID], 1)
+	require.Equal(t, "selected", db.chunks[item.ID][0].Content)
+	require.NoError(t, kb.HandleTask(ctx, task))
+	require.Equal(t, 1, calls)
+	require.Equal(t, "selected", db.chunks[item.ID][0].Content)
+
+	_, err = db.UpdateItem(ctx, scope, item.ID, store.ItemSpec{Title: item.Title, URI: item.URI, ParserKey: "old"})
+	require.NoError(t, err)
+	_, err = db.SetItemProcessStatus(ctx, scope, item.ID, store.ProcessStatusPending)
+	require.NoError(t, err)
+	require.NoError(t, kb.HandleTask(ctx, task))
+	require.Equal(t, "new", item.ParserKey)
+	require.Equal(t, 2, calls)
+
+	second, err := db.CreateItem(ctx, scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "db://2", ParserKey: "new"}})
+	require.NoError(t, err)
+	require.NoError(t, kb.HandleTask(ctx, worker.Task{Type: worker.ItemIngest, Scope: scope, ItemID: second.ID}))
+	require.Equal(t, "new", second.ParserKey)
+	require.Equal(t, 3, calls)
+	require.Equal(t, []int64{item.ID, item.ID, second.ID}, selectedIDs)
+
+	selectorErr := errors.New("cannot select parser")
+	var failure knowledge.HookEvent
+	failing := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithOriginalOpener(opener),
+		knowledge.WithParser("new", parseFunc(selected)),
+		knowledge.WithParserSelector(func(context.Context, store.Scope, store.Item) (string, error) {
+			return "", selectorErr
+		}),
+		knowledge.WithHooks(knowledge.Hooks{OnError: func(_ context.Context, event knowledge.HookEvent, _ error) {
+			failure = event
+		}}))
+	failed, err := db.CreateItem(ctx, scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "db://3", ParserKey: "new"}})
+	require.NoError(t, err)
+	err = failing.HandleTask(ctx, worker.Task{Type: worker.ItemIngest, Scope: scope, ItemID: failed.ID})
+	require.ErrorIs(t, err, selectorErr)
+	var itemErr *knowledge.ItemError
+	require.ErrorAs(t, err, &itemErr)
+	require.Equal(t, failed.ID, itemErr.ItemID)
+	require.Equal(t, store.ProcessStatusFailed, failed.ProcessStatus)
+	require.Equal(t, failed.ID, failure.ItemID)
+	require.Equal(t, "parse", failure.Stage)
+
+	unknown := knowledge.New(knowledge.WithKnowStore(db), knowledge.WithOriginalOpener(opener),
+		knowledge.WithParser("new", parseFunc(selected)),
+		knowledge.WithParserSelector(func(context.Context, store.Scope, store.Item) (string, error) {
+			return "missing", nil
+		}))
+	missing, err := db.CreateItem(ctx, scope, store.NewItem{ItemSpec: store.ItemSpec{URI: "db://4", ParserKey: "new"}})
+	require.NoError(t, err)
+	err = unknown.HandleTask(ctx, worker.Task{Type: worker.ItemIngest, Scope: scope, ItemID: missing.ID})
+	require.ErrorContains(t, err, `unknown parser "missing"`)
+	require.Equal(t, store.ProcessStatusFailed, missing.ProcessStatus)
+	require.Empty(t, db.chunks[missing.ID])
 }
 
 func TestIngestIndexRetry(t *testing.T) {

@@ -102,6 +102,87 @@ func TestReplaceChunks(t *testing.T) {
 	checkPreview(t, s, scope, item.ID, next)
 }
 
+func TestChunkReader(t *testing.T) {
+	s := open(t)
+	scope := base(t, s)
+	item, err := s.CreateItem(ctx, scope, input("分块预览"))
+	check(t, err)
+	other, err := s.CreateItem(ctx, scope, input("其他知识"))
+	check(t, err)
+	parent := 0
+	chunks, err := s.ReplaceChunks(ctx, scope, item.ID, []store.ChunkSpec{
+		{Type: "text", Content: "根"},
+		{Index: 1, Type: "text", Content: "子一", ParentIndex: &parent, Status: store.StatusDisabled},
+		{Index: 2, Type: "text", Content: "子二", ParentIndex: &parent},
+	}, nil)
+	check(t, err)
+	otherChunks, err := s.ReplaceChunks(ctx, scope, other.ID, []store.ChunkSpec{{Type: "text", Content: "其他"}}, nil)
+	check(t, err)
+
+	got, err := s.GetChunk(ctx, scope, chunks[1].ID)
+	check(t, err)
+	if !reflect.DeepEqual(*got, chunks[1]) || got.Status != store.StatusDisabled {
+		t.Fatal(got)
+	}
+	_, err = s.GetChunk(ctx, scope, 0)
+	want(t, err, store.ErrNotFound)
+	_, err = s.GetChunk(ctx, base(t, s), chunks[0].ID)
+	want(t, err, store.ErrNotFound)
+
+	all, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, Page: store.Page{WithTotal: true}})
+	check(t, err)
+	if !reflect.DeepEqual(all.Rows, chunks) || all.Total == nil || *all.Total != 3 {
+		t.Fatal(all)
+	}
+	roots, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, RootOnly: true, Page: store.Page{WithTotal: true}})
+	check(t, err)
+	if !reflect.DeepEqual(roots.Rows, chunks[:1]) || roots.Total == nil || *roots.Total != 1 {
+		t.Fatal(roots)
+	}
+	children, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, ParentID: chunks[0].ID, Page: store.Page{WithTotal: true}})
+	check(t, err)
+	if !reflect.DeepEqual(children.Rows, chunks[1:]) || children.Total == nil || *children.Total != 2 {
+		t.Fatal(children)
+	}
+	empty, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, ParentID: chunks[1].ID, Page: store.Page{WithTotal: true}})
+	check(t, err)
+	if len(empty.Rows) != 0 || empty.Total == nil || *empty.Total != 0 {
+		t.Fatal(empty)
+	}
+	page, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, ParentID: chunks[0].ID, Page: store.Page{Limit: 1, WithTotal: true}})
+	check(t, err)
+	if len(page.Rows) != 1 || page.Rows[0].ID != chunks[1].ID || page.Total == nil || *page.Total != 2 || page.NextCursor == "" {
+		t.Fatal(page)
+	}
+	next, err := s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID, ParentID: chunks[0].ID, Page: store.Page{Limit: 1, Cursor: page.NextCursor}})
+	check(t, err)
+	if len(next.Rows) != 1 || next.Rows[0].ID != chunks[2].ID || next.NextCursor != "" {
+		t.Fatal(next)
+	}
+	for _, invalid := range []store.ChunkQuery{
+		{ItemID: item.ID, ParentID: -1},
+		{ItemID: item.ID, ParentID: chunks[0].ID, RootOnly: true},
+	} {
+		_, err = s.QueryChunks(ctx, scope, invalid)
+		want(t, err, store.ErrInvalid)
+	}
+	for _, missing := range []store.ChunkQuery{
+		{ItemID: item.ID, ParentID: otherChunks[0].ID},
+		{ItemID: int64(1) << 62},
+	} {
+		_, err = s.QueryChunks(ctx, scope, missing)
+		want(t, err, store.ErrNotFound)
+	}
+	_, err = s.QueryChunks(ctx, base(t, s), store.ChunkQuery{ItemID: item.ID})
+	want(t, err, store.ErrNotFound)
+
+	check(t, s.DeleteItem(ctx, scope, item.ID))
+	_, err = s.GetChunk(ctx, scope, chunks[1].ID)
+	want(t, err, store.ErrNotFound)
+	_, err = s.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: item.ID})
+	want(t, err, store.ErrNotFound)
+}
+
 func TestSetChunkStatus(t *testing.T) {
 	s := open(t)
 	scope := base(t, s)

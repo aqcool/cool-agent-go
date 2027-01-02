@@ -19,9 +19,22 @@ updated, err := db.PatchMetadata(ctx, scope, itemID, store.MetadataPatch{
 
 Declare metadata fields in the knowledge schema first. Use `NextCursor` for further pages. Patching metadata leaves stored chunks intact. Refresh the external index separately.
 
+The built-in SQL stores implement `store.ChunkReader`. Use it for direct previews without scanning every item:
+
+```go
+reader, ok := db.(store.ChunkReader)
+if ok {
+    chunk, err := reader.GetChunk(ctx, scope, chunkID)
+    children, err := reader.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: itemID, ParentID: chunkID})
+    roots, err := reader.QueryChunks(ctx, scope, store.ChunkQuery{ItemID: itemID, RootOnly: true})
+}
+```
+
+Unlike `GetChunks`, these methods return stored chunks regardless of item readiness or chunk status. `QueryChunks` returns direct children for a positive `ParentID`, or chunks without a parent with `RootOnly`; combining both returns `store.ErrInvalid`. Deleted items or knowledge bases and foreign scopes return `store.ErrNotFound`.
+
 ## Recovery
 
-Queue completion and item status are distinct. `ready` means the database committed the chunks. If vector indexing fails, enqueue `worker.ItemIngest` with the item ID to index the same chunks again. For an item that failed during parsing, the same task reopens its original and uses its saved parser key. Earlier items remain committed. The host controls retention of originals and external indexes.
+Queue completion and item status are distinct. `ready` means the database committed the chunks. If vector indexing fails, use `kb.ReindexItem` (or enqueue `worker.ItemIngest`) to index the same chunks again. For an item that failed during parsing, the same task reopens its original and uses its saved parser key. Use `kb.ReprocessItem` to mark an item `pending` and parse its original again. Earlier items remain committed. The host controls retention of originals and external indexes.
 
 ## FAQ and Wiki
 

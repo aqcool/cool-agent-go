@@ -140,6 +140,16 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 		if item == nil || item.Scope != scope || item.ID != task.ItemID {
 			return store.ErrNotFound
 		}
+		if item.ProcessStatus != store.ProcessStatusReady {
+			if err := k.applyParserSelector(ctx, item); err != nil {
+				e.ItemID, e.Stage = item.ID, "parse"
+				if ctx.Err() == nil {
+					_, statusErr := k.knowStore.SetItemProcessStatus(ctx, item.Scope, item.ID, store.ProcessStatusFailed)
+					err = errors.Join(err, statusErr)
+				}
+				return &ItemError{ItemID: item.ID, Err: err}
+			}
+		}
 		if err := k.ingest(ctx, &e, base, item, k.registry.parsers[item.ParserKey].Parser); err != nil {
 			return err
 		}
@@ -184,6 +194,32 @@ func (k *BuiltinKnowledge) HandleTask(ctx context.Context, task worker.Task) (er
 		return err
 	}
 	return k.reconcile(ctx, target, task)
+}
+
+func (k *BuiltinKnowledge) applyParserSelector(ctx context.Context, item *store.Item) error {
+	if k.selectParser == nil {
+		return nil
+	}
+	key, err := k.selectParser(ctx, item.Scope, *item)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if key == "" || key == item.ParserKey {
+		return nil
+	}
+	if isNil(k.registry.parsers[key].Parser) {
+		return fmt.Errorf("unknown parser %q", key)
+	}
+	spec := item.ItemSpec
+	spec.ParserKey = key
+	if _, err := k.knowStore.UpdateItem(ctx, item.Scope, item.ID, spec); err != nil {
+		return fmt.Errorf("save parser key: %w", err)
+	}
+	item.ItemSpec = spec
+	return nil
 }
 
 func (k *BuiltinKnowledge) ingest(ctx context.Context, e *HookEvent, base *store.Knowledge, item *store.Item, parser extractor.Parser) (err error) {

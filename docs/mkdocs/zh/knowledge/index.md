@@ -72,7 +72,23 @@ if err != nil {
 }
 ```
 
-### 提交来源和重试单件
+### 任务时选择解析器
+
+注册解析器决定可用的标识。同一标识对应的解析器取决于条目和当前宿主配置时，使用 `WithParserSelector`：
+
+```go
+processor := knowledge.New(knowledge.WithKnowStore(db),
+    knowledge.WithParsers(bindings),
+    knowledge.WithParserSelector(func(ctx context.Context, scope store.Scope, item store.Item) (string, error) {
+        return selectParser(ctx, scope, item)
+    }),
+    knowledge.WithOriginalOpener(openOriginal),
+)
+```
+
+选择函数只在 `ItemIngest` 需要解析原件（条目不是 `ready`）时执行。它接收已保存的条目，返回已注册的解析器标识。返回空字符串保持已存标识；选择变化时先保存新标识再解析。已就绪条目的索引重放不调用选择函数。选择函数返回错误或未知标识时，条目会标为 `failed`，原分块保持不变。
+
+### 提交来源和处理单件
 
 ```go
 kb := knowledge.New(knowledge.WithKnowStore(db), sources, knowledge.WithWorker(submitter))
@@ -82,14 +98,13 @@ id, err := kb.Add(ctx, scope, "feishu", feishu.Input{DocumentID: docID})
 只传能以注册类型进行 JSON 往返的参数。不要传凭据、文件流或文件系统。已保存的文件传 `file.Input.URI`。目录和混合来源可在消费端注册 `ResolveRoot`。来源任务关闭自动重试，重复提交或重复投递仍可能新增重复记录。首错停止，保留已完成的知识。可以在消费回调中用 `errors.As` 提取 `*knowledge.ItemError`，再按 `ItemID` 单独提交。
 
 ```go
-// import "github.com/aqcool/cool-agent-go/knowledge/worker"
-
-retryID, err := kb.Worker().Enqueue(ctx, worker.Task{
-    Scope: scope, ItemID: itemID, Type: worker.ItemIngest,
-})
+reindexID, err := kb.ReindexItem(ctx, scope, itemID)
+reprocessID, err := kb.ReprocessItem(ctx, scope, itemID)
 ```
 
-单件任务沿用后端重试配置，复用已保存的原件和解析器标识。已就绪的知识重写已配置的向量索引，启用图索引时可重放已存的解析器图谱，启用关系抽取时可重放已存关系，需要重解析时先设为 `pending`。宿主负责队列与索引访问隔离、消费进程启停和客户端关闭。
+`ReindexItem` 提交 `ItemIngest`，不改变条目状态。已就绪的知识重写已配置的索引，启用图索引或关系抽取时重放已存结果；其他条目从原件重新处理。`ReprocessItem` 先将条目设为 `pending`，再提交任务，因此总会重新解析原件。若状态修改后投递失败，条目保持待处理，可再次调用 `ReindexItem` 或投递 `worker.ItemIngest`。`RestoreItem(ctx, scope, itemID, key)` 提交历史版本对应的 `Restore` 任务，`Maintain(ctx, scope)` 和 `Audit(ctx, scope)` 分别提交维护和巡检任务。这些方法都返回后端任务 ID。
+
+单件任务沿用后端重试配置，复用已保存的原件和解析器标识；解析器选择函数可以更新该标识。宿主负责队列与索引访问隔离、消费进程启停和客户端关闭。
 
 ### 删除与清理
 
@@ -97,7 +112,7 @@ retryID, err := kb.Worker().Enqueue(ctx, worker.Task{
 
 消费端使用入库时的向量库和图谱。处理器只清理已删除的目标，逐条撤回向量和图谱证据，保留其他来源仍在使用的关系、实体和种子向量，最后删除该条记录和分块。内置 SQL Store 实现 `store.Cleaner`，AGE 实现 `graphstore.EvidencePruner`。若使用了 `SaveAsset`，请在消费端设置 `knowledge.WithArtifactCleaner`，按条目释放解析产物并保留共享对象。产物映射的 `layout` 保存布局地址，`asset:<name>` 保存解析器写入的图片、关键帧等资源地址。原件由宿主管理。
 
-宿主显式将条目设为待处理并再次提交 `worker.ItemIngest` 时，可配置 `knowledge.WithReplacementCleanup()`。解析成功后，框架会在覆盖旧分块前撤回旧向量和图谱证据，清理新布局不再使用的产物。宿主需串行处理同一条目的写入，并保证清理可以重试。默认关闭，已就绪条目的索引重试不受影响。
+宿主显式将条目设为待处理并再次提交 `worker.ItemIngest`（例如调用 `kb.ReprocessItem`）时，可配置 `knowledge.WithReplacementCleanup()`。解析成功后，框架会在覆盖旧分块前撤回旧向量和图谱证据，清理新布局不再使用的产物。宿主需串行处理同一条目的写入，并保证清理可以重试。默认关闭，已就绪条目的索引重试不受影响。
 
 投递失败后，按原作用域重新提交 `worker.Task{Type: worker.Cleanup, Scope: scope, ItemID: itemID}`。整库清理将 `ItemID` 置零。清理失败会保留当前记录供重试，外部清理操作须可重复执行。
 

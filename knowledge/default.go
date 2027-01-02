@@ -42,6 +42,7 @@ type BuiltinKnowledge struct {
 	registry       sourceRegistry
 	worker         worker.Worker
 	openOriginal   func(context.Context, store.Scope, string) (extractor.Input, error)
+	selectParser   func(context.Context, store.Scope, store.Item) (string, error)
 	cleanReplaced  bool
 	cleanArtifacts func(context.Context, store.Scope, int64, map[string]string) error
 	chunker        chunking.Strategy
