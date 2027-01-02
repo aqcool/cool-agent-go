@@ -915,7 +915,7 @@ func TestEnsureSummaryRequestFitsPreservesSourceRounds(t *testing.T) {
 		model.NewUserMessage("Summarize the conversation above."),
 	}}
 
-	err := s.ensureSummaryRequestFits(
+	_, err := s.ensureSummaryRequestFits(
 		context.Background(),
 		request,
 		true,
@@ -951,7 +951,7 @@ func TestPrepareSummaryRequestFallsBackBeforeDroppingSourceRounds(t *testing.T) 
 		conversationText: "user: original request\nassistant: latest progress",
 	}
 
-	prepared, mode, err := s.prepareSummaryRequest(
+	prepared, mode, preserveTools, err := s.prepareSummaryRequest(
 		context.Background(),
 		request,
 		callModeCacheSafeFork,
@@ -960,6 +960,7 @@ func TestPrepareSummaryRequestFallsBackBeforeDroppingSourceRounds(t *testing.T) 
 	)
 	require.NoError(t, err)
 	require.Equal(t, callModeStandalone, mode)
+	require.False(t, preserveTools)
 	require.Len(t, prepared.Messages, 1)
 	require.Contains(t, prepared.Messages[0].Content, "original request")
 	require.Contains(t, prepared.Messages[0].Content, "latest progress")

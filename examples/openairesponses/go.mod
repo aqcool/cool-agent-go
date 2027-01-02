@@ -10,6 +10,7 @@ replace (
 require (
 	github.com/aqcool/cool-agent-go v1.14.1
 	github.com/aqcool/cool-agent-go/model/openai/sdkv3 v1.14.1
+	github.com/openai/openai-go/v3 v3.74.0
 )
 
 require (
@@ -22,7 +23,6 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.22.0 // indirect
 	github.com/openai/openai-go v1.12.0 // indirect
-	github.com/openai/openai-go/v3 v3.74.0 // indirect
 	github.com/tidwall/gjson v1.19.0 // indirect
 	github.com/tidwall/match v1.1.1 // indirect
 	github.com/tidwall/pretty v1.2.1 // indirect

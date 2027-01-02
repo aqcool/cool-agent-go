@@ -10,6 +10,7 @@ import (
 	"github.com/aqcool/cool-agent-go/event"
 	istructure "github.com/aqcool/cool-agent-go/internal/structure"
 	"github.com/aqcool/cool-agent-go/internal/teamtrace"
+	itransfer "github.com/aqcool/cool-agent-go/internal/transfer"
 	"github.com/aqcool/cool-agent-go/tool"
 
 	agenttool "github.com/aqcool/cool-agent-go/tool/agent"
@@ -329,11 +330,11 @@ func (t *Team) runSwarm(
 		teamtrace.ClearMemberTraceRootForInvocation(invocation)
 		return nil, err
 	}
-	return wrapSwarmInvocationState(invocation, memberEventCh), nil
+	return wrapSwarmInvocationState(invocation, child, memberEventCh), nil
 }
 
 func wrapSwarmInvocationState(
-	invocation *agent.Invocation,
+	invocation, member *agent.Invocation,
 	src <-chan *event.Event,
 ) <-chan *event.Event {
 	if invocation == nil {
@@ -350,6 +351,7 @@ func wrapSwarmInvocationState(
 		for evt := range src {
 			out <- evt
 		}
+		itransfer.PropagateSwarmHandoff(invocation, member)
 	}()
 	return out
 }

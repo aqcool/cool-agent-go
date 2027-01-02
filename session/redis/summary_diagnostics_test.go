@@ -11,7 +11,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/aqcool/cool-agent-go/agent"
 	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
 	"github.com/aqcool/cool-agent-go/log"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/session"
@@ -223,4 +225,39 @@ func TestSummaryWriteRecorderMapsScriptError(t *testing.T) {
 	require.Contains(t, line, "persist_result=error")
 	require.Contains(t, line, "outcome=persistence_error")
 	require.NotContains(t, line, "boom")
+}
+
+func TestEnqueueRecoveryOnlyReportsUnavailableWhenConfigured(t *testing.T) {
+	sess := session.NewSession("app", "user", "session")
+	inv := agent.NewInvocation(agent.WithInvocationSession(sess), agent.WithInvocationBranch("root"))
+	inv.AgentName = "root"
+	messages := []model.Message{model.NewUserMessage("question"), model.NewAssistantMessage("answer"), model.NewUserMessage("latest")}
+	view := &summaryview.View{SessionID: sess.ID, FilterKey: sess.AppName, ContentRequestLength: len(messages)}
+	for i, msg := range messages {
+		e := event.New("seed", "root")
+		e.FilterKey, e.Branch = sess.AppName, inv.Branch
+		e.Timestamp = time.Unix(int64(i+1), 0)
+		e.Response = &model.Response{Choices: []model.Choice{{Message: msg}}}
+		view.Items = append(view.Items, summaryview.Item{
+			Message: msg, EffectiveEvent: *e, RequestIndex: i,
+			Boundary: summaryview.Boundary{EventID: e.ID, Timestamp: e.Timestamp},
+		})
+	}
+	summaryview.AttachProjection(inv, view)
+	summaryview.Finalize(inv, &model.Request{Messages: messages}, 100)
+	reason, _ := summaryview.RetainForAsyncRecovery(inv)
+	require.Empty(t, reason)
+	ctx := summaryview.ContextForAsyncSummary(context.Background(), inv)
+	require.True(t, summaryview.IsPreTailoring(ctx))
+
+	logs := captureSummaryDiagLogs(t)
+	var svc Service
+	require.NoError(t, svc.EnqueueSummaryJob(ctx, sess, sess.AppName, false))
+	require.NotContains(t, strings.Join(logs.lines, "\n"), "Session summary recovery result:")
+
+	// The same request should still report a skip if a summarizer is
+	// configured but a worker is actually unavailable.
+	svc.opts.summarizer = &diagSummarizer{}
+	require.NoError(t, svc.EnqueueSummaryJob(ctx, sess, sess.AppName, false))
+	require.Contains(t, strings.Join(logs.lines, "\n"), "reason=worker_unavailable")
 }

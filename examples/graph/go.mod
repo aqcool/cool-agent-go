@@ -14,7 +14,7 @@ require (
 	github.com/mattn/go-sqlite3 v1.14.32
 	go.uber.org/zap v1.27.0
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb
-	trpc.group/trpc-go/trpc-mcp-go v0.0.10
+	trpc.group/trpc-go/trpc-mcp-go v0.0.21
 )
 
 require (

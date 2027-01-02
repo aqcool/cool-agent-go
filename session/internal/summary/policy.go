@@ -1,9 +1,11 @@
 package summary
 
 import (
+	"context"
 	"strings"
 
 	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
 	"github.com/aqcool/cool-agent-go/session"
 )
 
@@ -51,6 +53,16 @@ func (p SummaryDispatchPolicy) AllowsFilterKey(filterKey string) bool {
 		return true
 	}
 	return p.allowsBranch(filterKey)
+}
+
+// contextForDispatch retains the original ordinary input when this policy
+// excludes the branch. A full-session-only target must not use the
+// recovery or normalization-only branch view.
+func (p SummaryDispatchPolicy) contextForDispatch(ctx context.Context, filterKey string) context.Context {
+	if (summaryview.IsPreTailoring(ctx) || summaryview.IsNormalizationAsyncOnly(ctx)) && !p.AllowsFilterKey(filterKey) {
+		return summaryview.RestoreOrdinaryAsyncView(ctx)
+	}
+	return ctx
 }
 
 func (p SummaryDispatchPolicy) allowsBranch(filterKey string) bool {

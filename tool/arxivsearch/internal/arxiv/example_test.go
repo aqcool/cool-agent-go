@@ -68,7 +68,7 @@ func Example_basicSearch() {
 		arxiv.WithSortBy(arxiv.SortCriterionRelevance),
 	)
 
-	results, err := client.Search(search)
+	results, err := client.Search(context.Background(), search)
 	if err != nil {
 		log.Fatalf("search failed: %v", err)
 	}
@@ -100,7 +100,7 @@ func Example_advancedSearch() {
 		arxiv.WithSortOrder(arxiv.SortOrderDescending),
 	)
 
-	results, err := client.Search(search)
+	results, err := client.Search(context.Background(), search)
 	if err != nil {
 		log.Fatalf("search failed: %v", err)
 	}
@@ -120,7 +120,7 @@ func Example_searchByID() {
 		arxiv.WithIDList("1706.03762"), // Attention Is All You Need
 	)
 
-	results, err := client.Search(search)
+	results, err := client.Search(context.Background(), search)
 	if err != nil {
 		log.Fatalf("search failed: %v", err)
 	}
@@ -151,10 +151,10 @@ func Example_customClient() {
 		arxiv.WithMaxResults(20),
 	)
 
-	_, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	results, err := client.Search(search)
+	results, err := client.Search(ctx, search)
 	if err != nil {
 		log.Fatalf("search failed: %v", err)
 	}
@@ -174,7 +174,7 @@ func Example_resultMethods() {
 		arxiv.WithMaxResults(1),
 	)
 
-	results, err := client.Search(search)
+	results, err := client.Search(context.Background(), search)
 	if err != nil || len(results) == 0 {
 		return
 	}

@@ -24,7 +24,7 @@ var (
 	// defaultArxivConfig is the default arxiv client config
 	defaultArxivConfig = arxiv.ClientConfig{
 		PageSize:     5,
-		DelaySeconds: 1,
+		DelaySeconds: 1 * time.Second,
 		NumRetries:   3,
 	}
 	// maxResults is the maximum number of articles to return
@@ -192,7 +192,7 @@ func (t *ToolSet) search(
 	if req.Search.MaxResults == nil {
 		req.Search.MaxResults = &maxResults
 	}
-	results, err := t.client.Search(req.Search)
+	results, err := t.client.Search(ctx, req.Search)
 	if err != nil {
 		return nil, fmt.Errorf("search failed: %w", err)
 	}

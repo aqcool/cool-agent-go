@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -690,6 +691,56 @@ func TestNewTool(t *testing.T) {
 	assert.NoError(t, err, "Unexpected error")
 }
 
+func TestNewToolSetDefaultDelaySeconds(t *testing.T) {
+	ts, err := NewToolSet()
+	require.NoError(t, err)
+	assert.Equal(t, time.Second, ts.cfg.DelaySeconds)
+
+	var mu sync.Mutex
+	var requestTimes []time.Time
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Query().Get("search_query") == "" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		mu.Lock()
+		requestTimes = append(requestTimes, time.Now())
+		mu.Unlock()
+		feed := `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">1</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2401.00001v1</id>
+    <title>Delay Test Paper</title>
+    <summary>Summary</summary>
+  </entry>
+</feed>`
+		w.Header().Set("Content-Type", "application/atom+xml")
+		_, _ = w.Write([]byte(feed))
+	}))
+	defer server.Close()
+
+	rateLimitedToolSet, err := NewToolSet(
+		WithBaseURL(server.URL),
+		WithHTTPClient(server.Client()),
+		WithNumRetries(1),
+	)
+	require.NoError(t, err)
+
+	req := searchRequest{
+		Search: arxiv.Search{Query: "rate limit check"},
+	}
+	_, err = rateLimitedToolSet.search(context.Background(), req)
+	require.NoError(t, err)
+	_, err = rateLimitedToolSet.search(context.Background(), req)
+	require.NoError(t, err)
+
+	mu.Lock()
+	defer mu.Unlock()
+	require.Len(t, requestTimes, 2)
+	assert.GreaterOrEqual(t, requestTimes[1].Sub(requestTimes[0]), 900*time.Millisecond)
+}
+
 // TestClose tests the Close function
 func TestClose(t *testing.T) {
 	tool, err := NewToolSet()
@@ -714,4 +765,177 @@ func TestNewToolSet(t *testing.T) {
 
 	tools := tool.Tools(context.Background())
 	assert.Len(t, tools, 1, "Tool count mismatch")
+}
+
+func TestToolSetSearchContextCancellationAndConcurrency(t *testing.T) {
+	t.Run("cancels in-flight search request", func(t *testing.T) {
+		started := make(chan struct{})
+		var once sync.Once
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+			once.Do(func() { close(started) })
+			<-r.Context().Done()
+		}))
+		defer server.Close()
+
+		toolSet, err := NewToolSet(
+			WithBaseURL(server.URL),
+			WithHTTPClient(server.Client()),
+			WithDelaySeconds(time.Nanosecond),
+			WithNumRetries(2),
+		)
+		require.NoError(t, err)
+
+		ctx, cancel := context.WithCancel(context.Background())
+		go func() {
+			<-started
+			cancel()
+		}()
+
+		_, err = toolSet.search(ctx, searchRequest{
+			Search: arxiv.Search{Query: "transformers"},
+		})
+		require.ErrorIs(t, err, context.Canceled)
+	})
+
+	t.Run("cancels in-flight PDF download", func(t *testing.T) {
+		pdfStarted := make(chan struct{})
+		var once sync.Once
+		pdfServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+			once.Do(func() { close(pdfStarted) })
+			<-r.Context().Done()
+		}))
+		defer pdfServer.Close()
+
+		apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			feed := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">1</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2401.00001v1</id>
+    <title>Slow PDF Paper</title>
+    <summary>Summary</summary>
+    <link title="pdf" href="%s/slow.pdf" rel="related" type="application/pdf"/>
+  </entry>
+</feed>`, pdfServer.URL)
+			w.Header().Set("Content-Type", "application/atom+xml")
+			_, _ = w.Write([]byte(feed))
+		}))
+		defer apiServer.Close()
+
+		toolSet, err := NewToolSet(
+			WithBaseURL(apiServer.URL),
+			WithHTTPClient(apiServer.Client()),
+			WithDelaySeconds(time.Nanosecond),
+			WithNumRetries(1),
+		)
+		require.NoError(t, err)
+
+		ctx, cancel := context.WithCancel(context.Background())
+		go func() {
+			<-pdfStarted
+			cancel()
+		}()
+
+		_, err = toolSet.search(ctx, searchRequest{
+			Search:          arxiv.Search{Query: "transformers"},
+			ReadArxivPapers: true,
+		})
+		require.ErrorIs(t, err, context.Canceled)
+	})
+
+	t.Run("concurrent searches on shared ToolSet are race-free", func(t *testing.T) {
+		apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			feed := `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">1</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2401.00001v1</id>
+    <title>Concurrent Paper</title>
+    <summary>Summary</summary>
+  </entry>
+</feed>`
+			w.Header().Set("Content-Type", "application/atom+xml")
+			_, _ = w.Write([]byte(feed))
+		}))
+		defer apiServer.Close()
+
+		toolSet, err := NewToolSet(
+			WithBaseURL(apiServer.URL),
+			WithHTTPClient(apiServer.Client()),
+			WithDelaySeconds(10*time.Millisecond),
+			WithNumRetries(1),
+		)
+		require.NoError(t, err)
+
+		const workers = 4
+		var wg sync.WaitGroup
+		errs := make(chan error, workers)
+		for i := 0; i < workers; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				maxOne := 1
+				articles, err := toolSet.search(context.Background(), searchRequest{
+					Search: arxiv.Search{
+						Query:      "transformers",
+						MaxResults: &maxOne,
+					},
+				})
+				if err != nil {
+					errs <- err
+					return
+				}
+				if len(articles) != 1 {
+					errs <- fmt.Errorf("expected 1 article, got %d", len(articles))
+				}
+			}()
+		}
+		wg.Wait()
+		close(errs)
+
+		for err := range errs {
+			require.NoError(t, err)
+		}
+	})
+}
+
+func TestReadPaper(t *testing.T) {
+	t.Run("reads PDF from URL", func(t *testing.T) {
+		pdfData := newTestPDF(t)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write(pdfData)
+		}))
+		defer server.Close()
+
+		toolSet, err := NewToolSet(WithHTTPClient(server.Client()))
+		require.NoError(t, err)
+		docs, err := toolSet.readPaper(context.Background(), server.URL+"/paper.pdf")
+		require.NoError(t, err)
+		require.NotEmpty(t, docs)
+	})
+
+	t.Run("canceled context returns error before requesting URL", func(t *testing.T) {
+		called := false
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			called = true
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer server.Close()
+
+		toolSet, err := NewToolSet(WithHTTPClient(server.Client()))
+		require.NoError(t, err)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err = toolSet.readPaper(ctx, server.URL+"/paper.pdf")
+		require.ErrorIs(t, err, context.Canceled)
+		assert.False(t, called)
+	})
 }

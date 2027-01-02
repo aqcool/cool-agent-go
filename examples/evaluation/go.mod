@@ -23,7 +23,7 @@ require (
 	github.com/aqcool/cool-agent-go/server/promptiter v1.14.1
 	github.com/stretchr/testify v1.11.1
 	github.com/yanyiwu/gojieba v1.4.7
-	trpc.group/trpc-go/trpc-mcp-go v0.0.10
+	trpc.group/trpc-go/trpc-mcp-go v0.0.21
 )
 
 require (

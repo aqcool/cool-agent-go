@@ -11,7 +11,6 @@ import (
 
 	imodelrequest "github.com/aqcool/cool-agent-go/internal/modelrequest"
 	"github.com/aqcool/cool-agent-go/internal/providerdata"
-	"github.com/aqcool/cool-agent-go/internal/providerdata/responseshistory"
 	itool "github.com/aqcool/cool-agent-go/internal/tool"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/tool"
@@ -246,14 +245,14 @@ func (p *toolPlan) searchExecutionKey(fn wireFunction) (string, error) {
 // and client search is available even when its catalog is entirely external.
 // Hosted search is declared when anything is deferred or history contains it.
 func (m *Model) planTools(ctx context.Context, request *model.Request) (*toolPlan, error) {
-	if m.toolSearch.mode == toolSearchDisabled {
-		return plainToolPlan(request)
-	}
 	if m.toolSearch.mode == toolSearchClient && m.toolSearch.handler == nil {
 		return nil, errors.New("openai/responses: client tool search requires a handler")
 	}
 	if imodelrequest.ToolsDisabled(ctx) {
 		return &toolPlan{}, nil
+	}
+	if m.toolSearch.mode == toolSearchDisabled {
+		return plainToolPlan(request)
 	}
 	history := scanToolSearchHistory(request.Messages)
 	entries, namespaced := toolEntries(ctx, request.Tools)
@@ -371,7 +370,7 @@ func isNilTool(t tool.Tool) bool {
 	return isNilToolValue(t) || isNilToolValue(itool.ResolveSemantic(t))
 }
 
-func isNilToolValue(t tool.Tool) bool {
+func isNilToolValue(t any) bool {
 	value := reflect.ValueOf(t)
 	return !value.IsValid() || (value.Kind() == reflect.Pointer && value.IsNil())
 }
@@ -558,7 +557,7 @@ func scanToolSearchHistory(messages []model.Message) toolSearchHistory {
 		if msg.ProviderData == nil || msg.ProviderData.Protocol != responseProvider {
 			continue
 		}
-		items, err := responseshistory.ReadCompletedWithToolSearch(msg.ProviderData.Payload)
+		items, err := readOutputItems(msg.ProviderData.Payload)
 		if err != nil {
 			continue
 		}
@@ -626,7 +625,7 @@ func resolveActionBindings(request *model.Request, message model.Message) ([]pro
 	if request == nil || message.ProviderData == nil || message.ProviderData.Protocol != responseProvider {
 		return nil, nil
 	}
-	items, err := responseshistory.ReadCompletedWithToolSearch(message.ProviderData.Payload)
+	items, err := readOutputItems(message.ProviderData.Payload)
 	if err != nil {
 		return nil, err
 	}
@@ -829,7 +828,7 @@ func answeredClientSearchCalls(messages []model.Message, info model.Info, exact 
 		if err := providerdata.ValidateMessage(msg, producer); err != nil {
 			return nil, fmt.Errorf("openai/responses: invalid saved search result: %w", err)
 		}
-		items, err := responseshistory.ReadCompletedWithToolSearch(data.Payload)
+		items, err := readOutputItems(data.Payload)
 		if err != nil {
 			return nil, fmt.Errorf("openai/responses: invalid saved search result: %w", err)
 		}
@@ -885,7 +884,7 @@ func pendingToolSearchCalls(response *model.Response, info model.Info) ([]native
 }
 
 func clientSearchItems(data *model.ProviderData) ([]nativeItem, error) {
-	items, err := responseshistory.ReadCompletedWithToolSearch(data.Payload)
+	items, err := readOutputItems(data.Payload)
 	if err != nil {
 		return nil, fmt.Errorf("openai/responses: invalid provider data items: %w", err)
 	}

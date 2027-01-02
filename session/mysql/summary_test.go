@@ -55,11 +55,11 @@ func expectSummaryWrite(
 		WithArgs(sess.AppName, sess.UserID, sess.ID).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
 
-	summaryRows := sqlmock.NewRows([]string{"updated_at"})
+	summaryRows := sqlmock.NewRows([]string{"updated_at", "protected_cutoff"})
 	if active {
-		summaryRows.AddRow(time.Unix(0, 0).UTC())
+		summaryRows.AddRow(time.Unix(0, 0).UTC(), nil)
 	}
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at FROM session_summaries")).
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at,")).
 		WithArgs(sess.AppName, sess.UserID, sess.ID, filterKey).
 		WillReturnRows(summaryRows)
 
@@ -109,9 +109,9 @@ func TestUpsertSessionSummarySkipsOlderCutoff(t *testing.T) {
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT id FROM session_states")).
 		WithArgs(key.AppName, key.UserID, key.SessionID).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at FROM session_summaries")).
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at,")).
 		WithArgs(key.AppName, key.UserID, key.SessionID, "").
-		WillReturnRows(sqlmock.NewRows([]string{"updated_at"}).AddRow(persistedUpdatedAt))
+		WillReturnRows(sqlmock.NewRows([]string{"updated_at", "protected_cutoff"}).AddRow(persistedUpdatedAt, nil))
 	mock.ExpectCommit()
 
 	result, err := s.upsertSessionSummary(
@@ -137,9 +137,9 @@ func TestUpsertSessionSummaryEqualCutoffLastWriteWins(t *testing.T) {
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT id FROM session_states")).
 		WithArgs(key.AppName, key.UserID, key.SessionID).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at FROM session_summaries")).
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT updated_at,")).
 		WithArgs(key.AppName, key.UserID, key.SessionID, "").
-		WillReturnRows(sqlmock.NewRows([]string{"updated_at"}).AddRow(updatedAt))
+		WillReturnRows(sqlmock.NewRows([]string{"updated_at", "protected_cutoff"}).AddRow(updatedAt, nil))
 	mock.ExpectExec(regexp.QuoteMeta("UPDATE session_summaries")).
 		WithArgs(
 			string(summaryBytes), updatedAt,

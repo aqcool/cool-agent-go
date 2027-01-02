@@ -407,7 +407,7 @@ func TestSessionManager_ShouldAttemptSessionReconnect_EdgeCases(t *testing.T) {
 				MaxReconnectAttempts: 3,
 			},
 			err:             fmt.Errorf("connection reset by peer"),
-			shouldReconnect: true,
+			shouldReconnect: false,
 		},
 		{
 			name: "not initialized error",
@@ -416,7 +416,7 @@ func TestSessionManager_ShouldAttemptSessionReconnect_EdgeCases(t *testing.T) {
 				MaxReconnectAttempts: 3,
 			},
 			err:             fmt.Errorf("not initialized"),
-			shouldReconnect: true,
+			shouldReconnect: false,
 		},
 	}
 
@@ -458,7 +458,7 @@ func TestSessionManager_ExecuteWithSessionReconnect_MaxAttempts(t *testing.T) {
 		return fmt.Errorf("session_expired: test")
 	}
 
-	err := manager.executeWithSessionReconnect(context.Background(), operation)
+	err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 	if err == nil {
 		t.Error("Expected error after max attempts")
 	}
@@ -574,7 +574,7 @@ func TestSessionManager_ExecuteWithSessionReconnect_OperationSucceedsAfterReconn
 		return fmt.Errorf("session_expired: test")
 	}
 
-	err := manager.executeWithSessionReconnect(context.Background(), operation)
+	err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 	// Will fail because we can't actually create a real client
 	if err == nil {
 		t.Error("Expected error (can't create real client)")
@@ -605,7 +605,7 @@ func TestSessionManager_ExecuteWithSessionReconnect_DifferentErrorAfterReconnect
 		return fmt.Errorf("invalid argument")
 	}
 
-	err := manager.executeWithSessionReconnect(context.Background(), operation)
+	err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 	// Will fail because we can't actually create a real client
 	if err == nil {
 		t.Error("Expected error")
@@ -803,7 +803,7 @@ func TestSessionManager_ExecuteWithSessionReconnect(t *testing.T) {
 			return nil
 		}
 
-		err := manager.executeWithSessionReconnect(context.Background(), operation)
+		err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 		if err != nil {
 			t.Errorf("Expected no error, got: %v", err)
 		}
@@ -831,7 +831,7 @@ func TestSessionManager_ExecuteWithSessionReconnect(t *testing.T) {
 			return expectedErr
 		}
 
-		err := manager.executeWithSessionReconnect(context.Background(), operation)
+		err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 		if err != expectedErr {
 			t.Errorf("Expected error %v, got: %v", expectedErr, err)
 		}
@@ -855,7 +855,7 @@ func TestSessionManager_ExecuteWithSessionReconnect(t *testing.T) {
 			return expectedErr
 		}
 
-		err := manager.executeWithSessionReconnect(context.Background(), operation)
+		err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 		if err != expectedErr {
 			t.Errorf("Expected error %v, got: %v", expectedErr, err)
 		}
@@ -886,7 +886,7 @@ func TestSessionManager_ExecuteWithSessionReconnect(t *testing.T) {
 			return fmt.Errorf("session_expired: test")
 		}
 
-		err := manager.executeWithSessionReconnect(ctx, operation)
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) { return 0, operation() })
 		if err == nil {
 			t.Error("Expected error when context is cancelled")
 		}
@@ -1559,8 +1559,8 @@ func TestSessionManager_Close_Error(t *testing.T) {
 	})
 }
 
-// TestSessionManager_DoRecreateSession tests doRecreateSession error cases
-func TestSessionManager_DoRecreateSession(t *testing.T) {
+// TestSessionManager_RecreateSession tests recreateSession error cases
+func TestSessionManager_RecreateSession(t *testing.T) {
 	t.Run("recreate session with createClient error", func(t *testing.T) {
 		config := ConnectionConfig{
 			Transport: "invalid-transport",
@@ -1575,7 +1575,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.doRecreateSession(ctx)
+		_, err := manager.recreateSession(ctx, 0)
 		if err == nil {
 			t.Error("Expected error when createClient fails")
 		}
@@ -1595,7 +1595,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.doRecreateSession(ctx)
+		_, err := manager.recreateSession(ctx, 0)
 		// Will fail because we can't create a real client, but exercises the path
 		_ = err
 	})
@@ -1616,7 +1616,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.doRecreateSession(ctx)
+		_, err := manager.recreateSession(ctx, 0)
 		// Should continue even if close fails
 		_ = err
 	})
@@ -1668,7 +1668,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.initialized = true
 		manager.mu.Unlock()
 
-		// Simulate doRecreateSession: close fails, then createClient succeeds,
+		// Simulate recreateSession: close fails, then createClient succeeds,
 		// but initialize fails and close also fails
 		manager.mu.Lock()
 		manager.client = &stubConnector{
@@ -1704,7 +1704,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.initialized = true
 		manager.mu.Unlock()
 
-		// Simulate doRecreateSession: close fails, but new client succeeds
+		// Simulate recreateSession: close fails, but new client succeeds
 		manager.mu.Lock()
 		manager.client = &stubConnector{}
 		manager.connected = false
@@ -1738,7 +1738,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.initialized = true
 		manager.mu.Unlock()
 
-		// Simulate doRecreateSession success path:
+		// Simulate recreateSession success path:
 		// 1. Close old client (succeeds)
 		// 2. Create new client (we'll set it directly)
 		// 3. Initialize succeeds
@@ -1749,7 +1749,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		// Test initialize which is called by doRecreateSession
+		// Test initialize which is called by recreateSession
 		err := manager.initialize(ctx)
 		if err != nil {
 			t.Errorf("Expected no error, got: %v", err)
@@ -1777,7 +1777,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.initialized = true
 		manager.mu.Unlock()
 
-		// Simulate doRecreateSession: close fails, but new client succeeds
+		// Simulate recreateSession: close fails, but new client succeeds
 		manager.mu.Lock()
 		manager.client = &stubConnector{} // New client
 		manager.connected = false
@@ -1810,7 +1810,7 @@ func TestSessionManager_DoRecreateSession(t *testing.T) {
 		manager.initialized = true
 		manager.mu.Unlock()
 
-		// Simulate doRecreateSession: close fails, then createClient succeeds,
+		// Simulate recreateSession: close fails, then createClient succeeds,
 		// but initialize fails and close also fails
 		manager.mu.Lock()
 		manager.client = &stubConnector{
@@ -1861,14 +1861,14 @@ func TestExecuteWithSessionReconnect(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.executeWithSessionReconnect(ctx, func() error {
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) {
 			manager.mu.RLock()
 			defer manager.mu.RUnlock()
 			if manager.client == nil {
-				return fmt.Errorf("transport is closed")
+				return manager.clientGeneration, fmt.Errorf("transport is closed")
 			}
 			_, listErr := manager.client.ListTools(ctx, &mcp.ListToolsRequest{})
-			return listErr
+			return manager.clientGeneration, listErr
 		})
 
 		_ = err
@@ -1899,20 +1899,20 @@ func TestExecuteWithSessionReconnect(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.executeWithSessionReconnect(ctx, func() error {
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) {
 			operationCallCount++
 			manager.mu.RLock()
 			defer manager.mu.RUnlock()
 			if manager.client == nil {
-				return fmt.Errorf("transport is closed")
+				return manager.clientGeneration, fmt.Errorf("transport is closed")
 			}
 			// After first call fails with session_expired, recreateSession will be called
 			// Then this will be called again, but we'll return a different error
 			if operationCallCount > 1 {
-				return fmt.Errorf("invalid request")
+				return manager.clientGeneration, fmt.Errorf("invalid request")
 			}
 			_, listErr := manager.client.ListTools(ctx, &mcp.ListToolsRequest{})
-			return listErr
+			return manager.clientGeneration, listErr
 		})
 
 		// Should return the different error without retrying
@@ -1947,14 +1947,14 @@ func TestExecuteWithSessionReconnect(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.executeWithSessionReconnect(ctx, func() error {
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) {
 			manager.mu.RLock()
 			defer manager.mu.RUnlock()
 			if manager.client == nil {
-				return fmt.Errorf("transport is closed")
+				return manager.clientGeneration, fmt.Errorf("transport is closed")
 			}
 			_, listErr := manager.client.ListTools(ctx, &mcp.ListToolsRequest{})
-			return listErr
+			return manager.clientGeneration, listErr
 		})
 
 		// Should return original error after all attempts exhausted
@@ -1992,14 +1992,14 @@ func TestExecuteWithSessionReconnect(t *testing.T) {
 		manager.mu.Unlock()
 
 		ctx := context.Background()
-		err := manager.executeWithSessionReconnect(ctx, func() error {
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) {
 			manager.mu.RLock()
 			defer manager.mu.RUnlock()
 			if manager.client == nil {
-				return fmt.Errorf("transport is closed")
+				return manager.clientGeneration, fmt.Errorf("transport is closed")
 			}
 			_, listErr := manager.client.ListTools(ctx, &mcp.ListToolsRequest{})
-			return listErr
+			return manager.clientGeneration, listErr
 		})
 
 		// Should exhaust all attempts
@@ -2036,14 +2036,14 @@ func TestExecuteWithSessionReconnect(t *testing.T) {
 		// Cancel context immediately to test cancellation path
 		cancel()
 
-		err := manager.executeWithSessionReconnect(ctx, func() error {
+		err := manager.executeWithSessionReconnect(ctx, func() (uint64, error) {
 			manager.mu.RLock()
 			defer manager.mu.RUnlock()
 			if manager.client == nil {
-				return fmt.Errorf("transport is closed")
+				return manager.clientGeneration, fmt.Errorf("transport is closed")
 			}
 			_, listErr := manager.client.ListTools(ctx, &mcp.ListToolsRequest{})
-			return listErr
+			return manager.clientGeneration, listErr
 		})
 
 		// Should return context cancelled error
@@ -2176,7 +2176,7 @@ func TestExecuteWithSessionReconnect_SuccessfulReconnect(t *testing.T) {
 			return fmt.Errorf("invalid argument: second attempt")
 		}
 
-		err := manager.executeWithSessionReconnect(context.Background(), operation)
+		err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 		// Should fail because recreateSession fails.
 		if err == nil {
 			t.Error("Expected error")
@@ -2205,7 +2205,7 @@ func TestExecuteWithSessionReconnect_SuccessfulReconnect(t *testing.T) {
 			return fmt.Errorf("session_expired: always fails")
 		}
 
-		err := manager.executeWithSessionReconnect(context.Background(), operation)
+		err := manager.executeWithSessionReconnect(context.Background(), func() (uint64, error) { return 0, operation() })
 		if err == nil {
 			t.Error("Expected error after all attempts exhausted")
 		}

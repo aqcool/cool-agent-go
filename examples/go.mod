@@ -4,6 +4,7 @@ go 1.24.4
 
 replace (
 	github.com/aqcool/cool-agent-go => ../
+	github.com/aqcool/cool-agent-go/agent/acpagent => ../agent/acpagent
 	github.com/aqcool/cool-agent-go/codeexecutor/jupyter => ../codeexecutor/jupyter
 	github.com/aqcool/cool-agent-go/evaluation => ../evaluation
 	github.com/aqcool/cool-agent-go/model/anthropic => ../model/anthropic
@@ -17,6 +18,7 @@ replace (
 
 require (
 	github.com/aqcool/cool-agent-go v1.14.1
+	github.com/aqcool/cool-agent-go/agent/acpagent v1.14.1
 	github.com/aqcool/cool-agent-go/codeexecutor/jupyter v1.14.1
 	github.com/aqcool/cool-agent-go/evaluation v1.14.1
 	github.com/aqcool/cool-agent-go/server/acp v1.14.1
@@ -35,7 +37,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	trpc.group/trpc-go/trpc-a2a-go v0.2.6-0.20260721084546-18c8244d0acb
 	trpc.group/trpc-go/trpc-a2a-go/v2 v2.0.0-alpha.3.0.20260813112030-aed2c1f02f9c
-	trpc.group/trpc-go/trpc-mcp-go v0.0.10
+	trpc.group/trpc-go/trpc-mcp-go v0.0.21
 )
 
 require (

@@ -173,10 +173,11 @@ func NewService(options ...ServiceOpt) (*Service, error) {
 	// Start async summary workers if summary generation is configured.
 	if isummary.HasSummarizer(opts.summarizer) && opts.asyncSummaryNum > 0 {
 		s.asyncWorker = isummary.NewAsyncSummaryWorker(isummary.AsyncSummaryConfig{
-			Summarizer:        opts.summarizer,
-			AsyncSummaryNum:   opts.asyncSummaryNum,
-			SummaryQueueSize:  opts.summaryQueueSize,
-			SummaryJobTimeout: opts.summaryJobTimeout,
+			PreTailoringWrites: true,
+			Summarizer:         opts.summarizer,
+			AsyncSummaryNum:    opts.asyncSummaryNum,
+			SummaryQueueSize:   opts.summaryQueueSize,
+			SummaryJobTimeout:  opts.summaryJobTimeout,
 			SummaryDispatchPolicy: isummary.NewSummaryDispatchPolicy(
 				opts.summaryFilterAllowlist,
 				opts.shouldCascadeFullSessionSummary(),
@@ -390,6 +391,9 @@ func (s *Service) GetSession(
 			s.recordStorageRoute(c.Context, opGetSession, storageType)
 		}
 		return sess, nil
+	}
+	if s.asyncWorker != nil && len(s.opts.getSessionHooks) != 0 {
+		final = hook.CaptureLoadedHistory(hctx, final)
 	}
 	sess, err := hook.RunGetSessionHooks(s.opts.getSessionHooks, hctx, final)
 	if err != nil {

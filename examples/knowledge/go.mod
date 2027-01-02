@@ -35,7 +35,7 @@ require (
 	github.com/aqcool/cool-agent-go/storage/postgres v1.14.1
 	github.com/getkin/kin-openapi v0.131.0
 	github.com/jackc/pgx/v5 v5.7.2
-	trpc.group/trpc-go/trpc-mcp-go v0.0.10
+	trpc.group/trpc-go/trpc-mcp-go v0.0.21
 )
 
 require github.com/google/uuid v1.6.0 // indirect

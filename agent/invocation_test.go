@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/afteragent"
 	agentlog "github.com/aqcool/cool-agent-go/log"
 	"github.com/aqcool/cool-agent-go/model"
 	"github.com/aqcool/cool-agent-go/tool"
@@ -1221,6 +1222,46 @@ func TestEmitEvent(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEmitEventOnlyMarksFailedAfterAgentReplacement(t *testing.T) {
+	inv := NewInvocation()
+	callbacks := NewCallbacks().RegisterAfterAgent(
+		func(context.Context, *Invocation, error) (*model.Response, error) {
+			return &model.Response{Done: true, Choices: []model.Choice{{Message: model.NewAssistantMessage("approved")}}}, nil
+		},
+	)
+	args := &AfterAgentArgs{Invocation: inv}
+	result, err := callbacks.RunAfterAgent(context.Background(), args)
+	require.NoError(t, err)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	ch := make(chan *event.Event, 1)
+	replacement := event.NewResponseEvent(inv.InvocationID, "sales", result.CustomResponse)
+	require.ErrorIs(t, EmitEvent(ctx, inv, ch, replacement.Clone()), context.Canceled)
+	_, failed := inv.GetState(afteragent.DeliveryFailed)
+	require.False(t, failed)
+
+	require.ErrorIs(t, EmitEvent(ctx, inv, ch, replacement), context.Canceled)
+	_, failed = inv.GetState(afteragent.DeliveryFailed)
+	require.True(t, failed)
+
+	// Only a successful retry of the selected reply clears the failure.
+	require.NoError(t, EmitEvent(context.Background(), inv, ch, replacement.Clone()))
+	<-ch
+	_, failed = inv.GetState(afteragent.DeliveryFailed)
+	require.True(t, failed)
+	require.NoError(t, EmitEvent(context.Background(), inv, ch, replacement))
+	require.Same(t, replacement, <-ch)
+	_, failed = inv.GetState(afteragent.DeliveryFailed)
+	require.False(t, failed)
+
+	// A later callback can select a new response for the same invocation.
+	require.ErrorIs(t, EmitEvent(ctx, inv, ch, replacement), context.Canceled)
+	_, err = callbacks.RunAfterAgent(context.Background(), args)
+	require.NoError(t, err)
+	_, failed = inv.GetState(afteragent.DeliveryFailed)
+	require.False(t, failed)
 }
 
 func TestGetAppendEventNoticeKey(t *testing.T) {

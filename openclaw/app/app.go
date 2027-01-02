@@ -3147,7 +3147,9 @@ func newAgent(
 		os.Getenv(envBlockedToolArgumentSubstrings),
 	)
 	registerBlockedRouteToolCallback(callbacks)
-	callbacks.RegisterToolResultMessages(openClawToolResultMessages)
+	callbacks.RegisterToolResultMessages(
+		toolResultMessagesForExecutor(cfg.CodeExecutor),
+	)
 
 	exec := cfg.codeExecutor
 	if exec == nil {
@@ -3403,7 +3405,8 @@ func buildOpenClawToolingGuidance(cfg agentConfig) string {
 	guidance = strings.Replace(
 		guidance,
 		"When exec_command or write_stdin generates images",
-		"When exec_command generates images",
+		"Only images in the sandbox workspace can be attached for "+
+			"inspection. When exec_command generates images",
 		1,
 	)
 	return guidance

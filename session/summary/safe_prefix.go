@@ -8,6 +8,7 @@ import (
 
 	"github.com/aqcool/cool-agent-go/event"
 	"github.com/aqcool/cool-agent-go/internal/state/summaryview"
+	"github.com/aqcool/cool-agent-go/internal/summarydiag"
 	"github.com/aqcool/cool-agent-go/model"
 )
 
@@ -30,14 +31,42 @@ func isSummarySourceTooLarge(err error) bool {
 }
 
 type summarySource struct {
-	input            summaryPromptInput
-	boundaryEvents   []event.Event
-	boundary         summaryview.Boundary
-	hasBoundary      bool
-	prefixEvents     []event.Event
-	prefixTexts      []string
-	prefixBoundaries []summaryview.Boundary
-	allowPrefix      bool
+	input               summaryPromptInput
+	boundaryEvents      []event.Event
+	boundary            summaryview.Boundary
+	hasBoundary         bool
+	prefixEvents        []event.Event
+	prefixTexts         []string
+	prefixBoundaries    []summaryview.Boundary
+	allowPrefix         bool
+	allowToolProjection bool
+	projectedToolKeep   map[int]int
+	projectedMinTokens  int
+	minimumInputFailure *summarydiag.PreTailoringInputError
+}
+
+// buildSummaryProgressRequest prefers the existing complete-prefix path.
+// Only if that cannot make progress do we reduce all eligible tool results in
+// the earliest mapped group, which may also be the entire remaining source.
+func (s *sessionSummarizer) buildSummaryProgressRequest(
+	ctx context.Context, source *summarySource, budget int,
+) (*model.Request, bool, error) {
+	request, selected, err := s.buildSafeSummaryPrefixRequest(ctx, source, budget)
+	if err != nil || selected || source == nil {
+		return request, selected, err
+	}
+	request, err = s.projectMinimumToolGroup(ctx, source, budget)
+	if err != nil || request != nil {
+		return request, request != nil, err
+	}
+	if diagnostic := source.minimumInputFailure; diagnostic != nil && source.projectedMinTokens > budget {
+		if diagnostic.Detail != "fixed_prompt_over_budget" {
+			diagnostic.Detail = "minimum_projected_prefix_over_budget"
+		}
+		diagnostic.InputBudget = budget
+		diagnostic.ProjectedGroupPromptTokens = source.projectedMinTokens
+	}
+	return nil, false, nil
 }
 
 func (s *sessionSummarizer) buildSafeSummaryPrefixRequest(
@@ -48,14 +77,27 @@ func (s *sessionSummarizer) buildSafeSummaryPrefixRequest(
 	if source == nil || len(source.prefixEvents) == 0 {
 		return nil, false, nil
 	}
+	source.minimumInputFailure = nil
 	ends, err := safeSummaryPrefixEndsForSource(source)
 	if err != nil {
 		return nil, false, err
 	}
 	if len(ends) == 0 {
+		if summaryview.IsPreTailoring(ctx) {
+			source.minimumInputFailure = &summarydiag.PreTailoringInputError{Detail: "no_eligible_prefix"}
+			// The strict prefix search excludes the full source. Projection
+			// may still have measured its only complete group with a boundary.
+			if source.projectedMinTokens > budget {
+				source.minimumInputFailure = &summarydiag.PreTailoringInputError{
+					Detail: "minimum_projected_prefix_over_budget", InputBudget: budget,
+					ProjectedGroupPromptTokens: source.projectedMinTokens,
+				}
+			}
+		}
 		return nil, false, nil
 	}
 
+	var diagnostic *summarydiag.PreTailoringInputError
 	buildCandidate := func(end int) (
 		*model.Request,
 		summaryPromptInput,
@@ -71,7 +113,24 @@ func (s *sessionSummarizer) buildSafeSummaryPrefixRequest(
 			input,
 			budget,
 		)
-		if isSummarySourceTooLarge(err) {
+		var large *summarySourceTooLargeError
+		if errors.As(err, &large) {
+			if end == ends[0] && summaryview.IsPreTailoring(ctx) {
+				diagnostic = &summarydiag.PreTailoringInputError{
+					Detail: "minimum_prefix_over_budget", InputBudget: budget,
+					MinGroupPromptTokens: large.sourceTokens, ProjectedGroupPromptTokens: source.projectedMinTokens,
+					Cause: err,
+				}
+				if fixed, fixedErr := s.buildStandaloneSummaryRequest(summaryPromptInput{}); fixedErr == nil {
+					diagnostic.FixedPromptTokens, _ = countSummaryRequestTokens(ctx, fixed)
+				}
+				switch {
+				case diagnostic.FixedPromptTokens > budget:
+					diagnostic.Detail = "fixed_prompt_over_budget"
+				case diagnostic.ProjectedGroupPromptTokens > budget:
+					diagnostic.Detail = "minimum_projected_prefix_over_budget"
+				}
+			}
 			return nil, input, false, nil
 		}
 		if err != nil {
@@ -85,6 +144,7 @@ func (s *sessionSummarizer) buildSafeSummaryPrefixRequest(
 	// fail-closed behavior, independently of tokenization at later boundaries.
 	request, input, fits, err := buildCandidate(ends[0])
 	if err != nil || !fits {
+		source.minimumInputFailure = diagnostic
 		return nil, false, err
 	}
 	bestRequest, bestInput, bestEnd := request, input, ends[0]
@@ -129,7 +189,7 @@ func safeSummaryPrefixEndsForSource(source *summarySource) ([]int, error) {
 		len(source.prefixBoundaries) != len(source.prefixEvents) {
 		return nil, errors.New("summary prefix boundary does not match events")
 	}
-	ends := safeSummaryPrefixEnds(source.prefixEvents)
+	ends := safeSummaryPrefixEnds(source.prefixEvents, source.prefixBoundaries)
 	if source.prefixBoundaries != nil {
 		mappedEnds := ends[:0]
 		for _, end := range ends {
@@ -186,7 +246,7 @@ func joinSummaryEventTexts(texts []string) string {
 
 // safeSummaryPrefixEnds returns exclusive event indexes where the raw tail
 // can begin without splitting a response stream or a tool call/result round.
-func safeSummaryPrefixEnds(events []event.Event) []int {
+func safeSummaryPrefixEnds(events []event.Event, boundaries []summaryview.Boundary) []int {
 	pendingToolCalls := make(map[string]struct{})
 	seenToolCalls := make(map[string]struct{})
 	hasUnmatchableToolCall := false
@@ -211,8 +271,9 @@ func safeSummaryPrefixEnds(events []event.Event) []int {
 			delete(pendingToolCalls, id)
 		}
 
-		if hasUnmatchableToolCall || len(pendingToolCalls) != 0 ||
-			!canEndSummaryPrefix(events, i) {
+		mapped := len(boundaries) == len(events) &&
+			boundaries[i].EventID != "" && !boundaries[i].Timestamp.IsZero()
+		if hasUnmatchableToolCall || len(pendingToolCalls) != 0 || !canEndSummaryPrefix(events, i, mapped) {
 			continue
 		}
 		ends = append(ends, i+1)
@@ -220,9 +281,12 @@ func safeSummaryPrefixEnds(events []event.Event) []int {
 	return ends
 }
 
-func canEndSummaryPrefix(events []event.Event, index int) bool {
+func canEndSummaryPrefix(events []event.Event, index int, hasBoundary bool) bool {
 	evt := events[index]
-	if evt.ID == "" || evt.Timestamp.IsZero() || evt.Response == nil ||
+	if !hasBoundary && (evt.ID == "" || evt.Timestamp.IsZero()) {
+		return false
+	}
+	if evt.Response == nil ||
 		!evt.Response.IsValidContent() || evt.Response.IsPartial ||
 		evt.Response.IsUserMessage() ||
 		summaryResponseHasRole(evt.Response, model.RoleSystem) ||

@@ -7,6 +7,7 @@ import (
 	"runtime/debug"
 
 	"github.com/aqcool/cool-agent-go/event"
+	"github.com/aqcool/cool-agent-go/internal/state/afteragent"
 	"github.com/aqcool/cool-agent-go/log"
 	"github.com/aqcool/cool-agent-go/model"
 )
@@ -416,13 +417,19 @@ func (c *Callbacks) RunAfterAgent(
 		}
 
 		if c.processAfterCallbackResult(result, &ctx, &acc, &hasResult) {
-			out := acc
-			if c.continueOnError && firstErr != nil {
-				return &out, firstErr
-			}
-			return &out, nil
+			break
 		}
 	}
 
+	if args != nil && args.Invocation != nil && firstErr == nil && acc.CustomResponse != nil {
+		args.Invocation.afterAgentResponse.Store(acc.CustomResponse)
+		args.Invocation.DeleteState(afteragent.DeliveryFailed)
+		// An explicit replacement supersedes the draft even if it is not a reply yet.
+		if !afteragent.IsTransferReply(acc.CustomResponse) {
+			args.Invocation.SetState(afteragent.PendingReplacement, acc.CustomResponse)
+		} else {
+			args.Invocation.DeleteState(afteragent.PendingReplacement)
+		}
+	}
 	return c.finalizeAfterAgentResult(acc, hasResult, firstErr)
 }

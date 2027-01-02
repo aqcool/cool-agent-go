@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"path/filepath"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -89,14 +88,14 @@ func (rt *callbackIsolationTransport) RoundTrip(req *http.Request) (*http.Respon
 		responseBody = `{"id":"callback_answer","status":"completed","output":[{"type":"message","id":"msg_callback_answer","status":"completed","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"done"}]}]}`
 	}
 	if string(body["stream"]) == "true" {
-		var compact bytes.Buffer
-		if err := json.Compact(&compact, []byte(responseBody)); err != nil {
+		stream, err := completedStream([]byte(responseBody))
+		if err != nil {
 			return nil, err
 		}
 		return &http.Response{
 			StatusCode: http.StatusOK,
 			Header:     http.Header{"Content-Type": []string{"text/event-stream"}},
-			Body:       io.NopCloser(strings.NewReader("event: response.completed\ndata: {\"type\":\"response.completed\",\"response\":" + compact.String() + "}\n\n")),
+			Body:       io.NopCloser(bytes.NewReader(stream)),
 			Request:    req,
 		}, nil
 	}

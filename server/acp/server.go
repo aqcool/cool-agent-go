@@ -400,6 +400,9 @@ func (a *protocolAgent) Initialize(
 	return acpsdk.InitializeResponse{
 		ProtocolVersion: protocolVersion,
 		AgentCapabilities: acpsdk.AgentCapabilities{
+			McpCapabilities: acpsdk.McpCapabilities{
+				Http: true,
+			},
 			SessionCapabilities: acpsdk.SessionCapabilities{
 				Close: &acpsdk.SessionCloseCapabilities{},
 			},
@@ -551,8 +554,8 @@ func (a *protocolAgent) isShuttingDown() bool {
 
 // beginMCPSetup registers session MCP initialization with connection shutdown.
 // Shutdown cancels the returned context and waits until finish is called.
-// finish runs after NewSession performs the existing MCP cleanup, so a stdio
-// process cannot be started after Serve returns. finish is idempotent.
+// finish runs after NewSession performs the existing MCP cleanup, so a new MCP
+// client cannot be initialized after Serve returns. finish is idempotent.
 func (a *protocolAgent) beginMCPSetup(
 	ctx context.Context,
 ) (context.Context, func(), error) {

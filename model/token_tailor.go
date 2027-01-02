@@ -3,7 +3,10 @@ package model
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"unicode/utf8"
+
+	"github.com/aqcool/cool-agent-go/model/internal/tailoringproof"
 )
 
 // defaultApproxRunesPerToken is the default approximate runes per token heuristic.
@@ -526,6 +529,8 @@ func startOfUserToolGroup(messages []Message, last int) int {
 // TailorMessages implements middle-out trimming with prefix sum optimization.
 // Preserves system message and last turn, removes messages from the middle.
 func (s *MiddleOutStrategy) TailorMessages(ctx context.Context, messages []Message, maxTokens int) ([]Message, error) {
+	observer := tailoringproof.FromContext(ctx)
+
 	if len(messages) == 0 {
 		return nil, nil
 	}
@@ -534,7 +539,16 @@ func (s *MiddleOutStrategy) TailorMessages(ctx context.Context, messages []Messa
 
 	totalTokens := prefixSum[len(messages)]
 	if totalTokens <= maxTokens {
-		return validateAndFixMessageSequence(messages), nil
+		final := validateAndFixMessageSequence(messages)
+		if observer.Normalized != nil && safeTailoringNormalization(messages, final) {
+			observer.Normalized()
+		}
+		return final, nil
+	}
+
+	// The budget check is a demand signal, not a claim about the output.
+	if observer.OverBudget != nil {
+		observer.OverBudget(totalTokens)
 	}
 
 	preservedHead := calculatePreservedHeadCount(messages)
@@ -580,8 +594,38 @@ func (s *MiddleOutStrategy) TailorMessages(ctx context.Context, messages []Messa
 	}
 
 	result := buildRoundTailoredResult(messages, preservedHead, rounds, keep)
-	result = validateAndFixMessageSequence(result)
-	return ensureTailoredWithinBudget(ctx, s.tokenCounter, result, maxTokens)
+	return ensureTailoredWithinBudget(ctx, s.tokenCounter, validateAndFixMessageSequence(result), maxTokens)
+}
+
+// safeTailoringNormalization recognizes only the validator's non-empty
+// placeholder and removal of completely empty user/assistant messages. Tool
+// identity, text, native data and order must remain unchanged.
+func safeTailoringNormalization(before, after []Message) bool {
+	j := 0
+	for _, original := range before {
+		if j < len(after) {
+			current := after[j]
+			if reflect.DeepEqual(original, current) {
+				j++
+				continue
+			}
+			if original.Content == "" && current.Content == nonEmptyContentPlaceholder &&
+				original.ProviderData == nil &&
+				(len(original.ContentParts) != 0 || len(original.ToolCalls) != 0 || original.ReasoningContent != "") {
+				original.Content = nonEmptyContentPlaceholder
+				if reflect.DeepEqual(original, current) {
+					j++
+					continue
+				}
+				original.Content = ""
+			}
+		}
+		if (original.Role != RoleUser && original.Role != RoleAssistant) ||
+			!reflect.DeepEqual(original, Message{Role: original.Role}) {
+			return false
+		}
+	}
+	return j == len(after)
 }
 
 // HeadOutStrategy deletes messages from the head (oldest first) until within limit.

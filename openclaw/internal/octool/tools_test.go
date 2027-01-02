@@ -275,11 +275,11 @@ func TestSandboxExecTool_IsolatesWorkspacesAcrossSessions(t *testing.T) {
 		),
 	)
 
-	_, err := tl.Call(ctx1, mustJSON(t, map[string]any{
+	first, err := tl.Call(ctx1, mustJSON(t, map[string]any{
 		"command": "pwd",
 	}))
 	require.NoError(t, err)
-	_, err = tl.Call(ctx2, mustJSON(t, map[string]any{
+	second, err := tl.Call(ctx2, mustJSON(t, map[string]any{
 		"command": "pwd",
 	}))
 	require.NoError(t, err)
@@ -287,6 +287,11 @@ func TestSandboxExecTool_IsolatesWorkspacesAcrossSessions(t *testing.T) {
 	require.Len(t, engine.manager.workspaces, 2)
 	require.Equal(t, "app/u1/s1", engine.manager.workspaces[0].ID)
 	require.Equal(t, "app/u1/s2", engine.manager.workspaces[1].ID)
+	for i, result := range []any{first, second} {
+		dir, ok := SandboxExecRoot(result)
+		require.True(t, ok)
+		require.Equal(t, engine.manager.workspaces[i].Path, dir)
+	}
 }
 
 func TestSandboxExecTool_RejectsUnsupportedSessionModes(t *testing.T) {
@@ -347,6 +352,8 @@ func TestExecTool_Foreground(t *testing.T) {
 	require.Equal(t, "exited", res.Status)
 	require.Contains(t, res.Output, "hello")
 	require.Equal(t, 0, res.ExitCode)
+	_, sandbox := SandboxExecRoot(out)
+	require.False(t, sandbox)
 }
 
 func TestExecTool_UsesManagerDefaultTimeout(t *testing.T) {
